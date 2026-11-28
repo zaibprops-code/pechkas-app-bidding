@@ -307,7 +307,7 @@ export const CUSTOMER_HELP: HelpTopic[] = [
       },
       {
         q: 'How do I reach Pechkas Support?',
-        a: 'Only in the app: Pechkas Support never calls and is not on WhatsApp. Open Help from the menu and tap your job under Need help with a job?, then what went wrong: under the answer you can message Support about it. For anything else, tap **Message Support**. It answers in writing, and a notification tells you when; every answer is in **Support messages**.',
+        a: 'Only in the app: Pechkas Support never calls and is not on WhatsApp. Open Help from the menu and tap your job under Need help with a job?, then what went wrong: under the answer you can message Support about it. For anything else, tap **Message Support**. You can add photos, a voice note or a short video. It answers in writing, and a notification tells you when; every conversation is in **Support messages**, where you can write again.',
       },
       {
         q: 'How do I delete my account?',
@@ -574,7 +574,7 @@ export const TECHNICIAN_HELP: HelpTopic[] = [
       },
       {
         q: 'How do I reach Pechkas Support?',
-        a: 'Only in the app: Pechkas Support never calls and is not on WhatsApp. Open Help from the menu and tap the job under Need help with a job?, or tap **Message Support**, or tap **Report** on a job. It answers in writing, and a notification tells you when; every answer is in **Support messages**.',
+        a: 'Only in the app: Pechkas Support never calls and is not on WhatsApp. Open Help from the menu and tap the job under Need help with a job?, or tap **Message Support**, or tap **Report** on a job. You can add photos, a voice note or a short video. It answers in writing, and a notification tells you when; every conversation is in **Support messages**, where you can write again.',
       },
       {
         q: 'How do I delete my account?',

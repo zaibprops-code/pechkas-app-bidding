@@ -40,7 +40,7 @@ export function useSignedUrls(items: StoredMedia[]): Record<string, string> {
 }
 
 /** The customer's voice note, the video and photos, for whoever may see them. */
-export function RemoteMedia({ items, dark = false, voiceLabel, videoLabel }: { items: StoredMedia[]; dark?: boolean; voiceLabel: string; videoLabel: string }) {
+export function RemoteMedia({ items, dark = false, voiceLabel, videoLabel, photoSize = 64 }: { items: StoredMedia[]; dark?: boolean; voiceLabel: string; videoLabel: string; /** A chat bubble shows its photos bigger (Support's conversation). */ photoSize?: number }) {
   const urls = useSignedUrls(items);
   if (!items.length) return null;
   const voice = items.find((m) => m.kind === 'voice');
@@ -65,10 +65,10 @@ export function RemoteMedia({ items, dark = false, voiceLabel, videoLabel }: { i
           {photos.map((p, i) =>
             urls[p.path] ? (
               <Press key={p.path} onPress={() => Linking.openURL(urls[p.path])} accessibilityRole="imagebutton" accessibilityLabel={`Photo ${i + 1}`}>
-                <Image source={{ uri: urls[p.path] }} style={s.photo} />
+                <Image source={{ uri: urls[p.path] }} style={[s.photo, { width: photoSize, height: photoSize, backgroundColor: colour.paper2 }]} />
               </Press>
             ) : (
-              <View key={p.path} style={[s.photo, { backgroundColor: dark ? '#2a3036' : colour.paper2 }]} />
+              <View key={p.path} style={[s.photo, { width: photoSize, height: photoSize, backgroundColor: dark ? '#2a3036' : colour.paper2 }]} />
             ),
           )}
         </View>

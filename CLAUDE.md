@@ -1651,6 +1651,26 @@ cd apps/mobile && EXPO_OFFLINE=1 npx expo export --platform android
   shows the job and problem already chosen with **Change** (or the list
   of jobs), puts the problem first in the message, and ends on a **Sent
   to Pechkas Support** page (**See my messages**, **Done**).
+  **A141 (migration `…_support_chat`, tests `supportchat.test.mjs`): a
+  conversation, with files.** `problems` is the conversation (its first
+  message is `body` and `media`); every later message, the person's or
+  Support's, is a `support_messages` row, and `answer` stays Support's
+  latest for older copies. `write_to_support(job, text, media)` starts one
+  (`write_to_office()` is it with no files), `support_reply(id, text,
+  media)` writes again while it is open or answers a message Support wrote
+  first (reopening it), `support_thread(id)` is the person's own view, and
+  `admin_answer_problem()` ADDS an answer. `support_media_why()` is the one
+  rule for files: the sender's own folder, really uploaded, never sent
+  before, at most 3 photos, one voice note (62 s) and one video (22 s).
+  Only the person and Support can open them (storage's own-folder rule);
+  a technician never can. Deleting an account deletes its conversations
+  about no job (`forget_support_messages()` on `profiles`). On the phone:
+  `SupportComposer.tsx` (`useAttachments`, `ChatBar`: clip, words,
+  microphone or send; `RecordingBar`; `AttachSheet`, which says never to
+  send a CNIC photo), `app/office/[id].tsx` as a messenger, the inbox's
+  line from `lastLine()`; in the panel, `Problems.tsx` shows the thread and
+  its files (`MediaList` from `Jobs.tsx`). The privacy page and both
+  stores' answers say it; change them together.
 - **Message Support (`app/office/write.tsx`) is the one way to reach the
   office** (the owner's rule: everything with the office happens inside the
   app; migration `…_in_the_app`, tests `inapp.test.mjs`). Help, a job's

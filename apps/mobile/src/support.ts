@@ -79,9 +79,23 @@ export const ALL_PROBLEMS = { customer: CUSTOMER, technician: TECHNICIAN };
 
 /** Where a message to Pechkas Support stands, in a word for its row. */
 export function stateOf(r: Report): { word: string; tone: 'wait' | 'done' | 'quiet' } {
-  if (r.kind === 'office') return { word: 'From Support', tone: 'done' };
-  if (r.answer) return { word: 'Answered', tone: 'done' };
-  if (r.open) return { word: 'Waiting', tone: 'wait' };
-  return { word: 'Closed', tone: 'quiet' };
+  // The latest message decides (A141); an older database has only the one answer.
+  const last = r.last_from ?? (r.kind === 'office' || r.answer ? 'support' : 'me');
+  if (!r.open && r.kind !== 'office' && last === 'me') return { word: 'Closed', tone: 'quiet' };
+  if (last === 'support') return { word: r.kind === 'office' && !r.replies ? 'From Support' : 'Answered', tone: 'done' };
+  return { word: 'Waiting', tone: 'wait' };
+}
+
+/** The line under a conversation in the inbox: its latest words, or what its files were. */
+export function lastLine(r: Report): string {
+  // An older database has no last message: the first one stands in.
+  const words = r.last_at !== undefined ? r.last_body : r.kind === 'office' ? r.answer : r.body;
+  if (words) return `${r.last_from === 'support' ? 'Support: ' : ''}${words}`;
+  if (r.kind === 'emergency' && !r.replies) return 'You pressed Emergency.';
+  const m = (r.last_at !== undefined ? r.last_media : r.media) ?? [];
+  if (m.some((x) => x.kind === 'voice')) return 'A voice note';
+  if (m.some((x) => x.kind === 'video')) return 'A video';
+  if (m.length) return m.length === 1 ? 'A photo' : `${m.length} photos`;
+  return 'A message';
 }
 

@@ -3,7 +3,7 @@
 import type { LegalDoc, LegalSlug } from './legal.ts';
 
 /** The website commit these were copied from. */
-export const LEGAL_FROM = "32a09d0";
+export const LEGAL_FROM = "272770f";
 
 export const LEGAL_DOCS: Record<LegalSlug, LegalDoc> = {
   "privacy": {
@@ -414,6 +414,18 @@ export const LEGAL_DOCS: Record<LegalSlug, LegalDoc> = {
           [
             {
               "t": "Problems reported, and safety reports, with the words and any photo, the technician's side, Pechkas Support's written answer to you and its decision."
+            }
+          ],
+          [
+            {
+              "t": "Your conversations with "
+            },
+            {
+              "t": "Pechkas Support",
+              "b": true
+            },
+            {
+              "t": ": everything you write, and the photos, screenshots, voice notes and videos you add to a message, with Pechkas Support's answers. Only you and Pechkas Support can open those files; a technician never sees them, even on the job they are about. Please never send a photo of a CNIC card. A notification says only that Support answered, never what."
             }
           ],
           [

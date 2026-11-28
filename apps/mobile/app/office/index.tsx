@@ -8,7 +8,7 @@ import { useReports } from '../../src/components/Reports';
 import { JobRow } from '../../src/components/SupportParts';
 import { Loading, SystemBars, useScrollEnd } from '../../src/components/ui';
 import { useAccount } from '../../src/account';
-import { stateOf } from '../../src/support';
+import { lastLine, stateOf } from '../../src/support';
 import { colour, font, shadow } from '../../src/theme';
 
 /**
@@ -57,13 +57,13 @@ export default function SupportMessages() {
             <View style={s.card}>
               {list.map((r, i) => {
                 const st = stateOf(r);
-                const said = r.kind === 'office' ? r.answer : r.body;
+
                 return (
                   <JobRow
                     key={r.id}
                     trade={r.trade}
                     title={r.ref ? [r.trade, r.ref].filter(Boolean).join(' · ') : 'Not about a job'}
-                    line={`${day(r.at)} · ${said ?? ''}`}
+                    line={`${day(r.last_at ?? r.at)} · ${lastLine(r)}`}
                     lines={2}
                     last={i === list.length - 1}
                     onPress={() => router.push({ pathname: '/office/[id]', params: { id: r.id } })}

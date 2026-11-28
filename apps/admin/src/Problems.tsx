@@ -3,6 +3,7 @@ import { Head } from './Duo.tsx';
 import { rupees } from '@pechkas/shared';
 import { ask, supabase } from './supabase.ts';
 import { WriteTo } from './WriteTo.tsx';
+import { MediaList } from './Jobs.tsx';
 
 /**
  * Everything somebody has told Pechkas is wrong: emergencies first, then
@@ -16,7 +17,15 @@ import { WriteTo } from './WriteTo.tsx';
  * is the office's own record and is never shown to them.
  */
 
+type Media = { path: string; kind: 'photo' | 'voice' | 'video'; seconds: number | null };
+type ThreadMessage = { from_support: boolean; staff: string | null; body: string | null; media: Media[]; at: string };
+
 type Problem = {
+  /** Since A141: the files of the first message, and everything said after it, in order. */
+  media?: Media[];
+  thread?: ThreadMessage[];
+  /** The last word is theirs: it waits for Support. */
+  waiting?: boolean;
   id: string;
   kind: 'problem' | 'guarantee' | 'emergency' | 'message' | 'office';
   side: 'customer' | 'pro';
@@ -87,7 +96,7 @@ export function Problems() {
 
 function ProblemCard({ p, onChanged }: { p: Problem; onChanged: () => void }) {
   const [note, setNote] = useState('');
-  const [answer, setAnswer] = useState(p.answer ?? '');
+  const [answer, setAnswer] = useState(p.thread ? '' : (p.answer ?? ''));
   const [msg, setMsg] = useState<string | null>(null);
   const [answerMsg, setAnswerMsg] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -99,6 +108,7 @@ function ProblemCard({ p, onChanged }: { p: Problem; onChanged: () => void }) {
     setBusy(false);
     if (!r.ok) return setAnswerMsg(r.why);
     setAnswerMsg(null);
+    if (p.thread) setAnswer('');
     onChanged();
   }
 
@@ -125,6 +135,8 @@ function ProblemCard({ p, onChanged }: { p: Problem; onChanged: () => void }) {
         </div>
       </div>
       {p.body && p.kind !== 'emergency' ? <p className="about">“{p.body}”</p> : null}
+      {p.media?.length ? <MediaList items={p.media} /> : null}
+      {p.waiting ? <p className="kind">Waiting for Support's answer</p> : null}
       {p.job ? (
         <>
       <p>
@@ -159,20 +171,33 @@ function ProblemCard({ p, onChanged }: { p: Problem; onChanged: () => void }) {
           {p.side === 'customer' && p.pro ? <WriteTo name={p.pro.name} job={p.job.id} side="pro" /> : null}
         </div>
       ) : null}
-      {p.answer ? (
+      {/* The whole conversation since the first message (A141). An older database has only the latest answer. */}
+      {p.thread?.length ? (
+        <ol className="chat">
+          {p.thread.map((m, i) => (
+            <li key={i} className={m.from_support ? 'pro' : undefined}>
+              <span className="muted">
+                {time(m.at)} · {m.from_support ? `Support${m.staff ? ` (${m.staff})` : ''}` : (p.person.name ?? 'They').split(' ')[0]}
+              </span>
+              {m.body ? <p>{m.body}</p> : null}
+              {m.media?.length ? <MediaList items={m.media} /> : null}
+            </li>
+          ))}
+        </ol>
+      ) : p.answer ? (
         <p>
-          <strong>{p.kind === 'office' ? 'What the office wrote' : 'Your answer in the app'}{p.answered_at ? `, ${time(p.answered_at)}` : ''}{p.answered_by ? ` by ${p.answered_by}` : ''}:</strong> {p.answer}
+          <strong>{p.kind === 'office' ? 'What Support wrote' : 'Your answer in the app'}{p.answered_at ? `, ${time(p.answered_at)}` : ''}{p.answered_by ? ` by ${p.answered_by}` : ''}:</strong> {p.answer}
         </p>
       ) : null}
-      {p.kind === 'office' ? null : p.can_answer ? (
+      {p.kind === 'office' && !p.thread ? null : p.can_answer ? (
         <section className="decide">
           <label>
-            {p.answer ? 'Correct your answer' : `Answer ${(p.person.name ?? 'them').split(' ')[0]} in the app (they read exactly this)`}
+            {p.thread ? `Reply to ${(p.person.name ?? 'them').split(' ')[0]} in the app (they read exactly this)` : p.answer ? 'Correct your answer' : `Answer ${(p.person.name ?? 'them').split(' ')[0]} in the app (they read exactly this)`}
             <textarea value={answer} maxLength={500} rows={3} onChange={(e) => setAnswer(e.target.value)} />
           </label>
           <p className="muted">They are told the office answered, with the job number only; the words stay in the app. No CNIC numbers.</p>
           <div className="buttons">
-            <button disabled={busy || answer.trim().length < 3} onClick={send}>{p.answer ? 'Send the correction' : 'Send the answer'}</button>
+            <button disabled={busy || answer.trim().length < 3} onClick={send}>{p.thread ? 'Send' : p.answer ? 'Send the correction' : 'Send the answer'}</button>
           </div>
           {answerMsg ? <p className="error" role="alert">{answerMsg}</p> : null}
         </section>

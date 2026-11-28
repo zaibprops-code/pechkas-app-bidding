@@ -171,10 +171,14 @@ async function seed() {
   must(await one(ASAD, `SELECT public.pro_set_note($1, $2)`, [done.id, 'Clean the filters every 3 months. The outdoor stand will need replacing within a year.']), 'note done');
   must(await one(ASAD, `SELECT public.finish_work($1, $2::jsonb, 0, NULL)`, [done.id, JSON.stringify([await upload(ASAD)])]), 'finish done');
   must(await one(AYESHA, `SELECT public.confirm_work($1)`, [done.id]), 'confirm done');
-  // She told the office something, and the office answered in the app (never by a call).
+  // She told Pechkas Support something, and Support answered in the app (never by a call).
   must(await one(AYESHA, `SELECT public.report_problem($1, $2)`, [done.id, 'A little water dripped from the indoor unit this evening.']), 'report done');
-  await asOwner(`UPDATE public.problems SET answer = $2, answered_at = now(), answered_by_name = 'Pechkas office'
-    WHERE job_id = $1`, [done.id, 'Thank you for telling us. A few drops on the first evening are normal while the new drain settles. If it is still dripping tomorrow, tap It has failed again and Asad comes back free.']);
+  const answerText = 'Thank you for telling us. A few drops on the first evening are normal while the new drain settles. If it is still dripping tomorrow, tap It has failed again and Asad comes back free.';
+  await asOwner(`UPDATE public.problems SET answer = $2, answered_at = now(), answered_by_name = 'Pechkas Support'
+    WHERE job_id = $1`, [done.id, answerText]);
+  // Since A141 an answer is a message in the conversation, as admin_answer_problem() writes it.
+  await asOwner(`INSERT INTO public.support_messages (problem_id, from_support, staff_name, body)
+    SELECT id, true, 'Pechkas Support', $2 FROM public.problems WHERE job_id = $1`, [done.id, answerText]);
   await asOwner(`SELECT public.tell($1, 'office_answer', $2, '/office', '{}'::jsonb) FROM public.jobs j WHERE j.id = $2`, [AYESHA, done.id]);
   await asOwner(`UPDATE public.jobs SET created_at = now() - interval '6 days' WHERE id = $1`, [done.id]);
 

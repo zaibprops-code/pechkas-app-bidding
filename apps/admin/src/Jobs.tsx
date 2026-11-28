@@ -449,7 +449,7 @@ function History({ job }: { job: string }) {
 }
 
 /** Opens each file through a signed link that lasts an hour. */
-function MediaList({ items }: { items: MediaItem[] }) {
+export function MediaList({ items }: { items: MediaItem[] }) {
   const [urls, setUrls] = useState<Record<string, string>>({});
   const [failed, setFailed] = useState(false);
 

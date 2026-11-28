@@ -486,6 +486,10 @@ The full wording is in `docs/DECISIONS.md`, Part 2.
   are an inbox with Waiting or Answered. No opening hours anywhere.
 - **A140, no vibration at every tap (28 November 2026):** buttons no
   longer buzz when touched.
+- **A141, Support as a conversation (28 November 2026):** messages to
+  Pechkas Support are a back-and-forth chat, and can carry up to 3 photos
+  or screenshots, a voice note of a minute and a 20-second video, seen
+  only by the person and Support.
 
 ## 7. Still open: what the owner has to decide
 

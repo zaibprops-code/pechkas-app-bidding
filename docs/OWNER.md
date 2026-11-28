@@ -3347,6 +3347,21 @@ and Support in the menu opens a new page.
    messages and the answers are under **Support messages**.
 3. The website's legal pages already say Pechkas Support (pushed today).
 
+## Support as a conversation, with photos and voice notes (A141)
+
+Messages to Pechkas Support are now a chat: people can write again, and add
+photos, screenshots, a voice note or a short video. You answer in the office
+panel, under **Problems**, where you see the whole conversation and its files.
+
+1. Run `supabase/migrations/20261221000000_support_chat.sql` in the SQL
+   editor, after `…_pechkas_support`. It is safe to run twice.
+2. On your phone: ☰ → **Help** → **Message Support**, add a photo with
+   **Photo or video** or record with **Voice note**, and send.
+3. In the office panel, open **Problems**: your message is there with its
+   photo and a player for the voice note. Type a reply and press **Send**.
+4. Back on the phone, ☰ → **Help** → **Support messages**: open the
+   conversation, read the answer, and write again from the bar at the foot.
+
 ## Putting the app on Google Play
 
 No migration this time. Do these in order; each says which screen and which

@@ -7,6 +7,7 @@ import { Icon } from '../../src/components/Icon';
 import { HelpTop, Section, helpStyles, topInk } from '../../src/components/HelpParts';
 import { Press } from '../../src/components/Press';
 import { Button, Loading, SystemBars, useScrollEnd } from '../../src/components/ui';
+import { AttachSheet, AttachmentTray, RecordingBar, useAttachments } from '../../src/components/SupportComposer';
 import { TradeTile } from '../../src/customer/bits';
 import { useAccount } from '../../src/account';
 import { useLists } from '../../src/lists';
@@ -45,6 +46,7 @@ export default function WriteToTheOffice() {
   // Opened for one job (from its help page or the job itself): that job is shown, not the list, until Change.
   const [picking, setPicking] = useState(!params.job);
   const [sent, setSent] = useState(false);
+  const a = useAttachments(session?.user.id ?? null, setError);
   const lists = useLists();
   const ink = topInk(pro);
   // office_jobs() names the trade; its picture is found by the trade's key.
@@ -67,10 +69,16 @@ export default function WriteToTheOffice() {
     setBusy(true);
     setError(null);
     // The problem chosen on the job's help page goes first, so Support reads it before her words.
-    const r = await ask('write_to_office', { p_job: job, p_text: about && job === params.job ? `${about}. ${text.trim()}` : text });
+    const words = text.trim();
+    const r = await ask('write_to_support', {
+      p_job: job,
+      p_text: about && job === params.job ? `${about}.${words ? ` ${words}` : ''}` : words || null,
+      p_media: a.media(),
+    });
     setBusy(false);
     if (!r.ok) return setError(r.why);
     setText('');
+    a.clear();
     setSent(true);
   }
 
@@ -165,16 +173,39 @@ export default function WriteToTheOffice() {
             <Text style={s.count}>
               {text.length} / {about ? MAX - about.length - 2 : MAX}
             </Text>
+            <AttachmentTray a={a} />
+            {/* A photo, a screenshot, a short video or a voice note in Urdu often says it better than words. */}
+            {a.recording ? (
+              <RecordingBar a={a} />
+            ) : (
+              <View style={s.adds}>
+                <Press onPress={a.openSheet} accessibilityRole="button" accessibilityLabel="Photo or video" sink={0.97} style={[s.add, !(a.can.photo || a.can.video) && s.addOff]} disabled={!(a.can.photo || a.can.video)}>
+                  <DuoIcon name="camera" size={22} />
+                  <Text style={s.addText}>Photo or video</Text>
+                </Press>
+                <Press onPress={a.startRecording} accessibilityRole="button" accessibilityLabel="Record a voice note, up to a minute" sink={0.97} style={[s.add, !a.can.voice && s.addOff]} disabled={!a.can.voice}>
+                  <DuoIcon name="mic" size={22} />
+                  <Text style={s.addText}>Voice note</Text>
+                </Press>
+              </View>
+            )}
             {error ? (
               <Text style={s.error} accessibilityRole="alert">
                 {error}
               </Text>
             ) : null}
-            <Button kind="ink" label="Send to Pechkas Support" busy={busy} disabled={text.trim().length < 5} onPress={send} />
-            <Text style={s.small}>Never write a CNIC number, a password or a sign-in code.</Text>
+            <Button
+              kind="ink"
+              label="Send to Pechkas Support"
+              busy={busy}
+              disabled={a.recording || a.uploading || (text.trim().length < 5 && a.items.length === 0 && !(about && job === params.job))}
+              onPress={send}
+            />
+            <Text style={s.small}>Never write a CNIC number, a password or a sign-in code, and never send a photo of a CNIC card.</Text>
           </View>
         </View>
       </ScrollView>
+      <AttachSheet a={a} />
       <SystemBars bg={colour.canvas} top={false} />
     </View>
   );
@@ -201,6 +232,10 @@ function JobRow({ on, onPress, trade, title, line, plain = false }: { on: boolea
 }
 
 const s = StyleSheet.create({
+  adds: { flexDirection: 'row', gap: 10 },
+  add: { flex: 1, minHeight: 52, borderRadius: 16, backgroundColor: colour.softYellow, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingHorizontal: 10 },
+  addOff: { opacity: 0.45 },
+  addText: { fontFamily: font.displayBold, fontSize: 14, color: colour.ink },
   chosen: { flexDirection: 'row', alignItems: 'center' },
   change: { minHeight: 44, paddingHorizontal: 12, marginRight: 4, justifyContent: 'center' },
   changeText: { fontFamily: font.display, fontSize: 14, color: colour.ink, textDecorationLine: 'underline' },

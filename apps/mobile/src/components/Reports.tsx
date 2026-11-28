@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { useFocusEffect } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
+import { Press } from './Press';
 import { DuoIcon } from './DuoIcon';
 import { supabase } from '../supabase';
 import { colour, font, shadow } from '../theme';
@@ -26,6 +27,15 @@ export type Report = {
   open: boolean;
   answer: string | null;
   answered_at: string | null;
+  /** Since A141 (support_chat): the conversation's latest message and who wrote it. Absent from an older database. */
+  last_at?: string;
+  last_from?: 'me' | 'support';
+  last_body?: string | null;
+  last_media?: { path: string; kind: 'photo' | 'voice' | 'video'; seconds: number | null }[];
+  can_reply?: boolean;
+  replies?: number;
+  media?: { path: string; kind: 'photo' | 'voice' | 'video'; seconds: number | null }[];
+  title?: string | null;
 };
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -67,6 +77,7 @@ export function ReportItem({ r, withJob = false, white = false }: { r: Report; w
           </View>
           <Text style={s.answerText}>{r.answer}</Text>
         </View>
+        <OpenThread r={r} />
       </View>
     );
   }
@@ -91,7 +102,18 @@ export function ReportItem({ r, withJob = false, white = false }: { r: Report; w
           <Text style={s.waitingText}>{r.open ? 'Waiting for Pechkas Support’s answer. You are told when it comes.' : 'Pechkas Support has closed this without a written answer.'}</Text>
         </View>
       )}
+      <OpenThread r={r} />
     </View>
+  );
+}
+
+/** Since A141 a report is a conversation: open it to read everything and write again. Absent on an older database. */
+function OpenThread({ r }: { r: Report }) {
+  if (r.can_reply === undefined) return null;
+  return (
+    <Press onPress={() => router.push({ pathname: '/office/[id]', params: { id: r.id } })} accessibilityRole="button" sink={0.97} style={s.open}>
+      <Text style={s.openText}>{r.can_reply ? 'Open the conversation' : 'See the conversation'}</Text>
+    </Press>
   );
 }
 
@@ -109,6 +131,8 @@ export function JobReports({ job, again }: { job: string; again?: unknown }) {
 }
 
 const s = StyleSheet.create({
+  open: { alignSelf: 'flex-start', minHeight: 44, justifyContent: 'center' },
+  openText: { fontFamily: font.display, fontSize: 14, color: colour.ink, textDecorationLine: 'underline' },
   item: { gap: 6, padding: 14, borderRadius: 18, backgroundColor: colour.canvas },
   white: { padding: 16, borderRadius: 24, backgroundColor: colour.white, boxShadow: shadow.card },
   meta: { fontFamily: font.bodySemi, fontSize: 12.5, color: colour.steel },
