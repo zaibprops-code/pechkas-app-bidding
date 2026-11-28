@@ -2268,7 +2268,10 @@ cd apps/mobile && EXPO_OFFLINE=1 npx expo export --platform android
   `components/fitText.ts`, the font's own letter widths), and one too long
   even at 14 wraps onto a second line inside the box; it is a multiline
   field whose Enter still sends (`submitBehavior="blurAndSubmit"`) and
-  whose typed line breaks are dropped.
+  whose typed line breaks are dropped. **The text field fills the whole
+  box, which clips it to its round corners**: Android tints an autofilled
+  field yellow, and on older phones draws the tint where a scrolled
+  address has moved to, so it once spilled over the icon and stopped short.
   The picture card is 196 tall, 160 under 760 points of height and 128
   under 700, so the box still shows above the keyboard. **The motion is
   the owner's request**: each drawing moves once as its screen opens, in

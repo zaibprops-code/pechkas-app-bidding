@@ -181,18 +181,32 @@ export const authBox = StyleSheet.create({
   good: { backgroundColor: colour.greenSoft, borderColor: colour.green },
 });
 
+// The text field's room inside the box: the icon in front (14 + 20 + 12), the edge behind,
+// and the height inside the 2-point border.
+const FIELD_LEFT = 46;
+const FIELD_RIGHT = 14;
+const FIELD_HEIGHT = 62;
+
 /** A text box on the sign-in screens: an icon in front, big type. Email and the first name. */
 export function AuthField({ icon, error, fit = false, ...input }: TextInputProps & { icon: IconName; error?: boolean; /** Show all of a long value (an email address): smaller, 20 down to 14, then on two lines. */ fit?: boolean }) {
   const [focused, setFocused] = useState(Boolean(input.autoFocus));
-  // The box's own width for its words; a few points are kept for the text field's inner edge.
-  const [width, setWidth] = useState(0);
+  // The width the words have: the text field fills the box, less the icon in front and the edge.
+  const [box, setBox] = useState(0);
+  const width = box - FIELD_LEFT - FIELD_RIGHT;
   const text = String(input.value ?? '');
   const size = fit ? fitSize(text, width - 8, 20, 14) : 20;
   // Too long even at 14: it wraps onto a second line rather than hide its start.
   const lines = fit && width > 0 && textEm(text) * size > width - 8 ? 2 : 1;
+  const lineHeight = Math.round(size * 1.3);
+  // The text field fills the whole box, and the box clips it to its round corners. Android
+  // tints an autofilled field yellow, and on older phones draws that tint where a long,
+  // scrolled address has moved to, so it once spilled over the icon and stopped short of the
+  // end. Filling the box makes the tint the box's own shape; fit mode never scrolls sideways.
   return (
     <View style={[s.field, authBox.box, error ? authBox.bad : focused ? authBox.focused : input.value ? authBox.filled : null]}>
-      <Icon name={icon} size={20} color={colour.steel} strokeWidth={2} />
+      <View style={s.fieldIcon} pointerEvents="none">
+        <Icon name={icon} size={20} color={colour.steel} strokeWidth={2} />
+      </View>
       <TextInput
         {...input}
         // In fit mode the box may wrap, so it is a multiline field whose Enter still sends
@@ -211,8 +225,11 @@ export function AuthField({ icon, error, fit = false, ...input }: TextInputProps
         }}
         placeholderTextColor={colour.steel}
         underlineColorAndroid="transparent"
-        onLayout={fit ? (e) => setWidth(e.nativeEvent.layout.width) : input.onLayout}
-        style={[s.fieldInput, fit ? { fontSize: size, lineHeight: Math.round(size * 1.3), alignSelf: 'center', paddingVertical: 12 } : null]}
+        onLayout={fit ? (e) => setBox(e.nativeEvent.layout.width) : input.onLayout}
+        style={[
+          s.fieldInput,
+          fit ? { fontSize: size, lineHeight, textAlignVertical: 'center', paddingVertical: Math.max(8, Math.floor((FIELD_HEIGHT - lines * lineHeight) / 2)) } : null,
+        ]}
       />
     </View>
   );
@@ -235,6 +252,7 @@ const s = StyleSheet.create({
   note: { flexDirection: 'row', alignItems: 'center', gap: 9, paddingHorizontal: 4 },
   okDot: { width: 22, height: 22, borderRadius: 11, backgroundColor: colour.green, alignItems: 'center', justifyContent: 'center' },
   noteText: { flex: 1, fontFamily: font.bodyMedium, fontSize: 14.5, lineHeight: 20 },
-  field: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 66, paddingHorizontal: 16 },
-  fieldInput: { flex: 1, minWidth: 0, alignSelf: 'stretch', fontFamily: font.bodySemi, fontSize: 20, color: colour.ink, outlineWidth: 0 },
+  field: { flexDirection: 'row', minHeight: FIELD_HEIGHT + 4, overflow: 'hidden' },
+  fieldIcon: { position: 'absolute', left: 14, top: 0, bottom: 0, justifyContent: 'center', zIndex: 1 },
+  fieldInput: { flex: 1, minWidth: 0, alignSelf: 'stretch', paddingLeft: FIELD_LEFT, paddingRight: FIELD_RIGHT, fontFamily: font.bodySemi, fontSize: 20, color: colour.ink, outlineWidth: 0 },
 });
