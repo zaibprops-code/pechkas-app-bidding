@@ -467,6 +467,10 @@ The full wording is in `docs/DECISIONS.md`, Part 2.
 - **A135, Helper jobs (28 November 2026):** priced by time (2 hours, half
   a day, a full day), one man per job, "Did he do the work?" with no
   guarantee. Built the same day: Helper, four jobs, drawings until pictures.
+- **A136, job cards one height (28 November 2026):** every job's
+  description fits two lines on every phone (49 rewritten shorter), every
+  card is the same height, and seven long job names were shortened (for
+  example "Storeroom or roof cleared"). Built; one database step.
 
 ## 7. Still open: what the owner has to decide
 

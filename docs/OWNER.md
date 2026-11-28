@@ -3319,6 +3319,19 @@ guarantee.
 3. Try it: Home → Helper → Moving things → a job → on the price step
    choose how long, then post.
 
+## Job cards one height, and seven shorter names (A136)
+
+Every job card is now the same height, and every description fits two
+lines on any phone. Seven long job names are shorter (for example
+"Storeroom or roof cleared" and "Window repair").
+
+1. Run `supabase/migrations/20261219000000_shorter_job_names.sql` in the
+   SQL editor, after `…_helper_jobs`. It is safe to run twice. If you ever
+   run an older migration again, run this one again after it.
+2. The app's update reaches your test phone by itself. No new build.
+3. Try it on a small phone: Home → Home appliances → Washing machines and
+   dryers. Every card is the same height and no description has "…".
+
 ## Putting the app on Google Play
 
 No migration this time. Do these in order; each says which screen and which

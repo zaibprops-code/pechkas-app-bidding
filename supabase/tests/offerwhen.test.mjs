@@ -67,7 +67,9 @@ ok('it keeps the day and no time', row.when_date === in2 && row.when_from === nu
 const label = (await setup(`SELECT to_char($1::date, 'Dy FMDD Mon') AS l`, [in2])).rows[0].l;
 const told = (await sentSince()).map((m) => m.body).join(' | ');
 ok('the technicians are told the day, with no time after it', told.includes(`· ${label}.`), told);
-if (now.h >= 20) {
+// The database's own rule (A116): a job is for today until the last posting hour (9pm).
+const lastPost = Number((await setup(`SELECT public.last_post_hour() AS h`)).rows[0].h);
+if (now.h >= lastPost) {
   const late = await post('today', null, now.d, null);
   ok('today is refused once the last window has started', late?.ok === false && late?.field === 'when', JSON.stringify(late));
 } else {

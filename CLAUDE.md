@@ -1980,7 +1980,13 @@ cd apps/mobile && EXPO_OFFLINE=1 npx expo export --platform android
   `components/JobCards.tsx`: the picture large on the left, the name, one
   short line from `JOB_LINES` in `packages/shared/src/work.ts`, the usual
   price). A trade without groups lists its jobs as the same wide cards, so
-  every kind of work reads the same. The short lines say only what the job
+  every kind of work reads the same. **Every card is the same height**
+  (A136, the owner's word: different sizes look unprofessional): room for
+  a two-line name, a two-line line and the price; the picture is 80 under
+  360 wide so the words get 174 points; and every name and short line fits
+  two lines there (`packages/shared/test/job-lines.test.ts`, the app's own
+  letter widths; seven long names were shortened by migration
+  `…_shorter_job_names`). The short lines say only what the job
   covers — never a price, a time or a promise (`jobs.test.mjs` checks every
   job has one and none does); **Something else** is the black tile with a yellow
   microphone. **Search** (`app/find.tsx`): "What do you see?", and before

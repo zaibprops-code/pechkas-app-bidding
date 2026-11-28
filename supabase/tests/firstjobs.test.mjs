@@ -108,7 +108,7 @@ const trial = async (j) => (await setup(`SELECT * FROM public.trial_jobs WHERE j
 const clock = async () => (await setup(`SELECT public.first_jobs_clock() AS c`)).rows[0].c;
 const owed = async (pro) => Number((await setup(`SELECT public.pro_owed($1) AS n`, [pro])).rows[0].n);
 const typeId = async (t, name) => (await setup(`SELECT id FROM public.job_types WHERE trade = $1 AND name = $2`, [t, name])).rows[0].id;
-const SERVICE = await typeId('ac', 'General service (indoor and outdoor unit)');
+const SERVICE = await typeId('ac', 'General service (both units)');
 const GAS = await typeId('ac', 'Gas top-up');
 const LEAK = await typeId('ac', 'Water leaking from indoor unit');
 const setting = (key, value) => me(OWNER, `SELECT public.admin_set_setting($1, $2)`, [key, value]);

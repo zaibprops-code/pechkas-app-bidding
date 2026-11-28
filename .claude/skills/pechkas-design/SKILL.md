@@ -135,10 +135,17 @@ a screen; use the token.
   people could not tell the jobs apart. `app/group.tsx` opens from the
   group's tile with a back button; jobs everywhere (a group's page, a trade
   without groups) are `WideJobCard`s — the picture large on the left (118,
-  96 under 360 wide), the name, one short line (`JOB_LINES`, what the job
+  80 under 360 wide), the name, one short line (`JOB_LINES`, what the job
   covers in her words, never a price, a time or a promise) and the usual
   price. A new job needs its line in `JOB_LINES` the same day, or
   `jobs.test.mjs` fails.
+- **Every card in a list is the same height (A136, 28 November 2026)**:
+  cards of different sizes look unprofessional. A `WideJobCard` always has
+  room for a two-line name, a two-line short line and the price, and every
+  name and short line fits two lines in the narrowest card (320 wide, 174
+  points of words): `packages/shared/test/job-lines.test.ts` measures them
+  with the app's own letter widths and fails on a third line. A new job's
+  name and line are written short enough the same day.
 - **3D pictures, trade by trade (the owner's decision, 27 November 2026,
   A123)**: the pictures of the work move from flat drawings to soft 3D
   objects — realistic light from the upper left, soft shadows, real chrome
