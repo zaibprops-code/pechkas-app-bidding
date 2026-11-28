@@ -2263,15 +2263,14 @@ cd apps/mobile && EXPO_OFFLINE=1 npx expo export --platform android
   (`AuthButton` `main`, pale and inert until it can act) and the other way
   as an underlined link 46 points tall (`link`). Boxes are soft grey at
   rest and white with an ink line while typing (`authBox`, `AuthField`).
-  **An email address is never cut off** (the owner, 28 November 2026):
-  `AuthField fit` draws a long one smaller, 20 down to 14 (`fitSize()` in
-  `components/fitText.ts`, the font's own letter widths), and one too long
-  even at 14 wraps onto a second line inside the box; it is a multiline
-  field whose Enter still sends (`submitBehavior="blurAndSubmit"`) and
-  whose typed line breaks are dropped. **The text field fills the whole
-  box, which clips it to its round corners**: Android tints an autofilled
-  field yellow, and on older phones draws the tint where a scrolled
-  address has moved to, so it once spilled over the icon and stopped short.
+  **One size in every box, the way big apps do it** (the owner, 28
+  November 2026, after a shrinking and wrapping email box looked
+  unprofessional): a long address slides sideways while it is typed, and
+  `AuthField` shows it from its start once the box is left or the phone or
+  a paste fills it in one go (`toStart()`). The text field fills the whole
+  box, which clips it to its round corners, so Android's yellow autofill
+  tint (drawn where a scrolled field has moved to on older phones; it once
+  spilled over the icon and stopped short) takes the box's own shape.
   The picture card is 196 tall, 160 under 760 points of height and 128
   under 700, so the box still shows above the keyboard. **The motion is
   the owner's request**: each drawing moves once as its screen opens, in

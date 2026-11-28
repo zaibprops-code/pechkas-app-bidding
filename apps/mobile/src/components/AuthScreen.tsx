@@ -9,7 +9,6 @@ import { Press } from './Press';
 import { ScrewSpinner } from './ScrewSpinner';
 import { Pop, SignInArt, type ArtKind } from './SignInArt';
 import { SystemBars, useArrive } from './ui';
-import { fitSize, textEm } from './fitText';
 import { colour, font, glow, GLOW_STOPS, TAP } from '../theme';
 
 /**
@@ -181,27 +180,33 @@ export const authBox = StyleSheet.create({
   good: { backgroundColor: colour.greenSoft, borderColor: colour.green },
 });
 
-// The text field's room inside the box: the icon in front (14 + 20 + 12), the edge behind,
-// and the height inside the 2-point border.
+// The text field fills the box (its tint then takes the box's shape), with room for the
+// icon in front (14 + 20 + 12) and the edge behind.
 const FIELD_LEFT = 46;
 const FIELD_RIGHT = 14;
 const FIELD_HEIGHT = 62;
 
 /** A text box on the sign-in screens: an icon in front, big type. Email and the first name. */
-export function AuthField({ icon, error, fit = false, ...input }: TextInputProps & { icon: IconName; error?: boolean; /** Show all of a long value (an email address): smaller, 20 down to 14, then on two lines. */ fit?: boolean }) {
+export function AuthField({ icon, error, ...input }: TextInputProps & { icon: IconName; error?: boolean }) {
   const [focused, setFocused] = useState(Boolean(input.autoFocus));
-  // The width the words have: the text field fills the box, less the icon in front and the edge.
-  const [box, setBox] = useState(0);
-  const width = box - FIELD_LEFT - FIELD_RIGHT;
-  const text = String(input.value ?? '');
-  const size = fit ? fitSize(text, width - 8, 20, 14) : 20;
-  // Too long even at 14: it wraps onto a second line rather than hide its start.
-  const lines = fit && width > 0 && textEm(text) * size > width - 8 ? 2 : 1;
-  const lineHeight = Math.round(size * 1.3);
-  // The text field fills the whole box, and the box clips it to its round corners. Android
-  // tints an autofilled field yellow, and on older phones draws that tint where a long,
-  // scrolled address has moved to, so it once spilled over the icon and stopped short of the
-  // end. Filling the box makes the tint the box's own shape; fit mode never scrolls sideways.
+  const ref = useRef<TextInput>(null);
+  const was = useRef(String(input.value ?? ''));
+  // One size always, the way big apps do it: a long address slides sideways while it is
+  // typed, and the box shows it from its start once it is left, or when the phone or a
+  // paste fills it in one go. Back at the start, Android's yellow autofill tint (drawn
+  // where a scrolled field has moved to on older phones) sits exactly on the box.
+  const toStart = () => {
+    const box = ref.current as unknown as { setSelection?: (a: number, b: number) => void; setSelectionRange?: (a: number, b: number) => void; scrollLeft?: number } | null;
+    if (!box) return;
+    if (typeof box.setSelection === 'function') box.setSelection(0, 0);
+    else {
+      // The browser copy: an email box there cannot move its cursor, only scroll back.
+      try {
+        box.setSelectionRange?.(0, 0);
+      } catch {}
+      box.scrollLeft = 0;
+    }
+  };
   return (
     <View style={[s.field, authBox.box, error ? authBox.bad : focused ? authBox.focused : input.value ? authBox.filled : null]}>
       <View style={s.fieldIcon} pointerEvents="none">
@@ -209,27 +214,25 @@ export function AuthField({ icon, error, fit = false, ...input }: TextInputProps
       </View>
       <TextInput
         {...input}
-        // In fit mode the box may wrap, so it is a multiline field whose Enter still sends
-        // and never puts a line break in the address.
-        multiline={fit || input.multiline}
-        numberOfLines={fit ? lines : input.numberOfLines}
-        submitBehavior={fit ? 'blurAndSubmit' : input.submitBehavior}
-        onChangeText={fit ? (t) => input.onChangeText?.(t.replace(/[\r\n]+/g, '')) : input.onChangeText}
+        ref={ref}
+        onChangeText={(t) => {
+          const filledAtOnce = t.length - was.current.length >= 3;
+          was.current = t;
+          input.onChangeText?.(t);
+          if (filledAtOnce) setTimeout(toStart, 0);
+        }}
         onFocus={(e) => {
           setFocused(true);
           input.onFocus?.(e);
         }}
         onBlur={(e) => {
           setFocused(false);
+          toStart();
           input.onBlur?.(e);
         }}
         placeholderTextColor={colour.steel}
         underlineColorAndroid="transparent"
-        onLayout={fit ? (e) => setBox(e.nativeEvent.layout.width) : input.onLayout}
-        style={[
-          s.fieldInput,
-          fit ? { fontSize: size, lineHeight, textAlignVertical: 'center', paddingVertical: Math.max(8, Math.floor((FIELD_HEIGHT - lines * lineHeight) / 2)) } : null,
-        ]}
+        style={s.fieldInput}
       />
     </View>
   );
