@@ -3,7 +3,7 @@
 import type { LegalDoc, LegalSlug } from './legal.ts';
 
 /** The website commit these were copied from. */
-export const LEGAL_FROM = "272770f";
+export const LEGAL_FROM = "e2fc52f";
 
 export const LEGAL_DOCS: Record<LegalSlug, LegalDoc> = {
   "privacy": {
@@ -1183,28 +1183,22 @@ export const LEGAL_DOCS: Record<LegalSlug, LegalDoc> = {
         ]
       },
       {
-        "k": "decide",
+        "k": "p",
         "c": [
           {
-            "t": "[DECIDE WITH A LAWYER]",
-            "mark": true
+            "t": "These terms are between you and Pechkas, for using the app."
+          }
+        ]
+      },
+      {
+        "k": "p",
+        "c": [
+          {
+            "t": "Your agreement for the repair is with the technician you choose.",
+            "b": true
           },
           {
-            "t": " Who your agreement for the repair is with. Either "
-          },
-          {
-            "t": "Pechkas",
-            "i": true
-          },
-          {
-            "t": " is responsible for the work and the technician works for Pechkas — which is what the website's own terms say for WhatsApp bookings — or the agreement is between "
-          },
-          {
-            "t": "you and the technician",
-            "i": true
-          },
-          {
-            "t": ", and Pechkas introduces you, checks him, and stands behind the guarantee. This changes several sections below, and the answer must be the same everywhere Pechkas says it."
+            "t": " Technicians who take jobs through the app run their own work: they are not employed by Pechkas. He does the work, you pay him directly, and he is responsible to you for it. Pechkas runs the app, approves technicians by the rules described below, keeps a record of every job, takes a fee from the technician, and stands behind the guarantee described below."
           }
         ]
       },
@@ -1671,7 +1665,7 @@ export const LEGAL_DOCS: Record<LegalSlug, LegalDoc> = {
           ],
           [
             {
-              "t": "If you say you have paid, or do not answer within 3 days, Pechkas Support looks at it, talks to you both and decides. "
+              "t": "If you say you have paid, or do not answer within 3 days, Pechkas Support looks at it, writes to you both in the app and decides. "
             },
             {
               "t": "Not answering is never taken as agreeing",
@@ -1757,7 +1751,7 @@ export const LEGAL_DOCS: Record<LegalSlug, LegalDoc> = {
               "b": true
             },
             {
-              "t": ". It is still free. If you have several, Pechkas Support may contact you. Nothing is decided automatically."
+              "t": ". It is still free. If you have several, Pechkas Support may write to you in the app. Nothing is decided automatically."
             }
           ],
           [
@@ -2182,7 +2176,7 @@ export const LEGAL_DOCS: Record<LegalSlug, LegalDoc> = {
         "k": "p",
         "c": [
           {
-            "t": "Pechkas Support looks out for patterns that can mean misuse. A person looks, and will ring you before deciding anything. Pechkas may close an account that breaks these terms."
+            "t": "Pechkas Support looks out for patterns that can mean misuse. A person looks, and writes to you in the app before deciding anything. Pechkas may close an account that breaks these terms."
           }
         ]
       },
@@ -2311,21 +2305,29 @@ export const LEGAL_DOCS: Record<LegalSlug, LegalDoc> = {
         ]
       },
       {
-        "k": "decide",
+        "k": "p",
         "c": [
           {
-            "t": "[DECIDE WITH A LAWYER]",
-            "mark": true
+            "t": "You run your own work and take jobs through the app.",
+            "b": true
           },
           {
-            "t": " Whether you work for Pechkas, or run your own work and take jobs through the app. It decides tax, who is responsible to the customer, and much of what follows, and it must agree with the customer terms at "
+            "t": " You are not employed by Pechkas, and nothing in this agreement makes you its employee, partner or agent. You choose when you are online, which jobs you offer on and at what price, within the app's rules, and you bring your own tools."
+          }
+        ]
+      },
+      {
+        "k": "p",
+        "c": [
+          {
+            "t": "When a customer chooses you, the agreement for the repair is between you and her, and you are responsible to her for your work. Pechkas runs the app, approves technicians by its rules, keeps a record of every job and stands behind the guarantee, as the customer terms at "
           },
           {
             "t": "/app/terms",
             "href": "/app/terms"
           },
           {
-            "t": "."
+            "t": " say. The Pechkas fee below is for finding you the job and running the app. You are responsible for your own tax on what you earn."
           }
         ]
       },
@@ -2637,7 +2639,7 @@ export const LEGAL_DOCS: Record<LegalSlug, LegalDoc> = {
               "b": true
             },
             {
-              "t": " and Pechkas Support rings her if she does not answer."
+              "t": " and the app asks her to answer; if she does not, it goes to Pechkas Support."
             }
           ],
           [
@@ -3671,7 +3673,7 @@ export const LEGAL_DOCS: Record<LegalSlug, LegalDoc> = {
               "b": true
             },
             {
-              "t": " a person looks, and rings you first. The pauses under "
+              "t": " a person looks, and writes to you in the app first. The pauses under "
             },
             {
               "t": "Your first jobs in each trade",

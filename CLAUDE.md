@@ -1836,6 +1836,13 @@ cd apps/mobile && EXPO_OFFLINE=1 npx expo export --platform android
   deliberately not the ones the office can change. Changing a locked
   setting by migration changes those pages in the same week. Every legal
   choice is a visible `[DECIDE WITH A LAWYER]`, never a guess.
+- **The repair agreement is with the technician (D1, A144, the owner,
+  28 November 2026, without a lawyer's reading).** He runs his own work
+  and is not employed by Pechkas; Pechkas runs the app, approves by rule,
+  keeps the record and stands behind the guarantee. Every legal page and
+  every screen says it that way. The owner is deciding the other
+  `[DECIDE WITH A LAWYER]` marks himself, one at a time: each answer
+  replaces its mark and is recorded as not yet read by a lawyer.
 - **The guarantee promise is settled (November 2026):** 30 days for
   repairs and installations, 7 for services, the same on the website and in
   the app. Change it in both, and the terms, in the same week.

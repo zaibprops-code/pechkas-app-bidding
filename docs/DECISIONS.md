@@ -20,7 +20,7 @@ Who decides:
   is about money owed or the law. A lawyer must read it before launch.
 - **You check** — a fact only you can confirm (a phone number, a price).
 
-_Last updated: 22 November 2026 (D20 decided as A107: Twilio SMS now, WhatsApp after Meta approves; D21 decided as A108: keep email sign-in, sent through Resend. Earlier the same day: D18 decided and built as A105: the repeat rate looks back 12 months; D19 decided as A106: Online stays the technician's own switch). Before that, 18 November 2026 (D37.1 decided and built: the numbers as A102, the price limit on the work as A104; D15 decided as A103). Before that, 17 November 2026 (D38 decided and built as A99–A101; A5 decided and built; A25 reworded to match D37). The same list as a map you can tap through:
+_Last updated: 28 November 2026 (D1 decided as A144, by the owner without a lawyer: the repair agreement is with the technician, who runs his own work; Pechkas introduces, approves by rule and stands behind the guarantee). Before that, 22 November 2026 (D20 decided as A107: Twilio SMS now, WhatsApp after Meta approves; D21 decided as A108: keep email sign-in, sent through Resend. Earlier the same day: D18 decided and built as A105: the repeat rate looks back 12 months; D19 decided as A106: Online stays the technician's own switch). Before that, 18 November 2026 (D37.1 decided and built: the numbers as A102, the price limit on the work as A104; D15 decided as A103). Before that, 17 November 2026 (D38 decided and built as A99–A101; A5 decided and built; A25 reworded to match D37). The same list as a map you can tap through:
 https://claude.ai/artifact/YBZXKEJ1QUo39BNK4k8Ha4 (private to your account)._
 
 ---
@@ -63,21 +63,9 @@ D37.8) are marketing and do not block the app.
 
 These sit under **[DECIDE WITH A LAWYER]** in the app's terms
 (pechkas.net/app/terms) and the technician agreement
-(pechkas.net/app/technician-agreement). D1 comes first: several of the
-others depend on its answer.
-
-#### D1. Who is the customer's agreement with?
-- **The question:** When a customer books a repair, is her agreement with
-  **Pechkas**, with the technician working for Pechkas? Or is it with **the
-  technician**, with Pechkas introducing him, checking him and standing
-  behind the guarantee?
-- **Why it matters:** It decides who is responsible for bad work and
-  damage, and whether technicians are employees or independent. That also
-  decides tax, and much of both legal pages.
-- **Today:** The website's terms (WhatsApp bookings) say the technician
-  works for Pechkas. The app's terms leave it open. The two must end up
-  saying the same thing.
-- **Who decides:** You + lawyer.
+(pechkas.net/app/technician-agreement). D1, who the agreement is with, was
+decided by the owner on 28 November 2026 (A144, below), without a lawyer:
+the rest are now decided on that base.
 
 #### D2. The business itself
 - **The question:** What is the registered name, address and legal form
@@ -936,6 +924,11 @@ What the app and the website do today. Reopen any item by its number.
 | A141 | **Support as a real conversation, with photos, voice notes and videos** (the owner, 28 November 2026, comparing the message box with another app's clip, GIF, microphone and send; he chose photos and screenshots, voice notes and short videos, and a real back-and-forth chat; no GIFs). Each message to Pechkas Support is a conversation: the person writes again while it is open, or answers a message Support wrote first (which opens it); Support's answers are added, never replace the last. A message may carry up to 3 photos or screenshots, one voice note (a minute) and one video (20 seconds), uploaded to the person's own folder and seen only by them and Pechkas Support, never a technician. The conversation is a messenger (clip, words, microphone or send); the office panel shows the whole conversation with its files. Deleting an account deletes the conversations about no job; those about a job go with the job. Notifications still carry no words. Migration `…_support_chat`, tests `supportchat.test.mjs`. Built. |
 | A142 | **Pages of their own, not popups** (the owner, 28 November 2026, after the job pages replaced their sheet: "which other parts of the app would require that same design"; he said yes to the mocks of seven). The rule: a popup only for a quick choice, a yes or no, or a short explanation; anything with a lot to read, a form to fill, a photo to take or a list that grows is a page, and the phone's Back goes back one page. Built: **Change** on Post a job opens the same job pages as home (and "Another kind of work", a page of every kind of work), and the job tapped goes back to the form already open, nothing lost; **Not finished yet** is its own page (reason, her words, a photo, what happens next); **the technician's profile** is its own page, with **Choose … · Rs …** at its foot (the same choice as the offer card, no second step); **See every step** is its own page; Settings' **Your rating** (technician) and **Saved addresses** (customer) are their own pages; the **Past jobs filters** are a full page whose five filters each open their own page. Staying popups: Cancel this job?, Hold to delete, choosing a photo or video, Still looking? and No offer yet, changing the first name, and short explanations. The technician's job sheet stays as the approved mock (sheet 3) until he says otherwise (he did: A143). No database change. Built. |
 | A143 | **The technician's job is a page too** (the owner, 28 November 2026: "now do the technician's job sheet as a page too"; yes to the mock the same day). A tap on a job in his list opens it on its own page, not a sheet: the job's picture and name, the customer's first name, how far and when on the green top; her words and files; her offer and what he keeps; the steps to ask for more; and **Accept for Rs …** fixed at the foot. Once sent, **✓ Offer sent to …** with **Change** and **Withdraw** at the foot. The same content and order as the approved mock (sheet 3). A refused offer now says its real reason (for example that his offers are paused) instead of always "This job is no longer open". No database change. Built. |
+
+### The legal base (decided 28 November 2026)
+| | |
+|---|---|
+| A144 | **The customer's agreement for the repair is with the technician (D1).** Technicians who take jobs through the app run their own work and are not employed by Pechkas: he does the work, she pays him directly, and he is responsible to her for it; he chooses when he is online, which jobs he offers on and at what price, brings his own tools and pays his own tax. Pechkas runs the app, approves technicians by its rules, keeps a record of every job, takes its fee for finding him the job and running the app, and stands behind the guarantee. The owner chose this because it is how the app already works (cash straight to him, his own price, his own switch, nobody supervising). **Decided by the owner without a lawyer's reading**, knowing that the app's own rules (the lowest price, approval by rule, pauses) could still be read by a court as control, and that the terms cannot remove a customer's rights under consumer law. Built: the app's terms and the technician agreement say it in place of their two `[DECIDE WITH A LAWYER]` marks. The website's own /terms (old WhatsApp bookings) still says the technician works for Pechkas: marketing, to be changed to match later. |
 
 ### Trust and safety
 

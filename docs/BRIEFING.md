@@ -499,19 +499,23 @@ The full wording is in `docs/DECISIONS.md`, Part 2.
 - **A143, the technician's job is a page (28 November 2026):** a job
   from his list opens on its own page, with Accept fixed at the foot; the
   same content and order as the approved mock.
+- **A144, who the agreement is with (D1, 28 November 2026):** the
+  customer's agreement for the repair is with the technician, who runs his
+  own work and is not employed by Pechkas (his own price, his own hours,
+  his own tools and tax); Pechkas runs the app, approves by rule, keeps the
+  record, takes its fee and stands behind the guarantee. Decided by the
+  owner without a lawyer's reading. Built in the terms and the technician
+  agreement; the website's old /terms still says otherwise (marketing).
 
 ## 7. Still open: what the owner has to decide
 
 ### The legal base (owner and a lawyer, before launch)
 
-**These eleven items appear in the terms and the agreement as
-`[DECIDE WITH A LAWYER]`.**
+**These items appear in the terms and the agreement as
+`[DECIDE WITH A LAWYER]`.** The owner is deciding them himself, one at a
+time, in order, without waiting for a lawyer (28 November 2026); each is
+recorded as "not yet read by a lawyer". D1 is decided (A144, section 6).
 
-- **D1, who the customer's agreement is with.** Is it Pechkas, with the
-  technician working for Pechkas? Or the technician, with Pechkas
-  introducing him? **D1 comes first, because many other items depend on
-  it.** Today the website's terms say the technician works for Pechkas,
-  and the app's terms leave it open.
 - **D2, the business itself:** the registered name and address, the legal
   form, and the tax registration. An NTN or SECP registration is probably
   also needed for the identity service.
@@ -642,9 +646,10 @@ The full wording is in `docs/DECISIONS.md`, Part 2.
 ## 8. Launch blockers, in a sensible order
 
 1. **The legal base:**
-   - D1 first, then D2;
-   - then a lawyer reads the terms, the technician agreement and the
-     privacy page.
+   - D1 is decided (A144); then D2, and the rest one at a time;
+   - Claude's suggestion, not decided: if money allows, one fixed-fee
+     lawyer's reading of the riskiest ones (D3, D4, D35, D37.6) before the
+     public launch; otherwise launch with the safest wording.
 
    **Every legal choice is visibly marked `[DECIDE WITH A LAWYER]`.**
 2. **The identity service (D37.2, A119).** Choose the company, then follow
