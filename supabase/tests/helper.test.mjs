@@ -84,6 +84,9 @@ heading('Running twice');
 {
   const { readFile } = await import('node:fs/promises');
   await db.exec(await readFile(new URL('../migrations/20261218000000_helper_jobs.sql', import.meta.url), 'utf8'));
+  // It brings back the storeroom job's old, longer name; the later rename, run again after it
+  // as the owner runs them in order, takes it out again (20261219000000_shorter_job_names).
+  await db.exec(await readFile(new URL('../migrations/20261219000000_shorter_job_names.sql', import.meta.url), 'utf8'));
   ok('the migration runs a second time', (await setup(`SELECT count(*)::int AS n FROM public.job_types WHERE trade = 'helper'`)).rows[0].n === 4);
   ok('and a timed job still posts', (await timed(8))?.ok === true);
 }

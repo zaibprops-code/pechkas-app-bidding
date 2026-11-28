@@ -5,7 +5,8 @@
  * These tests try to read them as a stranger, as another customer, as a
  * technician, and as staff who have been switched off.
  */
-import { as, denied, heading, migrate, nothing, ok, report, setup } from './harness.mjs';
+import { readFile } from 'node:fs/promises';
+import { as, db, denied, heading, migrate, nothing, ok, report, setup } from './harness.mjs';
 import { findJobs, JOB_LINES, JOB_PICTURES, WORK_ALSO, WORK_GROUPS, WORK_SUGGESTIONS, WORK_THINGS } from '../../packages/shared/src/work.ts';
 
 await migrate();
@@ -330,7 +331,7 @@ heading('Two more plumbing jobs (A127): blank prices, 30 days, not risky, the ta
   const { rows: ac } = await setup(`SELECT name, list_paisa, guarantee, risky FROM public.job_types WHERE trade = 'ac' AND name IN ('AC not cooling', 'Noisy or shaking AC') ORDER BY name`);
   ok('both AC problems are there, once each, with no price and 30 days', ac.length === 2 && ac.every((r) => r.list_paisa === null && r.guarantee === 'repair'), ac);
   ok('AC not cooling is risky (gas or electrics), a noisy AC is not', ac.find((r) => r.name === 'AC not cooling')?.risky === true && ac.find((r) => r.name === 'Noisy or shaking AC')?.risky === false, ac);
-  const { rows: so } = await setup(`SELECT name, list_paisa, guarantee, risky FROM public.job_types WHERE trade = 'solar' AND name IN ('Solar inverter installation or replacement', 'Solar battery replacement', 'Solar producing less power')`);
+  const { rows: so } = await setup(`SELECT name, list_paisa, guarantee, risky FROM public.job_types WHERE trade = 'solar' AND name IN ('Solar inverter fitted or replaced', 'Solar battery replacement', 'Solar producing less power')`);
   ok('the three Solar jobs are there, no price, 30 days, all risky', so.length === 3 && so.every((r) => r.list_paisa === null && r.guarantee === 'repair' && r.risky === true), so);
   const { rows: inst } = await setup(`SELECT 1 FROM public.job_types WHERE trade = 'solar' AND name ILIKE '%panel installation%'`);
   ok('no solar panel installation (days of work and net metering, left out)', inst.length === 0);
@@ -404,6 +405,32 @@ heading('Masonry and tiles, Garden and Welding (A134)');
   const { rows: out } = await setup(`SELECT name FROM public.job_types WHERE name ILIKE '%structural%' OR name ILIKE '%pesticide%' OR name ILIKE '%tree cutting%' OR name ILIKE '%new gate%' OR name ILIKE '%rubble%'`);
   ok('no structural work, pesticides, tree felling, new gates or rubble', out.length === 0, out);
   ok('Welding\'s gates also offer the gate painting', (WORK_GROUPS.welding ?? []).some((g) => (g.also ?? []).some((a) => a.trade === 'painting' && a.job === 'Gate or grill painting')));
+}
+
+heading('Seven jobs with shorter names (28 November 2026)');
+{
+  const NAMES = [
+    ['ac', 'General service (indoor and outdoor unit)', 'General service (both units)'],
+    ['solar', 'Solar inverter installation or replacement', 'Solar inverter fitted or replaced'],
+    ['carpentry', 'Door adjustment (sticking or not closing)', 'Door sticking or not closing'],
+    ['carpentry', 'Window repair (handle, hinge or sliding)', 'Window repair'],
+    ['welding', 'Broken metal furniture welded (chair, bed frame)', 'Metal chair or bed frame welded'],
+    ['welding', 'Water tank stand repaired (on the ground)', 'Water tank stand repaired'],
+    ['helper', 'Storeroom or roof cleared (carried down to the street)', 'Storeroom or roof cleared'],
+  ];
+  const count = async () => {
+    const { rows } = await setup(`SELECT trade, name FROM public.job_types`);
+    return NAMES.map(([t, o, n]) => [rows.filter((r) => r.trade === t && r.name === o).length, rows.filter((r) => r.trade === t && r.name === n).length]);
+  };
+  ok('every new name is there once and no old name is left', (await count()).every(([o, n]) => o === 0 && n === 1), await count());
+  const { rows: inv } = await setup(`SELECT risky FROM public.job_types WHERE trade = 'solar' AND name = 'Solar inverter fitted or replaced'`);
+  ok('a renamed job keeps what it was: the solar inverter is still risky', inv[0]?.risky === true, inv);
+  // An older migration run again puts the old names back; running this one again takes them out.
+  for (const [t, o] of NAMES) await setup(`INSERT INTO public.job_types (trade, name, sort) VALUES ($1, $2, 99)`, [t, o]);
+  await db.exec(await readFile('supabase/migrations/20261219000000_shorter_job_names.sql', 'utf8'));
+  ok('run again after an older migration, it leaves each job once, under its new name', (await count()).every(([o, n]) => o === 0 && n === 1), await count());
+  const names = Object.values(WORK_GROUPS).flat().flatMap((g) => g.jobs);
+  ok('the work list uses the new names', NAMES.every(([, o, n]) => !names.includes(o)) && names.includes('Storeroom or roof cleared') && names.includes('Window repair'));
 }
 
 report();

@@ -67,6 +67,7 @@ WITH expected(name) AS (VALUES
   ('20261216000000_computer_more'),
   ('20261217000000_mason_garden_welding'),
   ('20261218000000_helper_jobs'),
+  ('20261219000000_shorter_job_names'),
   ('20261220000000_pechkas_support')
 )
 SELECT e.name || '.sql' AS file,

@@ -135,15 +135,23 @@ a screen; use the token.
   people could not tell the jobs apart. `app/group.tsx` opens from the
   group's tile with a back button; jobs everywhere (a group's page, a trade
   without groups) are `WideJobCard`s — the picture large on the left (118,
-  96 under 360 wide), the name, one short line (`JOB_LINES`, what the job
+  80 under 360 wide), the name, one short line (`JOB_LINES`, what the job
   covers in her words, never a price, a time or a promise) and the usual
   price. A new job needs its line in `JOB_LINES` the same day, or
   `jobs.test.mjs` fails.
+- **Every card in a list is the same height (A136, 28 November 2026)**:
+  cards of different sizes look unprofessional. A `WideJobCard` always has
+  room for a two-line name, a two-line short line and the price, and every
+  name and short line fits two lines in the narrowest card (320 wide, 174
+  points of words): `packages/shared/test/job-lines.test.ts` measures them
+  with the app's own letter widths and fails on a third line. A new job's
+  name and line are written short enough the same day.
 - **3D pictures, trade by trade (the owner's decision, 27 November 2026,
   A123)**: the pictures of the work move from flat drawings to soft 3D
   objects — realistic light from the upper left, soft shadows, real chrome
   and ceramic — still on the bright yellow screw-head circle, still objects
-  only. Every trade is done (the last, Electrician, on 27 November 2026);
+  only. Every trade is done (Masonry and tiles, Garden, Welding and
+  Helper last, on 28 November 2026);
   a new trade or job gets its 3D picture the same way before it ships, so
   no trade is ever half drawings and half 3D.
   `scripts/oncircle.py` counts anything much darker than a shadow as the
@@ -152,6 +160,10 @@ a screen; use the token.
   or beige part (a damp stain, an old faded wall) passes for the pale
   yellow backdrop, so draw that picture on pale blue (#DCE8F5) instead; a
   grey or white part passes for a shadow on blue, so those stay on yellow.
+  A light grey face in shade (the front of a stone step) passes for a
+  shadow even on yellow: leave the steps out, or ask for medium grey
+  concrete. Shrinking a picture inside its backdrop does not make room
+  round a wide object: `oncircle.py` crops to the object first.
   A boxy object (a room corner, a house) hides the circle: give it
   `--circle 1.3`. A gauge set comes with a yellow hose unless the prompt
   says "hoses in blue and red only, no yellow hose" ("nothing yellow"

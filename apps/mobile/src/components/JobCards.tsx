@@ -17,12 +17,18 @@ type Job = Lists['job_types'][number];
  * their jobs this way, so every kind of work reads the same. `by` names the
  * trade that does it when that is not this page's (UPS's page shows the
  * electrician's connection job).
+ *
+ * Every card is the same height (the owner: big and small cards look
+ * unprofessional): room for a two-line name, a two-line line and the price.
+ * Every short line fits two lines in the narrowest card (320 wide), which
+ * packages/shared/test/job-lines.test.ts checks; the cap is only a guard.
  */
 export function WideJobCard({ job, by, narrow, onPress }: { job: Job; by?: string; narrow: boolean; onPress: () => void }) {
-  const p = narrow ? 96 : 118;
+  // On a narrow phone a smaller picture leaves the words room for two lines.
+  const p = narrow ? 80 : 118;
   const line = jobLine(job.trade, job.name);
   return (
-    <Press onPress={onPress} accessibilityRole="button" accessibilityLabel={[job.name, by, line].filter(Boolean).join('. ')} sink={0.98} style={s.card}>
+    <Press onPress={onPress} accessibilityRole="button" accessibilityLabel={[job.name, by, line].filter(Boolean).join('. ')} sink={0.98} style={[s.card, { minHeight: narrow ? 138 : 140 }]}>
       <View style={[s.pic, { width: p, height: p }]}>
         <WorkArt art={job.trade} source={pictureOf(job.trade, job.name)} size={56} picture={p - 6} />
       </View>
@@ -31,7 +37,11 @@ export function WideJobCard({ job, by, narrow, onPress }: { job: Job; by?: strin
           <Text style={[s.name, narrow && s.nameNarrow]}>{job.name}</Text>
           {by ? <Text style={s.by}>{by}</Text> : null}
         </View>
-        {line ? <Text style={s.line}>{line}</Text> : null}
+        {line ? (
+          <Text style={s.line} numberOfLines={2}>
+            {line}
+          </Text>
+        ) : null}
         <View style={{ flexDirection: 'row' }}>
           <PricePill paisa={job.list_paisa} />
         </View>

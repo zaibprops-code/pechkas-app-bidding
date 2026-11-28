@@ -418,7 +418,7 @@ The full wording is in `docs/DECISIONS.md`, Part 2.
   fixing?", which is one big line, as professional apps do. Built.
 - **A123, 3D pictures (27 November 2026):** the pictures of the work become
   soft 3D objects on the same yellow circle, trade by trade. Every trade
-  built (Electrician last, 27 November 2026); the sign-in pictures in 3D wait for your word.
+  built (Masonry and tiles, Garden, Welding and Helper last, 28 November 2026); the sign-in pictures in 3D wait for your word.
 - **A124, jobs on their own pages (28 November 2026):** a group of jobs
   (Plumber's Taps, sinks and showers…) opens as its own page instead of a
   sheet from the bottom, one wide card per job: a big picture, the name, a
@@ -467,6 +467,10 @@ The full wording is in `docs/DECISIONS.md`, Part 2.
 - **A135, Helper jobs (28 November 2026):** priced by time (2 hours, half
   a day, a full day), one man per job, "Did he do the work?" with no
   guarantee. Built the same day: Helper, four jobs, drawings until pictures.
+- **A136, job cards one height (28 November 2026):** every job's
+  description fits two lines on every phone (49 rewritten shorter), every
+  card is the same height, and seven long job names were shortened (for
+  example "Storeroom or roof cleared"). Built; one database step.
 - **A137, Pechkas Support (28 November 2026):** Pechkas has no physical
   office, so every screen, notification, refusal and legal page calls the
   people who answer **Pechkas Support**, never "the office".
