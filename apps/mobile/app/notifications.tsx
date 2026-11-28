@@ -60,7 +60,7 @@ const CUSTOMER = [
   'A question about payment for a job, and what Pechkas decided',
   'Your job is open to others again because the check it needed could not be arranged',
   'A kind of job you asked about is now available in your sector',
-  'The Pechkas office answers what you wrote, or writes to you first',
+  'Pechkas Support answers what you wrote, or writes to you first',
 ];
 
 const TECHNICIAN = [
@@ -77,19 +77,19 @@ const TECHNICIAN = [
   'Your new offers stop, or a guarantee charge is coming, is added, or your appeal is decided',
   'Pechkas pays you for a guarantee repair',
   'A visit fee: the job stopped, Pechkas looked at it, waived it or paid it',
-  'You arrived late or have not arrived, and what the office decided',
-  'The customer is coming to the door, disagrees with your nobody-home report, or the office has decided it',
+  'You arrived late or have not arrived, and what Pechkas Support decided',
+  'The customer is coming to the door, disagrees with your nobody-home report, or Pechkas Support has decided it',
   'The customer chose another technician, so you do not travel',
-  'The office pauses your new offers, or lifts the pause',
+  'Pechkas Support pauses your new offers, or lifts the pause',
   'A fee to Pechkas is due in 3 days, due today, on its last grace day, or your new offers have stopped',
-  'The office gives you more time to pay',
-  'A visit fee refund will be charged to you, and what the office decided on your appeal',
+  'Pechkas Support gives you more time to pay',
+  'A visit fee refund will be charged to you, and what Pechkas Support decided on your appeal',
   'The customer answers your payment report, or Pechkas decides it',
   'You can start taking jobs, a trade is approved, or sorted by your record',
   'Your work is paused or open again, and the answers to your appeal, report or photo request',
   'Your identity check is verified or not',
   'You are asked to check a job, your checker is coming, your checked job passed or not, and your checker\u2019s fee',
-  'The Pechkas office answers what you wrote, or writes to you first',
+  'Pechkas Support answers what you wrote, or writes to you first',
 ];
 
 /** The lists above in five groups each, for the sheet. Every line appears once. */

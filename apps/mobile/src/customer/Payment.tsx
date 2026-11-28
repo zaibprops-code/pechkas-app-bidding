@@ -48,7 +48,7 @@ export function PaymentCard({ p, name, jobId, onChanged }: { p: PaymentView; nam
     setWriting(false);
     toast.show(
       kind === 'paid'
-        ? done('The Pechkas office will look at what you sent and tell you what it decides.', 'Sent to Pechkas')
+        ? done('Pechkas Support will look at what you sent and tell you what it decides.', 'Sent to Pechkas')
         : done(`Thank you. Please pay ${name} ${rupees(p.outstanding_paisa)}; he will tell Pechkas when you have.`, 'Answer saved'),
     );
     onChanged();
@@ -60,7 +60,7 @@ export function PaymentCard({ p, name, jobId, onChanged }: { p: PaymentView; nam
         <Text style={s.label}>Payment</Text>
         <Text style={s.title}>Settled</Text>
         <Text style={s.line}>
-          {p.outcome === 'closed' ? 'The Pechkas office has closed the payment question on this job.' : `${name}'s payment question on this job is settled. Thank you.`}
+          {p.outcome === 'closed' ? 'Pechkas Support has closed the payment question on this job.' : `${name}'s payment question on this job is settled. Thank you.`}
         </Text>
         {p.office_note ? <Text style={s.quote}>Pechkas: “{p.office_note}”</Text> : null}
       </View>
@@ -79,27 +79,27 @@ export function PaymentCard({ p, name, jobId, onChanged }: { p: PaymentView; nam
           {p.customer_answer === 'agrees' ? (
             <Text style={s.line}>You told Pechkas this is right.</Text>
           ) : (
-            <Text style={s.line}>The Pechkas office decided this is still owed.</Text>
+            <Text style={s.line}>Pechkas Support decided this is still owed.</Text>
           )}
           {p.office_note ? <Text style={s.quote}>Pechkas: “{p.office_note}”</Text> : null}
           {p.blocked ? (
             <Text style={s.warn}>Until it is paid you cannot post a new job. Your guarantee on this job is not affected.</Text>
           ) : (
-            <Text style={s.line}>The Pechkas office is dealing with it. You can post new jobs meanwhile.</Text>
+            <Text style={s.line}>Pechkas Support is dealing with it. You can post new jobs meanwhile.</Text>
           )}
           <Text style={s.line}>Pay {name} in cash, or by JazzCash or Easypaisa. He tells Pechkas when he has received it.</Text>
-          <Button kind="outline" label="Write to the office" onPress={() => toOffice(jobId)} />
+          <Button kind="outline" label="Write to Pechkas Support" onPress={() => toOffice(jobId)} />
         </>
       ) : (
         <>
           <Text style={s.title}>{reported}</Text>
           {p.reported_paisa > 0 ? <Text style={s.line}>That leaves {rs(p.outstanding_paisa)} unpaid.</Text> : null}
           {p.customer_answer === 'paid' ? (
-            <Text style={s.line}>You told Pechkas you have paid. The office is looking at it and will tell you what it decides. You can post new jobs meanwhile.</Text>
+            <Text style={s.line}>You told Pechkas you have paid. Pechkas Support is looking at it and will tell you what it decides. You can post new jobs meanwhile.</Text>
           ) : p.status === 'office' ? (
-            <Text style={s.line}>The Pechkas office is looking at it. You can still answer below. You can post new jobs meanwhile.</Text>
+            <Text style={s.line}>Pechkas Support is looking at it. You can still answer below. You can post new jobs meanwhile.</Text>
           ) : (
-            <Text style={s.line}>Please answer by {pkDate(p.answer_due)}. If you do not answer, the Pechkas office looks at it; nothing is decided against you without it.</Text>
+            <Text style={s.line}>Please answer by {pkDate(p.answer_due)}. If you do not answer, Pechkas Support looks at it; nothing is decided against you without it.</Text>
           )}
           {p.office_note ? <Text style={s.quote}>Pechkas: “{p.office_note}”</Text> : null}
         </>

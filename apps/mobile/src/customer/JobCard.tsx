@@ -362,7 +362,7 @@ export function JobCard({ job, trade, tick, onChanged, onOpen, coming = false }:
                 Block {job.block_name}? He will never see your jobs again. He is not told, and you can undo this here.
               </Text>
               <Field
-                label="Tell Pechkas why (optional — only the office sees it)"
+                label="Tell Pechkas why (optional — only Pechkas Support sees it)"
                 value={blockWhy}
                 onChangeText={setBlockWhy}
                 maxLength={300}
@@ -390,8 +390,8 @@ export function JobCard({ job, trade, tick, onChanged, onOpen, coming = false }:
           ) : null}
           {officeOnly ? (
             <View style={{ gap: 6 }}>
-              <Text style={s.small}>He has started the work. To stop the job now, write to the Pechkas office in the app.</Text>
-              <Button kind="outline" label="Write to the office" onPress={() => toOffice(job.id)} />
+              <Text style={s.small}>He has started the work. To stop the job now, write to Pechkas Support in the app.</Text>
+              <Button kind="outline" label="Write to Pechkas Support" onPress={() => toOffice(job.id)} />
             </View>
           ) : null}
           {canCancel && confirming ? (

@@ -66,8 +66,8 @@ function meaning(job: CancelFields): string {
       return `It is free, and it does not count against you: ${name} has not arrived.`;
     case 'late':
       return job.stage === 'arrived'
-        ? `It is free, but ${name} is at your door, so it is recorded as a late cancellation. If that happens often, the Pechkas office looks at your account.`
-        : `It is free, but it is close to ${name}'s time${job.stage === 'on_way' ? ' and he is on his way' : ''}, so it is recorded as a late cancellation. If that happens often, the Pechkas office looks at your account.`;
+        ? `It is free, but ${name} is at your door, so it is recorded as a late cancellation. If that happens often, Pechkas Support looks at your account.`
+        : `It is free, but it is close to ${name}'s time${job.stage === 'on_way' ? ' and he is on his way' : ''}, so it is recorded as a late cancellation. If that happens often, Pechkas Support looks at your account.`;
     default:
       return `It is free. Please call ${name} to tell him too.`;
   }
@@ -139,7 +139,7 @@ export function LateCard({ job, onDone }: { job: CancelFields; onDone: () => voi
           <Text style={s.head}>{name} has not arrived</Text>
           <Text style={s.line}>
             {job.no_show
-              ? `His time has passed. The Pechkas office has been told and is looking into it.`
+              ? `His time has passed. Pechkas Support has been told and is looking into it.`
               : window
                 ? `His time was ${window}, and it began more than 30 minutes ago. Call him, or wait a little longer.`
                 : job.due_at

@@ -3,7 +3,7 @@
 import type { LegalDoc, LegalSlug } from './legal.ts';
 
 /** The website commit these were copied from. */
-export const LEGAL_FROM = "0cbd3f2";
+export const LEGAL_FROM = "e445daa";
 
 export const LEGAL_DOCS: Record<LegalSlug, LegalDoc> = {
   "privacy": {
@@ -80,7 +80,7 @@ export const LEGAL_DOCS: Record<LegalSlug, LegalDoc> = {
               "b": true
             },
             {
-              "t": ", only if you choose to sign in with it instead: a code is emailed to you. You then type your mobile number yourself, and the Pechkas office can see that it has not been checked by SMS."
+              "t": ", only if you choose to sign in with it instead: a code is emailed to you. You then type your mobile number yourself, and Pechkas Support can see that it has not been checked by SMS."
             }
           ],
           [
@@ -153,7 +153,7 @@ export const LEGAL_DOCS: Record<LegalSlug, LegalDoc> = {
           ],
           [
             {
-              "t": "If you block a technician after a job: that you did, and any reason you give. He is not told; only the Pechkas office sees it."
+              "t": "If you block a technician after a job: that you did, and any reason you give. He is not told; only Pechkas Support sees it."
             }
           ],
           [
@@ -214,7 +214,7 @@ export const LEGAL_DOCS: Record<LegalSlug, LegalDoc> = {
           ],
           [
             {
-              "t": "For each trade: whether you are on your first jobs, approved, paused or stopped, and every change to that, with the reason; your first jobs and whether each one counted and why; any appeal you write and the office's answer; and any checked job, with what the technician who checked it found and his photos. If you check another technician's job, the same record, and any time a technician you passed later had a claim found against him."
+              "t": "For each trade: whether you are on your first jobs, approved, paused or stopped, and every change to that, with the reason; your first jobs and whether each one counted and why; any appeal you write and Pechkas Support's answer; and any checked job, with what the technician who checked it found and his photos. If you check another technician's job, the same record, and any time a technician you passed later had a claim found against him."
             }
           ],
           [
@@ -252,17 +252,17 @@ export const LEGAL_DOCS: Record<LegalSlug, LegalDoc> = {
               "b": true
             },
             {
-              "t": ", the amount, how you paid, the transaction number and the screenshot you add, which only the office sees, to check the money arrived; and, if it did not arrive in full, what the office found and wrote. A screenshot may show the account you paid from."
+              "t": ", the amount, how you paid, the transaction number and the screenshot you add, which only Pechkas Support sees, to check the money arrived; and, if it did not arrive in full, what Pechkas Support found and wrote. A screenshot may show the account you paid from."
             }
           ],
           [
             {
-              "t": "If you are a technician: your code for bringing in another technician, the code of the technician who told you about Pechkas if you give one, who you brought in and where each credit stands. The technician who told you sees your first name and how many of your first jobs have counted; the office sees both names. It is deleted with your account."
+              "t": "If you are a technician: your code for bringing in another technician, the code of the technician who told you about Pechkas if you give one, who you brought in and where each credit stands. The technician who told you sees your first name and how many of your first jobs have counted; Pechkas Support sees both names. It is deleted with your account."
             }
           ],
           [
             {
-              "t": "For each fee you owe, its due date and which payment paid it; the reminders sent to you; any extra time the office gave you, with its reason and who gave it; and your appeal against a visit fee refund charge, with the office's decision. The office also keeps a list of public holidays, which holds no personal information."
+              "t": "For each fee you owe, its due date and which payment paid it; the reminders sent to you; any extra time Pechkas Support gave you, with its reason and who gave it; and your appeal against a visit fee refund charge, with Pechkas Support's decision. Pechkas Support also keeps a list of public holidays, which holds no personal information."
             }
           ],
           [
@@ -278,7 +278,7 @@ export const LEGAL_DOCS: Record<LegalSlug, LegalDoc> = {
               "b": true
             },
             {
-              "t": ", that place is kept until you change it, and is used when your last position is a few hours old. Only the office sees your home area."
+              "t": ", that place is kept until you change it, and is used when your last position is a few hours old. Only Pechkas Support sees your home area."
             }
           ],
           [
@@ -388,7 +388,7 @@ export const LEGAL_DOCS: Record<LegalSlug, LegalDoc> = {
           ],
           [
             {
-              "t": "If the job went to the Pechkas office, what the office decided, its note and who in the office decided it."
+              "t": "If the job went to Pechkas Support, what Pechkas Support decided, its note and who in Pechkas Support decided it."
             }
           ],
           [
@@ -413,7 +413,7 @@ export const LEGAL_DOCS: Record<LegalSlug, LegalDoc> = {
           ],
           [
             {
-              "t": "Problems reported, and safety reports, with the words and any photo, the technician's side, the office's written answer to you and its decision."
+              "t": "Problems reported, and safety reports, with the words and any photo, the technician's side, Pechkas Support's written answer to you and its decision."
             }
           ],
           [
@@ -468,12 +468,12 @@ export const LEGAL_DOCS: Record<LegalSlug, LegalDoc> = {
           ],
           [
             {
-              "t": "If another technician was sent instead: why, which job that became, and, if the Pechkas office raised what Pechkas would pay for it, by how much, who raised it and why."
+              "t": "If another technician was sent instead: why, which job that became, and, if Pechkas Support raised what Pechkas would pay for it, by how much, who raised it and why."
             }
           ],
           [
             {
-              "t": "What the Pechkas office decided, its notes and who in the office decided; any amount charged to the original technician, and the date it was due to be added; and his appeal, with its words and photos, and the office's answer."
+              "t": "What Pechkas Support decided, its notes and who in Pechkas Support decided; any amount charged to the original technician, and the date it was due to be added; and his appeal, with its words and photos, and Pechkas Support's answer."
             }
           ]
         ]
@@ -492,7 +492,7 @@ export const LEGAL_DOCS: Record<LegalSlug, LegalDoc> = {
           ],
           [
             {
-              "t": "Whether the technician says he was paid; whether the customer disagreed or says she paid, and the words she wrote; and what the Pechkas office decided, its note and who decided."
+              "t": "Whether the technician says he was paid; whether the customer disagreed or says she paid, and the words she wrote; and what Pechkas Support decided, its note and who decided."
             }
           ]
         ]
@@ -506,7 +506,7 @@ export const LEGAL_DOCS: Record<LegalSlug, LegalDoc> = {
         "items": [
           [
             {
-              "t": "When a technician says a customer did not pay him in full: what he says he received, the price and parts of the job, and when he said it. The customer's answer (that it is right, or that she has paid), the words she writes and her screenshot if she adds one. What the Pechkas office recorded and decided, its note, who decided and when, and whether it found his report false. The fee Pechkas held and charged on the job is in the money record described below."
+              "t": "When a technician says a customer did not pay him in full: what he says he received, the price and parts of the job, and when he said it. The customer's answer (that it is right, or that she has paid), the words she writes and her screenshot if she adds one. What Pechkas Support recorded and decided, its note, who decided and when, and whether it found his report false. The fee Pechkas held and charged on the job is in the money record described below."
             }
           ]
         ]
@@ -520,22 +520,22 @@ export const LEGAL_DOCS: Record<LegalSlug, LegalDoc> = {
         "items": [
           [
             {
-              "t": "When a job is cancelled: who cancelled it and when, the step the job had reached, the reason chosen and any words added, when the technician's time began, when he said he was on his way and when he arrived, and what kind of cancellation it was (for example late, or because he was late). If the Pechkas office reviewed it: its note and who wrote it."
+              "t": "When a job is cancelled: who cancelled it and when, the step the job had reached, the reason chosen and any words added, when the technician's time began, when he said he was on his way and when he arrived, and what kind of cancellation it was (for example late, or because he was late). If Pechkas Support reviewed it: its note and who wrote it."
             }
           ],
           [
             {
-              "t": "For technicians: the time he was due on each job, each late arrival and each time he had still not arrived well after it, how many minutes it was, anything he wrote about it, and what the office decided, its note and who decided."
+              "t": "For technicians: the time he was due on each job, each late arrival and each time he had still not arrived well after it, how many minutes it was, anything he wrote about it, and what Pechkas Support decided, its note and who decided."
             }
           ],
           [
             {
-              "t": "When a technician says he is running late: the time he gives, when he gave it, and his original time. When he says he cannot come: the reason he chose, any words he added, the step the job had reached and the time. When a job goes to another technician: who had it before, when he was chosen and when he left, and why (he could not come, or the customer chose another). If the office pauses a technician's new offers: how long, its reason, and who did it."
+              "t": "When a technician says he is running late: the time he gives, when he gave it, and his original time. When he says he cannot come: the reason he chose, any words he added, the step the job had reached and the time. When a job goes to another technician: who had it before, when he was chosen and when he left, and why (he could not come, or the customer chose another). If Pechkas Support pauses a technician's new offers: how long, its reason, and who did it."
             }
           ],
           [
             {
-              "t": "If a technician cannot get in: the reason (nobody answering, or the guard), when he arrived, when his time began, when the customer was told and whether she said she was coming, his photo of the gate or door and any note, the time he reported it, her words if she says she was home, and what the office decided. His position when he reports it is checked the same way as his arrival (see Technicians above)."
+              "t": "If a technician cannot get in: the reason (nobody answering, or the guard), when he arrived, when his time began, when the customer was told and whether she said she was coming, his photo of the gate or door and any note, the time he reported it, her words if she says she was home, and what Pechkas Support decided. His position when he reports it is checked the same way as his arrival (see Technicians above)."
             }
           ]
         ]
@@ -548,14 +548,14 @@ export const LEGAL_DOCS: Record<LegalSlug, LegalDoc> = {
         "k": "p",
         "c": [
           {
-            "t": "The office looks at patterns across jobs that can mean somebody is misusing the app: for example many late cancellations by one customer, a technician who is often late or does not arrive, many wrong start codes, a technician whose jobs often close only because nobody checked them, a customer whose "
+            "t": "Pechkas Support looks at patterns across jobs that can mean somebody is misusing the app: for example many late cancellations by one customer, a technician who is often late or does not arrive, many wrong start codes, a technician whose jobs often close only because nobody checked them, a customer whose "
           },
           {
             "t": "Not finished yet",
             "b": true
           },
           {
-            "t": " the office often finds was not so, repeated guarantee claims on one technician's work, a technician who often reports that he was not paid, a report the office found false, or a customer who more than once did not pay a technician in full. It may write a note about what it found. "
+            "t": " Pechkas Support often finds was not so, repeated guarantee claims on one technician's work, a technician who often reports that he was not paid, a report Pechkas Support found false, or a customer who more than once did not pay a technician in full. It may write a note about what it found. "
           },
           {
             "t": "A flag on its own decides nothing",
@@ -570,7 +570,7 @@ export const LEGAL_DOCS: Record<LegalSlug, LegalDoc> = {
         "k": "p",
         "c": [
           {
-            "t": "One thing is decided by rule, from the records above: whether a technician may take jobs, and which. The app approves him from his checked number, his photo and his quizzes; counts his first jobs from the customers' answers, his photos and the fees paid; and pauses his work after a safety report, a \"this is not him\" at a door, or repeated \"no\"s on his first jobs. He can see why in the app and appeal in writing, and a person in the office decides the appeal. "
+            "t": "One thing is decided by rule, from the records above: whether a technician may take jobs, and which. The app approves him from his checked number, his photo and his quizzes; counts his first jobs from the customers' answers, his photos and the fees paid; and pauses his work after a safety report, a \"this is not him\" at a door, or repeated \"no\"s on his first jobs. He can see why in the app and appeal in writing, and a person in Pechkas Support decides the appeal. "
           },
           {
             "t": "[DECIDE WITH A LAWYER: decisions made by rule from personal information, and what must be said about them.]",
@@ -690,7 +690,7 @@ export const LEGAL_DOCS: Record<LegalSlug, LegalDoc> = {
               "b": true
             },
             {
-              "t": " if he says it is not his work. A technician sent instead sees the job as he would any other. When the office decides a disputed job or a claim, its decision and the note explaining it may be shown to both of them. A charge to the technician, and his appeal against it, are seen only by him and the office."
+              "t": " if he says it is not his work. A technician sent instead sees the job as he would any other. When Pechkas Support decides a disputed job or a claim, its decision and the note explaining it may be shown to both of them. A charge to the technician, and his appeal against it, are seen only by him and Pechkas Support."
             }
           ],
           [
@@ -699,14 +699,14 @@ export const LEGAL_DOCS: Record<LegalSlug, LegalDoc> = {
               "b": true
             },
             {
-              "t": " The customer sees what the technician says he received. The technician sees whether she has answered and what the office decided, but "
+              "t": " The customer sees what the technician says he received. The technician sees whether she has answered and what Pechkas Support decided, but "
             },
             {
               "t": "never the words she wrote or her screenshot",
               "b": true
             },
             {
-              "t": ". The notification she gets says only that there is a question about payment for the job. The office sees all of it."
+              "t": ". The notification she gets says only that there is a question about payment for the job. Pechkas Support sees all of it."
             }
           ],
           [
@@ -722,7 +722,7 @@ export const LEGAL_DOCS: Record<LegalSlug, LegalDoc> = {
               "b": true
             },
             {
-              "t": ". A technician asked to check another's job sees that job's trade, sector, day and the other technician's first name, and the address only once he says yes and while the job is on. Safety reports, what the customer wrote and the technician's side are seen by the office; the technician sees the decision."
+              "t": ". A technician asked to check another's job sees that job's trade, sector, day and the other technician's first name, and the address only once he says yes and while the job is on. Safety reports, what the customer wrote and the technician's side are seen by Pechkas Support; the technician sees the decision."
             }
           ],
           [
@@ -731,7 +731,7 @@ export const LEGAL_DOCS: Record<LegalSlug, LegalDoc> = {
               "b": true
             },
             {
-              "t": " Only the Pechkas office sees where his phone was. He sees only whether his arrival was verified and how far he was from the pin. The customer sees only \"Technician arrival verified\" when it was, never where he is or was. No notification carries a location."
+              "t": " Only Pechkas Support sees where his phone was. He sees only whether his arrival was verified and how far he was from the pin. The customer sees only \"Technician arrival verified\" when it was, never where he is or was. No notification carries a location."
             }
           ],
           [
@@ -740,16 +740,16 @@ export const LEGAL_DOCS: Record<LegalSlug, LegalDoc> = {
               "b": true
             },
             {
-              "t": " A technician sees his own late arrivals and no-shows, what he wrote and the office's note, but not how a customer's cancellation was recorded. A customer sees how her own cancellations were recorded, but not the technician's record. She is told the first name of a technician who could not come, never his reason; he sees the reasons he gave, and any pause with the office's reason. The office's notes on a customer's cancellations are seen only by the office."
+              "t": " A technician sees his own late arrivals and no-shows, what he wrote and Pechkas Support's note, but not how a customer's cancellation was recorded. A customer sees how her own cancellations were recorded, but not the technician's record. She is told the first name of a technician who could not come, never his reason; he sees the reasons he gave, and any pause with Pechkas Support's reason. Pechkas Support's notes on a customer's cancellations are seen only by Pechkas Support."
             }
           ],
           [
             {
-              "t": "The Pechkas office",
+              "t": "Pechkas Support",
               "b": true
             },
             {
-              "t": " can see everything about a job, including its chat, photos, checks and guarantee claims, to run the service, handle complaints and keep everyone safe. Each person in the office has their own login."
+              "t": " can see everything about a job, including its chat, photos, checks and guarantee claims, to run the service, handle complaints and keep everyone safe. Each person in Pechkas Support has their own login."
             }
           ]
         ]
@@ -891,12 +891,12 @@ export const LEGAL_DOCS: Record<LegalSlug, LegalDoc> = {
           ],
           [
             {
-              "t": "Deleting your account removes your profile, your jobs and their details, the voice notes, videos and photos you uploaded, your messages and ratings, any sector you told us about, any technicians you blocked, and any notes the office wrote about your account."
+              "t": "Deleting your account removes your profile, your jobs and their details, the voice notes, videos and photos you uploaded, your messages and ratings, any sector you told us about, any technicians you blocked, and any notes Pechkas Support wrote about your account."
             }
           ],
           [
             {
-              "t": "A job's checks, guarantee claims, visit fee, payment question and cancellation are kept with the job: the reasons, notes, photos and videos, the technician's replies and answers, the office's decisions and notes, and any appeal. They are deleted with the customer's account. A technician's record of late arrivals and no-shows is deleted with his account, and so are the reports he made that he could not get in, the times he said he was running late or could not come, and the office's pauses. Who had a job before is kept with the job; when a technician's account is deleted, his name is taken off it."
+              "t": "A job's checks, guarantee claims, visit fee, payment question and cancellation are kept with the job: the reasons, notes, photos and videos, the technician's replies and answers, Pechkas Support's decisions and notes, and any appeal. They are deleted with the customer's account. A technician's record of late arrivals and no-shows is deleted with his account, and so are the reports he made that he could not get in, the times he said he was running late or could not come, and Pechkas Support's pauses. Who had a job before is kept with the job; when a technician's account is deleted, his name is taken off it."
             }
           ],
           [
@@ -948,7 +948,7 @@ export const LEGAL_DOCS: Record<LegalSlug, LegalDoc> = {
           ],
           [
             {
-              "t": "Photos a technician took at a customer's home are kept in Pechkas' private storage after the customer's account is deleted, where only the office can open them, and deleted within "
+              "t": "Photos a technician took at a customer's home are kept in Pechkas' private storage after the customer's account is deleted, where only Pechkas Support can open them, and deleted within "
             },
             {
               "t": "[HOW LONG]",
@@ -1086,7 +1086,7 @@ export const LEGAL_DOCS: Record<LegalSlug, LegalDoc> = {
         "k": "p",
         "c": [
           {
-            "t": "Write to the office in the app: open the menu, tap "
+            "t": "Write to Pechkas Support in the app: open the menu, tap "
           },
           {
             "t": "Help",
@@ -1096,11 +1096,11 @@ export const LEGAL_DOCS: Record<LegalSlug, LegalDoc> = {
             "t": ", then"
           },
           {
-            "t": "Write to the office",
+            "t": "Write to Pechkas Support",
             "b": true
           },
           {
-            "t": ". It answers you there, in writing, from 7am to 10pm. Everything between you and the Pechkas office happens inside the app: it does not call, and it does not use WhatsApp."
+            "t": ". It answers you there, in writing, from 7am to 10pm. Everything between you and Pechkas Support happens inside the app: it does not call, and it does not use WhatsApp."
           }
         ]
       },
@@ -1380,7 +1380,7 @@ export const LEGAL_DOCS: Record<LegalSlug, LegalDoc> = {
               "b": true
             },
             {
-              "t": " when the repair goes ahead, when the technician does not arrive, when the job is a guarantee repair, or when the Pechkas office decides the work failed because of him. The whole visit fee is his; Pechkas takes nothing from it."
+              "t": " when the repair goes ahead, when the technician does not arrive, when the job is a guarantee repair, or when Pechkas Support decides the work failed because of him. The whole visit fee is his; Pechkas takes nothing from it."
             }
           ],
           [
@@ -1392,7 +1392,7 @@ export const LEGAL_DOCS: Record<LegalSlug, LegalDoc> = {
               "b": true
             },
             {
-              "t": " within 24 hours. The Pechkas office looks, and either keeps it or waives it. If it waives a fee you already paid, the technician gives it back, or Pechkas does."
+              "t": " within 24 hours. Pechkas Support looks, and either keeps it or waives it. If it waives a fee you already paid, the technician gives it back, or Pechkas does."
             }
           ],
           [
@@ -1404,7 +1404,7 @@ export const LEGAL_DOCS: Record<LegalSlug, LegalDoc> = {
               "b": true
             },
             {
-              "t": " and the office looks. If Pechkas pays him the fee you owed, you settle it with Pechkas before you post again. "
+              "t": " and Pechkas Support looks. If Pechkas pays him the fee you owed, you settle it with Pechkas before you post again. "
             },
             {
               "t": "[DECIDE WITH A LAWYER: whether Pechkas may hold back a customer's new bookings over an unpaid visit fee, and recover a fee it paid on her behalf.]",
@@ -1463,7 +1463,7 @@ export const LEGAL_DOCS: Record<LegalSlug, LegalDoc> = {
           ],
           [
             {
-              "t": "He takes photos before and after the work. They are kept with the job, where you and the Pechkas office can see them."
+              "t": "He takes photos before and after the work. They are kept with the job, where you and the Pechkas Support can see them."
             }
           ],
           [
@@ -1569,7 +1569,7 @@ export const LEGAL_DOCS: Record<LegalSlug, LegalDoc> = {
               "b": true
             },
             {
-              "t": " a second time, the job goes to the Pechkas office. The office looks at both sides' photos and words, and decides one of four things: the work is finished, and you pay the agreed price; it could not be finished through no fault of his, and you pay only the visit fee; it is not finished because of his work, and you pay nothing; or he goes back to finish it."
+              "t": " a second time, the job goes to Pechkas Support. Pechkas Support looks at both sides' photos and words, and decides one of four things: the work is finished, and you pay the agreed price; it could not be finished through no fault of his, and you pay only the visit fee; it is not finished because of his work, and you pay nothing; or he goes back to finish it."
             }
           ],
           [
@@ -1607,7 +1607,7 @@ export const LEGAL_DOCS: Record<LegalSlug, LegalDoc> = {
           ],
           [
             {
-              "t": "If the job stopped because you declined a new price, or the office decided the work could not be finished through no fault of his, you pay only the visit fee, before he leaves."
+              "t": "If the job stopped because you declined a new price, or Pechkas Support decided the work could not be finished through no fault of his, you pay only the visit fee, before he leaves."
             }
           ],
           [
@@ -1659,23 +1659,23 @@ export const LEGAL_DOCS: Record<LegalSlug, LegalDoc> = {
           ],
           [
             {
-              "t": "If you say you have paid, or do not answer within 3 days, the Pechkas office looks at it, talks to you both and decides. "
+              "t": "If you say you have paid, or do not answer within 3 days, Pechkas Support looks at it, talks to you both and decides. "
             },
             {
               "t": "Not answering is never taken as agreeing",
               "b": true
             },
             {
-              "t": ", and you can post jobs as usual while the office looks."
+              "t": ", and you can post jobs as usual while Pechkas Support looks."
             }
           ],
           [
             {
-              "t": "If you say it is right, or the office decides that you still owe it, you cannot post a new job until it is settled",
+              "t": "If you say it is right, or Pechkas Support decides that you still owe it, you cannot post a new job until it is settled",
               "b": true
             },
             {
-              "t": ": the technician tells Pechkas he has been paid, the office records the payment, or the office closes the question or lets you post again. The app shows the amount and why. Your answer is recorded as what you said about the amount, and nothing more. "
+              "t": ": the technician tells Pechkas he has been paid, Pechkas Support records the payment, or Pechkas Support closes the question or lets you post again. The app shows the amount and why. Your answer is recorded as what you said about the amount, and nothing more. "
             },
             {
               "t": "[DECIDE WITH A LAWYER: whether Pechkas may restrict a customer's access because of a debt to a technician, what notice it must give, and how she can challenge it]",
@@ -1728,7 +1728,7 @@ export const LEGAL_DOCS: Record<LegalSlug, LegalDoc> = {
               "b": true
             },
             {
-              "t": "). After that, write to the Pechkas office in the app. A cancellation never creates a visit fee, whoever cancels."
+              "t": "). After that, write to Pechkas Support in the app. A cancellation never creates a visit fee, whoever cancels."
             }
           ],
           [
@@ -1745,12 +1745,12 @@ export const LEGAL_DOCS: Record<LegalSlug, LegalDoc> = {
               "b": true
             },
             {
-              "t": ". It is still free. If you have several, the Pechkas office may contact you. Nothing is decided automatically."
+              "t": ". It is still free. If you have several, Pechkas Support may contact you. Nothing is decided automatically."
             }
           ],
           [
             {
-              "t": "When you choose a technician, your job shows the time he is due by: his driving time from Google Maps at that moment, from where his phone was, or, when Google Maps has none, the usual time Pechkas allows. If he is more than 15 minutes past it, the app tells you that you can cancel free, and that cancellation never counts against you. If he has still not arrived well after it, you and the Pechkas office are told, and you can cancel free, find another technician, or keep waiting."
+              "t": "When you choose a technician, your job shows the time he is due by: his driving time from Google Maps at that moment, from where his phone was, or, when Google Maps has none, the usual time Pechkas allows. If he is more than 15 minutes past it, the app tells you that you can cancel free, and that cancellation never counts against you. If he has still not arrived well after it, you and Pechkas Support are told, and you can cancel free, find another technician, or keep waiting."
             }
           ],
           [
@@ -1835,7 +1835,7 @@ export const LEGAL_DOCS: Record<LegalSlug, LegalDoc> = {
           ],
           [
             {
-              "t": "A check can fail for ordinary reasons (a weak signal indoors, or a pin on the wrong house). That is never treated as anybody's fault by itself: the Pechkas office looks."
+              "t": "A check can fail for ordinary reasons (a weak signal indoors, or a pin on the wrong house). That is never treated as anybody's fault by itself: Pechkas Support looks."
             }
           ]
         ]
@@ -1884,7 +1884,7 @@ export const LEGAL_DOCS: Record<LegalSlug, LegalDoc> = {
               "b": true
             },
             {
-              "t": " on the job within 24 hours, and the Pechkas office looks at both sides. Only a report the office confirms can count towards a review of your account, never one where he arrived more than 15 minutes after the time he was due, and never one about a guard. Nothing is decided automatically."
+              "t": " on the job within 24 hours, and Pechkas Support looks at both sides. Only a report Pechkas Support confirms can count towards a review of your account, never one where he arrived more than 15 minutes after the time he was due, and never one about a guard. Nothing is decided automatically."
             }
           ],
           [
@@ -2022,7 +2022,7 @@ export const LEGAL_DOCS: Record<LegalSlug, LegalDoc> = {
         "items": [
           [
             {
-              "t": "The technician who did the work has 24 hours to answer. He either says he will come back, choosing a two-hour window that starts within 48 hours, or says it is not his work and why. If he says it is not his work, the Pechkas office decides, from the photos and what you both wrote."
+              "t": "The technician who did the work has 24 hours to answer. He either says he will come back, choosing a two-hour window that starts within 48 hours, or says it is not his work and why. If he says it is not his work, Pechkas Support decides, from the photos and what you both wrote."
             }
           ],
           [
@@ -2054,7 +2054,7 @@ export const LEGAL_DOCS: Record<LegalSlug, LegalDoc> = {
         "k": "p",
         "c": [
           {
-            "t": "If the technician has said you did not pay him in full, your guarantee is exactly the same: the same length, never cancelled, delayed or reduced because of it. While that question is open, the Pechkas office handles your claim instead of the technician. It looks at your photos and decides: another technician, at Pechkas' cost; the same technician under the usual rules; or not covered, with its reason. You still pay nothing for a guarantee repair. "
+            "t": "If the technician has said you did not pay him in full, your guarantee is exactly the same: the same length, never cancelled, delayed or reduced because of it. While that question is open, the Pechkas Support handles your claim instead of the technician. It looks at your photos and decides: another technician, at Pechkas' cost; the same technician under the usual rules; or not covered, with its reason. You still pay nothing for a guarantee repair. "
           },
           {
             "t": "[DECIDE WITH A LAWYER: the guarantee on a job that has not been paid in full.]",
@@ -2080,7 +2080,7 @@ export const LEGAL_DOCS: Record<LegalSlug, LegalDoc> = {
         "items": [
           [
             {
-              "t": "Report a problem in the app while the job is on, or within a day after. It goes straight to the Pechkas office, which answers you in writing, in the app."
+              "t": "Report a problem in the app while the job is on, or within a day after. It goes straight to Pechkas Support, which answers you in writing, in the app."
             }
           ],
           [
@@ -2092,7 +2092,7 @@ export const LEGAL_DOCS: Record<LegalSlug, LegalDoc> = {
               "b": true
             },
             {
-              "t": " on the job, during it or within its guarantee. His work of that kind stops at once while the Pechkas office looks, and it decides in writing. A report the office finds false is noted on the account that made it. In danger, use the emergency button and the numbers below first."
+              "t": " on the job, during it or within its guarantee. His work of that kind stops at once while Pechkas Support looks, and it decides in writing. A report Pechkas Support finds false is noted on the account that made it. In danger, use the emergency button and the numbers below first."
             }
           ],
           [
@@ -2113,7 +2113,7 @@ export const LEGAL_DOCS: Record<LegalSlug, LegalDoc> = {
               "b": true
             },
             {
-              "t": " on a job alerts the Pechkas office at once and shows the police, Rescue 1122, fire brigade and Edhi numbers. In danger, call those first."
+              "t": " on a job alerts Pechkas Support at once and shows the police, Rescue 1122, fire brigade and Edhi numbers. In danger, call those first."
             }
           ]
         ]
@@ -2170,7 +2170,7 @@ export const LEGAL_DOCS: Record<LegalSlug, LegalDoc> = {
         "k": "p",
         "c": [
           {
-            "t": "The Pechkas office looks out for patterns that can mean misuse. A person looks, and will ring you before deciding anything. Pechkas may close an account that breaks these terms."
+            "t": "Pechkas Support looks out for patterns that can mean misuse. A person looks, and will ring you before deciding anything. Pechkas may close an account that breaks these terms."
           }
         ]
       },
@@ -2226,7 +2226,7 @@ export const LEGAL_DOCS: Record<LegalSlug, LegalDoc> = {
         "k": "p",
         "c": [
           {
-            "t": "Write to the office in the app: open the menu, tap "
+            "t": "Write to Pechkas Support in the app: open the menu, tap "
           },
           {
             "t": "Help",
@@ -2236,11 +2236,11 @@ export const LEGAL_DOCS: Record<LegalSlug, LegalDoc> = {
             "t": ", then"
           },
           {
-            "t": "Write to the office",
+            "t": "Write to Pechkas Support",
             "b": true
           },
           {
-            "t": ". It answers you there, in writing, from 7am to 10pm. Everything between you and the Pechkas office happens inside the app: it does not call, and it does not use WhatsApp."
+            "t": ". It answers you there, in writing, from 7am to 10pm. Everything between you and Pechkas Support happens inside the app: it does not call, and it does not use WhatsApp."
           }
         ]
       },
@@ -2351,7 +2351,7 @@ export const LEGAL_DOCS: Record<LegalSlug, LegalDoc> = {
               "b": true
             },
             {
-              "t": " Customers see it before they choose you, and at the door they confirm it is you before they give you the start code. If a customer says the man at her door is not the man in the photo, that job goes back to other technicians, all your work is paused at once, and the Pechkas office decides; you may write your side in the app. Your photo is locked once your first job is given to you; a new one needs a reason and the owner's approval. "
+              "t": " Customers see it before they choose you, and at the door they confirm it is you before they give you the start code. If a customer says the man at her door is not the man in the photo, that job goes back to other technicians, all your work is paused at once, and Pechkas Support decides; you may write your side in the app. Your photo is locked once your first job is given to you; a new one needs a reason and the owner's approval. "
             },
             {
               "t": "[DECIDE WITH A LAWYER: keeping and showing a photo used to identify a person.]",
@@ -2482,7 +2482,7 @@ export const LEGAL_DOCS: Record<LegalSlug, LegalDoc> = {
               "b": true
             },
             {
-              "t": " A customer's safety report pauses your work in that trade at once. In your first jobs, two customers saying the work does not work, or two jobs with a \"no\" to one of the other questions, pause the trade. Jobs you already have go on. You may appeal a pause in writing in the app, and the office answers in writing; on a safety report, you write your side and the office decides. "
+              "t": " A customer's safety report pauses your work in that trade at once. In your first jobs, two customers saying the work does not work, or two jobs with a \"no\" to one of the other questions, pause the trade. Jobs you already have go on. You may appeal a pause in writing in the app, and Pechkas Support answers in writing; on a safety report, you write your side and Pechkas Support decides. "
             },
             {
               "t": "[DECIDE WITH A LAWYER: notice and review of a pause made by rule.]",
@@ -2538,7 +2538,7 @@ export const LEGAL_DOCS: Record<LegalSlug, LegalDoc> = {
               "b": true
             },
             {
-              "t": " You may say yes or no. If you say yes, be there when the work starts, check every item honestly, take photos and give your result in the app. Pechkas pays you the fee the app shows, credited against what you owe Pechkas; if Pechkas then owes you, the office pays it. If a technician you passed has a guarantee claim found against him, or an upheld safety report, on risky work within the time the app shows, it goes on your record and you are not asked to check again. "
+              "t": " You may say yes or no. If you say yes, be there when the work starts, check every item honestly, take photos and give your result in the app. Pechkas pays you the fee the app shows, credited against what you owe Pechkas; if Pechkas then owes you, Pechkas Support pays it. If a technician you passed has a guarantee claim found against him, or an upheld safety report, on risky work within the time the app shows, it goes on your record and you are not asked to check again. "
             },
             {
               "t": "[DECIDE WITH A LAWYER: what a checker is responsible for, and to whom.]",
@@ -2625,7 +2625,7 @@ export const LEGAL_DOCS: Record<LegalSlug, LegalDoc> = {
               "b": true
             },
             {
-              "t": " and the office rings her if she does not answer."
+              "t": " and Pechkas Support rings her if she does not answer."
             }
           ],
           [
@@ -2648,19 +2648,19 @@ export const LEGAL_DOCS: Record<LegalSlug, LegalDoc> = {
               "b": true
             },
             {
-              "t": ". There is no visit fee when the repair goes ahead, when you did not arrive, or when the office decides the work failed because of you. On a guarantee repair, the office answers a new price, and Pechkas pays the visit fee if it says no."
+              "t": ". There is no visit fee when the repair goes ahead, when you did not arrive, or when Pechkas Support decides the work failed because of you. On a guarantee repair, Pechkas Support answers a new price, and Pechkas pays the visit fee if it says no."
             }
           ],
           [
             {
-              "t": "If a customer does not pay a visit fee, the office may pay it to you from the guarantee reserve; it is taken off what you owe Pechkas. If the office waives a fee you were already paid, give it back to the customer; if you do not, Pechkas pays her and records a charge to you. You are told the amount and a date 7 days later, and you may appeal once before then in "
+              "t": "If a customer does not pay a visit fee, Pechkas Support may pay it to you from the guarantee reserve; it is taken off what you owe Pechkas. If Pechkas Support waives a fee you were already paid, give it back to the customer; if you do not, Pechkas pays her and records a charge to you. You are told the amount and a date 7 days later, and you may appeal once before then in "
             },
             {
               "t": "My account",
               "b": true
             },
             {
-              "t": ". Only if you do not appeal, or the office keeps the charge on appeal, is it added to what you owe; if the office cancels it, Pechkas bears the refund. "
+              "t": ". Only if you do not appeal, or Pechkas Support keeps the charge on appeal, is it added to what you owe; if Pechkas Support cancels it, Pechkas bears the refund. "
             },
             {
               "t": "[DECIDE WITH A LAWYER: whether Pechkas may add a waived visit fee to what you owe.]",
@@ -2687,7 +2687,7 @@ export const LEGAL_DOCS: Record<LegalSlug, LegalDoc> = {
               "b": true
             },
             {
-              "t": " Decline it, even when it is posted as \"Something else\", and the office will close the job with that reason."
+              "t": " Decline it, even when it is posted as \"Something else\", and Pechkas Support will close the job with that reason."
             }
           ],
           [
@@ -2788,7 +2788,7 @@ export const LEGAL_DOCS: Record<LegalSlug, LegalDoc> = {
           ],
           [
             {
-              "t": "If she says it is not finished a second time, the job goes to the Pechkas office. The office looks at both sides' photos and words, and decides one of three things: the work is finished, and she pays the agreed price; it is not finished, and she pays only the visit fee; or you go back to finish it."
+              "t": "If she says it is not finished a second time, the job goes to Pechkas Support. Pechkas Support looks at both sides' photos and words, and decides one of three things: the work is finished, and she pays the agreed price; it is not finished, and she pays only the visit fee; or you go back to finish it."
             }
           ],
           [
@@ -2854,12 +2854,12 @@ export const LEGAL_DOCS: Record<LegalSlug, LegalDoc> = {
               "b": true
             },
             {
-              "t": " on My account with the transaction number and a screenshot, or for cash give it to the office in person. A payment you send in the app counts at once: what you owe goes down when you send it. Each transaction number can be used only once. Cash counts once the office records it."
+              "t": " on My account with the transaction number and a screenshot, or for cash give it to Pechkas in person. A payment you send in the app counts at once: what you owe goes down when you send it. Each transaction number can be used only once. Cash counts once Pechkas Support records it."
             }
           ],
           [
             {
-              "t": "For 30 days after you send a payment, the office may find it did not arrive, or that less arrived.",
+              "t": "For 30 days after you send a payment, Pechkas Support may find it did not arrive, or that less arrived.",
               "b": true
             },
             {
@@ -2870,7 +2870,7 @@ export const LEGAL_DOCS: Record<LegalSlug, LegalDoc> = {
               "b": true
             },
             {
-              "t": " until the office lifts the pause. Jobs you already have go on, and you can still pay what you owe. You can write to Pechkas about it in the app, and the office answers in writing there. "
+              "t": " until Pechkas Support lifts the pause. Jobs you already have go on, and you can still pay what you owe. You can write to Pechkas about it in the app, and Pechkas Support answers in writing there. "
             },
             {
               "t": "[DECIDE WITH A LAWYER: notice and review of a pause for payments that did not arrive.]",
@@ -2900,7 +2900,7 @@ export const LEGAL_DOCS: Record<LegalSlug, LegalDoc> = {
           ],
           [
             {
-              "t": "If your offers have stopped because a fee is overdue, the office may give you more time once, from 3 to 14 days, with its reason. Your offers stop again at midnight after the last extra day if it is still unpaid. "
+              "t": "If your offers have stopped because a fee is overdue, Pechkas Support may give you more time once, from 3 to 14 days, with its reason. Your offers stop again at midnight after the last extra day if it is still unpaid. "
             },
             {
               "t": "[DECIDE WITH A LAWYER: whether stopping new offers for an overdue fee needs notice beyond these reminders.]",
@@ -3056,7 +3056,7 @@ export const LEGAL_DOCS: Record<LegalSlug, LegalDoc> = {
               "b": true
             },
             {
-              "t": " with what you received. One report per job, and only on a job the customer pays for. You can change the amount until she answers; after that only the office can, with its reason. If you report nothing in 7 days, the fee stays as it is."
+              "t": " with what you received. One report per job, and only on a job the customer pays for. You can change the amount until she answers; after that only Pechkas Support can, with its reason. If you report nothing in 7 days, the fee stays as it is."
             }
           ],
           [
@@ -3070,7 +3070,7 @@ export const LEGAL_DOCS: Record<LegalSlug, LegalDoc> = {
           ],
           [
             {
-              "t": "Pechkas asks the customer. She answers once: that it is right, or that she has paid. If she says she has paid, or does not answer in 3 days, the office looks at it and decides, and may ask you both for proof."
+              "t": "Pechkas asks the customer. She answers once: that it is right, or that she has paid. If she says she has paid, or does not answer in 3 days, Pechkas Support looks at it and decides, and may ask you both for proof."
             }
           ],
           [
@@ -3079,19 +3079,19 @@ export const LEGAL_DOCS: Record<LegalSlug, LegalDoc> = {
               "b": true
             },
             {
-              "t": ": what she paid you, less the parts on the job, parts first, at the same rate as the job. It is charged as money comes in — when she agrees what you received, when the office records a payment, or when you tap "
+              "t": ": what she paid you, less the parts on the job, parts first, at the same rate as the job. It is charged as money comes in — when she agrees what you received, when Pechkas Support records a payment, or when you tap "
             },
             {
               "t": "I have now been paid in full",
               "b": true
             },
             {
-              "t": " — and each part is due 14 days after it is charged, as above. If the office closes the question unpaid, you are charged only on what you received. Pechkas pays you nothing for a job that was not paid."
+              "t": " — and each part is due 14 days after it is charged, as above. If Pechkas Support closes the question unpaid, you are charged only on what you received. Pechkas pays you nothing for a job that was not paid."
             }
           ],
           [
             {
-              "t": "A report must be true. If the office finds that a report was false, that is recorded and looked at, like any other flag; so are three reports in 60 days. "
+              "t": "A report must be true. If Pechkas Support finds that a report was false, that is recorded and looked at, like any other flag; so are three reports in 60 days. "
             },
             {
               "t": "Nothing happens automatically.",
@@ -3100,14 +3100,14 @@ export const LEGAL_DOCS: Record<LegalSlug, LegalDoc> = {
           ],
           [
             {
-              "t": "While the question is open, a guarantee claim on that job goes to the office instead of to you, and no answer clock runs against you. The office may send another technician at Pechkas' cost, with "
+              "t": "While the question is open, a guarantee claim on that job goes to Pechkas Support instead of to you, and no answer clock runs against you. Pechkas Support may send another technician at Pechkas' cost, with "
             },
             {
               "t": "no charge to you",
               "b": true
             },
             {
-              "t": "; hand the claim back to you under the usual rules, with a fresh 24 hours to answer; or find it not covered. A payment question is never, by itself, a reason to charge you for a guarantee repair. You are charged only if the office finds, from its own evidence, that your work failed, or you refuse a claim it hands back to you and the office finds it covered — and then under the usual rules above, with your 7 days to appeal."
+              "t": "; hand the claim back to you under the usual rules, with a fresh 24 hours to answer; or find it not covered. A payment question is never, by itself, a reason to charge you for a guarantee repair. You are charged only if Pechkas Support finds, from its own evidence, that your work failed, or you refuse a claim it hands back to you and Pechkas Support finds it covered — and then under the usual rules above, with your 7 days to appeal."
             }
           ]
         ]
@@ -3190,7 +3190,7 @@ export const LEGAL_DOCS: Record<LegalSlug, LegalDoc> = {
               "b": true
             },
             {
-              "t": " and say why. The Pechkas office then decides, from the photos and what you both wrote."
+              "t": " and say why. Pechkas Support then decides, from the photos and what you both wrote."
             }
           ]
         ]
@@ -3213,7 +3213,7 @@ export const LEGAL_DOCS: Record<LegalSlug, LegalDoc> = {
               "b": true
             },
             {
-              "t": " — but only if you did not answer, missed the visit you chose, or said it was not your work and the office found the claim was covered. The charge is what the other technician's work cost, "
+              "t": " — but only if you did not answer, missed the visit you chose, or said it was not your work and Pechkas Support found the claim was covered. The charge is what the other technician's work cost, "
             },
             {
               "t": "never more than the labour price of your original job",
@@ -3243,7 +3243,7 @@ export const LEGAL_DOCS: Record<LegalSlug, LegalDoc> = {
               "b": true
             },
             {
-              "t": ", say why, and add photos if you have them. While your appeal waits, nothing is added. If the office cancels the charge, it is never added; if the office keeps it, it is added that day. The office decides once."
+              "t": ", say why, and add photos if you have them. While your appeal waits, nothing is added. If Pechkas Support cancels the charge, it is never added; if Pechkas Support keeps it, it is added that day. Pechkas Support decides once."
             }
           ],
           [
@@ -3274,12 +3274,12 @@ export const LEGAL_DOCS: Record<LegalSlug, LegalDoc> = {
               "b": true
             },
             {
-              "t": " (as long as another technician has not been booked yet), when the claim is closed, or when the office lifts the stop."
+              "t": " (as long as another technician has not been booked yet), when the claim is closed, or when Pechkas Support lifts the stop."
             }
           ],
           [
             {
-              "t": "Two covered claims on your work in 60 days is a flag for the office to look at. Three in 90 days means the office reviews your approval. "
+              "t": "Two covered claims on your work in 60 days is a flag for Pechkas Support to look at. Three in 90 days means Pechkas Support reviews your approval. "
             },
             {
               "t": "Nothing happens automatically:",
@@ -3295,7 +3295,7 @@ export const LEGAL_DOCS: Record<LegalSlug, LegalDoc> = {
         "k": "p",
         "c": [
           {
-            "t": "[DECIDE WITH A LAWYER: whether Pechkas may add the cost of a guarantee repair to what you owe, and take it from what Pechkas owes you; whether you must come back and redo failed work without pay; whether 7 days is a fair time to appeal; and whether the office's decision on an appeal can be final, or what further review you have.]",
+            "t": "[DECIDE WITH A LAWYER: whether Pechkas may add the cost of a guarantee repair to what you owe, and take it from what Pechkas owes you; whether you must come back and redo failed work without pay; whether 7 days is a fair time to appeal; and whether Pechkas Support's decision on an appeal can be final, or what further review you have.]",
             "mark": true
           }
         ]
@@ -3309,7 +3309,7 @@ export const LEGAL_DOCS: Record<LegalSlug, LegalDoc> = {
         "items": [
           [
             {
-              "t": "You may see a job marked as a guarantee repair: work another technician did, which has failed within its guarantee and which he is not putting right himself. You offer on it, and the customer chooses, as for any job. The app shows the most you can ask for it. If nobody offers, the Pechkas office may raise that limit, and the job is announced again."
+              "t": "You may see a job marked as a guarantee repair: work another technician did, which has failed within its guarantee and which he is not putting right himself. You offer on it, and the customer chooses, as for any job. The app shows the most you can ask for it. If nobody offers, Pechkas Support may raise that limit, and the job is announced again."
             }
           ],
           [
@@ -3318,7 +3318,7 @@ export const LEGAL_DOCS: Record<LegalSlug, LegalDoc> = {
               "b": true
             },
             {
-              "t": ", from the guarantee reserve: the price is taken off what you owe Pechkas, and anything beyond that is paid to you by the office."
+              "t": ", from the guarantee reserve: the price is taken off what you owe Pechkas, and anything beyond that is paid to you by Pechkas Support."
             }
           ],
           [
@@ -3338,7 +3338,7 @@ export const LEGAL_DOCS: Record<LegalSlug, LegalDoc> = {
         "k": "p",
         "c": [
           {
-            "t": "[DECIDE WITH A LAWYER: how and when the office pays you what is beyond what you owe.]",
+            "t": "[DECIDE WITH A LAWYER: how and when Pechkas Support pays you what is beyond what you owe.]",
             "mark": true
           }
         ]
@@ -3377,7 +3377,7 @@ export const LEGAL_DOCS: Record<LegalSlug, LegalDoc> = {
           ],
           [
             {
-              "t": "If something goes wrong, report it in the app. In danger, press the emergency button: it alerts the office at once and shows the police and Rescue numbers."
+              "t": "If something goes wrong, report it in the app. In danger, press the emergency button: it alerts Pechkas Support at once and shows the police and Rescue numbers."
             }
           ]
         ]
@@ -3422,14 +3422,14 @@ export const LEGAL_DOCS: Record<LegalSlug, LegalDoc> = {
           ],
           [
             {
-              "t": "If you have still not tapped I have arrived once the time the Pechkas office sets for this has passed after you were due, a "
+              "t": "If you have still not tapped I have arrived once the time Pechkas Support sets for this has passed after you were due, a "
             },
             {
               "t": "possible no-show",
               "b": true
             },
             {
-              "t": " is recorded, and you, the customer and the office are told. It counts as a no-show only once the office has checked it."
+              "t": " is recorded, and you, the customer and Pechkas Support are told. It counts as a no-show only once Pechkas Support has checked it."
             }
           ],
           [
@@ -3441,7 +3441,7 @@ export const LEGAL_DOCS: Record<LegalSlug, LegalDoc> = {
               "b": true
             },
             {
-              "t": ", with what the office decided, and tell the office if one is wrong. The office confirms or dismisses each one with a note you can read. "
+              "t": ", with what Pechkas Support decided, and tell Pechkas Support if one is wrong. Pechkas Support confirms or dismisses each one with a note you can read. "
             },
             {
               "t": "Nothing happens automatically",
@@ -3487,7 +3487,7 @@ export const LEGAL_DOCS: Record<LegalSlug, LegalDoc> = {
               "b": true
             },
             {
-              "t": ". Once your arrival has been verified, or the customer has given you the start code, write to the office in the app instead. Pechkas decides which it is by its own clock, not your phone's."
+              "t": ". Once your arrival has been verified, or the customer has given you the start code, write to Pechkas Support in the app instead. Pechkas decides which it is by its own clock, not your phone's."
             }
           ],
           [
@@ -3538,7 +3538,7 @@ export const LEGAL_DOCS: Record<LegalSlug, LegalDoc> = {
               "b": true
             },
             {
-              "t": " at the door; the customer's start code also confirms you were there. Otherwise the office looks at it and may accept or reject it, with a note you can read. Arrivals that stay unverified are counted for an office review; "
+              "t": " at the door; the customer's start code also confirms you were there. Otherwise Pechkas Support looks at it and may accept or reject it, with a note you can read. Arrivals that stay unverified are counted for a review by Pechkas Support; "
             },
             {
               "t": "nothing happens automatically",
@@ -3608,7 +3608,7 @@ export const LEGAL_DOCS: Record<LegalSlug, LegalDoc> = {
           ],
           [
             {
-              "t": "After that you can report it. Your location is checked again; if it cannot be verified, add a photo of the gate or door taken with the app's camera (if your camera is not working, say why, and the office treats the report as unverified). The job closes. "
+              "t": "After that you can report it. Your location is checked again; if it cannot be verified, add a photo of the gate or door taken with the app's camera (if your camera is not working, say why, and Pechkas Support treats the report as unverified). The job closes. "
             },
             {
               "t": "Nothing is paid to you for the visit, and nothing is charged to the customer.",
@@ -3620,7 +3620,7 @@ export const LEGAL_DOCS: Record<LegalSlug, LegalDoc> = {
           ],
           [
             {
-              "t": "The office checks every report and may confirm or reject it with a note you can read. The customer may say she was home. If you often report nobody home, the office looks into it; "
+              "t": "Pechkas Support checks every report and may confirm or reject it with a note you can read. The customer may say she was home. If you often report nobody home, Pechkas Support looks into it; "
             },
             {
               "t": "nothing happens automatically",
@@ -3632,7 +3632,7 @@ export const LEGAL_DOCS: Record<LegalSlug, LegalDoc> = {
           ],
           [
             {
-              "t": "[DECIDE WITH A LAWYER: whether Pechkas will ever pay for a visit where nobody was home, and what may follow reports the office finds untrue.]",
+              "t": "[DECIDE WITH A LAWYER: whether Pechkas will ever pay for a visit where nobody was home, and what may follow reports Pechkas Support finds untrue.]",
               "mark": true
             }
           ]
@@ -3652,7 +3652,7 @@ export const LEGAL_DOCS: Record<LegalSlug, LegalDoc> = {
           ],
           [
             {
-              "t": "The office looks at patterns that can mean misuse, such as repeated late arrivals or a confirmed no-show, or jobs that often close only because the customer did not check them in time. "
+              "t": "Pechkas Support looks at patterns that can mean misuse, such as repeated late arrivals or a confirmed no-show, or jobs that often close only because the customer did not check them in time. "
             },
             {
               "t": "A flag on its own changes nothing:",
@@ -3671,7 +3671,7 @@ export const LEGAL_DOCS: Record<LegalSlug, LegalDoc> = {
           ],
           [
             {
-              "t": "Three late withdrawals in 60 days ask the office to review your account; so do repeated late arrivals and confirmed no-shows. The office may then write to you in the app and, as a step short of suspension, "
+              "t": "Three late withdrawals in 60 days ask Pechkas Support to review your account; so do repeated late arrivals and confirmed no-shows. Pechkas Support may then write to you in the app and, as a step short of suspension, "
             },
             {
               "t": "pause your new offers",
@@ -3765,7 +3765,7 @@ export const LEGAL_DOCS: Record<LegalSlug, LegalDoc> = {
         "k": "p",
         "c": [
           {
-            "t": "Write to the office in the app: open the menu, tap "
+            "t": "Write to Pechkas Support in the app: open the menu, tap "
           },
           {
             "t": "Help",
@@ -3775,11 +3775,11 @@ export const LEGAL_DOCS: Record<LegalSlug, LegalDoc> = {
             "t": ", then"
           },
           {
-            "t": "Write to the office",
+            "t": "Write to Pechkas Support",
             "b": true
           },
           {
-            "t": ". It answers you there, in writing, from 7am to 10pm. Everything between you and the Pechkas office happens inside the app: it does not call, and it does not use WhatsApp."
+            "t": ". It answers you there, in writing, from 7am to 10pm. Everything between you and Pechkas Support happens inside the app: it does not call, and it does not use WhatsApp."
           }
         ]
       },
@@ -3926,7 +3926,7 @@ export const LEGAL_DOCS: Record<LegalSlug, LegalDoc> = {
           ],
           [
             {
-              "t": "For a customer: the checks of your jobs and your guarantee claims — the reasons, notes, photos and videos, the technician's replies and answers, and the office's decisions and notes about them."
+              "t": "For a customer: the checks of your jobs and your guarantee claims — the reasons, notes, photos and videos, the technician's replies and answers, and Pechkas Support's decisions and notes about them."
             }
           ],
           [
@@ -3965,7 +3965,7 @@ export const LEGAL_DOCS: Record<LegalSlug, LegalDoc> = {
               "b": true
             },
             {
-              "t": " photos a technician took at your home stay in Pechkas' private storage, where only the office can open them, for "
+              "t": " photos a technician took at your home stay in Pechkas' private storage, where only Pechkas Support can open them, for "
             },
             {
               "t": "[HOW LONG]",

@@ -37,7 +37,7 @@ export default function LegalList() {
         );
       })}
       {/* Not a document, but where a question about one goes: Help, and Write to the office in the app. */}
-      <Card icon="support" title="Contact Pechkas" text="The answers to common questions, and Write to the office." onPress={() => router.push('/help')} />
+      <Card icon="support" title="Contact Pechkas" text="The answers to common questions, and Write to Pechkas Support." onPress={() => router.push('/help')} />
     </Screen>
   );
 }

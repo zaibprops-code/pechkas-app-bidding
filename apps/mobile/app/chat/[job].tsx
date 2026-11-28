@@ -29,7 +29,7 @@ const CUSTOMER = {
   chatPlaceholder: 'Write a message…',
   sendMessage: 'Send',
   chatClosed: 'This chat is closed.',
-  chatNote: 'The Pechkas office can read this chat, so there is a record if anything goes wrong.',
+  chatNote: 'Pechkas Support can read this chat, so there is a record if anything goes wrong.',
   errBody: 'The message is empty or too long.',
   back: 'Back',
 };

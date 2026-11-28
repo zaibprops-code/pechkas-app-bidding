@@ -216,7 +216,7 @@ export function DisputeCard({ job }: { job: CheckFields }) {
   return (
     <Panel icon="shield" title="Pechkas is looking at this job" hint={`You and ${name} disagree about whether the work is finished.`}>
       <Text style={s.line}>Pechkas looks at both sides’ photos and words, decides, and shows you both its decision here. You do not need to do anything now.</Text>
-      <Button kind="outline" label="Write to the office" onPress={() => toOffice(job.id)} />
+      <Button kind="outline" label="Write to Pechkas Support" onPress={() => toOffice(job.id)} />
     </Panel>
   );
 }
@@ -279,7 +279,7 @@ export function ClaimCard({ job, onChanged }: { job: CheckFields; onChanged: () 
     refused: ['Pechkas is deciding', `${name} says this is not his work. Pechkas looks at your photos and decides; you see it here.`],
     disputed: ['Pechkas is deciding', 'You said it is still broken. Pechkas looks at both sides’ photos and decides; you see it here.'],
     // D35: a payment question is open on this job, so the office handles the claim. The guarantee is unchanged.
-    office_review: ['The Pechkas office has your claim', 'Pechkas looks at your photos and decides what happens next; you see it here. Your guarantee is not affected.'],
+    office_review: ['Pechkas Support has your claim', 'Pechkas looks at your photos and decides what happens next; you see it here. Your guarantee is not affected.'],
     replacing: claim.replacement_job_id
       ? ['Another technician is booked', 'Pechkas pays for this repair. Open it to choose the technician, as with any job.']
       : ['Pechkas will send another technician', 'Pechkas pays for the repair. Choose the day:'],

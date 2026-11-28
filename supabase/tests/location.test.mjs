@@ -270,7 +270,7 @@ let wrongPin;
   ok('a review line is written, with the evidence the office saw', rv?.decision === 'approved' && rv?.by_name === 'Zohaib' && rv?.evidence?.[0]?.result === 'too_far');
   const edit = await setup(`UPDATE public.location_reviews SET note = 'changed later' WHERE job_id = $1`, [wrongPin.id]).then(() => 'allowed', (e) => e.message);
   ok('nobody can change it, not even the database owner', /written once/.test(edit), edit);
-  ok('he is told to read it in the app', to(await sent(), 'bilal').some((x) => x.title === `The office has looked at your arrival: ${wrongPin.ref}`));
+  ok('he is told to read it in the app', to(await sent(), 'bilal').some((x) => x.title === `Pechkas Support has looked at your arrival: ${wrongPin.ref}`));
   ok('it cannot be decided twice', (await me(OWNER, `SELECT public.admin_arrival($1, false, 'Changed my mind on this')`, [wrongPin.id])).value?.ok === false);
   const far = (await arriveWith(reading(0.02))).j;
   ok('the office can reject one: he was not there', (await me(OWNER, `SELECT public.admin_arrival($1, false, 'Rang her: nobody came at all.')`, [far.id])).value?.ok === true

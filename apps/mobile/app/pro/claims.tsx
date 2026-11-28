@@ -74,7 +74,7 @@ const STATUS: Record<Claim['status'], string> = {
   fixed: 'Closed',
   not_covered: 'Not covered',
   // D35: a payment question on the job; the office decides the claim and he has nothing to answer yet.
-  office_review: 'With the Pechkas office',
+  office_review: 'With Pechkas Support',
 };
 
 /** "Mon 2 Nov, 3:39pm", on Pakistan's clock. */

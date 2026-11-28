@@ -81,10 +81,22 @@ test('everything with the office happens in the app: no call, no WhatsApp (the o
   assert.doesNotMatch(screens, /OFFICE_(PHONE|WHATSAPP)/);
   const lines = screens.split('\n').filter(
     (l) =>
-      /\b(call|ring|phone|whatsapp|message)\s+(the\s+)?(pechkas\s+)?office\b/i.test(l) ||
+      /\b(call|ring|phone|whatsapp|message)\s+(the\s+)?(pechkas\s+)?(office|support)\b/i.test(l) ||
       /\boffice\b[^'`"]{0,60}\b(on whatsapp|will (call|ring)|calls? you|rings? you)/i.test(l) ||
       /(office|Pechkas|They)\b[^'`"]*\b(will call|calls? you)/i.test(l) ||
       /\b(office|Pechkas)\b[^'`"]{0,40}\b(rings?|calls?) (her|him|them|you|both)\b/i.test(l),
   );
   assert.deepEqual(lines, []);
+});
+
+test('Pechkas Support, never "the office": Pechkas has no physical office (the owner\'s decision A137)', () => {
+  // Words a person reads, in every screen and in Help. Comments may still say "the office": it is the
+  // database's name for the people who answer (office_jobs, write_to_office), never read by anybody.
+  const help = readFileSync(join(mobile, 'src/help.ts'), 'utf8');
+  const said = [screens, help]
+    .join('\n')
+    .split('\n')
+    .filter((l) => !/^\s*(\/\/|\*|\/\*|\{\/\*)/.test(l))
+    .filter((l) => /\b(the|The) (Pechkas )?office\b|Pechkas office/.test(l));
+  assert.deepEqual(said, []);
 });

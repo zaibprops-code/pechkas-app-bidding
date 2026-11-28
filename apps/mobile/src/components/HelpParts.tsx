@@ -154,7 +154,7 @@ export function OfficeRow() {
         Still need help?
       </Text>
       <View style={s.rowCard}>
-        <DuoRow icon="support" label="Write to the office" value="It answers here, in the app, 7am to 10pm" onPress={() => toOffice()} last />
+        <DuoRow icon="support" label="Write to Pechkas Support" value="It answers here, in the app, 7am to 10pm" onPress={() => toOffice()} last />
       </View>
     </>
   );

@@ -123,7 +123,7 @@ export default function MoneyScreen() {
                     <>
                       <Text style={[s.owedLabel, m.blocked && { color: colour.white }]}>Pechkas owes you</Text>
                       <Text style={[s.owedBig, m.blocked && { color: colour.white }]}>{rupees(owedToHim)}</Text>
-                      <Text style={s.owedLabel}>For a guarantee repair. The Pechkas office pays it to you.</Text>
+                      <Text style={s.owedLabel}>For a guarantee repair. Pechkas Support pays it to you.</Text>
                       {promo > 0 ? <Text style={s.owedLabel}>{fill(w.owesYouPlusCredit, { amount: rupees(Math.min(promo, -m.owed_paisa)) })}</Text> : null}
                     </>
                   ) : m.owed_paisa < 0 ? (

@@ -61,7 +61,7 @@ export type CustomerFee = {
 
 const WHY: Record<CustomerFee['reason'], string> = {
   declined: 'You declined the new price, so the job stopped there.',
-  office_declined: 'The Pechkas office recorded your answer: you declined the new price.',
+  office_declined: 'Pechkas Support recorded your answer: you declined the new price.',
   office_fee: 'Pechkas decided the work could not be finished, through no fault of the technician.',
   office_no_fee: 'Pechkas decided the work was not finished because of the technician.',
 };
@@ -110,7 +110,7 @@ export function FeeCard({ fee, name, jobId, onChanged }: { fee: CustomerFee; nam
     if (!r.ok) return setMsg(r.why);
     setWriting(null);
     setText('');
-    toast.show(done('The Pechkas office will look and tell you what it decides.', 'Sent to Pechkas'));
+    toast.show(done('Pechkas Support will look and tell you what it decides.', 'Sent to Pechkas'));
     onChanged();
   }
 
@@ -125,7 +125,7 @@ export function FeeCard({ fee, name, jobId, onChanged }: { fee: CustomerFee; nam
       {!pechkas && fee.status === 'due' ? <Text style={s.line}>In cash, or by JazzCash or Easypaisa, straight to {name}, before he leaves.</Text> : null}
       {fee.status === 'waived' && fee.office_note ? <Text style={s.quote}>Pechkas: “{fee.office_note}”</Text> : null}
       {fee.refund === 'owed' ? <Text style={s.line}>{name} will give back the {amount} you paid. Pechkas is making sure of it.</Text> : null}
-      {fee.status === 'disputed' ? <Text style={s.line}>The Pechkas office is looking at this fee. You will be told what it decides.</Text> : null}
+      {fee.status === 'disputed' ? <Text style={s.line}>Pechkas Support is looking at this fee. You will be told what it decides.</Text> : null}
       {fee.status === 'unpaid' ? (
         <View style={{ gap: 6 }}>
           <Text style={s.warn}>{name} says this fee has not been paid.</Text>
@@ -135,8 +135,8 @@ export function FeeCard({ fee, name, jobId, onChanged }: { fee: CustomerFee; nam
       {fee.status === 'covered' && fee.blocks_posting ? (
         <View style={{ gap: 8 }}>
           <Text style={s.warn}>Pechkas paid {name} the {amount} you owed.</Text>
-          <Text style={s.line}>To post a new job, settle it with the Pechkas office.</Text>
-          <Button kind="outline" label="Write to the office" onPress={() => toOffice(jobId)} />
+          <Text style={s.line}>To post a new job, settle it with Pechkas Support.</Text>
+          <Button kind="outline" label="Write to Pechkas Support" onPress={() => toOffice(jobId)} />
         </View>
       ) : null}
 

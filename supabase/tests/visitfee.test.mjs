@@ -237,7 +237,7 @@ ok('a reason is needed', (await me(AYESHA, `SELECT public.customer_visit_fee($1,
 ok('Sara cannot, on Ayesha\'s job', (await me(SARA, `SELECT public.customer_visit_fee($1, 'disagree', 'He never looked')`, [d1.id])).value?.ok === false);
 ok('Ayesha disagrees, with a reason', (await me(AYESHA, `SELECT public.customer_visit_fee($1, 'disagree', 'He did not open the unit at all')`, [d1.id])).value?.ok === true);
 let m = await sent();
-ok('the office is told, and Bilal that it is with the office', to(m, 'zohaib').some((x) => x.title === `Visit fee questioned: ${d1.ref}`) && to(m, 'bilal').some((x) => x.title === `The visit fee on ${d1.ref} is with the office`));
+ok('the office is told, and Bilal that it is with the office', to(m, 'zohaib').some((x) => x.title === `Visit fee questioned: ${d1.ref}`) && to(m, 'bilal').some((x) => x.title === `The visit fee on ${d1.ref} is with Pechkas Support`));
 ok('once', (await me(AYESHA, `SELECT public.customer_visit_fee($1, 'disagree', 'Again, he did not look')`, [d1.id])).value?.ok === false);
 ok('Bilal cannot settle it himself now', (await me(BILAL, `SELECT public.pro_visit_fee($1, true)`, [d1.id])).value?.ok === false);
 ok('the office must give a reason', (await me(OWNER, VF, [(await fee(d1.id)).id, 'keep', ''])).value?.field === 'note');

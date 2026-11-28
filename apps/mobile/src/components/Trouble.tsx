@@ -60,7 +60,7 @@ const WORDS: Record<TroubleKind, { title: string; text: string }> = {
   },
   paused: {
     title: 'Pechkas is paused for a short while',
-    text: 'The office is working on the app. It opens again by itself when the work is done.',
+    text: 'Pechkas Support is working on the app. It opens again by itself when the work is done.',
   },
   database: {
     title: 'Waiting for a database update',
@@ -148,7 +148,7 @@ export function Trouble({ kind: asked, onRetry, onHome, detail, note, onSafety, 
       ) : null}
       {kind === 'paused' && note ? (
         <View style={s.note}>
-          <Text style={s.noteLabel}>From the office</Text>
+          <Text style={s.noteLabel}>From Pechkas Support</Text>
           <Text style={s.noteText}>{note}</Text>
         </View>
       ) : null}

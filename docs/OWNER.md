@@ -3319,6 +3319,19 @@ guarantee.
 3. Try it: Home → Helper → Moving things → a job → on the price step
    choose how long, then post.
 
+## Pechkas Support and the new Support page (A137, A138)
+
+Everything people read now says **Pechkas Support**, never "the office",
+and Support in the menu opens a new page.
+
+1. Run `supabase/migrations/20261220000000_pechkas_support.sql` in the SQL
+   editor, after `…_helper_jobs`. It is safe to run twice. Until you do,
+   refusals and notifications that come from the database still say
+   "the office".
+2. Open the app twice, then ☰ → **Support**: the new page. Tap **Write a
+   message** to see the writing page with your jobs.
+3. The website's legal pages already say Pechkas Support (pushed today).
+
 ## Putting the app on Google Play
 
 No migration this time. Do these in order; each says which screen and which

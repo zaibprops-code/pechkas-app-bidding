@@ -178,7 +178,7 @@ export function UnderWay({ job, onChanged, head = true, noCode = false }: { job:
         </View>
         {reporting ? (
           <View style={{ gap: 8 }}>
-            <Text style={s.line}>Tell us what is wrong. The Pechkas office reads it and answers you here, in the app.</Text>
+            <Text style={s.line}>Tell us what is wrong. Pechkas Support reads it and answers you here, in the app.</Text>
             <TextInput value={reportText} onChangeText={setReportText} maxLength={500} multiline accessibilityLabel="What is wrong" style={s.input} />
             <Button kind="green" label="Send to Pechkas" busy={busy} onPress={sendReport} />
           </View>
@@ -209,8 +209,8 @@ export function UnderWay({ job, onChanged, head = true, noCode = false }: { job:
 
       {job.code_locked ? (
         <View style={s.warnBox}>
-          <Text style={s.warnText}>Too many wrong codes were tried at your door. Do not let anyone in yet. The Pechkas office has been told and will unlock it.</Text>
-          <Button kind="green" label="Write to the office" onPress={() => toOffice(job.id)} />
+          <Text style={s.warnText}>Too many wrong codes were tried at your door. Do not let anyone in yet. Pechkas Support has been told and will unlock it.</Text>
+          <Button kind="green" label="Write to Pechkas Support" onPress={() => toOffice(job.id)} />
         </View>
       ) : null}
 
@@ -221,7 +221,7 @@ export function UnderWay({ job, onChanged, head = true, noCode = false }: { job:
           title={`${pro.first_name} asks for ${rupees(job.change.price_paisa)}`}
           hint={
             job.change.office_decides
-              ? `Instead of the ${rupees(job.change.from_paisa)} agreed. Pechkas pays for this repair, so the Pechkas office answers this. You pay nothing.`
+              ? `Instead of the ${rupees(job.change.from_paisa)} agreed. Pechkas pays for this repair, so Pechkas Support answers this. You pay nothing.`
               : `Instead of the ${rupees(job.change.from_paisa)} agreed. Nothing changes unless you approve.`
           }
         >

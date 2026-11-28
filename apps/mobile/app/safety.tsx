@@ -30,7 +30,7 @@ export default function Safety() {
 
       <RowCard>
         {/* Signed out, there is nobody for the office to answer: the row is for an account. */}
-        <DuoRow icon="support" label="Write to the office" value="It answers here, in the app, 7am to 10pm" onPress={() => (session ? toOffice() : router.push('/start'))} last />
+        <DuoRow icon="support" label="Write to Pechkas Support" value="It answers here, in the app, 7am to 10pm" onPress={() => (session ? toOffice() : router.push('/start'))} last />
       </RowCard>
 
       <Text style={s.h2} accessibilityRole="header">
@@ -40,8 +40,8 @@ export default function Safety() {
         <Line icon="shield" text="Every technician has his number checked and his photo on record, and you confirm it is him at your door. His first jobs are checked by the customers who book them, and risky work opens to him only after another technician has checked his work." />
         <Line icon="lock" text="A start code proves the right person came. Give it to him at the door, once you have seen him, never on the phone." />
         <Line icon="share" text="You can send his name to your family on WhatsApp the moment he is on his way." />
-        <Line icon="chat" text="The Pechkas office can read the chat in the app, so there is a record if anything goes wrong." />
-        <Line icon="bell" text="During every job there is an Emergency button. It tells the Pechkas office first, then shows these numbers." last />
+        <Line icon="chat" text="Pechkas Support can read the chat in the app, so there is a record if anything goes wrong." />
+        <Line icon="bell" text="During every job there is an Emergency button. It tells Pechkas Support first, then shows these numbers." last />
       </View>
     </Screen>
   );

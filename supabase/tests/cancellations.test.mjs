@@ -228,7 +228,7 @@ heading('After the start code it is the office\'s');
   ok('he starts with her code', (await start(BILAL, j.id)).value?.ok === true);
   ok('her job no longer offers to cancel', (await mine(AYESHA, j.id))?.can_cancel === false);
   const r = (await me(AYESHA, CANCEL, [j.id, null, 'not_needed'])).value;
-  ok('she is refused and told to call the office', r?.ok === false && /office/.test(r?.why ?? ''), JSON.stringify(r));
+  ok('she is refused and told to call the office', r?.ok === false && /Pechkas Support/.test(r?.why ?? ''), JSON.stringify(r));
   ok('the office must say whom it cancels for, from the list', (await me(OWNER, `SELECT public.admin_cancel_job($1, $2, $3)`, [j.id, 'She asked us to stop', 'nobody'])).value?.field === 'for');
   const txns = await count(`SELECT count(*) AS n FROM public.ledger_txns`);
   ok('the office cancels for her', (await me(OWNER, `SELECT public.admin_cancel_job($1, $2, $3)`, [j.id, 'She asked us to stop the work', 'customer'])).value?.ok === true);
@@ -332,7 +332,7 @@ ok('the office confirms the no-show', (await me(OWNER, `SELECT public.admin_inci
   const i = await incident(noShow.id);
   ok('confirmed, by name, with the note', i?.status === 'confirmed' && i?.decided_by_name === 'Zohaib' && /wrong sector/.test(i?.office_note));
   const m = await sent();
-  ok('he is told to read it in the app, not the note itself', to(m, 'bilal').some((x) => x.title === `The office has looked at job ${noShow.ref}` && !/wrong sector/.test(x.body)));
+  ok('he is told to read it in the app, not the note itself', to(m, 'bilal').some((x) => x.title === `Pechkas Support has looked at job ${noShow.ref}` && !/wrong sector/.test(x.body)));
 }
 ok('it cannot be decided twice', (await me(OWNER, `SELECT public.admin_incident($1, false, $2)`, [nsInc, 'Changed my mind about this'])).value?.ok === false);
 rec = (await me(BILAL, `SELECT public.pro_record()`)).value;

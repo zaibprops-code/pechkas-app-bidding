@@ -102,17 +102,17 @@ export function NotHomeEnded({ job, onChanged }: { job: Fields; onChanged: () =>
     setBusy(false);
     if (!r.ok) return setMsg(r.why);
     setWriting(false);
-    toast.show(done('The Pechkas office will look and tell you what it decides.', 'Sent to Pechkas'));
+    toast.show(done('Pechkas Support will look and tell you what it decides.', 'Sent to Pechkas'));
     onChanged();
   }
 
   const status =
     nh.status === 'disputed'
-      ? 'You said you were home. The Pechkas office is looking at it, and it does not count against you until it decides.'
+      ? 'You said you were home. Pechkas Support is looking at it, and it does not count against you until it decides.'
       : nh.status === 'confirmed'
-        ? 'The Pechkas office looked and agreed with the report.'
+        ? 'Pechkas Support looked and agreed with the report.'
         : nh.status === 'rejected'
-          ? 'The Pechkas office looked and did not accept the report.'
+          ? 'Pechkas Support looked and did not accept the report.'
           : null;
 
   return (
@@ -133,7 +133,7 @@ export function NotHomeEnded({ job, onChanged }: { job: Fields; onChanged: () =>
       ) : null}
       {writing ? (
         <View style={{ gap: 8 }}>
-          <Field label="What happened? The Pechkas office reads it." value={text} onChangeText={setText} maxLength={300} multiline />
+          <Field label="What happened? Pechkas Support reads it." value={text} onChangeText={setText} maxLength={300} multiline />
           <Button kind="yellow" label="Send to Pechkas" busy={busy} onPress={send} />
           <Button kind="outline" label="Back" onPress={() => setWriting(false)} />
         </View>

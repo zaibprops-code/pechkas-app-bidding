@@ -277,8 +277,8 @@ heading('The office decides');
   const r = await rep(first.id);
   ok('rejected, by name', r.status === 'rejected' && r.decided_by_name === 'Zohaib' && /bell/.test(r.office_note));
   const m = await sent();
-  ok('both are told to read it in the app, without the note', to(m, 'ayesha').some((x) => x.title === `The office has looked at job ${first.ref}` && !/bell/.test(x.body))
-    && to(m, 'bilal').some((x) => x.title === `The office has looked at job ${first.ref}`));
+  ok('both are told to read it in the app, without the note', to(m, 'ayesha').some((x) => x.title === `Pechkas Support has looked at job ${first.ref}` && !/bell/.test(x.body))
+    && to(m, 'bilal').some((x) => x.title === `Pechkas Support has looked at job ${first.ref}`));
   ok('once', (await me(OWNER, DECIDE, [id, true, 'Changed my mind about it'])).value?.ok === false);
   ok('she reads the office\'s words', /bell/.test((await mine(AYESHA, first.id))?.not_home?.office_note ?? ''));
 }

@@ -467,6 +467,13 @@ The full wording is in `docs/DECISIONS.md`, Part 2.
 - **A135, Helper jobs (28 November 2026):** priced by time (2 hours, half
   a day, a full day), one man per job, "Did he do the work?" with no
   guarantee. Built the same day: Helper, four jobs, drawings until pictures.
+- **A137, Pechkas Support (28 November 2026):** Pechkas has no physical
+  office, so every screen, notification, refusal and legal page calls the
+  people who answer **Pechkas Support**, never "the office".
+- **A138, the Support page (28 November 2026):** Support in the menu opens
+  a page like other apps' — write to Support (with the hours), tips before
+  you write, Help and safety, what happens next, your messages — and
+  writing is its own page, each job shown with its picture.
 
 ## 7. Still open: what the owner has to decide
 

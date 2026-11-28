@@ -2,13 +2,14 @@ import { router } from 'expo-router';
 /**
  * The Pechkas office is reached only inside the app (the owner's rule, 25
  * November 2026): no call and no WhatsApp, either way. Every "Get help" or
- * "Write to the office" button opens Write to the office (`app/office.tsx`),
- * with the job it is about already chosen. There is deliberately no office
+ * "Write to the office" button opens Write to the office (`app/office/write.tsx`),
+ * with the job it is about already chosen; Support in the menu and Help's
+ * last row open Support (`app/office/index.tsx`), which leads there. There is deliberately no office
  * phone number or WhatsApp link in this app; `help.test.ts` fails if one
  * comes back.
  */
 export function toOffice(job?: string | null) {
-  router.push(job ? { pathname: '/office', params: { job } } : '/office');
+  router.push(job ? { pathname: '/office/write', params: { job } } : '/office');
 }
 
 /**

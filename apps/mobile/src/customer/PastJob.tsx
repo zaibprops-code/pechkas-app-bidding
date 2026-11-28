@@ -110,7 +110,7 @@ function endedAs(job: Job): string {
 function cancelledHow(job: Job, story: Story | null): string {
   const cat = story?.cancel?.category ?? job.cancel_category;
   if (job.cancelled_by === 'nobody') return 'No technician was free on the day';
-  if (job.cancelled_by === 'office') return 'The Pechkas office stopped this job';
+  if (job.cancelled_by === 'office') return 'Pechkas Support stopped this job';
   if (job.cancelled_by === 'pro') return job.not_home?.reason === 'guard' ? 'The guard did not let him in' : 'Nobody answered the door';
   if (cat === 'before_choosing') return 'You cancelled it before choosing anyone';
   if (cat === 'pro_late' || cat === 'no_show') return 'You cancelled it because he was late';
@@ -304,7 +304,7 @@ export function PastJob({ job, trade, onChanged }: { job: Job; trade: string; on
     if (!r.ok) return setMsg(r.why);
     setWriting(false);
     setSent((n) => n + 1);
-    toast.show(done('Your message has gone to the Pechkas office. Its answer will be on this page.'));
+    toast.show(done('Your message has gone to Pechkas Support. Its answer will be on this page.'));
     onChanged();
   }
 
@@ -464,7 +464,7 @@ export function PastJob({ job, trade, onChanged }: { job: Job; trade: string; on
                   </View>
                 </View>
                 {claim && !claimOpen ? <ClaimEnd job={job} story={story} who={who} /> : null}
-                {job.claim_open && !claim ? <Text style={s.sub}>Your guarantee claim is with the Pechkas office. It decides, and this page shows what it decided.</Text> : null}
+                {job.claim_open && !claim ? <Text style={s.sub}>Your guarantee claim is with Pechkas Support. It decides, and this page shows what it decided.</Text> : null}
                 {/* In the first day "Something is wrong" covers it; after that, the guarantee. The terms (/app/terms) quote this label; legal.test.ts checks. */}
                 {covered && job.can_claim && !job.can_report ? (
                   <Button kind="outline" label="It has failed again" onPress={() => router.push({ pathname: '/claim/[id]', params: { id: job.id } })} />
@@ -476,7 +476,7 @@ export function PastJob({ job, trade, onChanged }: { job: Job; trade: string; on
             {job.can_report && !writing ? <Button kind="outline" label="Something is wrong" onPress={() => setWriting(true)} /> : null}
             {job.can_report && writing ? (
               <View style={{ gap: 8 }}>
-                <Text style={s.sub}>Tell us what is wrong. The Pechkas office reads it and answers you here, in the app.</Text>
+                <Text style={s.sub}>Tell us what is wrong. Pechkas Support reads it and answers you here, in the app.</Text>
                 <TextInput value={problem} onChangeText={setProblem} maxLength={500} multiline accessibilityLabel="What is wrong" style={s.input} />
                 <Button kind="green" label="Send to Pechkas" busy={busy} onPress={report} />
                 <Button kind="outline" label="Go back" onPress={() => setWriting(false)} />
@@ -641,7 +641,7 @@ export function PastJob({ job, trade, onChanged }: { job: Job; trade: string; on
 
         {/* Help, safety and blocking: rows, out of the way of a stray tap. */}
         <View style={[s.card, s.links]}>
-          <Row icon="support" title="Get help with this job" sub="Write to the office, with this job already chosen" onPress={help} />
+          <Row icon="support" title="Get help with this job" sub="Write to Pechkas Support, with this job already chosen" onPress={help} />
           {job.can_report_safety && name ? (
             unsafe ? (
               <View style={s.inset}>
@@ -665,7 +665,7 @@ export function PastJob({ job, trade, onChanged }: { job: Job; trade: string; on
           ) : canBlock && blocking ? (
             <View style={[s.inset, { gap: 8 }]}>
               <Text style={s.sub}>Block {job.block_name}? He will never see your jobs again. He is not told, and you can undo this here.</Text>
-              <Field label="Tell Pechkas why (optional — only the office sees it)" value={blockWhy} onChangeText={setBlockWhy} maxLength={300} multiline />
+              <Field label="Tell Pechkas why (optional — only Pechkas Support sees it)" value={blockWhy} onChangeText={setBlockWhy} maxLength={300} multiline />
               <Button kind="danger" label={`Yes, block ${job.block_name}`} onPress={block} busy={busy} />
               <Button kind="outline" label="No" onPress={() => setBlocking(false)} />
             </View>

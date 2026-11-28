@@ -293,7 +293,7 @@ ok('an answer must be one of the two', (await me(AYESHA, ANSWER, [j1.id, 'maybe'
 await sent();
 ok('Ayesha agrees', (await me(AYESHA, ANSWER, [j1.id, 'agrees', null, null])).value?.ok === true);
 ok('she cannot answer twice', (await me(AYESHA, ANSWER, [j1.id, 'paid', 'I paid him by JazzCash', null])).value?.ok === false);
-ok('he cannot correct it now: only the office', /office/.test((await me(BILAL, CORRECT, [j1.id, 200000])).value?.why ?? ''));
+ok('he cannot correct it now: only the office', /Pechkas Support/.test((await me(BILAL, CORRECT, [j1.id, 200000])).value?.why ?? ''));
 {
   const c = await caseOf(j1.id);
   const want = single(j1, 300000);

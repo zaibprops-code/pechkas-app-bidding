@@ -63,7 +63,7 @@ export function ReportItem({ r, withJob = false, white = false }: { r: Report; w
         <View style={s.answer}>
           <View style={s.answerHead}>
             <DuoIcon name="support" size={18} />
-            <Text style={s.answerTitle}>The Pechkas office wrote to you</Text>
+            <Text style={s.answerTitle}>Pechkas Support wrote to you</Text>
           </View>
           <Text style={s.answerText}>{r.answer}</Text>
         </View>
@@ -74,21 +74,21 @@ export function ReportItem({ r, withJob = false, white = false }: { r: Report; w
   return (
     <View style={[s.item, white && s.white]}>
       <Text style={s.meta}>
-        {about}You {r.kind === 'message' ? 'wrote to' : 'told'} the office, {when(r.at)}
+        {about}You {r.kind === 'message' ? 'wrote to' : 'told'} Pechkas Support, {when(r.at)}
       </Text>
       <Text style={s.said}>{said}</Text>
       {r.answer ? (
         <View style={s.answer}>
           <View style={s.answerHead}>
             <DuoIcon name="support" size={18} />
-            <Text style={s.answerTitle}>The Pechkas office answered</Text>
+            <Text style={s.answerTitle}>Pechkas Support answered</Text>
           </View>
           <Text style={s.answerText}>{r.answer}</Text>
           {r.answered_at ? <Text style={s.meta}>{when(r.answered_at)}</Text> : null}
         </View>
       ) : (
         <View style={s.waiting}>
-          <Text style={s.waitingText}>{r.open ? 'Waiting for the office’s answer. You are told when it comes.' : 'The office has closed this without a written answer.'}</Text>
+          <Text style={s.waitingText}>{r.open ? 'Waiting for Pechkas Support’s answer. You are told when it comes.' : 'Pechkas Support has closed this without a written answer.'}</Text>
         </View>
       )}
     </View>

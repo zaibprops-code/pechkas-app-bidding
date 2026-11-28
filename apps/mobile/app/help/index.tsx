@@ -78,7 +78,7 @@ export default function Help() {
             ) : (
               <View style={s.nothing}>
                 <Text style={s.nothingTitle}>No answer has those words</Text>
-                <Text style={s.nothingText}>Try another word, look through the topics, or ask the office.</Text>
+                <Text style={s.nothingText}>Try another word, look through the topics, or ask Pechkas Support.</Text>
                 <Press onPress={() => setQ('')} accessibilityRole="button" sink={0.97} style={s.nothingButton}>
                   <Text style={s.nothingButtonText}>Show the topics</Text>
                 </Press>

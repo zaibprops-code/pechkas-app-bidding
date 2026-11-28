@@ -1625,7 +1625,20 @@ cd apps/mobile && EXPO_OFFLINE=1 npx expo export --platform android
   `PastJob`, the technician's `OnTheJob`) and under "Your messages" on
   Write to the office (`ReportItem`, `src/components/Reports.tsx`). A
   tapped `office_answer` or `office_wrote` notification opens `/office`.
-- **Write to the office (`app/office.tsx`) is the one way to reach the
+- **"Pechkas Support", never "the office", in anything a person reads**
+  (the owner's decision A137, 28 November 2026: Pechkas has no physical
+  office). Screens, Help, notifications, database refusals, the quiz and
+  the legal pages say **Pechkas Support** (or **Support** where the page
+  already says whose it is). Names in code stay (`write_to_office`,
+  `office_answer`, `toOffice`, the admin panel, which only staff read).
+  `help.test.ts` fails on "the office" in a screen or in Help, and
+  `support.test.mjs` on it in any function, `push_words` line or quiz
+  answer — so a later migration that copies an old function body must
+  carry the new words. **Support (`app/office/index.tsx`, A138)** is its
+  own page: write (with Open now / Closed now and 7am to 10pm), Before you
+  write, Other help, What happens next, Your messages; writing is
+  `app/office/write.tsx`, opened with the job chosen by `toOffice(job)`.
+- **Write to Pechkas Support (`app/office/write.tsx`) is the one way to reach the
   office** (the owner's rule: everything with the office happens inside the
   app; migration `…_in_the_app`, tests `inapp.test.mjs`). Help's last row,
   Support in the menu, Safety, Emergency and every "Write to the office"

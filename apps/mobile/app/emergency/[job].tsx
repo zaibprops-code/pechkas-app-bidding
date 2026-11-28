@@ -26,16 +26,16 @@ import { colour, font, shadow } from '../../src/theme';
 const CUSTOMER = {
   emTitle: 'Emergency',
   emSending: 'Telling Pechkas…',
-  emSent: 'Pechkas has been told. The office answers you here, in the app.',
+  emSent: 'Pechkas has been told. Pechkas Support answers you here, in the app.',
   emNotSent: 'Pechkas could not be told. Call the numbers below yourself.',
   emCallFirst: 'If anyone is in danger, call these first:',
   emPolice: 'Police',
   emRescue: 'Rescue',
   emFire: 'Fire brigade',
   emEdhi: 'Edhi ambulance',
-  emOffice: 'Pechkas office',
+  emOffice: 'Pechkas Support',
   emMistake: 'Pressed by mistake',
-  emMistakeDone: 'The office has been told it was a mistake.',
+  emMistakeDone: 'Pechkas Support has been told it was a mistake.',
   back: 'Back',
 };
 
@@ -122,7 +122,7 @@ export default function Emergency() {
         </Text>
         <EmergencyTiles label={(k) => w[k]} />
         <RowCard>
-          <DuoRow icon="support" label="Write to the office" value="It answers here, in the app" onPress={() => toOffice(job)} last />
+          <DuoRow icon="support" label="Write to Pechkas Support" value="It answers here, in the app" onPress={() => toOffice(job)} last />
         </RowCard>
 
         {state === 'sent' && !mistake ? <Button kind="outline" label={w.emMistake} onPress={takeBack} /> : null}

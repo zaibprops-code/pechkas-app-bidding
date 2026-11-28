@@ -103,7 +103,7 @@ export const CUSTOMER_HELP: HelpTopic[] = [
       },
       {
         q: 'He says nobody answered the door.',
-        a: 'If nobody answers, he asks Pechkas to tell you, and you can say you are coming or cancel. If he then reports it, the job closes and nothing is charged to you. If you were home, open the job within 24 hours and tap **I was home**: the office looks at both sides.',
+        a: 'If nobody answers, he asks Pechkas to tell you, and you can say you are coming or cancel. If he then reports it, the job closes and nothing is charged to you. If you were home, open the job within 24 hours and tap **I was home**: Pechkas Support looks at both sides.',
       },
       {
         q: 'What does “arrival verified” mean?',
@@ -131,7 +131,7 @@ export const CUSTOMER_HELP: HelpTopic[] = [
       },
       {
         q: 'What if it is not finished?',
-        a: 'Tap **Not finished yet** and choose why; add a note or a photo if it helps. He is told and puts it right. If you say so a second time, the Pechkas office looks at both sides’ photos and decides.',
+        a: 'Tap **Not finished yet** and choose why; add a note or a photo if it helps. He is told and puts it right. If you say so a second time, Pechkas Support looks at both sides’ photos and decides.',
       },
       {
         q: 'What if I do nothing?',
@@ -191,11 +191,11 @@ export const CUSTOMER_HELP: HelpTopic[] = [
       },
       {
         q: 'Pechkas asks me about a payment.',
-        a: 'The technician has told Pechkas he was not paid in full. Open the job and answer once: That’s right, if you still owe it, or I have paid, with a few words and a screenshot if you have one. If you say that is right, you cannot post a new job until it is paid. If you say you paid, or do not answer in 3 days, the Pechkas office looks at it, and you can post jobs meanwhile. Your guarantee is not affected.',
+        a: 'The technician has told Pechkas he was not paid in full. Open the job and answer once: That’s right, if you still owe it, or I have paid, with a few words and a screenshot if you have one. If you say that is right, you cannot post a new job until it is paid. If you say you paid, or do not answer in 3 days, Pechkas Support looks at it, and you can post jobs meanwhile. Your guarantee is not affected.',
       },
       {
         q: 'I disagree with a visit fee.',
-        a: 'Open the job within 24 hours and tap **I disagree with this fee**, or **I have paid him** if you already did. The Pechkas office looks at it.',
+        a: 'Open the job within 24 hours and tap **I disagree with this fee**, or **I have paid him** if you already did. Pechkas Support looks at it.',
       },
     ],
   },
@@ -247,7 +247,7 @@ export const CUSTOMER_HELP: HelpTopic[] = [
       },
       {
         q: 'I have given him the start code.',
-        a: 'Then you cannot cancel it yourself. Tap **Write to the office** on the job: the office can stop it, and no fee is charged.',
+        a: 'Then you cannot cancel it yourself. Tap **Write to Pechkas Support** on the job: Pechkas Support can stop it, and no fee is charged.',
       },
     ],
   },
@@ -259,7 +259,7 @@ export const CUSTOMER_HELP: HelpTopic[] = [
     qa: [
       {
         q: 'What if I feel unsafe?',
-        a: 'If anyone is in danger, call the emergency numbers first: they are under Safety in the menu. During a job, the **Emergency** button tells the Pechkas office straight away, then sends where you are.',
+        a: 'If anyone is in danger, call the emergency numbers first: they are under Safety in the menu. During a job, the **Emergency** button tells Pechkas Support straight away, then sends where you are.',
       },
       {
         q: 'Is this the man Pechkas sent?',
@@ -267,7 +267,7 @@ export const CUSTOMER_HELP: HelpTopic[] = [
       },
       {
         q: 'How do I report something unsafe?',
-        a: 'During a job, tap **Report** on his card. Afterwards, open the job from My jobs, Past and tap **Report something unsafe**. The Pechkas office reads every report and answers you in writing, in the app.',
+        a: 'During a job, tap **Report** on his card. Afterwards, open the job from My jobs, Past and tap **Report something unsafe**. Pechkas Support reads every report and answers you in writing, in the app.',
       },
       {
         q: 'Can I stop a technician being sent again?',
@@ -306,8 +306,8 @@ export const CUSTOMER_HELP: HelpTopic[] = [
         a: 'Open the menu and tap **Technician mode** at the foot. You fill in an application first; your customer account stays as it is.',
       },
       {
-        q: 'How do I reach the office?',
-        a: 'Only in the app: the office never calls and is not on WhatsApp. In Help, tap **Write to the office**, choose the job it is about, and write. It answers there, 7am to 10pm, and you are told when it does; an answer about a job is on the job too.',
+        q: 'How do I reach Pechkas Support?',
+        a: 'Only in the app: Pechkas Support never calls and is not on WhatsApp. In Help, tap **Write to Pechkas Support**, choose the job it is about, and write. It answers there, 7am to 10pm, and you are told when it does; an answer about a job is on the job too.',
       },
       {
         q: 'How do I delete my account?',
@@ -338,7 +338,7 @@ export const TECHNICIAN_HELP: HelpTopic[] = [
       },
       {
         q: 'Can I change my trades or sectors?',
-        a: 'Only before you are approved. After that, write to the office in the app: Help, then **Write to the office**.',
+        a: 'Only before you are approved. After that, write to Pechkas Support in the app: Help, then **Write to Pechkas Support**.',
       },
     ],
   },
@@ -378,7 +378,7 @@ export const TECHNICIAN_HELP: HelpTopic[] = [
       },
       {
         q: 'What is my home area?',
-        a: 'Where you usually start from. When Pechkas has not seen where you are for a few hours, jobs near your home area reach you instead. Set it with **Make where I am now my home area** under **Go online**. Only the office sees it.',
+        a: 'Where you usually start from. When Pechkas has not seen where you are for a few hours, jobs near your home area reach you instead. Set it with **Make where I am now my home area** under **Go online**. Only Pechkas Support sees it.',
       },
       {
         q: 'How do I make an offer?',
@@ -394,7 +394,7 @@ export const TECHNICIAN_HELP: HelpTopic[] = [
       },
       {
         q: 'Why can I not make offers?',
-        a: 'While what you owe is over your limit, or a fee is past its grace days, new offers stop until you pay; My account then says so. They also stop while a guarantee claim on your work is left unanswered: answer it under Guarantee claims. The office can also pause your new offers for a few days, with its reason; jobs you already have go on, and the pause ends by itself.',
+        a: 'While what you owe is over your limit, or a fee is past its grace days, new offers stop until you pay; My account then says so. They also stop while a guarantee claim on your work is left unanswered: answer it under Guarantee claims. Pechkas Support can also pause your new offers for a few days, with its reason; jobs you already have go on, and the pause ends by itself.',
       },
     ],
   },
@@ -406,7 +406,7 @@ export const TECHNICIAN_HELP: HelpTopic[] = [
     qa: [
       {
         q: 'What is the start code?',
-        a: 'Four numbers the customer gives you at the door. Type them to start the work: they prove you are the person Pechkas sent. Wrong tries are counted, and too many lock it until the office unlocks it.',
+        a: 'Four numbers the customer gives you at the door. Type them to start the work: they prove you are the person Pechkas sent. Wrong tries are counted, and too many lock it until Pechkas Support unlocks it.',
       },
       {
         q: 'Why does Pechkas check my location?',
@@ -418,7 +418,7 @@ export const TECHNICIAN_HELP: HelpTopic[] = [
       },
       {
         q: 'Nobody answers at the door.',
-        a: 'Call the customer first. 15 minutes after you tapped **I have arrived** (and once your time has begun), tap **Nobody is answering**: Pechkas tells her, and she has 10 minutes, or 10 more if she says she is coming. Then you can report it. Your location is checked again; if it cannot be verified, add a photo of the gate or door. The job closes, and the office checks every report. Nothing is charged or paid.',
+        a: 'Call the customer first. 15 minutes after you tapped **I have arrived** (and once your time has begun), tap **Nobody is answering**: Pechkas tells her, and she has 10 minutes, or 10 more if she says she is coming. Then you can report it. Your location is checked again; if it cannot be verified, add a photo of the gate or door. The job closes, and Pechkas Support checks every report. Nothing is charged or paid.',
       },
       {
         q: 'The guard will not let me in.',
@@ -438,7 +438,7 @@ export const TECHNICIAN_HELP: HelpTopic[] = [
       },
       {
         q: 'The job needs more than the agreed price.',
-        a: 'Once the customer has given you the start code and you have looked, tap **Request a new price** and send the reason and a photo. The price changes only if the customer approves. If they decline, the job stops there and they pay you the visit fee, all of it yours. On a guarantee repair the Pechkas office answers instead.',
+        a: 'Once the customer has given you the start code and you have looked, tap **Request a new price** and send the reason and a photo. The price changes only if the customer approves. If they decline, the job stops there and they pay you the visit fee, all of it yours. On a guarantee repair Pechkas Support answers instead.',
       },
       {
         q: 'How do parts with a receipt work?',
@@ -466,7 +466,7 @@ export const TECHNICIAN_HELP: HelpTopic[] = [
       },
       {
         q: 'When does a job count as done?',
-        a: 'When the customer taps Yes, it works, when 24 hours pass with no answer, or when the Pechkas office decides a disagreement.',
+        a: 'When the customer taps Yes, it works, when 24 hours pass with no answer, or when Pechkas Support decides a disagreement.',
       },
     ],
   },
@@ -482,7 +482,7 @@ export const TECHNICIAN_HELP: HelpTopic[] = [
       },
       {
         q: 'What do I collect?',
-        a: 'Your job shows the amount to collect. If no price has been agreed, it shows no figure: tap **Write to the office** before you take any money.',
+        a: 'Your job shows the amount to collect. If no price has been agreed, it shows no figure: tap **Write to Pechkas Support** before you take any money.',
       },
       {
         q: 'The customer did not pay me in full.',
@@ -506,7 +506,7 @@ export const TECHNICIAN_HELP: HelpTopic[] = [
       },
       {
         q: 'How do I pay what I owe?',
-        a: 'My account shows what you owe, each fee’s due date and where to send the money. After paying, tap **I have paid** there and add the transaction number and a screenshot. It counts at once, and each transaction number can be used only once. If the money does not reach Pechkas, the office can correct it within 30 days. If that happens twice within 90 days, your new offers are paused until the office lifts the pause; you can write to Pechkas about it in the app.',
+        a: 'My account shows what you owe, each fee’s due date and where to send the money. After paying, tap **I have paid** there and add the transaction number and a screenshot. It counts at once, and each transaction number can be used only once. If the money does not reach Pechkas, Pechkas Support can correct it within 30 days. If that happens twice within 90 days, your new offers are paused until Pechkas Support lifts the pause; you can write to Pechkas about it in the app.',
       },
       {
         q: 'When is a fee due?',
@@ -534,7 +534,7 @@ export const TECHNICIAN_HELP: HelpTopic[] = [
       },
       {
         q: 'Can I appeal a charge?',
-        a: 'Yes. You are told the amount and the date first, and you have 7 days to appeal before it is added to what you owe. While your appeal waits, nothing is added; the office decides.',
+        a: 'Yes. You are told the amount and the date first, and you have 7 days to appeal before it is added to what you owe. While your appeal waits, nothing is added; Pechkas Support decides.',
       },
     ],
   },
@@ -546,7 +546,7 @@ export const TECHNICIAN_HELP: HelpTopic[] = [
     qa: [
       {
         q: 'What if I am late?',
-        a: 'Arriving more than 15 minutes after you were due is recorded as late, and not arriving at all is checked by the office. If you are held up, tap I’m running late on the job and say when you will be there. Nothing happens on its own.',
+        a: 'Arriving more than 15 minutes after you were due is recorded as late, and not arriving at all is checked by Pechkas Support. If you are held up, tap I’m running late on the job and say when you will be there. Nothing happens on its own.',
       },
       {
         q: 'I can’t come. What happens?',
@@ -554,7 +554,7 @@ export const TECHNICIAN_HELP: HelpTopic[] = [
       },
       {
         q: 'Where do I see my record?',
-        a: 'My account, **Arriving on time**: late arrivals, no-shows and nobody-home reports, with the office’s notes. You can tell the office if one is wrong.',
+        a: 'My account, **Arriving on time**: late arrivals, no-shows and nobody-home reports, with Pechkas Support’s notes. You can tell Pechkas Support if one is wrong.',
       },
     ],
   },
@@ -573,8 +573,8 @@ export const TECHNICIAN_HELP: HelpTopic[] = [
         a: 'Open the menu and tap **Customer mode** at the foot. You cannot switch in the middle of a job. Switching takes you off duty: you go offline and your waiting offers are withdrawn.',
       },
       {
-        q: 'How do I reach the office?',
-        a: 'Only in the app: the office never calls and is not on WhatsApp. In Help, tap **Write to the office**, or tap **Report** on a job. It answers in writing, 7am to 10pm, and you are told when it does; an answer about a job is on the job too.',
+        q: 'How do I reach Pechkas Support?',
+        a: 'Only in the app: Pechkas Support never calls and is not on WhatsApp. In Help, tap **Write to Pechkas Support**, or tap **Report** on a job. It answers in writing, 7am to 10pm, and you are told when it does; an answer about a job is on the job too.',
       },
       {
         q: 'How do I delete my account?',
