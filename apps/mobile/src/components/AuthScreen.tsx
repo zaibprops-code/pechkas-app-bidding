@@ -9,6 +9,7 @@ import { Press } from './Press';
 import { ScrewSpinner } from './ScrewSpinner';
 import { Pop, SignInArt, type ArtKind } from './SignInArt';
 import { SystemBars, useArrive } from './ui';
+import { fitSize, textEm } from './fitText';
 import { colour, font, glow, GLOW_STOPS, TAP } from '../theme';
 
 /**
@@ -181,13 +182,25 @@ export const authBox = StyleSheet.create({
 });
 
 /** A text box on the sign-in screens: an icon in front, big type. Email and the first name. */
-export function AuthField({ icon, error, ...input }: TextInputProps & { icon: IconName; error?: boolean }) {
+export function AuthField({ icon, error, fit = false, ...input }: TextInputProps & { icon: IconName; error?: boolean; /** Show all of a long value (an email address): smaller, 20 down to 14, then on two lines. */ fit?: boolean }) {
   const [focused, setFocused] = useState(Boolean(input.autoFocus));
+  // The box's own width for its words; a few points are kept for the text field's inner edge.
+  const [width, setWidth] = useState(0);
+  const text = String(input.value ?? '');
+  const size = fit ? fitSize(text, width - 8, 20, 14) : 20;
+  // Too long even at 14: it wraps onto a second line rather than hide its start.
+  const lines = fit && width > 0 && textEm(text) * size > width - 8 ? 2 : 1;
   return (
     <View style={[s.field, authBox.box, error ? authBox.bad : focused ? authBox.focused : input.value ? authBox.filled : null]}>
       <Icon name={icon} size={20} color={colour.steel} strokeWidth={2} />
       <TextInput
         {...input}
+        // In fit mode the box may wrap, so it is a multiline field whose Enter still sends
+        // and never puts a line break in the address.
+        multiline={fit || input.multiline}
+        numberOfLines={fit ? lines : input.numberOfLines}
+        submitBehavior={fit ? 'blurAndSubmit' : input.submitBehavior}
+        onChangeText={fit ? (t) => input.onChangeText?.(t.replace(/[\r\n]+/g, '')) : input.onChangeText}
         onFocus={(e) => {
           setFocused(true);
           input.onFocus?.(e);
@@ -198,7 +211,8 @@ export function AuthField({ icon, error, ...input }: TextInputProps & { icon: Ic
         }}
         placeholderTextColor={colour.steel}
         underlineColorAndroid="transparent"
-        style={s.fieldInput}
+        onLayout={fit ? (e) => setWidth(e.nativeEvent.layout.width) : input.onLayout}
+        style={[s.fieldInput, fit ? { fontSize: size, lineHeight: Math.round(size * 1.3), alignSelf: 'center', paddingVertical: 12 } : null]}
       />
     </View>
   );
