@@ -118,6 +118,7 @@ export default function SignIn() {
       ) : (
         <AuthField
           icon="mail"
+          fit
           value={email}
           onChangeText={(t) => {
             setEmail(t);

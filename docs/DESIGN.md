@@ -394,6 +394,9 @@ Every screen is checked at **412** and **320** wide before it ships.
 - Never break inside a code: sectors and job numbers use a non-breaking
   hyphen (`F‑11`, `PK‑1001`, `'‑'`), phone numbers a non-breaking
   space. An email address stays on one line, shortened in the middle.
+- A box someone types an email into never hides part of it: it draws a
+  long address smaller (20 down to 14) and wraps one still too long onto a
+  second line inside the box (`AuthField fit`).
 - Grids keep two columns and shrink their gaps rather than cutting a word.
 - Nothing scrolls sideways.
 

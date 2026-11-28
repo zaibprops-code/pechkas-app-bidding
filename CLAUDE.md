@@ -2258,6 +2258,12 @@ cd apps/mobile && EXPO_OFFLINE=1 npx expo export --platform android
   (`AuthButton` `main`, pale and inert until it can act) and the other way
   as an underlined link 46 points tall (`link`). Boxes are soft grey at
   rest and white with an ink line while typing (`authBox`, `AuthField`).
+  **An email address is never cut off** (the owner, 28 November 2026):
+  `AuthField fit` draws a long one smaller, 20 down to 14 (`fitSize()` in
+  `components/fitText.ts`, the font's own letter widths), and one too long
+  even at 14 wraps onto a second line inside the box; it is a multiline
+  field whose Enter still sends (`submitBehavior="blurAndSubmit"`) and
+  whose typed line breaks are dropped.
   The picture card is 196 tall, 160 under 760 points of height and 128
   under 700, so the box still shows above the keyboard. **The motion is
   the owner's request**: each drawing moves once as its screen opens, in
