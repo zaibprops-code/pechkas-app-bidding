@@ -49,8 +49,6 @@ import { colour, font } from '../theme';
 
 type Item = { icon: DuoName; label: string; to?: Href; open?: () => void; note?: string; count?: boolean; unread?: boolean };
 
-const support: Item = { icon: 'support', label: 'Support', note: 'In the app', to: '/office' };
-
 /** Only what is true about Pechkas, so a friend is promised nothing it does not do. */
 const SHARE_TEXT = 'Pechkas: checked technicians for home repairs in Islamabad, and you name the price. https://pechkas.net';
 const tellAFriend = () => void Share.share({ message: SHARE_TEXT }).catch(() => {});
@@ -58,8 +56,8 @@ const tellAFriend = () => void Share.share({ message: SHARE_TEXT }).catch(() => 
 /** The rest, in the owner's order: your account, getting help, safety, the small print, a friend. */
 const REST: Item[] = [
   { icon: 'settings', label: 'Settings', to: '/me' },
+  // Help and Pechkas Support are one place, as in every big app (A139).
   { icon: 'help', label: 'Help', to: '/help' },
-  support,
   { icon: 'shield', label: 'Safety', to: '/safety' },
   // Every legal page in one list, as the owner's reference app has it.
   { icon: 'doc', label: 'Legal', to: '/legal' },

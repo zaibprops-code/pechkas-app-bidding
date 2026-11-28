@@ -3332,7 +3332,7 @@ lines on any phone. Seven long job names are shorter (for example
 3. Try it on a small phone: Home → Home appliances → Washing machines and
    dryers. Every card is the same height and no description has "…".
 
-## Pechkas Support and the new Support page (A137, A138)
+## Pechkas Support and the new Help (A137, A139)
 
 Everything people read now says **Pechkas Support**, never "the office",
 and Support in the menu opens a new page.
@@ -3341,8 +3341,10 @@ and Support in the menu opens a new page.
    editor, after `…_shorter_job_names`. It is safe to run twice. Until you do,
    refusals and notifications that come from the database still say
    "the office".
-2. Open the app twice, then ☰ → **Support**: the new page. Tap **Write a
-   message** to see the writing page with your jobs.
+2. Open the app twice, then ☰ → **Help** (Support is inside Help now,
+   A139). Tap a job under **Need help with a job?**, then a problem: the
+   answer shows, with **Message Support about this** under it. Your
+   messages and the answers are under **Support messages**.
 3. The website's legal pages already say Pechkas Support (pushed today).
 
 ## Putting the app on Google Play

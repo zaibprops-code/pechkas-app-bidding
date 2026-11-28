@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { CUSTOMER_HELP, TECHNICIAN_HELP, boldParts, searchHelp } from '../../../apps/mobile/src/help.ts';
+import { ALL_PROBLEMS, answerTo, problemsFor } from '../../../apps/mobile/src/support.ts';
 
 const mobile = new URL('../../../apps/mobile/', import.meta.url).pathname;
 const files = (dir: string): string[] =>
@@ -81,7 +82,8 @@ test('everything with the office happens in the app: no call, no WhatsApp (the o
   assert.doesNotMatch(screens, /OFFICE_(PHONE|WHATSAPP)/);
   const lines = screens.split('\n').filter(
     (l) =>
-      /\b(call|ring|phone|whatsapp|message)\s+(the\s+)?(pechkas\s+)?(office|support)\b/i.test(l) ||
+      /\b(call|ring|phone|whatsapp|message)\s+(the\s+)?(pechkas\s+)?office\b/i.test(l) ||
+      /\b(call|ring|phone|whatsapp)\s+(pechkas\s+)?support\b/i.test(l) ||
       /\boffice\b[^'`"]{0,60}\b(on whatsapp|will (call|ring)|calls? you|rings? you)/i.test(l) ||
       /(office|Pechkas|They)\b[^'`"]*\b(will call|calls? you)/i.test(l) ||
       /\b(office|Pechkas)\b[^'`"]{0,40}\b(rings?|calls?) (her|him|them|you|both)\b/i.test(l),
@@ -99,4 +101,30 @@ test('Pechkas Support, never "the office": Pechkas has no physical office (the o
     .filter((l) => !/^\s*(\/\/|\*|\/\*|\{\/\*)/.test(l))
     .filter((l) => /\b(the|The) (Pechkas )?office\b|Pechkas office/.test(l));
   assert.deepEqual(said, []);
+});
+
+test('a job\'s help: every problem shows a real Help answer, and every list ends with Something else (A139)', () => {
+  for (const [side, table] of Object.entries(ALL_PROBLEMS)) {
+    const pro = side === 'technician';
+    for (const [status, problems] of Object.entries(table)) {
+      for (const p of problems) assert.ok(answerTo(p.q, pro), `${side} ${status}: "${p.title}" names no Help question`);
+      const list = problemsFor(status, pro);
+      assert.equal(list[list.length - 1].title, 'Something else');
+    }
+  }
+  // Nobody is offered the guarantee on a job that was never done.
+  assert.ok(!problemsFor('open', false).some((p) => /failed again/i.test(p.title)));
+  assert.ok(problemsFor('done', false).some((p) => p.title === 'It has failed again'));
+});
+
+test('Help and Support say no hours: Pechkas Support answers in the app, with a notification (A139)', () => {
+  const pages = ['app/help/index.tsx', 'app/help/job.tsx', 'app/office/index.tsx', 'app/office/write.tsx', 'app/office/[id].tsx', 'app/safety.tsx', 'src/components/HelpParts.tsx']
+    .map((f) => readFileSync(join(mobile, f), 'utf8'))
+    .join('\n')
+    .split('\n')
+    .filter((l) => !/^\s*(\/\/|\*|\/\*|\{\/\*)/.test(l))
+    .join('\n');
+  assert.doesNotMatch(pages, /7am|10pm|open now|closed now/i);
+  const help = readFileSync(join(mobile, 'src/help.ts'), 'utf8');
+  for (const line of help.split('\n').filter((l) => /Pechkas Support/.test(l))) assert.doesNotMatch(line, /7am to 10pm/);
 });

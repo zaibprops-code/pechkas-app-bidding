@@ -9,7 +9,7 @@ import { router } from 'expo-router';
  * comes back.
  */
 export function toOffice(job?: string | null) {
-  router.push(job ? { pathname: '/office/write', params: { job } } : '/office');
+  router.push(job ? { pathname: '/office/write', params: { job } } : '/office/write');
 }
 
 /**

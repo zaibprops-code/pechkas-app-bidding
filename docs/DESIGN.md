@@ -237,8 +237,8 @@ home.
   the app's yellow top (the same lit yellow as home, `Glow`) with the mark,
   the × and the person — initial in yellow on an ink disc, name, number,
   a white chip saying Customer or Technician; then rows straight on white,
-  **no cards, no lines, no groups**, one order (your pages, Settings, Help,
-  Support, Safety, Legal, Tell a friend), 44 tall — the tightest a finger
+  **no cards, no lines, no groups**, one order (your pages, Settings, Help
+  with Pechkas Support inside it, Safety, Legal, Tell a friend), 44 tall — the tightest a finger
   can safely tap. Each row: icon on a 36 soft-yellow tile, the words, a
   light chevron; the current one on soft yellow with its tile full yellow.
   At the foot one crisp yellow button, "⇆ Technician mode", one line, no

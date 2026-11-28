@@ -712,16 +712,24 @@ cd apps/mobile && EXPO_OFFLINE=1 npx expo export --platform android
   now passes over empty elements such as `<input>`) copies only the text.
   The delete-account page names **Delete my account** and **Hold to
   delete**: change them together.
-- **Help (`app/help/index.tsx`, `app/help/[topic].tsx`) is topics, then
-  answers** (the owner's design, 25 November 2026): the side's coloured
-  top (yellow customer, green technician) with "How can we help?" and a
-  search box; every topic as a `DuoRow` — icon, name, what is inside, how
-  many answers — each opening its own page (the topic on the top, its
-  questions in one card, the first open, one at a time, the chevron turned
-  by transform and snapped; then two other topics and the office); and
-  **Write to the office** (in the app) as the last row. Nothing about one job (the job's
-  own screen says what to do next) and no legal or Safety rows (they are
-  in the menu). Typing searches every answer of that side, each result
+- **Help is the one place for help and Pechkas Support** (A139, the owner's
+  design of 28 November 2026 after looking at how big apps do it; it
+  replaced Help and Support as two menu rows). `app/help/index.tsx`: the
+  side's coloured top with **Help** and a search box; then one card per
+  part — **Need help with a job?** (the last 3 jobs from `office_jobs()`,
+  each with its picture, "Show older jobs"), **Help topics** (four, then
+  "See all … topics"; each a `DuoRow` opening `app/help/[topic].tsx`),
+  **Pechkas Support** (**Support messages** with how many wait, and
+  **Message Support**) — and one brick **In danger?** row to Safety. A
+  job opens **its own help** (`app/help/job.tsx`): the job on the top,
+  **What went wrong?** as problems that fit where the job stands
+  (`problemsFor()` in `src/support.ts`: never "It has failed again" on a
+  job nobody did), each opening Help's own answer (`answerTo()`, by its
+  question, so no answer is written twice) and **Message Support about
+  this**; "Something else" goes straight to the message. **No hours and
+  no "open now" on any of these screens**: Support answers in the app and
+  a notification says when (`help.test.ts` fails on "7am", "10pm",
+  "open now"). Typing in the search searches every answer of that side, each result
   naming its topic. The words are `src/help.ts` (`CUSTOMER_HELP`,
   `TECHNICIAN_HELP`): only rules the app already keeps, in its screens'
   own words, a button's name in `**bold**` — and `help.test.ts` fails if a
@@ -1634,14 +1642,19 @@ cd apps/mobile && EXPO_OFFLINE=1 npx expo export --platform android
   `help.test.ts` fails on "the office" in a screen or in Help, and
   `support.test.mjs` on it in any function, `push_words` line or quiz
   answer — so a later migration that copies an old function body must
-  carry the new words. **Support (`app/office/index.tsx`, A138)** is its
-  own page: write (with Open now / Closed now and 7am to 10pm), Before you
-  write, Other help, What happens next, Your messages; writing is
-  `app/office/write.tsx`, opened with the job chosen by `toOffice(job)`.
-- **Write to Pechkas Support (`app/office/write.tsx`) is the one way to reach the
+  carry the new words. **Support messages (`app/office/index.tsx`, A139)**
+  is an inbox: **New message**, then one row per message (the job's
+  picture, the date and two lines, **Waiting** / **Answered** / **From
+  Support** / **Closed**, `stateOf()`); a row opens the conversation
+  (`app/office/[id].tsx`: theirs on the right, Support's answer on the
+  left, **Write again**). **Message Support (`app/office/write.tsx`)**
+  shows the job and problem already chosen with **Change** (or the list
+  of jobs), puts the problem first in the message, and ends on a **Sent
+  to Pechkas Support** page (**See my messages**, **Done**).
+- **Message Support (`app/office/write.tsx`) is the one way to reach the
   office** (the owner's rule: everything with the office happens inside the
-  app; migration `…_in_the_app`, tests `inapp.test.mjs`). Help's last row,
-  Support in the menu, Safety, Emergency and every "Write to the office"
+  app; migration `…_in_the_app`, tests `inapp.test.mjs`). Help, a job's
+  help, Safety, Emergency and every "Write to Pechkas Support"
   button on a job open it, the job already chosen (`toOffice(job)`). The
   person picks the job (`office_jobs()`, their last 60 days) or "Not about
   a job", writes, and sends (`write_to_office(job, text)`: their own job
@@ -1933,7 +1946,7 @@ cd apps/mobile && EXPO_OFFLINE=1 npx expo export --platform android
   straight on white — no cards, no lines, no groups, no headings** (he:
   "professional apps don't categorise them, just keep a proper sequence")
   in one order: Home or Jobs, My jobs or My account and Guarantee claims,
-  Notifications, Settings, Help, Support (saying "In the app"), Safety,
+  Notifications, Settings, Help (Pechkas Support is inside it, A139), Safety,
   Legal, Tell a friend (the phone's share sheet, words that claim only what
   is true). Rows are 44 tall, the tightest a finger can safely tap: a
   **two-tone icon** (`DuoIcon.tsx`) on a 36 soft-yellow tile, the words, a
@@ -2258,7 +2271,8 @@ cd apps/mobile && EXPO_OFFLINE=1 npx expo export --platform android
   lettering, as BRAND.md has it — and `font.mono` stays IBM Plex Mono for
   details and codes. Every screen takes its font from those names; never
   write a family name in a screen.
-- **Only `transform` moves.** `Press` sinks on tap and buzzes; it never eases
+- **Only `transform` moves.** `Press` sinks on tap, never buzzes (the
+  owner, 28 November 2026: no vibration at every tap), and never eases
   a colour. A control whose text colour changes between states eases no
   colour at all — halfway through, text and background are the same grey.
 - **The screw is the app's one moving picture**, the owner's request. Three

@@ -30,7 +30,7 @@ export default function Safety() {
 
       <RowCard>
         {/* Signed out, there is nobody for the office to answer: the row is for an account. */}
-        <DuoRow icon="support" label="Write to Pechkas Support" value="It answers here, in the app, 7am to 10pm" onPress={() => (session ? toOffice() : router.push('/start'))} last />
+        <DuoRow icon="support" label="Message Support" value="Pechkas Support answers here, in the app" onPress={() => (session ? toOffice() : router.push('/start'))} last />
       </RowCard>
 
       <Text style={s.h2} accessibilityRole="header">

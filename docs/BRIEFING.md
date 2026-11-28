@@ -477,7 +477,15 @@ The full wording is in `docs/DECISIONS.md`, Part 2.
 - **A138, the Support page (28 November 2026):** Support in the menu opens
   a page like other apps' — write to Support (with the hours), tips before
   you write, Help and safety, what happens next, your messages — and
-  writing is its own page, each job shown with its picture.
+  writing is its own page, each job shown with its picture. Replaced the
+  same day by A139.
+- **A139, Help the way big apps do it (28 November 2026):** Help and
+  Support are one menu row. Help: search, your last jobs, four topics,
+  Support messages and Message Support, In danger?. A job opens its own
+  help (what went wrong, the answer, then a message about it); messages
+  are an inbox with Waiting or Answered. No opening hours anywhere.
+- **A140, no vibration at every tap (28 November 2026):** buttons no
+  longer buzz when touched.
 
 ## 7. Still open: what the owner has to decide
 

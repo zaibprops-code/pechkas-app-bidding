@@ -3,7 +3,7 @@
 import type { LegalDoc, LegalSlug } from './legal.ts';
 
 /** The website commit these were copied from. */
-export const LEGAL_FROM = "e445daa";
+export const LEGAL_FROM = "32a09d0";
 
 export const LEGAL_DOCS: Record<LegalSlug, LegalDoc> = {
   "privacy": {
@@ -1096,11 +1096,11 @@ export const LEGAL_DOCS: Record<LegalSlug, LegalDoc> = {
             "t": ", then"
           },
           {
-            "t": "Write to Pechkas Support",
+            "t": "Message Support",
             "b": true
           },
           {
-            "t": ". It answers you there, in writing, from 7am to 10pm. Everything between you and Pechkas Support happens inside the app: it does not call, and it does not use WhatsApp."
+            "t": ". It answers you there, in writing, and a notification tells you when it has. Everything between you and Pechkas Support happens inside the app: it does not call, and it does not use WhatsApp."
           }
         ]
       },
@@ -2236,11 +2236,11 @@ export const LEGAL_DOCS: Record<LegalSlug, LegalDoc> = {
             "t": ", then"
           },
           {
-            "t": "Write to Pechkas Support",
+            "t": "Message Support",
             "b": true
           },
           {
-            "t": ". It answers you there, in writing, from 7am to 10pm. Everything between you and Pechkas Support happens inside the app: it does not call, and it does not use WhatsApp."
+            "t": ". It answers you there, in writing, and a notification tells you when it has. Everything between you and Pechkas Support happens inside the app: it does not call, and it does not use WhatsApp."
           }
         ]
       },
@@ -3775,11 +3775,11 @@ export const LEGAL_DOCS: Record<LegalSlug, LegalDoc> = {
             "t": ", then"
           },
           {
-            "t": "Write to Pechkas Support",
+            "t": "Message Support",
             "b": true
           },
           {
-            "t": ". It answers you there, in writing, from 7am to 10pm. Everything between you and Pechkas Support happens inside the app: it does not call, and it does not use WhatsApp."
+            "t": ". It answers you there, in writing, and a notification tells you when it has. Everything between you and Pechkas Support happens inside the app: it does not call, and it does not use WhatsApp."
           }
         ]
       },

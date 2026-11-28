@@ -3,12 +3,11 @@ import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Redirect, router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { DuoIcon } from '../../src/components/DuoIcon';
+import { Icon } from '../../src/components/Icon';
 import { HelpTop, Section, helpStyles, topInk } from '../../src/components/HelpParts';
 import { Press } from '../../src/components/Press';
 import { Button, Loading, SystemBars, useScrollEnd } from '../../src/components/ui';
-import { useToast } from '../../src/components/Toast';
 import { TradeTile } from '../../src/customer/bits';
-import { done } from '../../src/message';
 import { useAccount } from '../../src/account';
 import { useLists } from '../../src/lists';
 import { ask, supabase } from '../../src/supabase';
@@ -34,15 +33,18 @@ type OfficeJob = { id: string; ref: string; title: string; status: string; trade
 export default function WriteToTheOffice() {
   const { ready, session, account } = useAccount();
   const pro = account?.role === 'pro';
-  const params = useLocalSearchParams<{ job?: string }>();
+  const params = useLocalSearchParams<{ job?: string; about?: string }>();
+  const about = params.about?.trim() || null;
   const end = useScrollEnd(28);
-  const toast = useToast();
   const [jobs, setJobs] = useState<OfficeJob[]>([]);
   const [job, setJob] = useState<string | null>(params.job ?? null);
   const [text, setText] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [more, setMore] = useState(false);
+  // Opened for one job (from its help page or the job itself): that job is shown, not the list, until Change.
+  const [picking, setPicking] = useState(!params.job);
+  const [sent, setSent] = useState(false);
   const lists = useLists();
   const ink = topInk(pro);
   // office_jobs() names the trade; its picture is found by the trade's key.
@@ -64,19 +66,41 @@ export default function WriteToTheOffice() {
   async function send() {
     setBusy(true);
     setError(null);
-    const r = await ask('write_to_office', { p_job: job, p_text: text });
+    // The problem chosen on the job's help page goes first, so Support reads it before her words.
+    const r = await ask('write_to_office', { p_job: job, p_text: about && job === params.job ? `${about}. ${text.trim()}` : text });
     setBusy(false);
     if (!r.ok) return setError(r.why);
     setText('');
-    toast.show(done('Pechkas Support answers here, in the app. You are told when it does.', 'Sent'));
-    if (router.canGoBack()) router.back();
-    else router.replace('/office');
+    setSent(true);
+  }
+
+  if (sent) {
+    return (
+      <View style={{ flex: 1, backgroundColor: colour.canvas }}>
+        <StatusBar style={pro ? 'light' : 'dark'} />
+        <View style={[s.sentWrap, { paddingBottom: end }]}>
+          <View style={s.tick}>
+            <Icon name="check" size={40} color={colour.white} strokeWidth={3} />
+          </View>
+          <Text style={s.sentTitle} accessibilityRole="header">
+            Sent to Pechkas Support
+          </Text>
+          <Text style={s.sentText}>You will get a notification when Support answers. The answer will be in Support messages.</Text>
+          <View style={{ alignSelf: 'stretch', gap: 10, marginTop: 18 }}>
+            <Button kind="ink" label="See my messages" onPress={() => router.replace('/office')} />
+            <Button kind="outline" label="Done" onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
+          </View>
+        </View>
+        <SystemBars bg={colour.canvas} />
+      </View>
+    );
   }
 
   // The job it was opened for stays a choice even when it is older than the list.
   const shown = job && !jobs.some((j) => j.id === job) ? [{ id: job, ref: 'This job', title: '', status: '', trade: null }, ...jobs] : jobs;
 
   // A job chosen further down the list (opened from that job) is never hidden behind "Show more".
+  const chosen = shown.find((j) => j.id === job) ?? null;
   const all = more || shown.findIndex((j) => j.id === job) >= SHOW_JOBS;
 
   return (
@@ -85,13 +109,23 @@ export default function WriteToTheOffice() {
       <ScrollView contentContainerStyle={{ paddingBottom: end }} keyboardShouldPersistTaps="handled">
         <HelpTop pro={pro}>
           <Text style={[ink.title, { marginTop: 10 }]} accessibilityRole="header">
-            Write to Pechkas Support
+            Message Support
           </Text>
-          <Text style={ink.line}>Answered here, in the app, 7am to 10pm. Support never calls.</Text>
+          <Text style={ink.line}>Pechkas Support answers here, in the app. It never calls.</Text>
         </HelpTop>
 
         <View style={helpStyles.body}>
-          <Section>1  What is it about?</Section>
+          <Section>What is it about?</Section>
+          {!picking && chosen ? (
+            <View style={[s.card, s.chosen]}>
+              <View style={{ flex: 1, minWidth: 0 }}>
+                <JobRow plain on onPress={() => setPicking(true)} trade={slugOf(chosen.trade)} title={chosen.title || chosen.ref} line={about ?? [chosen.ref, STATUS[chosen.status]].filter(Boolean).join(' · ')} />
+              </View>
+              <Press onPress={() => setPicking(true)} accessibilityRole="button" accessibilityLabel="Change what it is about" sink={0.95} style={s.change}>
+                <Text style={s.changeText}>Change</Text>
+              </Press>
+            </View>
+          ) : (
           <View style={s.card}>
             <JobRow on={job === null} onPress={() => setJob(null)} title="Not about a job" line="A payment, your account, or anything else" />
             {(all ? shown : shown.slice(0, SHOW_JOBS)).map((j) => (
@@ -110,8 +144,9 @@ export default function WriteToTheOffice() {
               </Press>
             ) : null}
           </View>
+          )}
 
-          <Section>2  Your message</Section>
+          <Section>Your message</Section>
           <View style={s.form}>
             <TextInput
               value={text}
@@ -122,13 +157,13 @@ export default function WriteToTheOffice() {
               placeholder="What happened, and what do you need?"
               placeholderTextColor={colour.steel}
               multiline
-              maxLength={MAX}
+              maxLength={about ? MAX - about.length - 2 : MAX}
               accessibilityLabel="What happened, and what do you need?"
               underlineColorAndroid="transparent"
               style={[s.box, error ? s.boxError : null]}
             />
             <Text style={s.count}>
-              {text.length} / {MAX}
+              {text.length} / {about ? MAX - about.length - 2 : MAX}
             </Text>
             {error ? (
               <Text style={s.error} accessibilityRole="alert">
@@ -136,7 +171,7 @@ export default function WriteToTheOffice() {
               </Text>
             ) : null}
             <Button kind="ink" label="Send to Pechkas Support" busy={busy} disabled={text.trim().length < 5} onPress={send} />
-            <Text style={s.small}>Never write a CNIC number, a password or a sign-in code. You are told when Support answers.</Text>
+            <Text style={s.small}>Never write a CNIC number, a password or a sign-in code.</Text>
           </View>
         </View>
       </ScrollView>
@@ -146,9 +181,9 @@ export default function WriteToTheOffice() {
 }
 
 /** A job to choose, with its picture, or "Not about a job". A round selector, like every list of choices in the app. */
-function JobRow({ on, onPress, trade, title, line }: { on: boolean; onPress: () => void; trade?: string; title: string; line: string }) {
+function JobRow({ on, onPress, trade, title, line, plain = false }: { on: boolean; onPress: () => void; trade?: string; title: string; line: string; plain?: boolean }) {
   return (
-    <Press onPress={onPress} accessibilityRole="radio" accessibilityState={{ selected: on }} sink={0.98} style={[s.row, on && s.rowOn]}>
+    <Press onPress={onPress} accessibilityRole="radio" accessibilityState={{ selected: on }} sink={0.98} style={[s.row, on && !plain && s.rowOn]}>
       {trade !== undefined ? (
         <TradeTile trade={trade} job={title} size={48} />
       ) : (
@@ -160,12 +195,19 @@ function JobRow({ on, onPress, trade, title, line }: { on: boolean; onPress: () 
         <Text style={s.rowTitle}>{title}</Text>
         <Text style={s.rowLine}>{line}</Text>
       </View>
-      <View style={[s.radio, on && s.radioOn]}>{on ? <View style={s.radioDot} /> : null}</View>
+      {plain ? null : <View style={[s.radio, on && s.radioOn]}>{on ? <View style={s.radioDot} /> : null}</View>}
     </Press>
   );
 }
 
 const s = StyleSheet.create({
+  chosen: { flexDirection: 'row', alignItems: 'center' },
+  change: { minHeight: 44, paddingHorizontal: 12, marginRight: 4, justifyContent: 'center' },
+  changeText: { fontFamily: font.display, fontSize: 14, color: colour.ink, textDecorationLine: 'underline' },
+  sentWrap: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 28, gap: 10 },
+  tick: { width: 84, height: 84, borderRadius: 42, backgroundColor: colour.green, alignItems: 'center', justifyContent: 'center', marginBottom: 10 },
+  sentTitle: { fontFamily: font.display, fontSize: 24, color: colour.ink, textAlign: 'center' },
+  sentText: { fontFamily: font.body, fontSize: 15, lineHeight: 22, color: colour.inkSoft, textAlign: 'center' },
   card: { padding: 6, borderRadius: 24, backgroundColor: colour.white, boxShadow: shadow.card },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 64, paddingHorizontal: 10, paddingVertical: 8, borderRadius: 18 },
   rowOn: { backgroundColor: colour.softYellow },

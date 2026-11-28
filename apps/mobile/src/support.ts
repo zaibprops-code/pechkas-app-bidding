@@ -1,0 +1,87 @@
+import type { Report } from './components/Reports.tsx';
+import { CUSTOMER_HELP, TECHNICIAN_HELP, type HelpQA } from './help.ts';
+
+/**
+ * Help with one job (A139, the owner's design, 28 November 2026, after
+ * looking at how big apps do it): the person picks the job, then what went
+ * wrong in plain words; each problem shows the answer Help already gives
+ * (`q` names the question in `src/help.ts`, so the words are never written
+ * twice), then **Message Support** about it. "Something else" goes straight
+ * to the message. Which problems are offered depends on where the job is,
+ * so nobody is offered "It has failed again" on a job nobody has done.
+ */
+
+export type OfficeJob = { id: string; ref: string; title: string; status: string; trade: string | null };
+export type Problem = { title: string; q?: string };
+
+/** How a job stands, in a few words, for a row. */
+export const JOB_STATUS: Record<string, string> = {
+  open: 'Looking for a technician',
+  assigned: 'Happening now',
+  done: 'Done',
+  stopped: 'Visit fee only',
+  cancelled: 'Cancelled',
+};
+
+const ELSE: Problem = { title: 'Something else' };
+
+const CUSTOMER: Record<string, Problem[]> = {
+  open: [
+    { title: 'Nobody has offered yet', q: 'Nobody has offered. What can I do?' },
+    { title: 'I want to cancel', q: 'Can I cancel a job?' },
+  ],
+  assigned: [
+    { title: 'He is late or cannot come', q: 'My technician is late or cannot come.' },
+    { title: 'He asks for a higher price', q: 'He asks for a higher price. What now?' },
+    { title: 'Is this the man Pechkas sent?', q: 'Is this the man Pechkas sent?' },
+    { title: 'I want to cancel', q: 'Can I cancel a job?' },
+  ],
+  done: [
+    { title: 'It has failed again', q: 'It has failed again. What now?' },
+    { title: 'Pechkas asks me about a payment', q: 'Pechkas asks me about a payment.' },
+    { title: 'Something unsafe happened', q: 'How do I report something unsafe?' },
+    { title: 'I do not want him sent again', q: 'Can I stop a technician being sent again?' },
+  ],
+  stopped: [
+    { title: 'I disagree with the visit fee', q: 'I disagree with a visit fee.' },
+    { title: 'Something unsafe happened', q: 'How do I report something unsafe?' },
+    { title: 'I do not want him sent again', q: 'Can I stop a technician being sent again?' },
+  ],
+  cancelled: [{ title: 'Was anything charged?', q: 'Does cancelling cost anything?' }],
+};
+
+const TECHNICIAN: Record<string, Problem[]> = {
+  assigned: [
+    { title: 'Nobody answers at the door', q: 'Nobody answers at the door.' },
+    { title: 'The guard will not let me in', q: 'The guard will not let me in.' },
+    { title: 'The job needs more than the agreed price', q: 'The job needs more than the agreed price.' },
+  ],
+  done: [
+    { title: 'The customer did not pay me in full', q: 'The customer did not pay me in full.' },
+    { title: 'The customer says it is not finished', q: 'The customer says it is not finished.' },
+  ],
+  stopped: [{ title: 'The customer declined a new price', q: 'The customer declined a new price.' }],
+};
+
+export function problemsFor(status: string, pro: boolean): Problem[] {
+  return [...((pro ? TECHNICIAN : CUSTOMER)[status] ?? []), ELSE];
+}
+
+/** The answer Help gives to a question, found by its words. */
+export function answerTo(q: string | undefined, pro: boolean): HelpQA | null {
+  if (!q) return null;
+  for (const t of pro ? TECHNICIAN_HELP : CUSTOMER_HELP) for (const qa of t.qa) if (qa.q === q) return qa;
+  return null;
+}
+
+/** Every problem a job can be offered, for the test that each one finds its answer. */
+export const ALL_PROBLEMS = { customer: CUSTOMER, technician: TECHNICIAN };
+
+/** Where a message to Pechkas Support stands, in a word for its row. */
+export function stateOf(r: Report): { word: string; tone: 'wait' | 'done' | 'quiet' } {
+  if (r.kind === 'office') return { word: 'From Support', tone: 'done' };
+  if (r.answer) return { word: 'Answered', tone: 'done' };
+  if (r.open) return { word: 'Waiting', tone: 'wait' };
+  return { word: 'Closed', tone: 'quiet' };
+}
+
