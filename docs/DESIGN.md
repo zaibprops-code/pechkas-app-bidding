@@ -121,8 +121,8 @@ a screen; use the token.
   `scripts/cutout.py`, never at a fixed colour level: that left a green or
   olive rim round all of them once. Look at each on yellow, white and dark.
   Everywhere a job or a kind of work is shown — My jobs, the job's screen,
-  a finished or cancelled job, Past, notifications, the technician's offer
-  sheet, his job card and his finished rows —
+  a finished or cancelled job, Past, notifications, the technician's job
+  page, his job card and his finished rows —
   it is `TradeTile job={title}` or `WorkArt` with `pictureOf(trade, title)`;
   `npm run design:check` fails if a screen draws `<TradeArt>` itself.
 - **A group of jobs is its own page, never a sheet (A124, 28 November
@@ -311,7 +311,9 @@ home.
   side's coloured top with a back button, white cards, the main button at
   the foot), and the phone's Back goes back one page. Changing a choice
   made on pages (the job on Post a job) goes back through the same pages,
-  never a list in a sheet.
+  never a list in a sheet. The technician's job from his list is a page
+  too (A143): the job on his green top, her words, her offer and what he
+  keeps, the steps to ask for more, and Accept fixed at the foot.
 - **One answer first, then the detail.** A card that helps somebody
   decide leads with a single plain verdict ("In line with most jobs like
   this"), then the picture, then where it comes from. Never the same

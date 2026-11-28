@@ -55,6 +55,7 @@ const PRO = {
   offlineText: 'Go online to see jobs. While you are online, new jobs appear here automatically.',
   noJobs: 'There are no new jobs near you at the moment. This screen updates automatically.',
   newJob: 'New job',
+  sheSays: 'What {name} says',
   now: 'Now',
   today: 'Today',
   tomorrow: 'Tomorrow',

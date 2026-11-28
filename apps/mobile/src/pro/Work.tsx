@@ -1,21 +1,18 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { Linking, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useCallback, useEffect, useState } from 'react';
+import { Linking, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { dayLabel, rupees, sectorIn, showMobile, technicianKeeps, whenLabel, windowLabel, type WhenFields } from '@pechkas/shared';
+import { rupees, sectorIn, whenLabel, type WhenFields } from '@pechkas/shared';
 import { hoursText } from '@pechkas/shared/src/work';
-import { TradeTile } from '../customer/bits';
 import { MenuButton } from '../components/Menu';
 import { Mark } from '../components/Mark';
 import { Press } from '../components/Press';
 import { DuoIcon } from '../components/DuoIcon';
 import { Icon } from '../components/Icon';
 import { Sheet } from '../components/Sheet';
-import { PriceRangeCard } from '../components/PriceRange';
-import type { PriceRange } from '../prices';
 import { Button, Notice, NotifyCard, SystemBars } from '../components/ui';
-import { RemoteMedia, type StoredMedia } from '../post/RemoteMedia';
+import { type StoredMedia } from '../post/RemoteMedia';
 import { Chosen, Finished, type ActiveJob, type FinishedJob } from './OnTheJob';
 import { useAccount } from '../account';
 import { useLists } from '../lists';
@@ -35,16 +32,16 @@ import { done, type Message } from '../message';
  * owner's reference): the ☰ menu, the Online / Offline switch in the middle
  * and what he owes on the right; offline, one big "Go online"; online, a
  * list of short request cards — who, what, where, when, and the price large
- * — and a tap opens the job in a sheet from the bottom, with "Accept for
- * Rs …", steps to ask for more, and how soon he can come.
+ * — and a tap opens the job on its own page (src/pro/Request.tsx), with
+ * "Accept for Rs …" at the foot and steps to ask for more.
  *
  * While he is online and on this screen it asks again every 15 seconds.
  * The database decides everything shown — which jobs, whose address, what
  * he keeps — and checks every offer again when it arrives.
  */
 
-type Offer = { price_paisa: number; parts_paisa?: number | null; eta_minutes: number | null; arrive_from?: number | null; note: string | null; status: string; expires_at: string; live: boolean };
-type FeedJob = {
+export type Offer = { price_paisa: number; parts_paisa?: number | null; eta_minutes: number | null; arrive_from?: number | null; note: string | null; status: string; expires_at: string; live: boolean };
+export type FeedJob = {
   id: string;
   ref: string;
   trade: string;
@@ -78,10 +75,8 @@ type FeedJob = {
   visit_fee_paisa?: number;
   paid_by_pechkas?: boolean;
 };
-/** "12 Mar", on Pakistan's calendar: the last day of a launch rate. */
-const launchDay = (iso: string) => new Date(new Date(iso).getTime() - 1).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'Asia/Karachi' });
 
-type Feed = {
+export type Feed = {
   approved: boolean;
   online: boolean;
   commission_bps: number;
@@ -108,9 +103,9 @@ type Feed = {
 const EVERY = 15000;
 /** While he is online and on this screen, where he is goes to Pechkas this often (never in the background). */
 const WHERE_EVERY = 3 * 60 * 1000;
-const ETAS = [15, 30, 45, 60, 90];
+export const ETAS = [15, 30, 45, 60, 90];
 /** Asking for more is in plain steps above her price, never a price we suggest. */
-const STEPS = [20000, 50000, 100000];
+export const STEPS = [20000, 50000, 100000];
 
 export function Work({ firstName }: { firstName: string }) {
   const { w } = useProWords();
@@ -124,7 +119,6 @@ export function Work({ firstName }: { firstName: string }) {
   const [problem, setProblem] = useState<string | null>(null);
   const [trouble, setTrouble] = useState<NoAnswer | null>(null);
   const [switching, setSwitching] = useState(false);
-  const [open, setOpen] = useState<string | null>(null);
   const [first, setFirst] = useState<FirstJobsBrief | null>(null);
   const [checks, setChecks] = useState<{ status: string; ref: string }[]>([]);
   // Jobs near him (jobs_near_him): how far each job is, in a straight line, and
@@ -269,7 +263,6 @@ export function Work({ firstName }: { firstName: string }) {
       // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [online, load]),
   );
-  const opened = feed?.jobs.find((j) => j.id === open) ?? null;
 
   return (
     <View style={{ flex: 1, backgroundColor: colour.canvas }}>
@@ -458,7 +451,8 @@ export function Work({ firstName }: { firstName: string }) {
             ) : null}
             {feed?.jobs.map((j) => (
               <RequestRow key={j.id} j={j} w={w} trade={tradeName(j.trade)} near={far[j.id]} onOpen={() => {
-                setOpen(j.id);
+                // Its own page (src/pro/Request.tsx): never a sheet.
+                router.push({ pathname: '/pro/request/[id]', params: { id: j.id } });
                 // Counted once: the customer sees how many technicians have looked, never who.
                 ask('pro_saw_job', { p_job: j.id }).catch(() => {});
               }} />
@@ -477,25 +471,11 @@ export function Work({ firstName }: { firstName: string }) {
         </Sheet>
       ) : null}
 
-      {opened && feed ? (
-        <Sheet onClose={() => setOpen(null)} closeLabel={w.closeJob}>
-          <JobCard
-            j={opened}
-            away={awayText(far[opened.id])}
-            feed={feed}
-            w={w}
-            trade={tradeName(opened.trade)}
-            // A104: on a first job in this trade, the limit on his work (undefined when he is past them).
-            firstCap={first?.trades.some((t) => t.trade === opened.trade && t.level === 'trial') ? (first?.price_cap_paisa ?? null) : undefined}
-            onChanged={load}
-          />
-        </Sheet>
-      ) : null}
     </View>
   );
 }
 
-function ago(iso: string | undefined, w: ProWords): string | null {
+export function ago(iso: string | undefined, w: ProWords): string | null {
   if (!iso) return null;
   const min = Math.floor((Date.now() - new Date(iso).getTime()) / 60000);
   if (min < 1) return w.justNow;
@@ -564,10 +544,10 @@ function WhereCard({ kind, onAllow, onClose }: { kind: 'explain' | 'denied' | 'o
   );
 }
 
-type Near = { distance_m: number | null; eta_seconds: number | null; route_m: number | null };
+export type Near = { distance_m: number | null; eta_seconds: number | null; route_m: number | null };
 
 /** "9 min away · 2.1 km" from Google; without its answer the straight line, "About 3 km away". Never made up. */
-function awayText(n: Near | undefined): string | null {
+export function awayText(n: Near | undefined): string | null {
   if (!n) return null;
   if (n.eta_seconds !== null && n.eta_seconds !== undefined) {
     const km = n.route_m ?? n.distance_m;
@@ -641,267 +621,9 @@ function RequestRow({ j, w, trade, near, onOpen }: { j: FeedJob; w: ProWords; tr
   );
 }
 
-/**
- * The job, opened from the list: a sheet that rises from the bottom over a
- * dimmed screen, as inDrive's ride request does. It moves by transform only;
- * the words never fade. Tapping outside or Close puts it away.
- */
-/**
- * A job with a day and no time — every job the app posts now — needs his
- * arrival time in the offer. Jobs from older copies (wanted now, or with a
- * time or part of the day the customer chose) do not.
- */
-/**
- * A job with only a day — every job the app posts now. He names no time (A116):
- * Google's minutes from where he is, when she chooses him, are his time.
- */
-function asSoonAsPossible(j: Pick<FeedJob, 'when_kind' | 'when_part' | 'when_date' | 'when_from'>) {
-  return j.when_kind !== 'now' && !j.when_part && (j.when_from === null || j.when_from === undefined) && Boolean(j.when_date);
-}
-
 /** When the job is wanted, in the same words the customer sees: "Sat 1 Nov, 10am–12pm". */
-function whenText(j: WhenFields & { work_hours?: number | null }, _w?: ProWords) {
+export function whenText(j: WhenFields & { work_hours?: number | null }, _w?: ProWords) {
   return [whenLabel(j), j.work_hours ? hoursText(j.work_hours) : null].filter(Boolean).join(' · ');
-}
-
-function Facts({ j, w }: { j: { power: FeedJob['power']; parts: FeedJob['parts'] }; w: ProWords }) {
-  const lines = [j.power === 'on' ? w.powerOn : j.power === 'off' ? w.powerOff : null, j.parts === 'pro_buys' ? w.partsPro : j.parts === 'customer_has' ? w.partsCustomer : null].filter(Boolean);
-  if (!lines.length) return null;
-  return (
-    <View style={{ gap: 2 }}>
-      {lines.map((l) => (
-        <Text key={l} style={s.fact}>
-          {l}
-        </Text>
-      ))}
-    </View>
-  );
-}
-
-function JobCard({
-  j,
-  away,
-  feed,
-  w,
-  trade,
-  firstCap,
-  onChanged,
-}: {
-  j: FeedJob;
-  away?: string | null;
-  feed: Feed;
-  w: ProWords;
-  trade: string;
-  firstCap?: number | null;
-  onChanged: () => void;
-}) {
-  const live = j.my_offer?.live ? j.my_offer : null;
-  const [editing, setEditing] = useState(!live);
-  const [price, setPrice] = useState(live?.price_paisa ?? j.offered_paisa);
-  const [eta, setEta] = useState<number | null>(live?.eta_minutes ?? (j.when_kind === 'now' ? 30 : null));
-  const asap = asSoonAsPossible(j);
-  const [note, setNote] = useState(live?.note ?? '');
-  // A104: on a first job, the parts in his price (with a shop receipt) are taken off before the limit.
-  const onFirst = firstCap !== undefined;
-  const [parts, setParts] = useState(live?.parts_paisa ? String(live.parts_paisa / 100) : '');
-  const partsPaisa = Number(parts.replace(/[^0-9]/g, '')) * 100 || 0;
-  const [errors, setErrors] = useState<Record<string, string>>({});
-  const [msg, setMsg] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
-  const wasLive = useRef(Boolean(live));
-  // What jobs like this went for, and his own last price for one (pro_price_help()).
-  const [help, setHelp] = useState<{ range: PriceRange | null; last: { labour_paisa: number; done_on: string } | null } | null>(null);
-  useEffect(() => {
-    let alive = true;
-    ask('pro_price_help', { p_job: j.id }).then((r) => {
-      if (alive && r.ok) setHelp({ range: (r.range as PriceRange) ?? null, last: (r.last as { labour_paisa: number; done_on: string }) ?? null });
-    });
-    return () => {
-      alive = false;
-    };
-  }, [j.id]);
-
-  // An offer that just went live closes the editor; one that ran out opens it.
-  useEffect(() => {
-    if (Boolean(live) !== wasLive.current) {
-      wasLive.current = Boolean(live);
-      setEditing(!live);
-    }
-  }, [live]);
-
-  const min = feed.min_offer_paisa;
-  const max = Math.floor((j.offered_paisa * feed.max_counter_bps) / 10000 / 100) * 100;
-  // Per job: 7% for a customer he has worked for before, 10% otherwise, or his launch rate (A99).
-  const bps = j.commission_bps ?? feed.commission_bps;
-  const pct = Math.round(bps / 100);
-  const minutesLeft = live ? Math.max(0, Math.ceil((new Date(live.expires_at).getTime() - Date.now()) / 60000)) : 0;
-
-  async function send(p: number) {
-    setErrors({});
-    setMsg(null);
-    setBusy(true);
-    const r = await ask('make_offer', {
-      p_job: j.id,
-      p_price_paisa: p,
-      p_eta_minutes: j.when_kind === 'now' ? eta : null,
-      p_note: note,
-      p_arrive_from: null,
-      ...(onFirst ? { p_parts_paisa: partsPaisa || null } : {}),
-    });
-    setBusy(false);
-    if (!r.ok) {
-      if (r.field === 'price' && onFirst && firstCap && p - partsPaisa > firstCap) setErrors({ price: fill(w.errFirstLimit, { cap: rupees(firstCap) }) });
-      else if (r.field === 'price') setErrors({ price: fill(w.errPrice, { min: rupees(min), max: rupees(max) }) });
-      else if (r.field === 'parts') setErrors({ parts: w.errPartsInPrice });
-      else if (r.field === 'eta') setErrors({ eta: w.errEta });
-      else if (r.field === 'note') setErrors({ note: w.errNote });
-      else setMsg(w.gone);
-      return;
-    }
-    setEditing(false);
-    onChanged();
-  }
-
-  async function pass() {
-    setBusy(true);
-    const r = await ask('pass_asked', { p_job: j.id });
-    setBusy(false);
-    if (!r.ok) setMsg(w.gone);
-    onChanged();
-  }
-
-  async function withdraw() {
-    setBusy(true);
-    await ask('withdraw_offer', { p_job: j.id });
-    setBusy(false);
-    setEditing(true);
-    onChanged();
-  }
-
-  const ask4 = STEPS.filter((d) => j.offered_paisa + d <= max);
-  return (
-    <View style={[s.card, j.asked_you && s.cardAsked]}>
-      {j.asked_you && j.asked_until ? (
-        <View style={{ gap: 8 }}>
-          <Text style={s.asked}>
-            {fill(w.askedYou, { name: j.customer_first_name, time: new Date(j.asked_until).toLocaleTimeString('en-PK', { hour: 'numeric', minute: '2-digit' }) })}
-          </Text>
-          {!live ? <Button kind="outline" label={w.passAsked} onPress={pass} busy={busy} /> : null}
-        </View>
-      ) : null}
-      {/* As the approved mock: the job, her name and how far; her offer and what he keeps; ask for more; Accept. */}
-      <View style={s.sheetHead}>
-        <TradeTile trade={j.trade} job={j.title} size={48} />
-        <View style={{ flex: 1 }}>
-          <Text style={s.sheetTitle}>{j.title}</Text>
-          <Text style={s.sheetSub}>{[j.customer_first_name, away].filter(Boolean).join(' · ')}</Text>
-        </View>
-      </View>
-      {j.description ? <Text style={s.desc}>“{j.description}”</Text> : null}
-      <RemoteMedia items={j.media} voiceLabel={w.playVoice} videoLabel={w.watchVideo} />
-
-      <View style={s.moneyBox}>
-        <View>
-          <Text style={s.moneyLabel}>{w.customerOffers}</Text>
-          <Text style={s.moneyBig}>{rupees(j.offered_paisa)}</Text>
-        </View>
-        <View style={{ alignItems: 'flex-end' }}>
-          <Text style={s.moneyLabel}>{w.youKeep}</Text>
-          {/* The fee is on the work only: parts he says are in the price are kept whole. */}
-          <Text style={s.keep}>
-            {rupees(
-              editing
-                ? technicianKeeps(price - Math.min(partsPaisa, price), bps) + Math.min(partsPaisa, price)
-                : technicianKeeps((live?.price_paisa ?? price) - (live?.parts_paisa ?? 0), bps) + (live?.parts_paisa ?? 0),
-            )}
-          </Text>
-        </View>
-      </View>
-
-      {!editing && live ? (
-        <View style={{ gap: 8 }}>
-          <View style={s.sent} accessibilityRole="text">
-            <Icon name="check" size={18} color={colour.white} strokeWidth={2.8} />
-            <Text style={s.sentText}>Offer sent to {j.customer_first_name}</Text>
-          </View>
-          <Text style={s.waiting}>
-            {rupees(live.price_paisa)} · {w.waiting} · {fill(w.minutesLeft, { n: minutesLeft })}
-          </Text>
-          <View style={s.row}>
-            <Press onPress={() => setEditing(true)} accessibilityRole="button" style={s.smallLink}>
-              <Text style={s.smallLinkText}>{w.change}</Text>
-            </Press>
-            <Press onPress={withdraw} accessibilityRole="button" style={s.smallLink}>
-              <Text style={s.smallLinkText}>{w.withdraw}</Text>
-            </Press>
-          </View>
-        </View>
-      ) : (
-        <View style={{ gap: 10 }}>
-          {j.my_offer && !j.my_offer.live && j.my_offer.status === 'pending' ? <Text style={s.expired}>{w.expired}</Text> : null}
-          {ask4.length ? <Text style={s.label}>Or ask for more:</Text> : null}
-          <View style={s.steps}>
-            {ask4.map((d) => {
-              const on = price === j.offered_paisa + d;
-              return (
-                <Press key={d} onPress={() => setPrice(on ? j.offered_paisa : j.offered_paisa + d)} sink={0.94} accessibilityRole="radio" accessibilityState={{ selected: on }} style={[s.chip, s.stepChip, on && s.chipOn]}>
-                  <Text style={[s.chipText, on && { color: colour.ink }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85}>
-                    +{rupees(d)}
-                  </Text>
-                </Press>
-              );
-            })}
-          </View>
-          {errors.price ? <Text style={s.error}>{errors.price}</Text> : null}
-          {onFirst && firstCap ? (
-            <View style={{ gap: 6 }}>
-              <Text style={s.fact}>{fill(w.firstLimitLine, { cap: rupees(firstCap) })}</Text>
-              <Text style={s.label}>{w.partsInOffer}</Text>
-              <TextInput
-                value={parts}
-                onChangeText={(t) => setParts(t.replace(/[^0-9]/g, '').slice(0, 7))}
-                keyboardType="number-pad"
-                placeholder="0"
-                placeholderTextColor="#8f9aa3"
-                accessibilityLabel={w.partsInOffer}
-                style={[s.input, errors.parts && { borderColor: colour.brick, borderWidth: 2 }]}
-              />
-              {partsPaisa > 0 ? (
-                <Text style={[s.fact, price - partsPaisa > firstCap && { color: colour.brick }]}>{fill(w.yourWork, { price: rupees(Math.max(0, price - partsPaisa)) })}</Text>
-              ) : null}
-              {errors.parts ? <Text style={s.error}>{errors.parts}</Text> : null}
-            </View>
-          ) : null}
-
-          {j.when_kind === 'now' ? (
-            <View style={{ gap: 6 }}>
-              <Text style={s.label}>{w.howSoon}</Text>
-              <View style={s.chips}>
-                {ETAS.map((m) => (
-                  <Press key={m} onPress={() => setEta(m)} sink={0.94} accessibilityRole="radio" accessibilityState={{ selected: eta === m }} style={[s.chip, eta === m && s.chipOn]}>
-                    <Text style={[s.chipText, eta === m && { color: colour.ink }]}>
-                      {m} {w.minutes}
-                    </Text>
-                  </Press>
-                ))}
-              </View>
-              {errors.eta ? <Text style={s.error}>{errors.eta}</Text> : null}
-            </View>
-          ) : null}
-          {errors.note ? <Text style={s.error}>{errors.note}</Text> : null}
-
-          <Button
-            kind="yellow"
-            label={price === j.offered_paisa ? fill(w.acceptFor, { price: rupees(price) }) : fill(w.offerFor, { price: rupees(price) })}
-            onPress={() => send(price)}
-            busy={busy}
-          />
-        </View>
-      )}
-      {/* In the job's sheet, which covers the screen: a banner would be underneath it. */}
-      <Notice text={msg} inline />
-    </View>
-  );
 }
 
 const s = StyleSheet.create({
@@ -1022,7 +744,7 @@ const s = StyleSheet.create({
 });
 
 
-type FirstJobsBrief = {
+export type FirstJobsBrief = {
   trial_jobs_needed: number;
   /** A119: once the identity service is on, an unverified technician can take no job at all. */
   identity_service?: boolean;

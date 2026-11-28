@@ -2170,17 +2170,22 @@ cd apps/mobile && EXPO_OFFLINE=1 npx expo export --platform android
   Report are a row of square two-tone buttons** (`Action` in
   `OnTheJob.tsx`, the full name for screen readers) and **Emergency stays
   a full-width red button**, never one tile among four. My account heads
-  each card with a two-tone icon. A tap on a request opens the job in a
-  **sheet from the bottom** with
+  each card with a two-tone icon. A tap on a request opens the job on
+  **its own page** (A143, the owner's yes of 28 November 2026;
+  `app/pro/request/[id].tsx`, `RequestPage` in `src/pro/Request.tsx`,
+  asking `pro_feed()` every 15 s while in front) with
   **"Accept for Rs …"**, steps to ask for more (+Rs 200 / 500 / 1,000 above
   her price, within `max_counter_bps`: plain steps, never a price we
   suggest) — since A117 exactly the approved mock: the job's drawing,
   name and "Sara · 9 min away · 2.1 km", her words and media, Customer's
   offer / You keep, "Or ask for more:" and Accept; once sent, a green
-  "✓ Offer sent to Sara" with Change and Withdraw under it. No − / +
+  "✓ Offer sent to Sara" with Change and Withdraw at the foot. The same
+  content and order as the mock, as white cards under the green top, with
+  Accept fixed at the foot; a refusal says its real reason through
+  `proError()`. No − / +
   stepper, no note, no price-range card (the mock has none); parts only
   on a first job (A104). The switch's colours
-  snap; only the sheet moves, by transform. Every rule in the offer is the
+  snap. Every rule in the offer is the
   database's, unchanged.
 - **Maps are `src/components/Map.tsx`, and only there.** Android draws
   Google's map, which stops the app the moment it opens without a key, so
@@ -2334,8 +2339,8 @@ cd apps/mobile && EXPO_OFFLINE=1 npx expo export --platform android
   explanation. Anything with a lot to read, a form to fill, a photo to take
   or a list that grows is a page of its own, and the phone's Back goes back
   one page: the job pages, Not finished yet, his profile, Every step, Your
-  rating, Saved addresses, the Past filters, Help and Support. The
-  technician's job sheet stays as the approved mock (sheet 3).
+  rating, Saved addresses, the Past filters, Help and Support, and the
+  technician's job from his list (A143).
 - **Post a job's look** (`app/post.tsx`, see "Post a job is three steps"
   under Jobs): the yellow top carries back, the step bar ("1 of 3"), the
   job's drawing, name and **Change** — never its price, which is on the

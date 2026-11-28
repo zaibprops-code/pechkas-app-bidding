@@ -496,6 +496,9 @@ The full wording is in `docs/DECISIONS.md`, Part 2.
   finished yet, the technician's profile (with Choose at its foot), Every
   step, Your rating, Saved addresses and the Past jobs filters are now
   pages.
+- **A143, the technician's job is a page (28 November 2026):** a job
+  from his list opens on its own page, with Accept fixed at the foot; the
+  same content and order as the approved mock.
 
 ## 7. Still open: what the owner has to decide
 
