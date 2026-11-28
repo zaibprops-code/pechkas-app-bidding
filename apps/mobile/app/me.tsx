@@ -17,7 +17,7 @@ import { ThisCopy } from '../src/components/ThisCopy';
 import { useAccount } from '../src/account';
 import { useNotify } from '../src/notifications';
 import { openLegal } from '../src/legal';
-import { forgetPlace, loadPlaces, placeLine, type Place } from '../src/post/places';
+import { loadPlaces, type Place } from '../src/post/places';
 import { APP_VERSION } from '../src/version';
 import { ask, supabase } from '../src/supabase';
 import { colour, font, glow, radius, shadow, TAP } from '../src/theme';
@@ -31,11 +31,11 @@ import { colour, font, glow, radius, shadow, TAP } from '../src/theme';
  *
  *   customer    jobs done → My jobs, Past · under guarantee → Past, filtered
  *               to those · spent this year → Past
- *   technician  jobs done → My account · rating (New until enough) → what
- *               customers wrote · kept this month → My account
+ *   technician  jobs done → My account · rating (New until enough) → Your
+ *               rating, its own page (app/rating.tsx) · kept this month → My account
  *
  * Then "Your account" as one card of rows: the number (✓ Checked), email if
- * there is one, saved addresses (the phone's own list, with × to forget one)
+ * there is one, saved addresses (the phone's own list, on its own page, app/addresses.tsx)
  * or his checks, and notifications; Sign out and Delete my account side by
  * side; and one quiet version line that opens the details for a screenshot.
  * Each fact once: the mode switch and the legal pages are in the menu.
@@ -50,15 +50,10 @@ type Summary = {
   customer: { done: number; covered: number; year: number; spent_paisa: number };
   pro: { jobs_done: number; rating: number | null; rating_count: number; month: string; kept_paisa: number; trades: string[] } | null;
 };
-type Ratings = { rating: number | null; count: number; jobs_done: number; needed: number; words: { stars: number; words: string; at: string; trade: string | null }[] };
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const pkDate = (iso: string) => new Date(new Date(iso).getTime() + 5 * 3600 * 1000);
 const sinceLine = (iso: string | null) => (iso ? `With Pechkas since ${MONTHS[pkDate(iso).getUTCMonth()]} ${pkDate(iso).getUTCFullYear()}` : null);
-const shortDay = (iso: string) => {
-  const d = pkDate(iso);
-  return `${['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][d.getUTCDay()]} ${d.getUTCDate()} ${MONTHS[d.getUTCMonth()].slice(0, 3)}`;
-};
 /** "Rs 12,500" with the "Rs" small and quiet, as the strip shows money. */
 function Money({ paisa, style }: { paisa: number; style: object }) {
   const [rs, figure] = rupees(paisa).split(/\s(.+)/);
@@ -83,10 +78,9 @@ export default function Me() {
   const [notice, setNotice] = useState<string | null>(null);
   const [sum, setSum] = useState<Summary | null>(null);
   const [places, setPlaces] = useState<Place[]>([]);
-  const [sheet, setSheet] = useState<null | 'places' | 'name' | 'rating' | 'copy'>(null);
+  const [sheet, setSheet] = useState<null | 'name' | 'copy'>(null);
   const [name, setName] = useState('');
   const [nameError, setNameError] = useState<string | null>(null);
-  const [ratings, setRatings] = useState<Ratings | null>(null);
   const { notify, ask: askNotify } = useNotify(Boolean(session && account));
 
   useFocusEffect(
@@ -138,17 +132,6 @@ export default function Me() {
     toast.show(done('Your name is saved.'));
   }
 
-  async function openRatings() {
-    setSheet('rating');
-    if (!supabase) return;
-    const { data } = await supabase.rpc('my_ratings', { p_limit: 20 });
-    if (data) setRatings(data as Ratings);
-  }
-
-  async function forget(p: Place) {
-    setPlaces(await forgetPlace(p));
-  }
-
   const pro = account?.role === 'pro';
   const unchecked = account?.phone_checked === false;
   const first = account?.first_name || 'Your account';
@@ -171,7 +154,7 @@ export default function Me() {
           icon: 'star',
           value: sum?.pro?.rating !== null && sum?.pro?.rating !== undefined ? Number(sum.pro.rating).toFixed(1) : 'New',
           label: sum?.pro?.rating_count ? `${sum.pro.rating_count} ${sum.pro.rating_count === 1 ? 'rating' : 'ratings'}` : 'no ratings yet',
-          go: openRatings,
+          go: () => router.push('/rating'),
           a11y: sum?.pro?.rating ? `Rating ${sum.pro.rating} from ${sum.pro.rating_count} ratings` : 'New: not enough ratings yet',
         },
         { icon: 'wallet', value: sum?.pro ? <Money paisa={sum.pro.kept_paisa} style={s.figure} /> : '–', label: `kept in ${month || 'this month'}`, go: () => router.push('/pro/money'), a11y: `${rupees(sum?.pro?.kept_paisa ?? 0)} kept this month` },
@@ -285,7 +268,7 @@ export default function Me() {
             {pro ? (
               <DuoRow icon="shield" label="Your checks" value="Number, photo, rules quiz" onPress={() => router.push('/pro/checks')} />
             ) : (
-              <DuoRow icon="pin" label="Saved addresses" value={placesLine} onPress={() => setSheet('places')} />
+              <DuoRow icon="pin" label="Saved addresses" value={placesLine} onPress={() => router.push('/addresses')} />
             )}
             <DuoRow
               icon="bell"
@@ -329,33 +312,6 @@ export default function Me() {
       </ScrollView>
       <SystemBars bg={colour.canvas} top={false} />
 
-      {sheet === 'places' ? (
-        <Sheet title="Saved addresses" onClose={() => setSheet(null)}>
-          <View style={s.sheetBody}>
-            <Text style={s.small}>Kept on this phone only, so Post a job can fill them in. Signing out forgets them.</Text>
-            {places.length ? (
-              places.map((p) => (
-                <View key={`${p.label}-${p.lat}-${p.lng}`} style={s.place}>
-                  <View style={s.tile}>
-                    <DuoIcon name="pin" size={22} />
-                  </View>
-                  <View style={{ flex: 1 }}>
-                    <Text style={s.placeTitle}>{p.label ?? 'Last used'}</Text>
-                    <Text style={s.small}>{`${placeLine(p)}, ${p.sector}`}</Text>
-                  </View>
-                  <Press onPress={() => void forget(p)} accessibilityRole="button" accessibilityLabel={`Forget ${p.label ?? 'the last used address'}`} sink={0.9} style={s.forget}>
-                    <Icon name="cross" size={16} color={colour.brick} strokeWidth={2.6} />
-                  </Press>
-                </View>
-              ))
-            ) : (
-              <Text style={s.placeTitle}>No addresses saved on this phone.</Text>
-            )}
-            <Text style={s.small}>To save one, choose Home, Office or Other when you post a job.</Text>
-          </View>
-        </Sheet>
-      ) : null}
-
       {sheet === 'name' ? (
         <Sheet title="Your first name" onClose={() => setSheet(null)}>
           <View style={s.sheetBody}>
@@ -371,38 +327,6 @@ export default function Me() {
             {nameError ? <Text style={s.error}>{nameError}</Text> : null}
             <Text style={s.small}>Technicians see only your first name, never a surname.</Text>
             <Button kind="ink" label="Save" busy={busy} onPress={saveName} />
-          </View>
-        </Sheet>
-      ) : null}
-
-      {sheet === 'rating' ? (
-        <Sheet title="Your rating" onClose={() => setSheet(null)}>
-          <View style={s.sheetBody}>
-            {ratings ? (
-              <>
-                <View style={s.ratingHead}>
-                  <Text style={s.ratingBig}>{ratings.rating !== null ? Number(ratings.rating).toFixed(1) : 'New'}</Text>
-                  <View style={{ flex: 1 }}>
-                    {ratings.rating !== null ? <Text style={s.stars}>{'★'.repeat(Math.round(Number(ratings.rating)))}</Text> : null}
-                    <Text style={s.small}>
-                      {ratings.rating !== null
-                        ? `From ${ratings.count} ${ratings.count === 1 ? 'customer' : 'customers'} · ${ratings.jobs_done} jobs done`
-                        : `A rating shows once ${ratings.needed} customers have rated you. You have ${ratings.count}.`}
-                    </Text>
-                  </View>
-                </View>
-                {ratings.words.map((r, i) => (
-                  <View key={`${r.at}-${i}`} style={s.said}>
-                    <Text style={s.saidText}>“{r.words}”</Text>
-                    <Text style={s.small}>{[r.trade, shortDay(r.at)].filter(Boolean).join(' · ')}</Text>
-                  </View>
-                ))}
-                {ratings.words.length ? null : <Text style={s.small}>No customer has written anything yet.</Text>}
-                <Text style={s.small}>Customers choosing you see these words too, never who wrote them.</Text>
-              </>
-            ) : (
-              <Text style={s.small}>Loading…</Text>
-            )}
           </View>
         </Sheet>
       ) : null}

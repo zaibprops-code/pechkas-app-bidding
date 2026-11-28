@@ -257,12 +257,12 @@ home.
 - **A list that grows is two tabs, then one box** (My jobs, the owner's
   design): what is happening now opens first, the history is the other
   tab. The history has ONE search box with a filter button at its end;
-  the filters are rows in one sheet, each opening its own page — never a
+  the filters are a full page of rows, each opening its own page — never a
   drop-down, which breaks at thirty choices. A long list of choices gets a
   search box, the most used first, then A to Z, each with its count, and
   only choices that would find something. Dates are a calendar: any two
   days, quick choices above it, dots on days with something, the month's
-  name opens every month. The sheet's button says how many will show.
+  name opens every month. The page's button says how many will show.
   Filters on are green tags with ✕.
 - **Documents are a list, then a reader** (the owner's reference app):
   `app/legal/index.tsx` lists every legal page as one white card — icon
@@ -300,9 +300,18 @@ home.
   brick at the foot. An offer drops in from the top as a white card with
   See. Choosing is a page of short cards: the price and minutes big, then
   who, then No thanks / Choose side by side.
-- **A person is a sheet before a choice**: his name on an offer opens a
-  sheet with figures in three grey tiles, ticked checks, quoted words,
-  and the same Choose button as the offer.
+- **A person is a page before a choice** (A142): his name on an offer
+  opens his profile page — his face and name on the yellow top, one white
+  strip of three figures, ticked checks, quoted words — with the same
+  Choose button as the offer fixed at its foot.
+- **A popup only for a quick choice; everything else is a page** (A142):
+  a `Sheet` is for a yes or no, picking how to add something, a short
+  question, one box or a short explanation. A lot to read, a form to
+  fill, a photo to take or a list that grows is a page of its own (the
+  side's coloured top with a back button, white cards, the main button at
+  the foot), and the phone's Back goes back one page. Changing a choice
+  made on pages (the job on Post a job) goes back through the same pages,
+  never a list in a sheet.
 - **One answer first, then the detail.** A card that helps somebody
   decide leads with a single plain verdict ("In line with most jobs like
   this"), then the picture, then where it comes from. Never the same

@@ -110,18 +110,12 @@ function FinishShots({ photos }: { photos: { stage: string; path: string }[] }) 
 
 /** He says it is finished: check it before you pay. */
 export function CheckCard({ job, onChanged }: { job: CheckFields; onChanged: () => void }) {
-  const { session } = useAccount();
   const toast = useToast();
   const name = job.pro?.first_name ?? 'The technician';
   // A helper is bought by time (A135): nothing to test, so she is asked whether it was done.
   const timed = Boolean(job.work_hours);
-  const [sheet, setSheet] = useState(false);
-  const [reason, setReason] = useState<string | null>(null);
-  const [note, setNote] = useState('');
-  const [photo, setPhoto] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
-  const second = (job.not_finished ?? 0) >= 1;
   const [answers, setAnswers] = useState<TrialAnswers>(NO_ANSWERS);
   const asking = Boolean(job.trial_questions);
 
@@ -143,20 +137,6 @@ export function CheckCard({ job, onChanged }: { job: CheckFields; onChanged: () 
     onChanged();
   }
 
-  async function no() {
-    if (!reason) return setMsg('Choose what is not finished.');
-    setBusy(true);
-    setMsg(null);
-    // Answered already on a first job: they go with her "not finished".
-    if (asking && answered(answers)) await sendAnswers(job.id, answers);
-    const r = await ask('not_finished', { p_job: job.id, p_reason: reason, p_note: note || null, p_photo: photo[0] ?? null });
-    setBusy(false);
-    if (!r.ok) return setMsg(r.why);
-    setSheet(false);
-    toast.show(done(r.disputed ? 'Pechkas will look at both sides, decide, and show it here.' : `${name} has been told why.`, 'Sent'));
-    onChanged();
-  }
-
   return (
     <Panel tone="money" icon="jobs" title={timed ? 'Did he do the work?' : 'Is it working?'} hint={`${name} says the work is finished. Check it before you pay.`}>
       <View style={s.payRow}>
@@ -166,29 +146,10 @@ export function CheckCard({ job, onChanged }: { job: CheckFields; onChanged: () 
       <FinishShots photos={job.photos} />
       {asking ? <TrialQuestions name={name} value={answers} onChange={setAnswers} /> : null}
       {job.check_due ? <Text style={s.small}>If you do nothing, it counts as finished on {when(job.check_due)}.</Text> : null}
-      <Button kind="green" icon="arrowRight" label={timed ? 'Yes, it is done' : 'Yes, it works'} busy={busy && !sheet} onPress={yes} />
-      <Button kind="outline" label="Not finished yet" onPress={() => { setMsg(null); setSheet(true); }} />
-      {!sheet ? <Notice text={msg} /> : null}
-
-      {sheet ? (
-        <Sheet title="What is not finished?" onClose={() => setSheet(false)}>
-          {REASONS.filter((r) => !(timed && r.key === 'not_working')).map((r) => (
-            <SheetOption key={r.key} label={r.label} on={reason === r.key} onPress={() => setReason(r.key)} />
-          ))}
-          <View style={{ gap: 12, paddingTop: 8 }}>
-            <Field label="Anything to add? (optional)" value={note} onChangeText={setNote} maxLength={300} multiline />
-            <Text style={s.label}>A photo (optional)</Text>
-            {session ? <MediaPick paths={photo} setPaths={setPhoto} userId={session.user.id} max={1} onProblem={setMsg} /> : null}
-            <Text style={s.small}>
-              {second
-                ? 'This is the second time. Pechkas will look at both sides’ photos and words, decide, and show you both its decision here.'
-                : `${name} is told your reason and puts it right. Then you check again.`}
-            </Text>
-            <Notice text={msg} inline />
-            <Button kind="yellow" label={second ? 'Send to Pechkas' : `Send to ${name}`} busy={busy} onPress={no} />
-          </View>
-        </Sheet>
-      ) : null}
+      <Button kind="green" icon="arrowRight" label={timed ? 'Yes, it is done' : 'Yes, it works'} busy={busy} onPress={yes} />
+      {/* A form of its own, on its own page (app/check/[id].tsx): never a sheet. */}
+      <Button kind="outline" label="Not finished yet" onPress={() => { setMsg(null); router.push({ pathname: '/check/[id]', params: { id: job.id } }); }} />
+      <Notice text={msg} />
     </Panel>
   );
 }

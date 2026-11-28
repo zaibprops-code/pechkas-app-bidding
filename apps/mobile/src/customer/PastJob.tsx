@@ -7,7 +7,6 @@ import { hoursText } from '@pechkas/shared/src/work';
 import { DuoIcon, type DuoName } from '../components/DuoIcon';
 import { Icon } from '../components/Icon';
 import { Press } from '../components/Press';
-import { Sheet } from '../components/Sheet';
 import { useToast } from '../components/Toast';
 import { pictureOf, WorkArt } from '../components/WorkArt';
 import { Button, Field, Notice } from '../components/ui';
@@ -61,7 +60,7 @@ type Step = {
   day?: string;
   eta?: string;
 };
-type Story = {
+export type Story = {
   ok: boolean;
   steps: Step[];
   posted_at: string;
@@ -238,7 +237,6 @@ export function PastJob({ job, trade, onChanged }: { job: Job; trade: string; on
   const toast = useToast();
   const narrow = useWindowDimensions().width < 360;
   const [story, setStory] = useState<Story | null>(null);
-  const [steps, setSteps] = useState(false);
   const [stars, setStars] = useState(0);
   const [words, setWords] = useState('');
   const [writing, setWriting] = useState(false);
@@ -509,7 +507,7 @@ export function PastJob({ job, trade, onChanged }: { job: Job; trade: string; on
               <Fact label="Your price" value={rupees(story?.first_paisa ?? job.offered_paisa)} />
               <Fact label="Address" value={`${job.house}, ${job.street}, ${job.sector}`} />
             </View>
-            {story ? <Row icon="doc" title="See every step" sub="What happened, to the minute" onPress={() => setSteps(true)} /> : null}
+            {story ? <Row icon="doc" title="See every step" sub="What happened, to the minute" onPress={() => router.push({ pathname: '/steps/[id]', params: { id: job.id } })} /> : null}
             {job.paid_by_pechkas && story?.original ? (
               <Row icon="shield" title="Open the first job" sub={story.original.ref} onPress={() => router.push(`/job/${story.original!.id}`)} />
             ) : null}
@@ -581,7 +579,7 @@ export function PastJob({ job, trade, onChanged }: { job: Job; trade: string; on
               {job.status === 'done' && story?.took_minutes !== null && story?.took_minutes !== undefined ? <Fact label="Took" value={took(story.took_minutes)} /> : null}
               <Fact label="Address" value={`${job.house}, ${job.street}, ${job.sector}`} />
             </View>
-            {story ? <Row icon="doc" title="See every step" sub="When he came, and every step to the minute" onPress={() => setSteps(true)} /> : null}
+            {story ? <Row icon="doc" title="See every step" sub="When he came, and every step to the minute" onPress={() => router.push({ pathname: '/steps/[id]', params: { id: job.id } })} /> : null}
 
             {shots.length ? (
               <View style={s.shots}>
@@ -675,7 +673,6 @@ export function PastJob({ job, trade, onChanged }: { job: Job; trade: string; on
         </View>
       </View>
 
-      {steps && story ? <EverySteps job={job} story={story} onClose={() => setSteps(false)} /> : null}
     </>
   );
 }
@@ -720,8 +717,8 @@ function ClaimEnd({ job, story, who }: { job: Job; story: Story | null; who: str
   );
 }
 
-/** The whole record, to the minute, in a sheet. */
-function EverySteps({ job, story, onClose }: { job: Job; story: Story; onClose: () => void }) {
+/** The whole record, to the minute: the body of its own page, app/steps/[id].tsx (never a sheet). */
+export function StepsList({ job, story }: { job: Job; story: Story }) {
   const his = job.pro?.first_name ?? 'The technician';
   const confirmed = story.steps.some((x) => x.what === 'confirmed');
   let cur = 'The technician';
@@ -733,36 +730,36 @@ function EverySteps({ job, story, onClose }: { job: Job; story: Story; onClose: 
   });
   const chatOpen = story.chat_until && new Date(story.chat_until) > new Date();
   return (
-    <Sheet title="Every step" onClose={onClose}>
-      <View style={{ paddingHorizontal: 16, paddingBottom: 8 }}>
+    <View style={{ gap: 12 }}>
+      <View style={s.stepsCard}>
         {rows.map((r, i) => (
           <View key={`${r.at}-${i}`} style={s.step}>
             <View style={s.track}>
-              <View style={s.dot} />
+              <View style={[s.dot, i === rows.length - 1 && s.dotLast]} />
               {i < rows.length - 1 ? <View style={s.line} /> : null}
             </View>
-            <View style={{ flex: 1, paddingBottom: 16 }}>
+            <View style={{ flex: 1, paddingBottom: i < rows.length - 1 ? 18 : 0 }}>
               <Text style={s.strong}>{r.title}</Text>
-              <Text style={s.small}>
-                {dayAndTime(r.at)}
-                {r.sub ? ` · ${r.sub}` : ''}
-              </Text>
+              {r.sub ? <Text style={s.sub}>{r.sub}</Text> : null}
+              <Text style={s.stepTime}>{dayAndTime(r.at)}</Text>
             </View>
           </View>
         ))}
-        <View style={[s.rule, { gap: 8 }]}>
-          {job.description ? <Text style={s.sub}>What you wrote: “{job.description}”</Text> : null}
-          {chatOpen && job.pro ? (
-            <Row icon="chat" title={`Read your messages with ${job.pro.first_name}`} sub={`Until ${dayAndTime(story.chat_until!)}`} onPress={() => {
-              onClose();
-              router.push({ pathname: '/chat/[job]', params: { job: job.id } });
-            }} />
-          ) : story.chat_until && job.pro ? (
-            <Text style={s.sub}>Messages with {job.pro.first_name} were kept until {dayAndTime(story.chat_until)}.</Text>
-          ) : null}
-        </View>
       </View>
-    </Sheet>
+      {job.description ? (
+        <View style={s.stepsCard}>
+          <Text style={s.small}>What you wrote</Text>
+          <Text style={s.strong}>“{job.description}”</Text>
+        </View>
+      ) : null}
+      {chatOpen && job.pro ? (
+        <View style={[s.stepsCard, { paddingVertical: 4 }]}>
+          <Row icon="chat" title={`Read your messages with ${job.pro.first_name}`} sub={`Until ${dayAndTime(story.chat_until!)}`} onPress={() => router.push({ pathname: '/chat/[job]', params: { job: job.id } })} />
+        </View>
+      ) : story.chat_until && job.pro ? (
+        <Text style={[s.small, { paddingHorizontal: 6 }]}>Messages with {job.pro.first_name} were kept until {dayAndTime(story.chat_until)}.</Text>
+      ) : null}
+    </View>
   );
 }
 
@@ -848,7 +845,10 @@ const s = StyleSheet.create({
   bigText: { fontFamily: font.display, fontSize: 17 },
   input: { minHeight: 80, borderRadius: 14, padding: 12, backgroundColor: colour.white, color: colour.ink, fontFamily: font.bodyMedium, fontSize: 15, borderWidth: 1.5, borderColor: colour.rule },
   step: { flexDirection: 'row', gap: 12 },
-  track: { width: 14, alignItems: 'center' },
-  dot: { width: 12, height: 12, borderRadius: 6, marginTop: 4, backgroundColor: colour.green },
+  track: { width: 16, alignItems: 'center' },
+  dot: { width: 14, height: 14, borderRadius: 7, marginTop: 3, backgroundColor: colour.white, borderWidth: 3, borderColor: colour.green },
+  dotLast: { backgroundColor: colour.green },
+  stepsCard: { gap: 4, padding: 16, borderRadius: 24, backgroundColor: colour.white, boxShadow: SHADOW },
+  stepTime: { fontFamily: font.bodySemi, fontSize: 12.5, color: colour.steel, marginTop: 2 },
   line: { flex: 1, width: 2, marginTop: 2, backgroundColor: colour.greenSoft },
 });

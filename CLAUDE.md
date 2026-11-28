@@ -548,7 +548,7 @@ cd apps/mobile && EXPO_OFFLINE=1 npx expo export --platform android
   cards, nearest first, the price and minutes big, his initial, name,
   rating or New, jobs, trade and years, **No thanks** / **Choose Bilal**
   side by side (no confirm step), the darker part shrinking as the offer
-  runs out; his name opens `ProProfile`; parts, the door photo, a checked
+  runs out; his name opens his profile page (`app/technician/[offer].tsx`); parts, the door photo, a checked
   first job and his note only when they apply.
 - **Him coming** (`Coming.tsx`, chosen / on_way / arrived): the map with
   his disc and Google's road while `job_live()` has him, a round back
@@ -593,7 +593,9 @@ cd apps/mobile && EXPO_OFFLINE=1 npx expo export --platform android
   say how soon for an "as soon as possible" job. Its note refuses phone
   numbers and CNICs: contact details pass only once he is chosen.
 - **His profile, before she chooses**: "See Bilal's profile" on each offer
-  opens `ProProfile.tsx`, which asks `offer_profile(offer)` — only for the
+  opens his profile as a page of its own (`app/technician/[offer].tsx`,
+  A142, with **Choose … · Rs …** at its foot: the same `choose_offer()`,
+  no second step), which asks `offer_profile(offer)` — only for the
   customer whose job he offered on. First name, years, trades, which checks
   were done and since when, jobs done, the rating ("New" until
   `rating_min_count`), jobs done for her before, and the last five things
@@ -679,12 +681,12 @@ cd apps/mobile && EXPO_OFFLINE=1 npx expo export --platform android
   customer: jobs done (→ Past), under guarantee (→ Past filtered,
   `jobs?tab=past&what=covered`), spent this year (→ Past); technician: jobs
   done (→ My account), his rating ("New" below `rating_min_count`; → the
-  "Your rating" sheet, `my_ratings()`: revealed words only, never who wrote
+  **Your rating** page, `app/rating.tsx`, `my_ratings()`: revealed words only, never who wrote
   them), kept this month after Pechkas' share (→ My account). All from
   `my_settings()` (migration `…_settings_page`, tests `settingspage.test.mjs`).
   Then "Your account": Mobile number with ✓ Checked (or Change when typed),
   Email if any, **Saved addresses** (the phone's own list from
-  `post/places.ts`, a sheet with × to forget one) or **Your checks**, and
+  `post/places.ts`, its own page `app/addresses.tsx` with **Forget** on each) or **Your checks**, and
   Notifications (On / Off, opens the inbox); Sign out and **Delete my
   account** side by side (the delete-account page names that button —
   keep the label); one quiet "Version … · details" line that opens
@@ -797,7 +799,8 @@ cd apps/mobile && EXPO_OFFLINE=1 npx expo export --platform android
   no address, pin or phone, the technician a first name on jobs he worked,
   searched and counted by the database. One box searches what the job was,
   what she wrote herself, who came, the sector and the job number; the
-  filter button at its end opens one sheet of rows — **What happened**,
+  filter button at its end opens a full page of rows (`app/past-filters.tsx`,
+  `FilterPage` in Past.tsx, handed over by `pastFilters.ts`; A142) — **What happened**,
   **Kind of work**, **Who came**, **Where**, **When** — each a page of its
   own, never a drop-down (the owner: a list of 30 must still work). **Who
   came** (migration `…_history_who_where`) lists the men who worked on her
@@ -835,7 +838,7 @@ cd apps/mobile && EXPO_OFFLINE=1 npx expo export --platform android
   a closed claim ended with a link to the repair it led to; the **visit
   card** — who came (or "A technician who has left Pechkas"), five 56-tall
   star buttons while she may rate, else "You gave ★★★★★ · her words",
-  his note for her, Took, Address, **See every step** (a `Sheet`: the
+  his note for her, Took, Address, **See every step** (its own page, `app/steps/[id].tsx`, A142: the
   record to the minute, what she wrote, her messages while `chat_until`)
   and the photos as 96-tall tiles (Before, After, Shop receipt, Video);
   then **Ask … again** and **Book again** side by side (Book again alone
@@ -981,7 +984,8 @@ cd apps/mobile && EXPO_OFFLINE=1 npx expo export --platform android
   commission, the price record and the guarantee clock all start at the
   moment it counts as done (`close_checked()`).
 - **"Not finished yet"** (`not_finished()`) needs one of four reasons
-  (`check_reason_text()`), may carry a note and her photo, and sends it back
+  (`check_reason_text()`), may carry a note and her photo (its own page,
+  `app/check/[id].tsx`, A142 — a form is never a sheet), and sends it back
   to `working`; he is told the reason (a fixed phrase, never her note) and
   may answer in one line (`reply_check()`). Every round is a `job_checks`
   row. **The second time** the job is `disputed` and goes to the office,
@@ -2323,12 +2327,24 @@ cd apps/mobile && EXPO_OFFLINE=1 npx expo export --platform android
   both. The `/soon` screen was deleted before the first store build; a
   feature that is not built has no button.
 - Every tap target is at least 44 × 44.
+- **A popup only for a quick choice; everything else is a page** (A142,
+  the owner, 28 November 2026). A `Sheet` is for a yes or no (Cancel this
+  job?, Hold to delete), picking how to add something (a photo or a video),
+  a short question (Still looking?), one box (the first name) or a short
+  explanation. Anything with a lot to read, a form to fill, a photo to take
+  or a list that grows is a page of its own, and the phone's Back goes back
+  one page: the job pages, Not finished yet, his profile, Every step, Your
+  rating, Saved addresses, the Past filters, Help and Support. The
+  technician's job sheet stays as the approved mock (sheet 3).
 - **Post a job's look** (`app/post.tsx`, see "Post a job is three steps"
   under Jobs): the yellow top carries back, the step bar ("1 of 3"), the
   job's drawing, name and **Change** — never its price, which is on the
   price step only (the owner: no duplicates). **One tap of − or + is Rs 50**
-  (`PRICE_STEP_PAISA` in `packages/shared`). The job is chosen in a `Sheet` (kind of work, then
-  which job). On a narrow phone the stepper and the thumbnails shrink and
+  (`PRICE_STEP_PAISA` in `packages/shared`). The job is changed on the job pages themselves
+  (A142): **Change** opens its kind of work's page with `pick`, "Another kind
+  of work" opens `app/work/index.tsx`, and the job tapped goes back to the
+  open form with `router.dismissTo` (`src/pick.ts`, `keep` keeps her step);
+  never a list in a sheet. On a narrow phone the stepper and the thumbnails shrink and
   sector names never break at their hyphen. A refusal for a box the page
   does not draw is shown in full. A new box needs its field in `STEP_OF`
   and `ANSWERS`.

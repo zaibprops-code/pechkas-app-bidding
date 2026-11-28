@@ -12,6 +12,8 @@ import { pictureOfArt, topOf, WorkArt } from '../../src/components/WorkArt';
 import { SystemBars } from '../../src/components/ui';
 import { YellowTop } from '../../src/components/YellowTop';
 import { useLists, type Lists } from '../../src/lists';
+import { chooseJob, openGroup } from '../../src/pick';
+import { Icon } from '../../src/components/Icon';
 import { sections } from '../../src/workGroups';
 import { colour, font } from '../../src/theme';
 
@@ -34,7 +36,7 @@ type Job = Lists['job_types'][number];
  * as that trade.
  */
 export default function Work() {
-  const { trade } = useLocalSearchParams<{ trade: string }>();
+  const { trade, pick } = useLocalSearchParams<{ trade: string; pick?: string }>();
   const insets = useSafeAreaInsets();
   const lists = useLists();
   const { width } = useWindowDimensions();
@@ -46,9 +48,9 @@ export default function Work() {
     .map((a) => lists?.job_types.find((j) => j.trade === a.trade && j.name === a.job))
     .filter((j): j is Job => Boolean(j));
   const groups = WORK_GROUPS[trade] ? sections(jobs, trade, lists?.job_types) : null;
-  const count = (groups ? groups.length : jobs.length + also.length) + 1;
+  const count = (groups ? groups.length : jobs.length + also.length) + (pick ? 2 : 1);
   const rises = useRises(lists ? count : 0, lists ? trade : null, 55);
-  const post = (t: string, type?: number) => router.push({ pathname: '/post', params: type ? { trade: t, type: String(type) } : { trade: t } });
+  const post = (t: string, type?: number) => chooseJob(pick, t, type);
   const cell = Math.floor((width - 32 - 10) / 2);
 
   return (
@@ -75,7 +77,7 @@ export default function Work() {
           <View style={s.grid}>
             {groups.map((g, i) => (
               <Rise key={g.title} v={rises[i]} style={{ width: cell }}>
-                <Press onPress={() => router.push({ pathname: '/group', params: { trade, group: String(i) } })} accessibilityRole="button" accessibilityLabel={`${g.title}. ${g.jobs.length} jobs`} sink={0.97} style={s.tile}>
+                <Press onPress={() => openGroup(pick, trade, i)} accessibilityRole="button" accessibilityLabel={`${g.title}. ${g.jobs.length} jobs`} sink={0.97} style={s.tile}>
                   {pictureOfArt(g.art) ? (
                     <View style={s.tilePicture}>
                       <WorkArt art={g.art} size={48} picture={Math.min(104, cell - 40)} />
@@ -97,6 +99,11 @@ export default function Work() {
             <Rise v={rises[groups.length]} style={{ width: cell }}>
               <SomethingElse tile onPress={() => post(trade)} />
             </Rise>
+            {pick ? (
+              <Rise v={rises[groups.length + 1]} style={{ width: '100%' }}>
+                <OtherKinds />
+              </Rise>
+            ) : null}
           </View>
         ) : (
           <View style={s.list}>
@@ -113,6 +120,11 @@ export default function Work() {
             <Rise v={rises[jobs.length + also.length]}>
               <SomethingElse onPress={() => post(trade)} />
             </Rise>
+            {pick ? (
+              <Rise v={rises[jobs.length + also.length + 1]}>
+                <OtherKinds />
+              </Rise>
+            ) : null}
           </View>
         )}
       </ScrollView>
@@ -122,7 +134,25 @@ export default function Work() {
   );
 }
 
+/** While changing the job: the way to every other kind of work. */
+function OtherKinds() {
+  return (
+    <Press onPress={() => router.push({ pathname: '/work', params: { pick: '1' } })} accessibilityRole="button" sink={0.98} style={s.other}>
+      <View style={s.otherIcon}>
+        <Icon name="search" size={20} color={colour.ink} strokeWidth={2.2} />
+      </View>
+      <View style={{ flex: 1 }}>
+        <Text style={s.tileTitle}>Another kind of work</Text>
+        <Text style={s.tileSub}>See every kind of work</Text>
+      </View>
+      <Icon name="chevronRight" size={18} color={colour.steel} strokeWidth={2.2} />
+    </Press>
+  );
+}
+
 const s = StyleSheet.create({
+  other: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 64, padding: 12, borderRadius: 22, backgroundColor: colour.white, boxShadow: '0px 2px 10px rgba(20, 23, 26, 0.07)' },
+  otherIcon: { width: 44, height: 44, borderRadius: 22, backgroundColor: colour.softYellow, alignItems: 'center', justifyContent: 'center' },
   screen: { flex: 1, backgroundColor: colour.canvas },
   hero: { flexDirection: 'row', alignItems: 'flex-end', paddingLeft: 8, marginTop: -2 },
   // With a wide 3D picture the top is as tall as it was with the picture beside the name.

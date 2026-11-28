@@ -3,6 +3,7 @@ import { DuoIcon, type DuoName } from '../src/components/DuoIcon';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { BackHandler, Image, Platform, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
+import { openTrade } from '../src/pick';
 import { asapDay, DAY_OPENS_HOUR, pkNow, PRICE_STEP_PAISA, rupees } from '@pechkas/shared';
 import { Icon } from '../src/components/Icon';
 import { Press } from '../src/components/Press';
@@ -78,7 +79,7 @@ function videoTrouble(e: unknown): Message | null {
 }
 
 export default function Post() {
-  const params = useLocalSearchParams<{ trade?: string; type?: string; start?: string; ask?: string; minutes?: string; again?: string }>();
+  const params = useLocalSearchParams<{ trade?: string; type?: string; start?: string; ask?: string; minutes?: string; again?: string; keep?: string }>();
   const { ready, session, account } = useAccount();
   const lists = useLists();
   const ranges = usePriceRanges();
@@ -87,7 +88,7 @@ export default function Post() {
   const [notice, setNotice] = useState<string | Message | null>(null);
   const [busy, setBusy] = useState(false);
   const [progress, setProgress] = useState<string | null>(null);
-  const [sheet, setSheet] = useState<null | 'trade' | 'type' | 'video' | 'photo' | 'pay'>(null);
+  const [sheet, setSheet] = useState<null | 'video' | 'photo' | 'pay'>(null);
   const [places, setPlaces] = useState<Place[]>([]);
   const [saveAs, setSaveAs] = useState<PlaceLabel | null>(null);
   const [typing, setTyping] = useState(false);
@@ -138,7 +139,13 @@ export default function Post() {
       // search: that job, or the trade with Something else when no job is named.
       const type = params.type && Number.isFinite(Number(params.type)) ? Number(params.type) : null;
       if (params.trade && !params.again && (params.trade !== next.trade || type !== (next.jobType ?? null))) {
-        next = { ...next, trade: params.trade, jobType: type, offer: params.trade === next.trade ? next.offer : null, step: 1 };
+        // Back from Change (src/pick.ts, `keep`): the same step, with the job she tapped.
+        next = { ...next, trade: params.trade, jobType: type, offer: params.trade === next.trade ? next.offer : null, step: params.keep ? (next.step ?? 1) : 1 };
+        // Another trade is another job: he was asked for this one, so the request goes.
+        if (next.askFor && next.askFor.trade !== params.trade && !params.ask) {
+          next = { ...next, askFor: null };
+          ask('forget_ask_again', {}).catch(() => {});
+        }
         // Kept on the phone at once, so a job chosen before signing in is
         // still chosen when the form comes back after it.
         saveDraft(next);
@@ -292,12 +299,6 @@ export default function Post() {
     }
   }
 
-  /** Another trade is another job: he was asked for this one, so the request goes. */
-  function chooseTrade(slug: string) {
-    if (d?.askFor && d.askFor.trade !== slug) forgetAsk();
-    update({ trade: slug, jobType: null, offer: null });
-  }
-
   function forgetAsk() {
     update({ askFor: null });
     ask('forget_ask_again', {}).catch(() => {});
@@ -419,48 +420,6 @@ export default function Post() {
   const sheets = (
     <>
       <Notice key={noticeKey} text={notice} />
-      {sheet === 'trade' ? (
-        <Sheet title="Kind of work" onClose={() => setSheet(null)}>
-          {(lists?.trades ?? []).map((t) => (
-            <SheetOption
-              key={t.slug}
-              label={t.name}
-              on={d.trade === t.slug}
-              onPress={() => {
-                chooseTrade(t.slug);
-                setSheet('type');
-              }}
-            />
-          ))}
-        </Sheet>
-      ) : null}
-      {sheet === 'type' && d.trade ? (
-        <Sheet title={tradeName(d.trade)} onClose={() => setSheet(null)}>
-          {types.map((t) => (
-            <SheetOption
-              key={t.id}
-              label={t.name}
-              right={t.list_paisa ? rupees(t.list_paisa) : 'Price after a look'}
-              sub={isClosed(d.trade, t.id) ? 'Not available here yet' : undefined}
-              on={d.jobType === t.id}
-              onPress={() => {
-                update({ jobType: t.id, offer: t.list_paisa ?? null });
-                setSheet(null);
-              }}
-            />
-          ))}
-          <SheetOption
-            label="Something else, or not sure"
-            right="Price after a look"
-            sub={isClosed(d.trade, null) ? 'Not available here yet' : undefined}
-            on={d.jobType === null}
-            onPress={() => {
-              update({ jobType: null, offer: null });
-              setSheet(null);
-            }}
-          />
-        </Sheet>
-      ) : null}
       {sheet === 'video' || sheet === 'photo' ? (
         <Sheet title={sheet === 'video' ? 'Add a video' : 'Add a photo'} onClose={() => setSheet(null)}>
           <SheetOption
@@ -545,7 +504,7 @@ export default function Post() {
           <View style={{ flex: 1, minWidth: 0 }}>
             <Text style={s.topTrade}>{tradeName(d.trade)}</Text>
             <Text style={[s.topName, width < 360 && { fontSize: 17, lineHeight: 22 }]}>{chosen?.name ?? 'Something else, or not sure'}</Text>
-            <Press onPress={() => setSheet('type')} accessibilityRole="button" accessibilityLabel="Change the job" sink={0.94} style={s.topChange}>
+            <Press onPress={() => d.trade && openTrade('1', d.trade)} accessibilityRole="button" accessibilityLabel="Change the job" sink={0.94} style={s.topChange}>
               <Text style={s.topChangeText}>Change</Text>
             </Press>
           </View>
@@ -686,7 +645,7 @@ export default function Post() {
         ) : null}
 
         {!d.trade ? (
-          <Press onPress={() => setSheet('trade')} accessibilityRole="button" sink={0.98} style={s.choose}>
+          <Press onPress={() => router.push({ pathname: '/work', params: { pick: '1' } })} accessibilityRole="button" sink={0.98} style={s.choose}>
             <View style={s.chooseTile}>
               <DuoIcon name="briefcase" size={24} />
             </View>

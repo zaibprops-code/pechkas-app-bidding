@@ -13,7 +13,6 @@ import { Stars } from '../components/Stars';
 import { Press } from '../components/Press';
 import { Icon } from '../components/Icon';
 import { UnderWay, type JobNow } from './UnderWay';
-import { ProProfile } from './ProProfile';
 import { NoOffers } from './NoOffers';
 import { VisitFeeNote } from './VisitFee';
 import { CancelPanel, LateCard, cancelledNote, type CancelFields } from './Cancel';
@@ -474,8 +473,6 @@ export function Offers({ job, tick, onChosen }: { job: Job; tick: number; onChos
     onChosen();
   }
 
-  // The offer whose technician's profile is open, if any.
-  const [profile, setProfile] = useState<string | null>(null);
 
   async function choose(id: string) {
     setBusy(true);
@@ -541,7 +538,7 @@ export function Offers({ job, tick, onChosen }: { job: Job; tick: number; onChos
               {o.photo ? <Fact icon="camera" text="You confirm it is him, from this photo, at your door" /> : null}
               {o.checked_visit ? <Fact icon="search" text="His first job of this kind: another Pechkas technician comes too and checks the work, at no cost to you" /> : null}
               {/* His profile: checks, jobs done, what customers wrote — before choosing, as a big app shows a driver. */}
-              <Press onPress={() => setProfile(o.id)} accessibilityRole="button" style={s.profileLink}>
+              <Press onPress={() => router.push({ pathname: '/technician/[offer]', params: { offer: o.id, price: String(o.price_paisa) } })} accessibilityRole="button" style={s.profileLink}>
                 <Text style={s.profileLinkText}>See {o.pro_first_name}’s profile</Text>
                 <Icon name="chevronRight" size={16} color={colour.green} strokeWidth={2.4} />
               </Press>
@@ -591,17 +588,6 @@ export function Offers({ job, tick, onChosen }: { job: Job; tick: number; onChos
         );
       })}
       <Notice text={msg} />
-      {profile ? (
-        <ProProfile
-          offerId={profile}
-          price={offers.find((o) => o.id === profile)?.price_paisa ?? 0}
-          onClose={() => setProfile(null)}
-          onChoose={() => {
-            setPicking(profile);
-            setProfile(null);
-          }}
-        />
-      ) : null}
     </View>
   );
 }

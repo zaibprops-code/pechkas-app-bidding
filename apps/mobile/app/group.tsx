@@ -1,5 +1,5 @@
 import { ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
-import { router, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { JOB_PICTURES } from '@pechkas/shared/src/work';
@@ -12,6 +12,7 @@ import { YellowTop } from '../src/components/YellowTop';
 import { useLists } from '../src/lists';
 import { colour, font } from '../src/theme';
 import { sections } from '../src/workGroups';
+import { chooseJob } from '../src/pick';
 
 /**
  * One group of a trade's jobs on a page of its own — Plumber → Taps, sinks
@@ -27,7 +28,7 @@ import { sections } from '../src/workGroups';
  * own order, then "More jobs" for any job no group names.
  */
 export default function GroupPage() {
-  const { trade, group } = useLocalSearchParams<{ trade: string; group: string }>();
+  const { trade, group, pick } = useLocalSearchParams<{ trade: string; group: string; pick?: string }>();
   const insets = useSafeAreaInsets();
   const lists = useLists();
   const narrow = useWindowDimensions().width < 360;
@@ -35,7 +36,7 @@ export default function GroupPage() {
   const pictured = !!g && g.jobs.every((j) => (JOB_PICTURES[j.trade] ?? {})[j.name]);
   const rises = useRises(g ? g.jobs.length + 1 : 0, g ? `${trade}-${group}` : null, 55);
   const tradeName = (slug: string) => lists?.trades.find((t) => t.slug === slug)?.name ?? slug;
-  const post = (t: string, type?: number) => router.push({ pathname: '/post', params: type ? { trade: t, type: String(type) } : { trade: t } });
+  const post = (t: string, type?: number) => chooseJob(pick, t, type);
 
   return (
     <View style={s.screen}>

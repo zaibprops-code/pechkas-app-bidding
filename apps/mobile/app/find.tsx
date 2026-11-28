@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
-import { router } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { findJobs, workArt, WORK_SUGGESTIONS, WORK_THINGS } from '@pechkas/shared/src/work';
@@ -11,6 +11,7 @@ import { pictureOf, WorkArt } from '../src/components/WorkArt';
 import { SystemBars } from '../src/components/ui';
 import { PricePill, YellowTop } from '../src/components/YellowTop';
 import { useLists } from '../src/lists';
+import { chooseJob, openTrade } from '../src/pick';
 import { colour, font } from '../src/theme';
 
 /**
@@ -24,6 +25,7 @@ import { colour, font } from '../src/theme';
  * Something else. Nothing found: the kinds of work, never a dead end.
  */
 export default function Find() {
+  const { pick } = useLocalSearchParams<{ pick?: string }>();
   const insets = useSafeAreaInsets();
   const lists = useLists();
   const [q, setQ] = useState('');
@@ -31,7 +33,8 @@ export default function Find() {
   const found = useMemo(() => findJobs(q, lists?.job_types ?? [], tradeName), [q, lists]); // eslint-disable-line react-hooks/exhaustive-deps
   const typed = q.trim().length >= 2;
   const likely = found.length ? found[0].trade : null;
-  const post = (trade: string, type?: number) => router.push({ pathname: '/post', params: type ? { trade, type: String(type) } : { trade } });
+  // From Change on Post a job (`pick`), the job goes back to the form already open.
+  const post = (trade: string, type?: number) => chooseJob(pick, trade, type);
   const rows = !typed ? WORK_SUGGESTIONS.length + 1 : found.length ? found.length + 1 : (lists?.trades.length ?? 0) + 1;
   const rises = useRises(rows, !typed ? 'words' : found.length ? `found:${found.map((j) => j.id).join(',')}` : 'none', 35);
 
@@ -125,7 +128,7 @@ export default function Find() {
             <Text style={s.none}>No job is called that. Choose the kind of work instead:</Text>
             {(lists?.trades ?? []).map((t, i) => (
               <Rise key={t.slug} v={rises[i]}>
-                <Press onPress={() => router.push({ pathname: '/work/[trade]', params: { trade: t.slug } })} accessibilityRole="button" sink={0.98} style={s.card}>
+                <Press onPress={() => openTrade(pick, t.slug)} accessibilityRole="button" sink={0.98} style={s.card}>
                   <View style={s.art}>
                     <WorkArt art={t.slug} size={36} picture={44} />
                   </View>

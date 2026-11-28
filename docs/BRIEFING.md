@@ -490,6 +490,12 @@ The full wording is in `docs/DECISIONS.md`, Part 2.
   Pechkas Support are a back-and-forth chat, and can carry up to 3 photos
   or screenshots, a voice note of a minute and a 20-second video, seen
   only by the person and Support.
+- **A142, pages instead of popups (28 November 2026):** a popup only for
+  a quick choice or a yes or no; everything else is its own page. Changing
+  the job on Post a job goes through the same job pages as home; Not
+  finished yet, the technician's profile (with Choose at its foot), Every
+  step, Your rating, Saved addresses and the Past jobs filters are now
+  pages.
 
 ## 7. Still open: what the owner has to decide
 

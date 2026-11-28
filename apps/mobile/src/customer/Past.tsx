@@ -1,13 +1,15 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { StyleSheet, Text, TextInput, View } from 'react-native';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { BackHandler, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { StatusBar } from 'expo-status-bar';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { rupees } from '@pechkas/shared';
 import { DuoIcon, type DuoName } from '../components/DuoIcon';
 import { Icon } from '../components/Icon';
 import { Press } from '../components/Press';
 import { ScrewSpinner } from '../components/ScrewSpinner';
-import { Sheet } from '../components/Sheet';
-import { Button } from '../components/ui';
+import { openFilters } from './pastFilters';
+import { Button, SystemBars } from '../components/ui';
 import { supabase } from '../supabase';
 import { colour, font } from '../theme';
 import { SHADOW, TradeTile } from './bits';
@@ -57,7 +59,7 @@ type Hist = {
   guarantee_until: string | null;
   covered: boolean;
 };
-type Facets = {
+export type Facets = {
   total: number;
   since: string | null;
   trades: { trade: string; n: number }[];
@@ -70,7 +72,7 @@ type Facets = {
   covered: { id: string; title: string; trade: string; pro: string | null; until: string }[];
 };
 type What = 'all' | 'done' | 'covered' | 'fee' | 'cancelled' | 'nobody';
-type Filters = { what: What; trade: string | null; pro: string | null; sector: string | null; range: Range };
+export type Filters = { what: What; trade: string | null; pro: string | null; sector: string | null; range: Range };
 
 const NONE: Filters = { what: 'all', trade: null, pro: null, sector: null, range: { from: null, to: null } };
 const WHAT_LABEL: Record<What, string> = {
@@ -119,7 +121,6 @@ export function Past({ tradeName, nearEnd, onFacets, initialWhat }: { tradeName:
   const [found, setFound] = useState(0);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
-  const [sheet, setSheet] = useState(false);
   const asked = useRef(0);
 
   // The search goes to the database a moment after the last letter, not on every one.
@@ -222,7 +223,7 @@ export function Past({ tradeName, nearEnd, onFacets, initialWhat }: { tradeName:
         ) : null}
         <View style={s.divider} />
         <Press
-          onPress={() => setSheet(true)}
+          onPress={() => facets && openFilters({ facets, start: f, q, tradeName, apply: setF })}
           accessibilityRole="button"
           accessibilityLabel={filtersOn(f) ? `Filters, ${filtersOn(f)} on` : 'Filters'}
           sink={0.92}
@@ -327,19 +328,6 @@ export function Past({ tradeName, nearEnd, onFacets, initialWhat }: { tradeName:
         <Text style={s.end}>That is every job since {facets?.since ? dayText(facets.since) : 'you started'}.</Text>
       ) : null}
 
-      {sheet && facets ? (
-        <FilterSheet
-          facets={facets}
-          start={f}
-          q={q}
-          tradeName={tradeName}
-          onClose={() => setSheet(false)}
-          onApply={(next) => {
-            setF(next);
-            setSheet(false);
-          }}
-        />
-      ) : null}
     </View>
   );
 }
@@ -390,16 +378,29 @@ function Row({ job, last, where }: { job: Hist; last: boolean; where: boolean })
 type Page = 'main' | 'what' | 'kind' | 'who' | 'where' | 'when';
 
 /**
- * Every filter in one sheet: three rows, each opening a page of its own.
- * The button at the foot always says how many jobs she will see — asked of
- * the database with the search she has typed — so nothing is a guess.
+ * Every filter on a page of its own (app/past-filters.tsx — the owner's
+ * choice: never a sheet): five rows, each opening its own page, and the
+ * phone's Back goes back one page. The button at the foot always says how
+ * many jobs she will see — asked of the database with the search she has
+ * typed — so nothing is a guess.
  */
-function FilterSheet({ facets, start, q, tradeName, onClose, onApply }: { facets: Facets; start: Filters; q: string; tradeName: (slug: string) => string; onClose: () => void; onApply: (f: Filters) => void }) {
+export function FilterPage({ facets, start, q, tradeName, onClose, onApply }: { facets: Facets; start: Filters; q: string; tradeName: (slug: string) => string; onClose: () => void; onApply: (f: Filters) => void }) {
   const [d, setD] = useState<Filters>(start);
   const [page, setPage] = useState<Page>('main');
   const [count, setCount] = useState<number | null>(null);
   const [kindQ, setKindQ] = useState('');
   const days = useMemo(() => new Set(facets.days), [facets.days]);
+
+  // The phone's Back: from a filter's page to the list of filters, then out.
+  useEffect(() => {
+    if (Platform.OS === 'web') return;
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      if (page === 'main') return false;
+      setPage('main');
+      return true;
+    });
+    return () => sub.remove();
+  }, [page]);
 
   useEffect(() => {
     if (!supabase) return;
@@ -419,23 +420,16 @@ function FilterSheet({ facets, start, q, tradeName, onClose, onApply }: { facets
   const show =
     count === null ? 'Show jobs' : count === 0 ? 'No jobs match' : count === 1 ? 'Show 1 job' : `Show ${count} jobs`;
   const foot = <Button kind="ink" label={show} disabled={count === 0} onPress={() => onApply(d)} />;
-  const back = (title: string, sub?: string) => (
-    <View style={s.pageHead}>
-      <Press onPress={() => setPage('main')} accessibilityRole="button" accessibilityLabel="Back to the filters" sink={0.9} style={s.round}>
-        <Icon name="arrowLeft" size={20} color={colour.ink} strokeWidth={2.2} />
-      </Press>
-      <View style={{ flex: 1 }}>
-        <Text style={s.pageTitle}>{title}</Text>
-        {sub ? <Text style={s.pageSub}>{sub}</Text> : null}
-      </View>
-    </View>
+  const frame = (title: string, sub: string | undefined, body: ReactNode) => (
+    <Frame title={title} sub={sub} main={page === 'main'} onBack={page === 'main' ? onClose : () => setPage('main')} foot={foot}>
+      {body}
+    </Frame>
   );
 
   if (page === 'what') {
     const options = (['all', 'done', 'covered', 'fee', 'cancelled', 'nobody'] as What[]).filter((w) => w === 'all' || w === d.what || facets.what[w as Exclude<What, 'all'>] > 0);
     return (
-      <Sheet onClose={onClose} closeLabel="Close the filters">
-        {back('What happened')}
+      frame('What happened', undefined, <>
         {options.map((w, i) => (
           <Choice
             key={w}
@@ -449,8 +443,7 @@ function FilterSheet({ facets, start, q, tradeName, onClose, onApply }: { facets
             }}
           />
         ))}
-        <View style={{ marginTop: 18 }}>{foot}</View>
-      </Sheet>
+      </>)
     );
   }
 
@@ -467,8 +460,7 @@ function FilterSheet({ facets, start, q, tradeName, onClose, onApply }: { facets
       setPage('main');
     };
     return (
-      <Sheet onClose={onClose} closeLabel="Close the filters">
-        {back('Kind of work', 'Only the kinds in your own jobs')}
+      frame('Kind of work', 'Only the kinds in your own jobs', <>
         {long ? (
           <View style={s.kindBox}>
             <Icon name="search" size={18} color={colour.ink} strokeWidth={2.2} />
@@ -485,8 +477,7 @@ function FilterSheet({ facets, start, q, tradeName, onClose, onApply }: { facets
           <Choice key={t.trade} label={tradeName(t.trade)} n={t.n} on={d.trade === t.trade} last={i === rest.length - 1} onPress={() => pick(t.trade)} />
         ))}
         {typedQ && !matching.length ? <Text style={s.pageSub}>Nothing called that in your jobs.</Text> : null}
-        <View style={{ marginTop: 18 }}>{foot}</View>
-      </Sheet>
+      </>)
     );
   }
 
@@ -499,8 +490,7 @@ function FilterSheet({ facets, start, q, tradeName, onClose, onApply }: { facets
       setPage('main');
     };
     return (
-      <Sheet onClose={onClose} closeLabel="Close the filters">
-        {back('Who came', 'The technicians who worked on your jobs')}
+      frame('Who came', 'The technicians who worked on your jobs', <>
         {facets.pros.length > 8 ? (
           <View style={s.kindBox}>
             <Icon name="search" size={18} color={colour.ink} strokeWidth={2.2} />
@@ -512,8 +502,7 @@ function FilterSheet({ facets, start, q, tradeName, onClose, onApply }: { facets
           <Choice key={p.key} label={p.name} sub={p.trades.join(', ')} n={p.n} on={d.pro === p.key} last={i === list.length - 1} onPress={() => pick(p.key)} />
         ))}
         {typedQ && !list.length ? <Text style={s.pageSub}>Nobody of that name came to your jobs.</Text> : null}
-        <View style={{ marginTop: 18 }}>{foot}</View>
-      </Sheet>
+      </>)
     );
   }
 
@@ -523,21 +512,18 @@ function FilterSheet({ facets, start, q, tradeName, onClose, onApply }: { facets
       setPage('main');
     };
     return (
-      <Sheet onClose={onClose} closeLabel="Close the filters">
-        {back('Where', 'The sectors of your own jobs')}
+      frame('Where', 'The sectors of your own jobs', <>
         <Choice label="Every address" n={facets.total} on={!d.sector} onPress={() => pick(null)} />
         {facets.sectors.map((x, i) => (
           <Choice key={x.sector} label={`Sector ${x.sector}`} n={x.n} on={d.sector === x.sector} last={i === facets.sectors.length - 1} onPress={() => pick(x.sector)} />
         ))}
-        <View style={{ marginTop: 18 }}>{foot}</View>
-      </Sheet>
+      </>)
     );
   }
 
   if (page === 'when') {
     return (
-      <Sheet onClose={onClose} closeLabel="Close the filters">
-        {back('When', 'Tap the first day, then the last')}
+      frame('When', 'Tap the first day, then the last', <>
         <View style={s.presets}>
           {presets().map((p) => {
             const on = p.range.from === d.range.from && p.range.to === d.range.to;
@@ -562,13 +548,12 @@ function FilterSheet({ facets, start, q, tradeName, onClose, onApply }: { facets
             <Text style={[s.found, s.link]}>Any time</Text>
           </Press>
         ) : null}
-        <View style={{ marginTop: 14 }}>{foot}</View>
-      </Sheet>
+      </>)
     );
   }
 
   return (
-    <Sheet onClose={onClose} closeLabel="Close the filters" title="Filter past jobs">
+    frame('Filter past jobs', undefined, <>
       <FilterRow icon="jobs" label="What happened" value={d.what === 'all' ? 'Everything' : WHAT_LABEL[d.what]} on={d.what !== 'all'} onPress={() => setPage('what')} />
       <FilterRow icon="briefcase" label="Kind of work" value={d.trade ? tradeName(d.trade) : 'All'} on={Boolean(d.trade)} onPress={() => setPage('kind')} />
       {facets.pros.length ? <FilterRow icon="person" label="Who came" value={d.pro ? proLabel(facets, d.pro) : 'Anyone'} on={Boolean(d.pro)} onPress={() => setPage('who')} /> : null}
@@ -580,8 +565,33 @@ function FilterSheet({ facets, start, q, tradeName, onClose, onApply }: { facets
           <Text style={[s.found, s.link]}>Clear all</Text>
         </Press>
       ) : null}
-      <View style={{ marginTop: 14 }}>{foot}</View>
-    </Sheet>
+    </>)
+  );
+}
+
+/** A filter page: a white bar with ✕ (or ← on a filter's own page), the title, the choices on a white card, and the button at the foot. */
+function Frame({ title, sub, main, onBack, foot, children }: { title: string; sub?: string; main: boolean; onBack: () => void; foot: ReactNode; children: ReactNode }) {
+  const insets = useSafeAreaInsets();
+  return (
+    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: colour.canvas }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <StatusBar style="dark" />
+      <View style={[s.bar, { paddingTop: insets.top + 6 }]}>
+        <Press onPress={onBack} accessibilityRole="button" accessibilityLabel={main ? 'Close the filters' : 'Back to the filters'} sink={0.9} style={s.round}>
+          <Icon name={main ? 'cross' : 'arrowLeft'} size={main ? 18 : 20} color={colour.ink} strokeWidth={2.4} />
+        </Press>
+        <View style={{ flex: 1, minWidth: 0 }}>
+          <Text style={s.pageTitle} accessibilityRole="header">
+            {title}
+          </Text>
+          {sub ? <Text style={s.pageSub}>{sub}</Text> : null}
+        </View>
+      </View>
+      <ScrollView contentContainerStyle={{ padding: 14, paddingTop: 16 }} keyboardShouldPersistTaps="handled">
+        <View style={s.card}>{children}</View>
+      </ScrollView>
+      <View style={[s.foot, { paddingBottom: Math.max(insets.bottom, 14) }]}>{foot}</View>
+      <SystemBars bg={colour.white} />
+    </KeyboardAvoidingView>
   );
 }
 
@@ -656,9 +666,11 @@ const s = StyleSheet.create({
   emptyArt: { width: 84, height: 84, borderRadius: 26, backgroundColor: colour.softYellow, alignItems: 'center', justifyContent: 'center' },
   emptyTitle: { fontFamily: font.display, fontSize: 18, color: colour.ink, textAlign: 'center' },
   emptyText: { fontFamily: font.body, fontSize: 14, lineHeight: 20, color: colour.steel, textAlign: 'center' },
-  pageHead: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 8 },
+  bar: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, paddingBottom: 12, backgroundColor: colour.white, boxShadow: SHADOW },
+  card: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: 24, backgroundColor: colour.white, boxShadow: SHADOW },
+  foot: { paddingHorizontal: 16, paddingTop: 12, backgroundColor: colour.white, boxShadow: '0px -4px 16px rgba(20, 23, 26, 0.06)' },
   round: { width: 44, height: 44, borderRadius: 22, backgroundColor: colour.canvas, alignItems: 'center', justifyContent: 'center' },
-  pageTitle: { fontFamily: font.display, fontSize: 19, color: colour.ink },
+  pageTitle: { fontFamily: font.display, fontSize: 20, color: colour.ink },
   pageSub: { fontFamily: font.bodySemi, fontSize: 12.5, color: colour.steel },
   frow: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 64, paddingHorizontal: 6 },
   ftile: { width: 38, height: 38, borderRadius: 12, backgroundColor: colour.softYellow, alignItems: 'center', justifyContent: 'center' },

@@ -13,7 +13,6 @@ import { ask } from '../supabase';
 import { colour, font, glow, shadow } from '../theme';
 import { DuoIcon } from '../components/DuoIcon';
 import { Face } from './Face';
-import { ProProfile } from './ProProfile';
 import { CancelSheet, useOffers } from './Waiting';
 import type { Job, Offer } from './JobCard';
 
@@ -39,7 +38,6 @@ export function ChooseView({ job, trade, tick, onChanged }: { job: Job; trade: s
   const [busy, setBusy] = useState<string | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
   const [cancelling, setCancelling] = useState(false);
-  const [profile, setProfile] = useState<string | null>(null);
   const [now, setNow] = useState(Date.now());
   const narrow = useWindowDimensions().width < 360;
   useEffect(() => {
@@ -108,7 +106,7 @@ export function ChooseView({ job, trade, tick, onChanged }: { job: Job; trade: s
                 <Text style={s.price}>{rupees(o.price_paisa)}</Text>
                 {away ? <Text style={s.away}>{away}</Text> : null}
               </View>
-              <Press onPress={() => setProfile(o.id)} accessibilityRole="button" accessibilityLabel={`See ${o.pro_first_name}'s profile`} sink={0.98} style={s.who}>
+              <Press onPress={() => router.push({ pathname: '/technician/[offer]', params: { offer: o.id, price: String(o.price_paisa) } })} accessibilityRole="button" accessibilityLabel={`See ${o.pro_first_name}'s profile`} sink={0.98} style={s.who}>
                 {o.photo ? (
                   <Face path={o.photo} name={o.pro_first_name} size={40} />
                 ) : (
@@ -162,18 +160,6 @@ export function ChooseView({ job, trade, tick, onChanged }: { job: Job; trade: s
       </ScrollView>
       <SystemBars bg={colour.canvas} />
       {cancelling ? <CancelSheet job={job} onClose={() => setCancelling(false)} onDone={() => { onChanged(); router.replace({ pathname: '/job/[id]', params: { id: job.id } }); }} /> : null}
-      {profile ? (
-        <ProProfile
-          offerId={profile}
-          price={offers.find((o) => o.id === profile)?.price_paisa ?? 0}
-          onClose={() => setProfile(null)}
-          onChoose={() => {
-            const o = offers.find((x) => x.id === profile);
-            setProfile(null);
-            if (o) choose(o);
-          }}
-        />
-      ) : null}
     </View>
   );
 }
