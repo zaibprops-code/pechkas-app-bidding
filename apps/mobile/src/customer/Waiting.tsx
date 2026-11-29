@@ -1,6 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, Animated, Easing, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
-import { router } from 'expo-router';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { AccessibilityInfo, Animated, Easing, LayoutAnimation, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Defs, RadialGradient, Stop } from 'react-native-svg';
@@ -9,36 +8,57 @@ import { MapBox, type Point } from '../components/Map';
 import { ScrewDot } from '../components/MapMarks';
 import { DuoIcon } from '../components/DuoIcon';
 import { TradeTile } from './bits';
-import { Icon } from '../components/Icon';
+import { Icon, type IconName } from '../components/Icon';
 import { Press } from '../components/Press';
 import { Sheet } from '../components/Sheet';
 import { Button, Notice, SystemBars, useScrollEnd } from '../components/ui';
 import { useToast } from '../components/Toast';
 import { done } from '../message';
+import { offerChime } from '../sound';
 import { ask, supabase } from '../supabase';
 import { colour, font, shadow } from '../theme';
+import { OfferCard, useOfferActions } from './Choose';
 import type { Job, Offer } from './JobCard';
 import type { JobSearch } from './Search';
 
 /**
- * Waiting for a technician, choosing one (the owner's approved mocks, 25
- * November 2026, sheet 2 "Waiting, choosing, and him arriving").
+ * Waiting for a technician, and choosing one — done the inDrive way (A147,
+ * the owner's mock video of 29 November 2026; before it, the approved mocks
+ * of 25 November, sheet 2).
  *
- * The map fills the top of the screen with soft waves of colour from her
- * home and the technicians near her as briefcase dots (job_search().near,
- * rounded points, never a name); "× Cancel job" on the map; "Searching
- * within 4 km" at its foot; how many technicians are looking with their
- * first letters; then a white sheet: "Finding a technician" with the
- * countdown and its bar, her price with − and + to raise it (Rs 200, 500,
- * 1,000, the database's steps), the usual price, the raises left, "Raise
- * my price", and the automatic choice. At the end of the first countdown
- * "Still looking?" asks once; the search then reaches all of Islamabad with
- * a second countdown, at whose end "No offer yet. You don't have to wait
- * here." An offer drops in from the top with See, which opens "Choose a
- * technician".
+ * The map fills the screen behind everything, her home in the middle of its
+ * top part with soft waves of colour and the technicians near her as dots
+ * (job_search().near: rounded points, never a name); "× Cancel job" on top;
+ * "Searching within 9 km" at the foot of the top part. Under it, on its own
+ * light band, one line that takes turns: "3 technicians are viewing your
+ * job" (who has it open now, `viewing`) and, after the first half minute,
+ * "9 technicians have seen your job" (everyone who ever opened it, `seen`),
+ * with first letters. Then the white sheet:
+ *   * ONE clock: 2:30 to all of Islamabad (`full_at`), its bar emptying; the
+ *     heading turns every 4.5 seconds through lines that are all true —
+ *     "Searching for a technician · Near you first", "Offering your price ·
+ *     6 technicians nearby" (`near_count`, left out at nought), "Waiting for
+ *     offers · You choose who comes", "Searching further · Widening the
+ *     search". When the clock ends it goes; the bar stays full with a soft
+ *     light running along it, and the heading says "Still searching ·
+ *     Reaching all of Islamabad" in turn with the others.
+ *   * her price with − and + (the database's steps), the usual price, the
+ *     raises left, Raise my price, and the automatic choice.
+ * With 45 seconds left, "Still looking for a technician?" asks once (Keep
+ * searching / Cancel this job). At `nudge_at`, "No offer yet. You don't
+ * have to wait here." asks once.
  *
- * Every figure is the database's: reach, counts, letters, prices, raises.
- * Only transform moves; nothing that moves carries words.
+ * When an offer comes, a chime plays, the band and the sheet slide down off
+ * the screen, the map darkens, and the offer cards come up over it under
+ * "Choose a technician": each rises from below into its place under the
+ * ones before, in the order they came; when an offer's time runs out (or
+ * she says No thanks) its card slides off to the left and the cards below
+ * close up. When none is left, the sheet slides back up and the search goes
+ * on — its clock never stopped.
+ *
+ * Every figure is the database's: reach, counts, letters, prices, raises,
+ * an offer's time. Only transform moves; with "remove animations" on,
+ * everything is simply in place.
  */
 
 export type Search = JobSearch & {
@@ -49,39 +69,97 @@ export type Search = JobSearch & {
   usual_paisa?: number | null;
   raises_left?: number;
   can_raise?: boolean;
+  viewing?: number;
+  viewing_letters?: string[];
 };
 
 const STEPS = [20000, 50000, 100000];
 const DISC = [colour.ink, colour.green, colour.yellow, colour.ink];
 
-type Extra = { offer_id: string; eta_seconds: number | null; route_m: number | null; distance_m: number | null };
+export type Extra = { offer_id: string; eta_seconds: number | null; route_m: number | null; distance_m: number | null };
 
-const minutes = (secs: number | null | undefined) => (secs === null || secs === undefined ? null : Math.max(1, Math.round(secs / 60)));
 const clockOf = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 
-/** The offers on her job, and how far each technician is, nearest first. Shared by the banner and Choose. */
+/** True when the phone asks for no animations: then everything is simply in place. */
+function useStillness() {
+  const [still, setStill] = useState(false);
+  useEffect(() => {
+    let alive = true;
+    AccessibilityInfo.isReduceMotionEnabled()
+      .catch(() => false)
+      .then((r) => alive && setStill(r));
+    return () => {
+      alive = false;
+    };
+  }, []);
+  return still;
+}
+
+/** The offers on her job, and how far each technician is: `arrived` in the order they came, `offers` nearest first. */
 export function useOffers(job: Job, tick: number) {
   const [offers, setOffers] = useState<Offer[]>([]);
   const [far, setFar] = useState<Record<string, Extra>>({});
+  const [ready, setReady] = useState(false);
   useEffect(() => {
     if (!job.live_offers) {
       setOffers([]);
+      setReady(true);
       return;
     }
-    supabase?.rpc('job_offers', { p_job: job.id }).then(({ data }) => setOffers((data as Offer[]) ?? []));
+    supabase?.rpc('job_offers', { p_job: job.id }).then(({ data }) => {
+      setOffers((data as Offer[]) ?? []);
+      setReady(true);
+    });
     supabase?.rpc('offer_extras', { p_job: job.id }).then(({ data, error }) => {
       if (error || !Array.isArray(data)) return setFar({});
       setFar(Object.fromEntries((data as Extra[]).map((x) => [x.offer_id, x])));
     });
   }, [job.id, job.live_offers, tick]);
   const rank = (id: string) => far[id]?.eta_seconds ?? (far[id]?.distance_m ?? 1e9) / 10;
-  return { offers: [...offers].sort((a, b) => rank(a.id) - rank(b.id)), far, setOffers };
+  const when = (o: Offer) => new Date(o.created_at ?? o.expires_at).getTime();
+  return {
+    offers: [...offers].sort((a, b) => rank(a.id) - rank(b.id)),
+    arrived: [...offers].sort((a, b) => when(a) - when(b)),
+    far,
+    setOffers,
+    ready,
+  };
+}
+
+/** Words that change slide up out of their line and the new ones up into it (transform only). */
+function Turn({ k, height, children }: { k: string; height: number; children: ReactNode }) {
+  const still = useStillness();
+  const last = useRef<{ k: string; node: ReactNode }>({ k, node: children });
+  const [prev, setPrev] = useState<ReactNode | null>(null);
+  const y = useRef(new Animated.Value(1)).current;
+  // Runs after every render; it starts a turn only when the key has changed, so it never loops.
+  useEffect(() => {
+    const before = last.current;
+    last.current = { k, node: children };
+    if (before.k === k || still) return;
+    setPrev(before.node);
+    y.setValue(0);
+    Animated.timing(y, { toValue: 1, duration: 320, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start(() => setPrev(null));
+  });
+  return (
+    <View style={{ height, overflow: 'hidden' }}>
+      {prev ? (
+        <Animated.View style={{ position: 'absolute', left: 0, right: 0, top: 0, transform: [{ translateY: y.interpolate({ inputRange: [0, 1], outputRange: [0, -height] }) }] }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+          {prev}
+        </Animated.View>
+      ) : null}
+      <Animated.View style={{ position: 'absolute', left: 0, right: 0, top: 0, transform: [{ translateY: prev ? y.interpolate({ inputRange: [0, 1], outputRange: [height, 0] }) : 0 }] }}>
+        {children}
+      </Animated.View>
+    </View>
+  );
 }
 
 /** The whole waiting screen. */
-export function WaitingView({ job, search, tick, onChanged, notify, askNotify }: {
+export function WaitingView({ job, search, trade, tick, onChanged, notify, askNotify }: {
   job: Job;
   search: Search;
+  trade: string;
   tick: number;
   onChanged: () => void;
   notify: string | null;
@@ -91,14 +169,15 @@ export function WaitingView({ job, search, tick, onChanged, notify, askNotify }:
   const end = useScrollEnd(24);
   const { height } = useWindowDimensions();
   const toast = useToast();
+  const still = useStillness();
   const [now, setNow] = useState(Date.now());
   const [step, setStep] = useState(0); // 0: no raise; 1–3: +200, +500, +1,000
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
   const [cancelling, setCancelling] = useState(false);
-  const [still, setStill] = useState<'none' | 'shown' | 'done'>('none');
+  const [stillAsk, setStillAsk] = useState<'none' | 'shown' | 'done'>('none');
   const [nobody, setNobody] = useState<'none' | 'shown' | 'done'>('none');
-  const { offers, far } = useOffers(job, tick);
+  const { arrived, far, setOffers, ready } = useOffers(job, tick);
 
   useEffect(() => {
     const t = setInterval(() => setNow(Date.now()), 1000);
@@ -109,21 +188,55 @@ export function WaitingView({ job, search, tick, onChanged, notify, askNotify }:
   const fullAt = new Date(search.full_at).getTime();
   const nudgeAt = search.nudge_at ? new Date(search.nudge_at).getTime() : fullAt + 12 * 60000;
   const wide = search.full || now >= fullAt;
-  const until = wide ? nudgeAt : fullAt;
-  const from = wide ? fullAt : start;
-  const left = Math.max(0, Math.round((until - now) / 1000));
-  const bar = Math.max(0, Math.min(1, (until - now) / Math.max(1, until - from)));
-  const live = offers.length > 0;
+  const left = wide ? 0 : Math.max(0, Math.ceil((fullAt - now) / 1000));
+  const bar = wide ? 1 : Math.max(0, Math.min(1, (fullAt - now) / Math.max(1, fullAt - start)));
+  const liveOffers = arrived.filter((o) => new Date(o.expires_at).getTime() > now);
+  const live = liveOffers.length > 0;
 
-  // The two questions, each asked once, only while nobody has offered.
-  // "Still looking?" once the first countdown ends (or on opening between the two); "No offer yet"
-  // once the second ends. Opened later than both, only the second is asked.
+  // A chime for each offer that arrives while she is here — never for the ones already waiting when she opened it.
+  const known = useRef<Set<string> | null>(null);
+  useEffect(() => {
+    if (!ready) return;
+    const ids = arrived.map((o) => o.id);
+    if (known.current === null) {
+      known.current = new Set(ids);
+      return;
+    }
+    const fresh = ids.filter((id) => !known.current?.has(id));
+    fresh.forEach((id) => known.current?.add(id));
+    if (fresh.length) offerChime();
+  }, [ready, arrived]);
+
+  // The offers cover the search while there are any; the sheet waits for the last card to slide away.
+  const [over, setOver] = useState(false);
+  useEffect(() => {
+    if (live) return setOver(true);
+    const t = setTimeout(() => setOver(false), 380);
+    return () => clearTimeout(t);
+  }, [live]);
+  const slide = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    if (still) return slide.setValue(over ? 1 : 0);
+    Animated.timing(slide, { toValue: over ? 1 : 0, duration: 440, easing: Easing.inOut(Easing.cubic), useNativeDriver: true }).start();
+  }, [over, still, slide]);
+
+  // The two questions, each asked once, only while nobody has offered: "Still looking?" with 45 seconds
+  // left (or on opening before `nudge_at`), "No offer yet" at `nudge_at`. Opened later than both, only the second.
   useEffect(() => {
     if (live) return;
     const past = now >= nudgeAt || Boolean(job.nudged);
-    if (still === 'none') setStill(wide && !past ? 'shown' : wide ? 'done' : 'none');
-    else if (past && still === 'done' && nobody === 'none') setNobody('shown');
-  }, [live, wide, now, nudgeAt, still, nobody, job.nudged]);
+    if (stillAsk === 'none') setStillAsk((wide || left <= 45) && !past ? 'shown' : past ? 'done' : 'none');
+    else if (past && stillAsk === 'done' && nobody === 'none') setNobody('shown');
+  }, [live, wide, left, now, nudgeAt, stillAsk, nobody, job.nudged]);
+
+  // The sweep along the full bar once the clock has ended: transform only.
+  const sweep = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    if (!wide || still) return;
+    const loop = Animated.loop(Animated.timing(sweep, { toValue: 1, duration: 1600, easing: Easing.inOut(Easing.quad), useNativeDriver: true }));
+    loop.start();
+    return () => loop.stop();
+  }, [wide, still, sweep]);
 
   const price = search.price_paisa;
   const add = step ? STEPS[step - 1] : 0;
@@ -133,7 +246,7 @@ export function WaitingView({ job, search, tick, onChanged, notify, askNotify }:
     if (!add) return;
     setBusy(true);
     setMsg(null);
-    const r = await ask('raise_price', { p_job: job.id, p_add_paisa: add });
+    const r = await ask('raise_price', { p_job: job.id, p_add: add });
     setBusy(false);
     if (!r.ok) return setMsg(r.why);
     setStep(0);
@@ -151,176 +264,221 @@ export function WaitingView({ job, search, tick, onChanged, notify, askNotify }:
 
   const at: Point | null = typeof job.lat === 'number' && typeof job.lng === 'number' ? { latitude: job.lat, longitude: job.lng } : null;
   const km = Math.max(1, Math.round(search.reach_m / 1000));
-  // Street level, as the mock: the box shows about the search's reach from top to bottom.
-  const zoom = Math.min(0.4, Math.max(0.02, (search.reach_m * 1.1) / 111000));
   const mapH = Math.round(Math.min(520, Math.max(300, height * 0.44)));
+  // Street level, as the mock: the top part shows about the search's reach from top to bottom. The map
+  // itself fills the screen (under the sheet, and behind the offers), so it is taller in the same
+  // proportion and its middle is moved south: her home stays in the middle of the top part.
+  const zoomTop = Math.min(0.4, Math.max(0.02, (search.reach_m * 1.1) / 111000));
+  const zoom = (zoomTop * height) / mapH;
+  const home = at ?? { latitude: 33.6844, longitude: 73.0479 };
+  const centre = { latitude: home.latitude - (zoom * (height / 2 - mapH / 2)) / height, longitude: home.longitude };
   const nearCount = search.near_count ?? 0;
-  const letters = wide ? search.letters : search.near_letters ?? [];
-  const count = wide ? search.seen : nearCount;
-  const first = offers[0];
+
+  // The heading turns every 4.5 seconds; every line is true.
+  const lines: [string, IconName, string][] = (
+    wide
+      ? [
+          ['Still searching', 'search', 'Reaching all of Islamabad'],
+          nearCount ? ['Offering your price', 'briefcase', `${nearCount} ${nearCount === 1 ? 'technician' : 'technicians'} available`] : null,
+          ['Waiting for offers', 'check', 'Technicians can see your job'],
+        ]
+      : [
+          ['Searching for a technician', 'pin', 'Near you first'],
+          nearCount ? ['Offering your price', 'briefcase', `${nearCount} ${nearCount === 1 ? 'technician' : 'technicians'} nearby`] : null,
+          ['Waiting for offers', 'check', 'You choose who comes'],
+          ['Searching further', 'locate', 'Widening the search'],
+        ]
+  ).filter(Boolean) as [string, IconName, string][];
+  const turn = Math.floor(Math.max(0, now - start) / 4500);
+  const [title, icon, sub] = lines[turn % lines.length];
+
+  // The line over the sheet: who is viewing her job now, and — after the first half minute, 5 seconds in
+  // every 11 — how many have seen it so far.
+  const viewing = search.viewing ?? 0;
+  const seen = search.seen ?? 0;
+  const secs = Math.floor(Math.max(0, now - start) / 1000);
+  const showSeen = seen > 0 && seen > viewing && secs > 30 && secs % 11 < 5;
+  const look = showSeen
+    ? { key: `seen${seen}`, text: `${seen} ${seen === 1 ? 'technician has' : 'technicians have'} seen your job`, letters: search.letters ?? [], total: seen }
+    : viewing
+      ? { key: `now${viewing}`, text: `${viewing} ${viewing === 1 ? 'technician is' : 'technicians are'} viewing your job`, letters: search.viewing_letters ?? [], total: viewing }
+      : { key: wide ? 'told' : 'sending', text: wide ? 'Technicians across Islamabad are told' : 'Sending your job to technicians near you', letters: [], total: 0 };
+  const shownLetters = look.letters.slice(0, 4);
+  const more = look.total - shownLetters.length;
 
   return (
     <View style={{ flex: 1, backgroundColor: colour.canvas }}>
-      <StatusBar style="dark" />
-      <ScrollView contentContainerStyle={{ paddingBottom: end }} bounces={false}>
-        <View style={{ height: mapH }}>
-          <MapBox center={at ?? { latitude: 33.6844, longitude: 73.0479 }} zoom={zoom} dots={(search.near ?? []).map((n) => ({ latitude: n.lat, longitude: n.lng }))} style={StyleSheet.absoluteFill} />
-          <Waves />
-          <View style={s.centre} pointerEvents="none">
-            <ScrewDot />
-          </View>
-          <View style={s.chip} pointerEvents="none">
-            <Icon name="search" size={16} color={colour.ink} strokeWidth={2.2} />
-            <Text style={s.chipText}>{search.full ? 'Searching all of Islamabad' : `Searching within ${km} km`}</Text>
-          </View>
-          {live && first ? (
-            <OfferBanner top={insets.top + 10} offer={first} extra={far[first.id]} price={price} onSee={() => router.push({ pathname: '/job/[id]', params: { id: job.id, view: 'choose' } })} />
-          ) : (
-            <Press onPress={() => setCancelling(true)} accessibilityRole="button" accessibilityLabel="Cancel job" sink={0.95} style={[s.cancelPill, { top: insets.top + 10 }]}>
-              <Text style={s.cancelPillText}>×  Cancel job</Text>
-            </Press>
-          )}
+      <StatusBar style={over ? 'light' : 'dark'} />
+      {/* The map fills the screen behind everything. */}
+      <MapBox center={centre} zoom={zoom} dots={(search.near ?? []).map((n) => ({ latitude: n.lat, longitude: n.lng }))} style={StyleSheet.absoluteFill} />
+      <View style={[s.top, { height: mapH }]} pointerEvents="none">
+        <Waves />
+        <View style={s.centre}>
+          <ScrewDot />
         </View>
+      </View>
 
-        <View style={s.lookRow}>
-          <Text style={s.lookText}>
-            {count
-              ? wide
-                ? `${count} ${count === 1 ? 'technician has' : 'technicians have'} seen your job`
-                : `${count} ${count === 1 ? 'technician near you is' : 'technicians near you are'} looking`
-              : wide
-                ? 'Every technician in Islamabad who does this work is told'
-                : 'Technicians near you are being told'}
-          </Text>
-          {letters.length ? (
-            <View style={s.letters} accessible={false}>
-              {letters.slice(0, 4).map((l, i) => (
-                <View key={i} style={[s.letter, i > 0 && { marginLeft: -8 }, { backgroundColor: DISC[i % 4] }]}>
-                  <Text style={[s.letterText, DISC[i % 4] === colour.yellow && { color: colour.ink }]}>{l}</Text>
-                </View>
-              ))}
-              {count > Math.min(4, letters.length) ? (
-                <View style={[s.letter, s.more, { marginLeft: -8 }]}>
-                  <Text style={[s.letterText, { color: colour.ink }]}>+{count - Math.min(4, letters.length)}</Text>
-                </View>
-              ) : null}
+      {/* The band and the sheet: they slide down off the screen while the offers are up. */}
+      <Animated.View style={[StyleSheet.absoluteFill, { transform: [{ translateY: slide.interpolate({ inputRange: [0, 1], outputRange: [0, height] }) }] }]} pointerEvents={over ? 'none' : 'box-none'}>
+        <ScrollView contentContainerStyle={{ paddingTop: mapH, flexGrow: 1 }} bounces={false} style={{ backgroundColor: 'transparent' }}>
+          <View style={s.chipRow} pointerEvents="none">
+            <View style={s.chip}>
+              <Icon name="search" size={16} color={colour.ink} strokeWidth={2.2} />
+              <Text style={s.chipText}>{search.full ? 'Searching all of Islamabad' : `Searching within ${km} km`}</Text>
             </View>
-          ) : null}
-        </View>
-
-        <View style={s.sheet}>
-          <View style={s.handle} />
-          <View style={s.head}>
-            <View style={{ flex: 1 }}>
-              <Text style={s.title}>{wide ? 'Reaching more technicians' : 'Finding a technician'}</Text>
-              <View style={s.subRow}>
-                <Icon name={wide ? 'search' : 'pin'} size={14} color={colour.steel} strokeWidth={2.2} />
-                <Text style={s.sub}>{wide ? 'All of Islamabad now' : 'Near you first, then wider'}</Text>
-              </View>
-            </View>
-            <Text style={s.clock} accessibilityLabel={`${Math.floor(left / 60)} minutes ${left % 60} seconds left`}>
-              {clockOf(left)}
-            </Text>
           </View>
-          <View style={s.track} accessible={false}>
-            <View style={[s.fill, { transform: [{ scaleX: bar }] }]} />
-          </View>
-
-          {search.can_raise !== false ? (
-            <>
-              <View style={s.stepper}>
-                <Press
-                  onPress={step ? () => setStep(step - 1) : undefined}
-                  accessibilityRole="button"
-                  accessibilityLabel="Lower the raise"
-                  accessibilityState={{ disabled: !step }}
-                  sink={0.9}
-                  style={[s.minus, !step && s.off]}
-                >
-                  <Text style={[s.stepSign, !step && { color: '#c9cdd0' }]}>−</Text>
-                </Press>
-                <View style={{ alignItems: 'center', flex: 1 }}>
-                  <Text style={s.price} accessibilityLiveRegion="polite">{rupees(price + add)}</Text>
-                  {add ? <Text style={s.was}>was {rupees(price)}</Text> : null}
-                </View>
-                <Press
-                  onPress={canRaise && step < STEPS.length ? () => setStep(step + 1) : undefined}
-                  accessibilityRole="button"
-                  accessibilityLabel={step < STEPS.length ? `Raise by ${rupees(STEPS[step])}` : 'Highest raise'}
-                  accessibilityState={{ disabled: !canRaise || step >= STEPS.length }}
-                  sink={0.9}
-                  style={[s.plus, (!canRaise || step >= STEPS.length) && s.plusOff]}
-                >
-                  <Text style={s.stepSign}>+</Text>
-                </Press>
-              </View>
-              <View style={s.usualRow}>
-                {search.usual_paisa ? (
-                  <View style={s.usual}>
-                    <DuoIcon name="tag" size={16} />
-                    <Text style={s.usualText}>Usual price {rupees(search.usual_paisa)}</Text>
-                  </View>
-                ) : (
-                  <View />
-                )}
-                <Text style={s.raisesLeft}>
-                  {search.raises_left ?? 0} {search.raises_left === 1 ? 'raise' : 'raises'} left
+          <View style={s.lookRow}>
+            <View style={{ flex: 1 }} accessibilityLiveRegion="polite">
+              <Turn k={look.key} height={20}>
+                <Text style={s.lookText} numberOfLines={1}>
+                  {look.text}
                 </Text>
+              </Turn>
+            </View>
+            {shownLetters.length ? (
+              <View style={s.letters} accessible={false}>
+                {shownLetters.map((l, i) => (
+                  <View key={i} style={[s.letter, i > 0 && { marginLeft: -8 }, { backgroundColor: DISC[i % 4] }]}>
+                    <Text style={[s.letterText, DISC[i % 4] === colour.yellow && { color: colour.ink }]}>{l}</Text>
+                  </View>
+                ))}
+                {more > 0 ? (
+                  <View style={[s.letter, s.more, { marginLeft: -8 }]}>
+                    <Text style={[s.letterText, { color: colour.ink }]}>+{more}</Text>
+                  </View>
+                ) : null}
               </View>
-              <Press
-                onPress={add && !busy ? raise : undefined}
-                accessibilityRole="button"
-                accessibilityState={{ disabled: !add, busy }}
-                sink={0.97}
-                style={[s.raise, add ? s.raiseOn : null]}
-              >
-                <Text style={[s.raiseText, add ? { color: colour.white } : null]}>{add ? `Raise to ${rupees(price + add)}` : 'Raise my price'}</Text>
-              </Press>
-            </>
-          ) : null}
+            ) : null}
+          </View>
 
-          <Press
-            onPress={busy ? undefined : () => auto(!search.auto_choose)}
-            accessibilityRole="switch"
-            accessibilityState={{ checked: search.auto_choose, busy }}
-            accessibilityLabel={`Automatically choose the first technician who accepts ${rupees(price)}`}
-            sink={0.98}
-            style={s.auto}
-          >
-            <View style={s.autoTile}>
-              <DuoIcon name="star" size={22} />
+          <View style={[s.sheet, { flexGrow: 1, paddingBottom: 16 + end }]}>
+            <View style={s.handle} />
+            <View style={s.head}>
+              <View style={{ flex: 1 }} accessibilityLiveRegion="polite">
+                <Turn k={title} height={50}>
+                  <Text style={s.title} numberOfLines={1}>
+                    {title}
+                  </Text>
+                  <View style={s.subRow}>
+                    <Icon name={icon} size={14} color={colour.steel} strokeWidth={2.2} />
+                    <Text style={s.sub} numberOfLines={1}>
+                      {sub}
+                    </Text>
+                  </View>
+                </Turn>
+              </View>
+              {wide ? null : (
+                <Text style={s.clock} accessibilityLabel={`${Math.floor(left / 60)} minutes ${left % 60} seconds until every technician in Islamabad is reached`}>
+                  {clockOf(left)}
+                </Text>
+              )}
             </View>
-            <Text style={s.autoText}>Automatically choose the first technician who accepts {rupees(price)}</Text>
-            {/* Colours snap; only the knob moves, by transform. */}
-            <View style={[s.switch, search.auto_choose && s.switchOn]}>
-              <View style={[s.knob, { transform: [{ translateX: search.auto_choose ? 20 : 0 }] }]} />
+            <View style={s.track} accessible={false}>
+              <View style={[s.fill, { transform: [{ scaleX: bar }] }]} />
+              {wide && !still ? <Animated.View style={[s.sweep, { transform: [{ translateX: sweep.interpolate({ inputRange: [0, 1], outputRange: [-90, 420] }) }] }]} /> : null}
             </View>
-          </Press>
-          {job.preferred ? <Text style={s.note}>Sent to {job.preferred.first_name} first, until his time runs out; then to everyone.</Text> : null}
-          <Notice text={msg} inline />
-        </View>
-      </ScrollView>
-      <SystemBars bg={colour.white} />
 
-      {still === 'shown' && !live && !cancelling ? (
-        <Sheet bare onClose={() => setStill('done')}>
+            {search.can_raise !== false ? (
+              <>
+                <View style={s.stepper}>
+                  <Press
+                    onPress={step ? () => setStep(step - 1) : undefined}
+                    accessibilityRole="button"
+                    accessibilityLabel="Lower the raise"
+                    accessibilityState={{ disabled: !step }}
+                    sink={0.9}
+                    style={[s.minus, !step && s.off]}
+                  >
+                    <Text style={[s.stepSign, !step && { color: '#c9cdd0' }]}>−</Text>
+                  </Press>
+                  <View style={{ alignItems: 'center', flex: 1 }}>
+                    <Text style={s.price} accessibilityLiveRegion="polite">{rupees(price + add)}</Text>
+                    {add ? <Text style={s.was}>was {rupees(price)}</Text> : null}
+                  </View>
+                  <Press
+                    onPress={canRaise && step < STEPS.length ? () => setStep(step + 1) : undefined}
+                    accessibilityRole="button"
+                    accessibilityLabel={step < STEPS.length ? `Raise by ${rupees(STEPS[step])}` : 'Highest raise'}
+                    accessibilityState={{ disabled: !canRaise || step >= STEPS.length }}
+                    sink={0.9}
+                    style={[s.plus, (!canRaise || step >= STEPS.length) && s.plusOff]}
+                  >
+                    <Text style={s.stepSign}>+</Text>
+                  </Press>
+                </View>
+                <View style={s.usualRow}>
+                  {search.usual_paisa ? (
+                    <View style={s.usual}>
+                      <DuoIcon name="tag" size={16} />
+                      <Text style={s.usualText}>Usual price {rupees(search.usual_paisa)}</Text>
+                    </View>
+                  ) : (
+                    <View />
+                  )}
+                  <Text style={s.raisesLeft}>
+                    {search.raises_left ?? 0} {search.raises_left === 1 ? 'raise' : 'raises'} left
+                  </Text>
+                </View>
+                <Press
+                  onPress={add && !busy ? raise : undefined}
+                  accessibilityRole="button"
+                  accessibilityState={{ disabled: !add, busy }}
+                  sink={0.97}
+                  style={[s.raise, add ? s.raiseOn : null]}
+                >
+                  <Text style={[s.raiseText, add ? { color: colour.white } : null]}>{add ? `Raise to ${rupees(price + add)}` : 'Raise my price'}</Text>
+                </Press>
+              </>
+            ) : null}
+
+            <Press
+              onPress={busy ? undefined : () => auto(!search.auto_choose)}
+              accessibilityRole="switch"
+              accessibilityState={{ checked: search.auto_choose, busy }}
+              accessibilityLabel={`Automatically choose the first technician who accepts ${rupees(price)}`}
+              sink={0.98}
+              style={s.auto}
+            >
+              <View style={s.autoTile}>
+                <DuoIcon name="star" size={22} />
+              </View>
+              <Text style={s.autoText}>Automatically choose the first technician who accepts {rupees(price)}</Text>
+              {/* Colours snap; only the knob moves, by transform. */}
+              <View style={[s.switch, search.auto_choose && s.switchOn]}>
+                <View style={[s.knob, { transform: [{ translateX: search.auto_choose ? 20 : 0 }] }]} />
+              </View>
+            </Press>
+            {job.preferred ? <Text style={s.note}>Sent to {job.preferred.first_name} first, until his time runs out; then to everyone.</Text> : null}
+            <Notice text={msg} inline />
+          </View>
+        </ScrollView>
+      </Animated.View>
+
+      {/* The offers, over the darkened map. The dark layer snaps, as a sheet's does. */}
+      {over ? (
+        <>
+          <View style={[StyleSheet.absoluteFill, s.dim]} pointerEvents="none" />
+          <OffersOver job={job} trade={trade} offers={liveOffers} far={far} now={now} top={insets.top + 64} end={end} onChanged={onChanged} drop={(id) => setOffers((list) => list.filter((x) => x.id !== id))} />
+        </>
+      ) : null}
+
+      <Press onPress={() => setCancelling(true)} accessibilityRole="button" accessibilityLabel="Cancel job" sink={0.95} style={[s.cancelPill, { top: insets.top + 10 }]}>
+        <Text style={s.cancelPillText}>×  Cancel job</Text>
+      </Press>
+      <SystemBars bg={over ? 'transparent' : colour.white} top={false} />
+
+      {stillAsk === 'shown' && !live && !cancelling ? (
+        <Sheet bare onClose={() => setStillAsk('done')}>
           <Ask
             icon="search"
             title="Still looking for a technician?"
-            text={
-              search.seen
-                ? `${search.seen} ${search.seen === 1 ? 'technician near you has' : 'technicians near you have'} seen your job at ${rupees(price)}. Nobody has offered yet.`
-                : `Technicians near you were told about your job at ${rupees(price)}. Nobody has offered yet.`
-            }
-            main="Keep looking, wider"
-            onMain={() => setStill('done')}
-            second={canRaise ? 'Raise my price first' : null}
+            text="Your job is still open. Keep searching and we reach technicians across Islamabad."
+            main="Keep searching"
+            onMain={() => setStillAsk('done')}
+            second="Cancel this job"
+            secondKind="soft"
             onSecond={() => {
-              setStill('done');
-              setStep(1);
-            }}
-            onCancel={() => {
-              setStill('done');
+              setStillAsk('done');
               setCancelling(true);
             }}
           />
@@ -355,37 +513,99 @@ export function WaitingView({ job, search, tick, onChanged, notify, askNotify }:
   );
 }
 
+/** The offer cards over the map: each rises from below into its place; one whose time is up slides off to the left. */
+function OffersOver({ job, trade, offers, far, now, top, end, onChanged, drop }: {
+  job: Job;
+  trade: string;
+  offers: Offer[];
+  far: Record<string, Extra>;
+  now: number;
+  top: number;
+  end: number;
+  onChanged: () => void;
+  drop: (id: string) => void;
+}) {
+  const { busy, msg, choose, decline } = useOfferActions(job, onChanged, drop);
+  const [items, setItems] = useState<{ o: Offer; leaving: boolean }[]>(() => offers.map((o) => ({ o, leaving: false })));
+  const ids = offers.map((o) => o.id).join(',');
+  useEffect(() => {
+    setItems((list) => {
+      const next = list.map((it) => {
+        const fresh = offers.find((o) => o.id === it.o.id);
+        return fresh ? { o: fresh, leaving: false } : { ...it, leaving: true };
+      });
+      for (const o of offers) if (!next.some((it) => it.o.id === o.id)) next.push({ o, leaving: false });
+      return next;
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ids]);
+  const gone = (id: string) => {
+    LayoutAnimation.configureNext({ duration: 260, update: { type: LayoutAnimation.Types.easeInEaseOut } });
+    setItems((list) => list.filter((it) => it.o.id !== id));
+  };
+  return (
+    <ScrollView style={StyleSheet.absoluteFill} contentContainerStyle={{ paddingTop: top, paddingHorizontal: 12, paddingBottom: end, gap: 12 }}>
+      <View style={{ gap: 2, marginBottom: 4, paddingHorizontal: 4 }}>
+        <Text style={s.overTitle} accessibilityRole="header">
+          Choose a technician
+        </Text>
+        <View style={s.subRow}>
+          <Icon name="clock" size={14} color={colour.white} strokeWidth={2.2} />
+          <Text style={s.overSub}>Each offer waits a few minutes</Text>
+        </View>
+      </View>
+      {items.map(({ o, leaving }) => (
+        <Arrive key={o.id} leaving={leaving} onGone={() => gone(o.id)}>
+          <OfferCard o={o} far={far[o.id]} trade={trade} now={now} busy={busy} onChoose={() => choose(o)} onDecline={() => decline(o)} />
+        </Arrive>
+      ))}
+      <Notice text={msg} inline />
+    </ScrollView>
+  );
+}
+
+/** One card's way in (up from below the screen) and out (off to the left). Transform only. */
+function Arrive({ leaving, onGone, children }: { leaving: boolean; onGone: () => void; children: ReactNode }) {
+  const { height, width } = useWindowDimensions();
+  const still = useStillness();
+  const y = useRef(new Animated.Value(height)).current;
+  const x = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    Animated.timing(y, { toValue: 0, duration: 460, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
+  }, [y]);
+  useEffect(() => {
+    if (still) y.setValue(0);
+  }, [still, y]);
+  useEffect(() => {
+    if (!leaving) return;
+    if (still) return onGone();
+    Animated.timing(x, { toValue: -width, duration: 340, easing: Easing.in(Easing.cubic), useNativeDriver: true }).start(() => onGone());
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [leaving]);
+  return <Animated.View style={{ transform: [{ translateX: x }, { translateY: y }] }}>{children}</Animated.View>;
+}
+
 /** Soft waves of colour from her home: carry no words, move by transform only, stand still with "remove animations". */
 function Waves() {
   const waves = useRef([0, 1, 2].map(() => new Animated.Value(0))).current;
-  const [still, setStill] = useState(false);
+  const still = useStillness();
   useEffect(() => {
-    let loops: Animated.CompositeAnimation[] = [];
-    let alive = true;
-    AccessibilityInfo.isReduceMotionEnabled()
-      .catch(() => false)
-      .then((r) => {
-        if (!alive) return;
-        if (r) return setStill(true);
-        loops = waves.map((v, i) =>
-          Animated.loop(
-            Animated.sequence([
-              Animated.delay(i * 1400),
-              Animated.timing(v, { toValue: 1, duration: 4200, easing: Easing.out(Easing.quad), useNativeDriver: true }),
-              Animated.timing(v, { toValue: 0, duration: 0, useNativeDriver: true }),
-            ]),
-          ),
-        );
-        loops.forEach((l) => l.start());
-      });
-    return () => {
-      alive = false;
-      loops.forEach((l) => l.stop());
-    };
-  }, [waves]);
+    if (still) return;
+    const loops = waves.map((v, i) =>
+      Animated.loop(
+        Animated.sequence([
+          Animated.delay(i * 1400),
+          Animated.timing(v, { toValue: 1, duration: 4200, easing: Easing.out(Easing.quad), useNativeDriver: true }),
+          Animated.timing(v, { toValue: 0, duration: 0, useNativeDriver: true }),
+        ]),
+      ),
+    );
+    loops.forEach((l) => l.start());
+    return () => loops.forEach((l) => l.stop());
+  }, [waves, still]);
   const W = 640;
   return (
-    <View style={[s.centre, { paddingBottom: 0 }]} pointerEvents="none">
+    <View style={s.centre} pointerEvents="none">
       <Svg width={260} height={260} style={{ position: 'absolute' }}>
         <Defs>
           <RadialGradient id="glow" cx="50%" cy="50%" r="50%">
@@ -415,41 +635,8 @@ function Waves() {
   );
 }
 
-/** An offer, dropping in from the top: who, the price, the rating, the minutes, and See. */
-function OfferBanner({ top, offer, extra, price, onSee }: { top: number; offer: Offer; extra?: Extra; price: number; onSee: () => void }) {
-  const y = useRef(new Animated.Value(-160)).current;
-  useEffect(() => {
-    AccessibilityInfo.isReduceMotionEnabled()
-      .catch(() => false)
-      .then((still) => {
-        if (still) return y.setValue(0);
-        Animated.spring(y, { toValue: 0, useNativeDriver: true, friction: 8 }).start();
-      });
-  }, [y, offer.id]);
-  const min = minutes(extra?.eta_seconds);
-  const km = extra ? extra.route_m ?? extra.distance_m : null;
-  const away = min !== null ? `${min} min away` : km !== null && km !== undefined ? (km < 1000 ? 'less than 1 km away' : `about ${Math.round(km / 1000)} km away`) : null;
-  const rating = offer.rating !== null && offer.rating !== undefined ? `★ ${Number(offer.rating).toFixed(1)}` : 'New';
-  return (
-    <Animated.View style={[s.banner, { top, transform: [{ translateY: y }] }]} accessibilityLiveRegion="polite">
-      <View style={s.bannerDisc}>
-        <Text style={s.bannerDiscText}>{offer.pro_first_name.charAt(0).toUpperCase()}</Text>
-      </View>
-      <View style={{ flex: 1 }}>
-        <Text style={s.bannerTitle} numberOfLines={2}>
-          {offer.price_paisa === price ? `${offer.pro_first_name} accepted your ${rupees(price)}` : `${offer.pro_first_name} offers ${rupees(offer.price_paisa)}`}
-        </Text>
-        <Text style={s.bannerSub}>{[rating, away].filter(Boolean).join(' · ')}</Text>
-      </View>
-      <Press onPress={onSee} accessibilityRole="button" accessibilityLabel={`See ${offer.pro_first_name}'s offer`} sink={0.94} style={s.see}>
-        <Text style={s.seeText}>See</Text>
-      </Press>
-    </Animated.View>
-  );
-}
-
 /** "Still looking?" and "No offer yet": one question, one main answer, the rest under it. */
-function Ask({ icon, title, text, main, mainInk = false, onMain, second, onSecond, onCancel }: {
+function Ask({ icon, title, text, main, mainInk = false, onMain, second, secondKind = 'outline', onSecond, onCancel }: {
   icon: 'search' | 'bell';
   title: string;
   text: string;
@@ -457,8 +644,9 @@ function Ask({ icon, title, text, main, mainInk = false, onMain, second, onSecon
   mainInk?: boolean;
   onMain: () => void;
   second: string | null;
+  secondKind?: 'outline' | 'soft';
   onSecond: () => void;
-  onCancel: () => void;
+  onCancel?: () => void;
 }) {
   return (
     <View style={{ gap: 12, paddingBottom: 6 }}>
@@ -470,13 +658,16 @@ function Ask({ icon, title, text, main, mainInk = false, onMain, second, onSecon
       </View>
       <Text style={s.askText}>{text}</Text>
       <Button kind={mainInk ? 'ink' : 'yellow'} label={main} onPress={onMain} />
-      {second ? <Button kind="outline" label={second} onPress={onSecond} /> : null}
-      <Press onPress={onCancel} accessibilityRole="button" style={s.cancelLink}>
-        <Text style={s.cancelLinkText}>Cancel this job</Text>
-      </Press>
+      {second ? <Button kind={secondKind} label={second} onPress={onSecond} /> : null}
+      {onCancel ? (
+        <Press onPress={onCancel} accessibilityRole="button" style={s.cancelLink}>
+          <Text style={s.cancelLinkText}>Cancel this job</Text>
+        </Press>
+      ) : null}
     </View>
   );
 }
+
 
 const WHY: { label: string; code: string; words?: string }[] = [
   { label: 'I fixed it myself', code: 'fixed_myself' },
@@ -568,18 +759,22 @@ const s = StyleSheet.create({
   cxDot: { width: 11, height: 11, borderRadius: 6, backgroundColor: colour.ink },
   cxOwnWrap: { paddingHorizontal: 12, paddingBottom: 12, backgroundColor: colour.softYellow },
   cxOwn: { minHeight: 64, paddingHorizontal: 12, paddingVertical: 10, borderRadius: 12, borderWidth: 1, borderColor: colour.rule, backgroundColor: colour.white, fontFamily: font.body, fontSize: 15, lineHeight: 20, color: colour.ink, textAlignVertical: 'top' },
+  top: { position: 'absolute', left: 0, right: 0, top: 0 },
   centre: { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' },
-  chip: { position: 'absolute', alignSelf: 'center', bottom: 16, flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 34, paddingHorizontal: 14, borderRadius: 17, backgroundColor: colour.white, boxShadow: '0px 2px 8px rgba(20, 23, 26, 0.14)' },
+  // The chip sits on the map, at the foot of its top part (it scrolls with the sheet).
+  chipRow: { height: 50, marginTop: -50, alignItems: 'center' },
+  chip: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 34, paddingHorizontal: 14, borderRadius: 17, backgroundColor: colour.white, boxShadow: '0px 2px 8px rgba(20, 23, 26, 0.14)' },
   chipText: { fontFamily: font.display, fontSize: 13, color: colour.ink },
   cancelPill: { position: 'absolute', left: 14, minHeight: 44, paddingHorizontal: 16, borderRadius: 22, backgroundColor: colour.white, justifyContent: 'center', boxShadow: '0px 2px 8px rgba(20, 23, 26, 0.14)' },
   cancelPillText: { fontFamily: font.display, fontSize: 14, color: colour.ink },
-  lookRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16, paddingVertical: 12 },
+  // The line over the sheet sits on its own light band, which runs on under the sheet's round corners.
+  lookRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16, paddingTop: 12, paddingBottom: 40, backgroundColor: colour.canvas },
   lookText: { flex: 1, fontFamily: font.bodySemi, fontSize: 14, lineHeight: 19, color: colour.ink },
   letters: { flexDirection: 'row' },
   letter: { width: 28, height: 28, borderRadius: 14, borderWidth: 2, borderColor: colour.canvas, alignItems: 'center', justifyContent: 'center' },
   more: { backgroundColor: colour.white, minWidth: 32, width: undefined, paddingHorizontal: 4 },
   letterText: { fontFamily: font.display, fontSize: 11.5, color: colour.yellow },
-  sheet: { gap: 14, paddingHorizontal: 16, paddingTop: 10, paddingBottom: 16, borderTopLeftRadius: 28, borderTopRightRadius: 28, backgroundColor: colour.white, boxShadow: shadow.card, minHeight: 360 },
+  sheet: { marginTop: -28, gap: 14, paddingHorizontal: 16, paddingTop: 10, paddingBottom: 16, borderTopLeftRadius: 28, borderTopRightRadius: 28, backgroundColor: colour.white, boxShadow: shadow.card, minHeight: 360 },
   handle: { alignSelf: 'center', width: 40, height: 5, borderRadius: 3, backgroundColor: colour.rule },
   head: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   title: { fontFamily: font.display, fontSize: 21, color: colour.ink },
@@ -588,6 +783,10 @@ const s = StyleSheet.create({
   clock: { fontFamily: font.display, fontSize: 22, color: colour.ink, fontVariant: ['tabular-nums'] },
   track: { height: 6, borderRadius: 3, backgroundColor: colour.rule, overflow: 'hidden' },
   fill: { width: '100%', height: '100%', backgroundColor: colour.ink, transformOrigin: 'left' },
+  sweep: { position: 'absolute', top: 0, bottom: 0, width: 90, backgroundColor: 'rgba(255, 255, 255, 0.5)' },
+  dim: { backgroundColor: 'rgba(20, 23, 26, 0.62)' },
+  overTitle: { fontFamily: font.display, fontSize: 24, letterSpacing: -0.4, color: colour.white },
+  overSub: { fontFamily: font.body, fontSize: 13.5, color: colour.white },
   stepper: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 10, borderRadius: 22, backgroundColor: colour.canvas },
   minus: { width: 52, height: 52, borderRadius: 26, borderWidth: 2, borderColor: colour.rule, backgroundColor: colour.white, alignItems: 'center', justifyContent: 'center' },
   off: { borderColor: colour.rule },

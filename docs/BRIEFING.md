@@ -515,6 +515,13 @@ The full wording is in `docs/DECISIONS.md`, Part 2.
 - **A146, a faster search (29 November 2026):** a new job reaches all of
   Islamabad in 2 minutes 30 seconds instead of 8, and her waiting
   screen's countdown starts at 2:30.
+- **A147, the waiting screen done the inDrive way (29 November 2026):**
+  one 2:30 clock, then none; a heading that turns every few seconds; "3
+  technicians are viewing your job" (right now) in turn with "9 have seen
+  it"; "Still looking?" with 45 seconds left. When an offer comes, a
+  sound plays, the search slides away and the offer cards rise over the
+  map; one whose time is up slides off to the left. The sound is a
+  placeholder until the owner chooses one.
 
 ## 7. Still open: what the owner has to decide
 

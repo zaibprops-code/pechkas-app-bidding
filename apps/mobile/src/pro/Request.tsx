@@ -37,6 +37,8 @@ export function RequestPage({ id }: { id: string }) {
 
   const load = useCallback(async () => {
     if (!supabase) return;
+    // While this page is open he counts as viewing her job (A147): she sees "N technicians are viewing your job".
+    supabase.rpc('pro_saw_job', { p_job: id }).then(() => {}, () => {});
     const [f, t] = await Promise.all([supabase.rpc('pro_feed'), supabase.rpc('my_trades')]);
     if (f.error) return setFailed(true);
     setFailed(false);

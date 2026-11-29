@@ -97,6 +97,8 @@ export type Offer = {
   arrive_from?: number | null;
   note: string | null;
   expires_at: string;
+  /** When he made it: the cards are in the order the offers came (A147), and his time runs from here. */
+  created_at?: string;
   /** NULL until he has enough ratings: then the screen says "New", never a made-up number. */
   rating?: number | null;
   jobs_done?: number;

@@ -114,9 +114,14 @@ export default async function run({ start, take }) {
     await showPhotos(p);
     await signIn(p, '3001114444');
     const job = (await jobsOf(p, P.HINA)).find((j) => j.status === 'open');
+    // Two technicians have her job open on their phones: "2 technicians are viewing your job" (A147).
+    for (const who of [P.BILAL, P.ASAD]) console.log('  viewing', JSON.stringify(await rpc(p, who, 'pro_saw_job', { p_job: job.id })));
     await go(p, `/job/${job.id}`);
-    await R(p).getByText('Finding a technician').waitFor({ timeout: 30000 });
-    await take(p, '27-job-finding', 'Finding a technician', 3500);
+    await R(p).getByText('Searching for a technician').waitFor({ timeout: 30000 });
+    await take(p, '27-job-finding', 'Searching for a technician: one clock, 2:30', 3500);
+    // The heading turns every 4.5 seconds (A147): catch the next line too.
+    await p.waitForTimeout(4600);
+    await take(p, '27-job-turning', 'The heading turns: every line is true', 400);
     await tap(p, R(p).getByText('+', { exact: true }).last());
     await take(p, '27-job-raise', 'Raising her price');
     await R(p).getByText('−', { exact: true }).last().click().catch(() => {});
@@ -124,7 +129,7 @@ export default async function run({ start, take }) {
     await take(p, '28-job-cancel', 'Cancel this job?');
     await b.close();
   }
-  // ---- The same, with the clock moved on: Still looking?, Reaching more technicians, No offer yet.
+  // ---- The same, with the clock moved on: Still looking? with 45 seconds left, Still searching, No offer yet.
   {
     const { b, p } = await startWithClock();
     await showPhotos(p);
@@ -132,12 +137,13 @@ export default async function run({ start, take }) {
     const job = (await jobsOf(p, P.HINA)).find((j) => j.status === 'open');
     await go(p, `/job/${job.id}`);
     await p.waitForTimeout(3000);
-    await p.clock.fastForward('02:40');
+    await p.clock.fastForward('01:45');
     await p.getByText('Still looking for a technician?').last().waitFor({ timeout: 30000 });
-    await take(p, '28-job-still-looking', 'Still looking? (after the first countdown)', 2000);
-    await tap(p, p.getByText('Keep looking, wider').last());
-    await p.clock.fastForward('00:05');
-    await take(p, '28-job-wider', 'Reaching more technicians', 2000);
+    await take(p, '28-job-still-looking', 'Still looking? (with 45 seconds left)', 2000);
+    await tap(p, p.getByText('Keep searching', { exact: true }).last());
+    await p.clock.fastForward('01:00');
+    await R(p).getByText('Still searching').waitFor({ timeout: 30000 }).catch(() => {});
+    await take(p, '28-job-wider', 'Still searching: the clock has ended, all of Islamabad', 1500);
     await p.clock.fastForward('18:00');
     await p.getByText(/No offer yet/).last().waitFor({ timeout: 30000 });
     await take(p, '28-job-nobody-yet', 'No offer yet: you don’t have to wait here', 2500);
@@ -156,10 +162,10 @@ export default async function run({ start, take }) {
       await p.waitForTimeout(2500);
     };
     await open();
-    await R(p).getByText('See', { exact: true }).first().waitFor({ timeout: 30000 }).catch(() => {});
-    await take(p, '30-job-offer-arrives', 'An offer arrives', 2500);
+    await R(p).getByText('Choose a technician').first().waitFor({ timeout: 30000 }).catch(() => {});
+    await take(p, '30-job-offer-arrives', 'An offer arrives: the search slides away, the cards come up over the map', 2500);
     await open('choose');
-    await take(p, '30-job-choose', 'Choose a technician', 2000);
+    await take(p, '30-job-choose', 'Choose a technician (its own page, from a notification)', 2000);
     await tap(p, p.getByLabel(/profile$/).first());
     await long(p, take, '31-tech-profile', 'The technician’s profile, with Choose at its foot');
 

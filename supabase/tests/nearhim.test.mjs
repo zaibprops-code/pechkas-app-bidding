@@ -160,6 +160,27 @@ const j3 = await post();
   ok('and the reach, as numbers', s.reach_m >= 5000 && s.full === false && s.full_m === 40000);
   ok('nobody else sees her search', (await call(SARA, `SELECT public.job_search($1)`, [j3])) == null);
   denied('nobody reads who looked directly', await as('authenticated', AYESHA, `SELECT * FROM public.job_views`));
+
+  // Viewing now (A147): who has the job open at this moment, beside who ever opened it.
+  ok('both have it open now', s.viewing === 2, JSON.stringify(s));
+  ok('with their first letters, the latest first', JSON.stringify(s.viewing_letters) === JSON.stringify(['K', 'B']), JSON.stringify(s.viewing_letters));
+  await setup(`UPDATE public.job_views SET last_at = now() - interval '41 seconds' WHERE job_id = $1 AND pro_id = $2`, [j3, BILAL]);
+  let v = await call(AYESHA, `SELECT public.job_search($1)`, [j3]);
+  ok('a man who closed it 41 seconds ago is no longer viewing', v.viewing === 1 && JSON.stringify(v.viewing_letters) === '["K"]', JSON.stringify(v));
+  ok('but he still counts as having seen it', v.seen === 2);
+  const firstAt = (await setup(`SELECT first_at FROM public.job_views WHERE job_id = $1 AND pro_id = $2`, [j3, BILAL])).rows[0].first_at;
+  await call(BILAL, `SELECT public.pro_saw_job($1)`, [j3]);
+  v = await call(AYESHA, `SELECT public.job_search($1)`, [j3]);
+  ok('his phone says it again and he is viewing again', v.viewing === 2, JSON.stringify(v));
+  ok('and his first look keeps its time', String((await setup(`SELECT first_at FROM public.job_views WHERE job_id = $1 AND pro_id = $2`, [j3, BILAL])).rows[0].first_at) === String(firstAt));
+  ok('still counted once', v.seen === 2);
+  await setup(`UPDATE public.settings SET value = 120 WHERE key = 'viewing_seconds'`);
+  await setup(`UPDATE public.job_views SET last_at = now() - interval '90 seconds' WHERE job_id = $1 AND pro_id = $2`, [j3, KAMRAN]);
+  ok('the office setting decides how long a view lasts', (await call(AYESHA, `SELECT public.job_search($1)`, [j3])).viewing === 2);
+  await setup(`UPDATE public.settings SET value = 40 WHERE key = 'viewing_seconds'`);
+  ok('never a name among the viewers', !/Bilal|Kamran|Ahmed/.test(JSON.stringify(v)));
+  const lim = (await setup(`SELECT lo, hi FROM public.setting_limits WHERE key = 'viewing_seconds'`)).rows[0];
+  ok('the office may set 20 to 120 seconds', Number(lim?.lo) === 20 && Number(lim?.hi) === 120, JSON.stringify(lim));
 }
 
 // =============================================================================

@@ -3387,6 +3387,28 @@ phone by itself.
 4. To change the time later: office panel → **Settings** → "Seconds for
    the search to grow to all of Islamabad" (60 to 1,800).
 
+## The waiting screen done the inDrive way (A147)
+
+1. Run `supabase/migrations/20261223000000_viewing_now.sql` in the SQL
+   editor, after `…_search_seconds`. It is safe to run twice. Until you do,
+   the waiting screen never says how many technicians are viewing the job.
+2. The app's update reaches your test phone by itself. No new build.
+3. Post a job with your customer account and watch the waiting screen: one
+   clock from 2:30, the heading changing every few seconds, then "Still
+   looking for a technician?" with 45 seconds left.
+4. On your technician account (a second phone, or switch mode on another
+   phone), open the job from **Jobs near you**. Within a few seconds the
+   customer's screen says "1 technician is viewing your job".
+5. Make an offer from the technician side. On the customer's phone a short
+   sound plays (turn the volume up), the search slides down and the offer
+   card rises over the map. Tap **No thanks**: the card slides off to the
+   left and the search comes back.
+6. The sound is only a placeholder. Tell me when you want to choose the
+   real one.
+7. To change how long a technician counts as "viewing" after he leaves the
+   job: office panel → **Settings** → "Seconds a technician counts as
+   viewing a job after his phone last said so" (20 to 120).
+
 ## Putting the app on Google Play
 
 No migration this time. Do these in order; each says which screen and which

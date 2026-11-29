@@ -137,7 +137,7 @@ export default function LiveJob() {
 
   // The approved mocks (sheet 2): waiting on the map, choosing, then him coming on the map.
   if (open && search && view === 'choose') return <ChooseView job={job} trade={trade} tick={tick} onChanged={load} />;
-  if (open && search) return <WaitingView job={job} search={search as Search} tick={tick} onChanged={load} notify={notify} askNotify={askNotify} />;
+  if (open && search) return <WaitingView job={job} search={search as Search} trade={trade} tick={tick} onChanged={load} notify={notify} askNotify={askNotify} />;
   if (job.status === 'assigned' && job.pro && (job.stage === 'chosen' || job.stage === 'on_way' || job.stage === 'arrived')) {
     return <ComingView job={job} trade={trade} tick={tick} onChanged={load} problem={problem} />;
   }

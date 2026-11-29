@@ -41,6 +41,7 @@ const GROUPS: { title: string; keys: Record<string, string> }[] = [
       search_start_m: 'A new job first reaches technicians within (metres)',
       search_full_m: 'Distance that counts as all of Islamabad (metres)',
       search_full_seconds: 'Seconds for the search to grow to all of Islamabad',
+      viewing_seconds: 'Seconds a technician counts as viewing a job after his phone last said so',
       route_every_seconds: 'While a technician is on his way, ask Google for fresh minutes at most every (seconds)',
       no_show_minutes: 'Minutes after a technician was due before he is a possible no-show',
       due_fallback_minutes: 'When Google gave no minutes, a chosen technician is due after (minutes)',

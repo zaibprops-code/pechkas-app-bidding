@@ -439,10 +439,10 @@ cd apps/mobile && EXPO_OFFLINE=1 npx expo export --platform android
   line, rounded, never a route or a time). Opening a job is
   `pro_saw_job()`; she sees **how many technicians have looked and their
   first letters**, never a name, face or place (`job_search()`).
-- **Her waiting screen** (since A117 `src/customer/Waiting.tsx`; before it `Search.tsx`, on the job's screen
+- **Her waiting screen** (since A117 `src/customer/Waiting.tsx`, the inDrive way since A147, see below; before it `Search.tsx`, on the job's screen
   while open): her map with soft waves of colour and a soft area drawn to
   the share of the search done (not to scale; the chip says the real km),
-  the countdown to all of Islamabad with the bar emptying, who has looked,
+  the countdown to all of Islamabad with the bar emptying, who is viewing and who has looked,
   "You don't have to wait here" once it has reached everyone, **Still
   looking?** once, and the **automatic choice**: `set_auto_choose(job, on)`,
   off by default; while on, the first live offer AT HER PRICE is chosen by
@@ -526,17 +526,43 @@ cd apps/mobile && EXPO_OFFLINE=1 npx expo export --platform android
 - **The owner's words: "build exactly as those approved mocks pages".**
   The mocks are sheets 1–3 of 25 November 2026 (Post a job; waiting,
   choosing and him arriving; the technician). Compare a change to them.
-- **Waiting** (`src/customer/Waiting.tsx`, `WaitingView`): the map fills
-  the top (`MapBox dots`), waves from her home, "× Cancel job", the chip;
-  "N technicians near you are looking" with first-letter discs
-  (`near_count`, `near_letters`; once all of Islamabad, the ones who looked);
-  a sheet: "Finding a technician" and the countdown to all of Islamabad,
-  then "Reaching more technicians" and a second countdown to
-  `nudge_at`; her price with − and + through the database's steps
+- **Waiting** (`src/customer/Waiting.tsx`, `WaitingView`) **is done the
+  inDrive way since A147** (the owner's mock video of 29 November 2026,
+  made from his screen recording of inDrive: compare a change to that
+  video). The map fills the whole screen behind everything, its middle
+  moved south so her home sits in the middle of the top part (`mapH`),
+  waves from her home, "× Cancel job", the chip at the foot of the top
+  part. Under it, on its own light band that runs on under the sheet's
+  round corners, ONE line that takes turns (`Turn`: the words slide up,
+  transform only): "3 technicians are viewing your job" (`viewing`,
+  `viewing_letters`: who has the job open now) and, after the first half
+  minute, 5 seconds in every 11, "9 technicians have seen your job"
+  (`seen`, `letters`); with nobody viewing, "Sending your job to
+  technicians near you" / "Technicians across Islamabad are told". The
+  sheet: **ONE clock**, 2:30 to all of Islamabad (`full_at`), the bar
+  emptying; at its end the clock goes and the bar stays full with a light
+  running along it. The heading turns every 4.5 seconds through lines
+  that are all true: "Searching for a technician · Near you first",
+  "Offering your price · 6 technicians nearby" (`near_count`, left out at
+  nought), "Waiting for offers · You choose who comes", "Searching
+  further · Widening the search"; after the clock "Still searching ·
+  Reaching all of Islamabad", "… available", "Technicians can see your
+  job". Then her price with − and + through the database's steps
   (+200, +500, +1,000), "Usual price", "N raises left", **Raise my
-  price** (`raise_price()`); the automatic choice. "Still looking?" at the
-  first countdown's end and "No offer yet. You don't have to wait here."
-  at the second, each once (`Ask`); `CancelSheet` (the owner's design, 27
+  price** (`raise_price()`); the automatic choice. "Still looking for a
+  technician?" with **45 seconds left** (**Keep searching** / **Cancel
+  this job**) and "No offer yet. You don't have to wait here." at
+  `nudge_at`, each once (`Ask`). **When an offer comes** a sound plays
+  (`offerChime()` in `src/sound.ts`, `assets/sounds/offer.mp3`, only for
+  offers that arrive while she is there; a PLACEHOLDER until the owner
+  chooses the sound, and replacing the file is the whole change), the band
+  and the sheet slide down off the screen, the map darkens (the dark layer
+  snaps) and `OffersOver` brings the cards up over it under "Choose a
+  technician": each rises from below the screen into its place, **in the
+  order they came** (`arrived`, by `created_at`); one whose time is up, or
+  that she declines, slides off to the left (`Arrive`) and the rest close
+  up. When none is left, the sheet slides back up; its clock never stopped.
+  `CancelSheet` (the owner's design, 27
   November 2026): the job's picture and name under "Cancel this job?",
   "Tell us why" over one card of five text rows with a round selector and
   no icons (fixed_myself, someone_else, other + "It took too long" /
@@ -545,12 +571,21 @@ cd apps/mobile && EXPO_OFFLINE=1 npx expo export --platform android
   checks), a red **Confirm** and a soft **Keep looking**; "cancel" is said
   once, and no "Nothing is charged" line (the owner's no). On a phone under
   720 tall the rows and gaps shrink so both buttons stay in view. Choose.tsx
-  uses the same sheet. An offer drops in from the top (`OfferBanner`, See).
-- **Choose a technician** (`Choose.tsx`, `/job/<id>?view=choose`): short
-  cards, nearest first, the price and minutes big, his initial, name,
+  uses the same sheet.
+- **Viewing now** (A147, migration `…_viewing_now`, tests in
+  `nearhim.test.mjs`): `job_views.last_at`; the technician's request page
+  calls `pro_saw_job()` every time it asks for the feed (15 s), which keeps
+  `first_at` and moves `last_at`; `job_search().viewing` counts views from
+  the last `viewing_seconds` (40, office 20–120) of technicians who may
+  still see the job (`pro_may_see_as()`), with first letters only.
+- **Choose a technician** (`OfferCard` and `useOfferActions` in
+  `Choose.tsx`, drawn over her map by `OffersOver`, and as a page of its
+  own at `/job/<id>?view=choose`): short cards in the order the offers
+  came, the price and minutes big, his initial, name,
   rating or New, jobs, trade and years, **No thanks** / **Choose Bilal**
-  side by side (no confirm step), the darker part shrinking as the offer
-  runs out; his name opens his profile page (`app/technician/[offer].tsx`); parts, the door photo, a checked
+  side by side (no confirm step); on **Choose** a darker yellow grows from
+  the right edge towards the left as the offer's time is used (`usedOf()`,
+  from `created_at` to `expires_at`), as inDrive's does; his name opens his profile page (`app/technician/[offer].tsx`); parts, the door photo, a checked
   first job and his note only when they apply.
 - **Him coming** (`Coming.tsx`, chosen / on_way / arrived): the map with
   his disc and Google's road while `job_live()` has him, a round back
