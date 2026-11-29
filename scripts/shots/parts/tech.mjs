@@ -15,7 +15,7 @@ async function close(p, label) {
 export default async function run({ start, take: plainTake, takeLong: plainLong }) {
   // Green-topped screens ask the phone for a light status bar (StatusBar style="light"), so the
   // picture draws the clock and icons in white there, as the phone would.
-  const LIGHT = /^(52-|53-tech-offer-sent|61-tech-settings($|-rating|-delete)|62-|63-(?!tech-support-thread))/;
+  const LIGHT = /^(52-|53-tech-offer-sent|61-tech-settings($|-rating|-delete)|62-|63-(?!tech-support-thread|tech-message-sent))/; // the Sent page is light, so its clock is dark
   const take = async (p, file, ...rest) => {
     const light = LIGHT.test(file);
     if (light) await phoneBars(p, true);
