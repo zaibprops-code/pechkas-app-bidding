@@ -27,6 +27,32 @@ change both together (copy this file's text under the skill's header).
 - **The same pieces everywhere.** A new screen is built from the
   components in section 6, never from new one-off styles. If the
   pieces cannot do it, add a piece and use it everywhere it fits.
+- **Show only what matters now; the app works out the rest** (the
+  owner's rule, 29 November 2026: "don't present everything on screen,
+  keep some logic in the backend and let it appear in actions"). Think
+  like inDrive, whose fare simply starts at its recommended price with no
+  label explaining it:
+  - **A good default says it without words.** A value starts where the
+    data puts it (her price starts at the usual price, which the job's own
+    card already showed) instead of a label explaining the figure.
+  - **Words appear on an action, not before.** A line shows up when she
+    does something that needs it, and goes when it no longer applies: "Rs
+    1,200 is the lowest for this job" only once − reaches it, the usual
+    price only once she has moved away from it, "2 raises left" only once
+    she starts to raise.
+  - **Explained once.** How Pechkas works (pay after the work, the
+    guarantee, how offers work) is for the first time; after her first job
+    it is gone from the screen and lives in Help.
+  - **Never say what the screen already says.** The button's own label,
+    an earlier step, a row she can tap, the job's picture and name: none is
+    repeated in words. A row that cannot change and that she has no choice
+    about ("As soon as possible" when every job is) is not drawn; it
+    appears only when it differs ("Tomorrow morning" after 9pm).
+  - **What the rules require is said quietly, never dropped.** A promise
+    the app must make before an action (the visit fee before every post)
+    is one small line beside that action, not a box.
+  - Every screen is checked for this before it is finished (section 14):
+    for each line, would she miss it if it were gone right now?
 
 ## 2. Colours (`packages/shared/src/tokens.ts`)
 
@@ -515,3 +541,6 @@ dashboards — follows them instead of starting its own.
    scroll, nothing behind the bars, every tap target 44.
 3. `npm run check`, and `npx expo export` for Android and iOS.
 4. `CLAUDE.md` and `docs/OWNER.md` say what changed, in plain words.
+5. Every line on it passes section 1's test: she would miss it if it were
+   gone right now. Anything else waits for the action that needs it, or
+   is not drawn.

@@ -2368,6 +2368,14 @@ cd apps/mobile && EXPO_OFFLINE=1 npx expo export --platform android
   lettering, as BRAND.md has it — and `font.mono` stays IBM Plex Mono for
   details and codes. Every screen takes its font from those names; never
   write a family name in a screen.
+- **Show only what matters now; the app works out the rest** (the
+  owner's rule, 29 November 2026, DESIGN.md section 1): a good default
+  instead of a label (her price starts at the usual price), words that
+  appear on the action that needs them and go after it, how Pechkas works
+  explained only until her first job is done, nothing repeated that the
+  button, an earlier step or a tappable row already says, and a promise
+  the rules require (the visit fee before every post) kept as one quiet
+  line beside its action. Check every line of a screen against it.
 - **Only `transform` moves.** `Press` sinks on tap, never buzzes (the
   owner, 28 November 2026: no vibration at every tap), and never eases
   a colour. A control whose text colour changes between states eases no
