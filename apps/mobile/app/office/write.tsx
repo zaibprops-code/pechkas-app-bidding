@@ -85,7 +85,8 @@ export default function WriteToTheOffice() {
   if (sent) {
     return (
       <View style={{ flex: 1, backgroundColor: colour.canvas }}>
-        <StatusBar style={pro ? 'light' : 'dark'} />
+        {/* The Sent page has no coloured top: the canvas is light on both sides, so the clock is dark. */}
+        <StatusBar style="dark" />
         <View style={[s.sentWrap, { paddingBottom: end }]}>
           <View style={s.tick}>
             <Icon name="check" size={40} color={colour.white} strokeWidth={3} />
