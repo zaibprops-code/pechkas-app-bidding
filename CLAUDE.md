@@ -1875,6 +1875,16 @@ cd apps/mobile && EXPO_OFFLINE=1 npx expo export --platform android
   are added in the browser (`server.mjs`), so their days are always
   tomorrow. The page cannot use a camera, a real map, location or
   notifications, and says so.
+- **The screens gallery is always the app as it is now** (the owner's
+  standing rule, 29 November 2026: "make it a rule so it is always updated
+  and I never ask again"). In the same round as any change a person would
+  see on a screen — its code, words, pictures, layout, or a migration that
+  changes what it says — retake the screens it touches with
+  `node scripts/shots/all.mjs <out> [parts]` (`scripts/shots/parts/*.mjs`
+  reach and name every screen), look at each picture, and republish the
+  gallery (https://claude.ai/artifact/Cwq32rcn2JGAbbbYan9yMD) and the map's
+  App screens before telling the owner the change is done. A new screen is
+  added to its part in the same commit as the screen. How: `docs/SCREENS.md`.
 - **The decision map carries the demo and the screens too** (the owner's
   request, 24 November 2026). Three buttons at its top: **Decision map**,
   **App screens** (`#screens`: every screen as a screenshot, with review

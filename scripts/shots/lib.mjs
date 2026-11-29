@@ -18,7 +18,7 @@ export async function start(W = 390, H = 844) {
   await cdp.send('Emulation.setSafeAreaInsetsOverride', { insets: { top: 32, bottom: 20, left: 0, right: 0 } });
   p.errs = [];
   p.on('pageerror', (e) => p.errs.push(e.message));
-  await p.goto('http://localhost:8901/a/demo/');
+  await p.goto(`http://localhost:${process.env.DEMO_PORT || 8901}/a/demo/`);
   await p.locator('#root').getByText('Continue with phone').waitFor({ timeout: 90000 });
   await p.addStyleTag({ content: 'input:focus, textarea:focus, [tabindex]:focus { outline: none !important; }' });
   await phoneBars(p);

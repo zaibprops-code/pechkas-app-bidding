@@ -1,0 +1,116 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Pechkas Screens</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* Layout: a short intro, then every screen in phone-sized tiles grouped by journey (built by scripts/shots/gallery-page.mjs). Pechkas's own colours and type. */
+:root {
+  --canvas: #eef0ec; --card: #ffffff; --ink: #14171a; --steel: #5b6168; --rule: #dbe0dc;
+  --green: #0b5148; --green-ink: #0b5148; --yellow: #ffc53d; --soft: #fff4d6; --brick: #a63d2a; --brick-soft: #f8e5df;
+  --chip: #e6ebe7;
+  --font: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --canvas: #121816; --card: #1b2321; --ink: #eef2ef; --steel: #a5b0ab; --rule: #2c3633;
+  --green-ink: #7fc9bc; --soft: #3a3220; --brick: #f0937f; --brick-soft: #3b231e; --chip: #26302d; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --canvas: #121816; --card: #1b2321; --ink: #eef2ef; --steel: #a5b0ab; --rule: #2c3633;
+  --green-ink: #7fc9bc; --soft: #3a3220; --brick: #f0937f; --brick-soft: #3b231e; --chip: #26302d; color-scheme: dark }
+* { box-sizing: border-box; }
+body { background: var(--canvas); color: var(--ink); font: 15px/1.55 var(--font); }
+.wrap { max-width: 1240px; margin: 0 auto; padding-block: 28px 64px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 36px; }
+h1 { font-size: clamp(28px, 5vw, 40px); line-height: 1.1; margin: 0; font-weight: 800; letter-spacing: -0.02em; text-wrap: balance; }
+h2 { font-size: 22px; margin: 0; font-weight: 800; letter-spacing: -0.01em; text-wrap: balance; }
+h3 { font-size: 16px; margin: 0; font-weight: 700; }
+p { margin: 0; }
+.intro { display: grid; gap: 12px; max-width: 70ch; }
+.intro .meta { color: var(--steel); font-size: 13.5px; }
+.jump { display: flex; flex-wrap: wrap; gap: 8px; }
+.jump a { text-decoration: none; color: var(--ink); background: var(--card); border: 1px solid var(--rule); padding: 6px 12px; border-radius: 999px; font-size: 13.5px; font-weight: 600; }
+.jump a:focus-visible, .shot:focus-visible, .thumb:focus-visible, dialog button:focus-visible { outline: 3px solid var(--yellow); outline-offset: 2px; }
+
+.notes { display: grid; gap: 14px; }
+.notes > header { display: grid; gap: 6px; max-width: 70ch; }
+.notes > header p { color: var(--steel); }
+.list { display: grid; gap: 10px; counter-reset: n; padding: 0; margin: 0; list-style: none; }
+.item { background: var(--card); border-radius: 16px; padding: 14px 16px; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 14px; align-items: start; }
+.item::before { counter-increment: n; content: counter(n); font: 800 14px var(--font); width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--soft); color: var(--ink); }
+.item.ask::before { background: var(--brick-soft); color: var(--brick); }
+.item .txt { display: grid; gap: 4px; min-width: 0; }
+.item .txt p { color: var(--steel); font-size: 14px; }
+.item .txt p b { color: var(--ink); font-weight: 600; }
+.tag { justify-self: start; font-size: 11.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; padding: 2px 8px; border-radius: 6px; background: var(--chip); color: var(--steel); }
+.ask .tag { background: var(--brick-soft); color: var(--brick); }
+.thumbs { display: flex; gap: 6px; }
+.thumb { padding: 0; border: 1px solid var(--rule); border-radius: 8px; overflow: hidden; background: var(--card); cursor: zoom-in; width: 54px; }
+.thumb img { display: block; width: 100%; height: auto; }
+.side { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); }
+.box { background: var(--card); border-radius: 16px; padding: 16px; display: grid; gap: 8px; align-content: start; }
+.box ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; color: var(--steel); font-size: 14px; }
+.box.fixed { border-left: 4px solid var(--green-ink); }
+
+.group { display: grid; gap: 14px; scroll-margin-top: 16px; }
+.ghead { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; align-items: baseline; border-top: 2px solid var(--ink); padding-top: 12px; }
+.ghead p { grid-column: 1; color: var(--steel); }
+.count { grid-row: 1; grid-column: 2; font: 500 12.5px var(--mono); color: var(--steel); }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 18px 14px; }
+figure { margin: 0; display: grid; gap: 6px; align-content: start; }
+.shot { padding: 0; border: 0; background: var(--card); border-radius: 18px; overflow: hidden; cursor: zoom-in; box-shadow: 0 1px 2px rgba(20,23,26,.08), 0 6px 16px rgba(20,23,26,.08); }
+.shot img { display: block; width: 100%; height: auto; aspect-ratio: 390 / 844; }
+figcaption { font-size: 13px; line-height: 1.35; display: grid; }
+figcaption span { color: var(--steel); font-size: 12px; }
+
+dialog { border: 0; padding: 0; background: transparent; max-width: 100vw; max-height: 100vh; }
+dialog::backdrop { background: rgba(10, 14, 13, .82); }
+.lb { display: grid; gap: 10px; justify-items: center; padding: 12px; }
+.lb img { max-height: calc(100vh - 110px); max-width: min(92vw, 430px); width: auto; height: auto; border-radius: 22px; background: #fff; }
+.lb .bar { display: flex; gap: 8px; align-items: center; color: #fff; font-weight: 600; font-size: 14px; flex-wrap: wrap; justify-content: center; }
+.lb button { min-height: 40px; padding: 0 14px; border-radius: 999px; border: 0; background: #fff; color: #14171a; font: 700 14px var(--font); cursor: pointer; }
+.lb button.close { background: var(--yellow); }
+.lb .cap { min-width: 0; text-align: center; max-width: 360px; }
+@media (max-width: 560px) {
+  .item { grid-template-columns: auto minmax(0, 1fr); }
+  .thumbs { grid-column: 2; }
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+</style>
+
+<div class="wrap">
+<!--INTRO-->
+
+<!--GROUPS-->
+
+</div>
+
+<dialog id="lb" aria-label="Screenshot">
+  <div class="lb">
+    <img id="lb-img" alt="">
+    <div class="bar"><button type="button" id="lb-prev" aria-label="Previous screenshot">‹ Back</button><span class="cap" id="lb-cap"></span><button type="button" id="lb-next" aria-label="Next screenshot">Next ›</button><button type="button" class="close" id="lb-close">Close</button></div>
+  </div>
+</dialog>
+<script>
+(() => {
+  const lb = document.getElementById('lb'), img = document.getElementById('lb-img'), cap = document.getElementById('lb-cap');
+  const all = [...document.querySelectorAll('.grid .shot')];
+  let i = -1, list = all;
+  function show(btn) {
+    list = btn.classList.contains('shot') ? all : [btn];
+    i = list.indexOf(btn);
+    img.src = btn.dataset.src; img.alt = btn.dataset.cap; cap.textContent = btn.dataset.cap;
+    document.getElementById('lb-prev').hidden = document.getElementById('lb-next').hidden = list.length < 2;
+    if (!lb.open) lb.showModal();
+  }
+  document.addEventListener('click', (e) => { const b = e.target.closest('.shot, .thumb'); if (b) show(b); });
+  const step = (d) => { if (list.length > 1) show(list[(i + d + list.length) % list.length]); };
+  document.getElementById('lb-prev').onclick = () => step(-1);
+  document.getElementById('lb-next').onclick = () => step(1);
+  document.getElementById('lb-close').onclick = () => lb.close();
+  lb.addEventListener('click', (e) => { if (e.target === lb) lb.close(); });
+  document.addEventListener('keydown', (e) => { if (!lb.open) return; if (e.key === 'ArrowRight') step(1); if (e.key === 'ArrowLeft') step(-1); });
+})();
+</script>
+
+
+</body></html>
