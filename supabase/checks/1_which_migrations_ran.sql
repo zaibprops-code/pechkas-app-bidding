@@ -72,7 +72,8 @@ WITH expected(name) AS (VALUES
   ('20261221000000_support_chat'),
   ('20261222000000_search_seconds'),
   ('20261223000000_viewing_now'),
-  ('20261224000000_night_jobs')
+  ('20261224000000_night_jobs'),
+  ('20261225000000_coming_screens')
 )
 SELECT e.name || '.sql' AS file,
        CASE WHEN a.name IS NULL THEN 'NOT RUN — run this file'

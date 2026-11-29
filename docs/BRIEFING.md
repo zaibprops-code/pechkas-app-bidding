@@ -538,6 +538,15 @@ The full wording is in `docs/DECISIONS.md`, Part 2.
   technician gets one notification for all the morning's jobs. Guards
   against jobs posted for fun: 2 a night per account and a flag. A
   nameless record of night jobs shows the office what happens to them.
+- **A151, after choosing a technician, the inDrive way (30 November
+  2026):** one panel over the map: where he has got to in one line, the
+  start code like a number plate, round buttons (him, Call, Chat, Safety),
+  how to pay him (his own JazzCash or Easypaisa number, shown only for his
+  job), Tell your family, Emergency lower in the list and Cancel at the
+  foot. At the door, "I'm coming to the door" tells him. The chat has a
+  call button and quick replies. Calls stay normal phone calls. Against
+  people going around Pechkas: numbers only during the job, and the
+  guarantee, Support and the 7% repeat fee as reasons to stay.
 - **A150, technicians may offer at night, for the morning (30 November
   2026):** the offer is held, she sees nothing, and at 7am it goes live
   only if he is online then; an hour after 7am it is dropped with no mark

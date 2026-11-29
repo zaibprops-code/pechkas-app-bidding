@@ -375,6 +375,18 @@ const PRO = {
   sendMessage: 'Send',
   chatClosed: 'This chat is closed.',
   chatNote: 'Pechkas Support can read this chat.',
+  // A151: the chat's header and its quick replies.
+  chatRole: 'Customer · {ref}',
+  chatSetOff: 'You set off',
+  chatArrived: 'You arrived',
+  chatToday: 'Today',
+  chatCall: 'Call {name}',
+  quickReplies: 'I am on my way|I have arrived|I am at the gate|I will be a few minutes late|OK',
+  payAccountTitle: 'How customers pay you',
+  payAccountHint: 'Your own JazzCash or Easypaisa number. The customer of a job you are doing sees it with your name, so she can pay you directly after the work.',
+  payAccountShown: 'Shown to the customer of a job you are doing',
+  payAccountSaved: 'Customers you work for will see this number.',
+  save: 'Save',
   // Money and trust (phase 5)
   partsLabel: 'Spent on parts (Rs), if any',
   partsNote: 'Take a photo of the shop receipt. The Pechkas fee is only on your work, not on parts.',

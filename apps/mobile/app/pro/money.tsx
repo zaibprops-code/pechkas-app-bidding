@@ -10,6 +10,7 @@ import { MenuButton } from '../../src/components/Menu';
 import { DuoRow, RowCard } from '../../src/components/Rows';
 import { Stars } from '../../src/components/Stars';
 import { PayPechkas, type Claim } from '../../src/pro/PayPechkas';
+import { PayAccountCard } from '../../src/pro/PayAccount';
 import { FeeState, type VisitFee } from '../../src/pro/OnTheJob';
 import { RecordCard, type ProRecord } from '../../src/pro/Record';
 import { UnpaidCard, type PaymentJob } from '../../src/pro/Unpaid';
@@ -173,6 +174,9 @@ export default function MoneyScreen() {
               strikeDays={m.pay?.strike_days ?? 90}
               paused={Boolean(m.pay?.pay_pause)}
             />
+
+            {/* A151: his own JazzCash or Easypaisa number, for customers to pay him directly. */}
+            <PayAccountCard w={w} />
 
             <UnpaidCard jobs={unpaid} w={w} onChanged={load} />
 

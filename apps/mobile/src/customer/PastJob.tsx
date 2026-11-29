@@ -634,6 +634,8 @@ export function PastJob({ job, trade, onChanged }: { job: Job; trade: string; on
             ) : null}
           </View>
         ) : null}
+        {/* A151: why booking him again through Pechkas is worth it. No number: some jobs have 7 days, a helper none. */}
+        {canAskAgain ? <Text style={s.keepNote}>Only jobs booked on Pechkas have the Pechkas guarantee and Pechkas Support.</Text> : null}
 
         <Notice text={msg} />
 
@@ -790,6 +792,7 @@ function Fact({ label, value }: { label: string; value: string }) {
 }
 
 const s = StyleSheet.create({
+  keepNote: { fontFamily: font.body, fontSize: 13, lineHeight: 18, color: colour.steel, textAlign: 'center', paddingHorizontal: 8 },
   hero: { flexDirection: 'row', alignItems: 'flex-end', gap: 10, paddingTop: 8 },
   kicker: { fontFamily: font.bodySemi, fontSize: 13, color: colour.inkSoft },
   title: { fontFamily: font.displayBold, fontSize: 26, lineHeight: 31, color: colour.ink },

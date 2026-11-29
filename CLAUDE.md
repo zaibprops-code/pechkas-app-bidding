@@ -661,13 +661,35 @@ cd apps/mobile && EXPO_OFFLINE=1 npx expo export --platform android
   the right edge towards the left as the offer's time is used (`usedOf()`,
   from `created_at` to `expires_at`), as inDrive's does; his name opens his profile page (`app/technician/[offer].tsx`); parts, the door photo, a checked
   first job and his note only when they apply.
-- **Him coming** (`Coming.tsx`, chosen / on_way / arrived): the map with
-  his disc and Google's road while `job_live()` has him, a round back
-  button; a sheet with his initial, "Bilal is on his way", "5 min away"
-  (or "Due by 3:40pm" without live minutes), "1.3 km · arrives about
-  3:40pm", Call / Chat / Family; then `JobCard coming` (UnderWay without
-  its own header: steps, Report, Emergency, the start code, everything
-  else). At the door: "He has arrived", his disc at her home.
+- **Him coming is done the inDrive way since A151** (`Coming.tsx`, chosen /
+  on_way / arrived; the owner's two inDrive recordings of 30 November 2026
+  and the mock video he approved: compare a change to it). The map fills
+  the screen (his disc and Google's road while `job_live()` has him, his
+  disc at her home once he is there); over it ONE sheet, which opens tall
+  the first time (and again at the door) and then settles low, its top
+  covered by a white bar when pulled all the way up. On the map above the
+  sheet: **Safety** and the green **Tell your family who is coming**. The
+  sheet: a green strip "Approved by Pechkas rules · N jobs done" (or "new
+  on Pechkas"; never "verified" until A119's check is on); one headline —
+  "Bilal is due by 3:40pm", "Bilal is arriving in ~4 min" (Google's
+  minutes), "Bilal has arrived · Waiting at your door 2:14" (from
+  `coming_info().arrived_at`) — his trade and years or the road km, the
+  start code in a grey box like a number plate, and the job's picture in a
+  white circle. At the door: **I'm coming to the door**
+  (`customer_coming()`: he is told once, `coming_door`; then green "Bilal
+  is told you are coming"), D37's photo check when he has a photo (the code
+  waits for it, as before), and "Check it is him first, then give him your
+  start code". Then round buttons — him (his profile,
+  `/technician/<offer>?chosen=1`, no Choose button), Call, Chat, Safety —
+  "Any note for Bilal?" (the chat), **Pay Bilal after the work: Rs …** with
+  his own JazzCash or Easypaisa number and name from `coming_info().pay`
+  (selectable: press and hold to copy — a Copy button needs
+  `expo-clipboard`, a native library, so a new build), or "Ask Bilal how he
+  takes payment", and Tell your family. Then `JobCard coming`: the job
+  first, then UnderWay with `coming` (no steps; **Report a problem** as a
+  row; **Emergency soft red, full width, lower in the list**, the owner's
+  choice, like inDrive's "Call 15"), a safety report, and Find another /
+  Cancel at the very foot.
 - **Technicians on her map** (`job_search().near`): online, approved, a
   position from the last 10 minutes, `pro_may_see_as()` for her open job;
   rounded to 3 decimals (about 100 m), 30 at most, never a name or id
@@ -991,6 +1013,18 @@ cd apps/mobile && EXPO_OFFLINE=1 npx expo export --platform android
   kept: they are the office's proof in a nobody-home dispute, and how long
   to keep them is the owner's decision. No quiet hours (the owner's no).
   The privacy page says a copy is kept and shown for 90 days.
+- **His payment account (A151, migration `…_coming_screens`, tests
+  `coming.test.mjs`)**: `set_pay_account(method, number)` — JazzCash or
+  Easypaisa, a mobile number by `tidy_mobile()`, empty takes it away — on
+  his My account (`PayAccountCard`); `coming_info(job)` shows it, with his
+  full name, only to the customer of a job he is doing (assigned, or done
+  in the last day). Pechkas still holds no money: it is his own account.
+  On a finished job, under **Ask … again**, one line: "Only jobs booked on
+  Pechkas have the Pechkas guarantee and Pechkas Support" (the owner's
+  answer to customers and technicians going around Pechkas: value, and the
+  7% repeat fee, rather than hidden numbers). The privacy page and the
+  store answers must say a technician's payment number is shown to his
+  customers.
 - **His note for her** is `pro_set_note(job, note)`: his own job, while
   working, checking or disputed, or within a day of it ending; 300 letters,
   no phone number, no CNIC, empty takes it away, logged as `pro_note`. The
@@ -1321,7 +1355,16 @@ cd apps/mobile && EXPO_OFFLINE=1 npx expo export --platform android
   too; after that it is the office's (see Cancellations below).
 - **Chat** is text only, between the customer and the chosen technician,
   readable for a day after the job, written while it is on. The office
-  reads it in `admin_job_detail()` and the screen says so. A message's words
+  reads it in `admin_job_detail()` and the screen says so. Since A151 it is
+  a messenger (`app/chat/[job].tsx`): back, his or her initial, name and
+  "Your technician · AC" / "Customer · PK-1004", a round yellow **call**
+  button (the phone's own call, `job_chat().other_phone`, only while the
+  job is on: option B, the owner's choice — no in-app calling), the green
+  note, the day, what happened ("Bilal is on his way · 3:31pm", from
+  `on_way_at` / `arrived_at`) among the messages, a ✓ on your own sent
+  ones, and quick replies above the empty box, each sent as it is (the
+  customer's in `CUSTOMER.quickReplies`, the technician's in `words.ts`).
+  No typing dots and no read ticks: the database does not know either. A message's words
   never go in a notification — only that one came, at most once a minute.
 - **`job_events` is the record**: `on_job_logged` writes posting, every
   status and step, the functions add codes, prices and problems, each with

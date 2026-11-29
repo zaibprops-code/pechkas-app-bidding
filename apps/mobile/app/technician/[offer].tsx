@@ -52,7 +52,7 @@ const monthOf = (iso: string) => {
 };
 
 export default function TechnicianProfile() {
-  const { offer, price } = useLocalSearchParams<{ offer: string; job?: string; price?: string }>();
+  const { offer, price, chosen } = useLocalSearchParams<{ offer: string; job?: string; price?: string; chosen?: string }>();
   const insets = useSafeAreaInsets();
   const narrow = useWindowDimensions().width < 360;
   const toast = useToast();
@@ -193,7 +193,8 @@ export default function TechnicianProfile() {
         )}
       </ScrollView>
 
-      {p ? (
+      {/* Opened from his card once she has chosen him (A151): his profile only, nothing to choose. */}
+      {p && !chosen ? (
         <View style={[s.foot, { paddingBottom: Math.max(insets.bottom, 14) }]}>
           <Notice text={msg} />
           <Button icon="arrowRight" label={paisa ? `Choose ${p.first_name} · ${rupees(paisa)}` : `Choose ${p.first_name}`} busy={busy} onPress={choose} />
