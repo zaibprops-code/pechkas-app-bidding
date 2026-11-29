@@ -34,8 +34,10 @@ type OfficeJob = { id: string; ref: string; title: string; status: string; trade
 export default function WriteToTheOffice() {
   const { ready, session, account } = useAccount();
   const pro = account?.role === 'pro';
-  const params = useLocalSearchParams<{ job?: string; about?: string }>();
+  const params = useLocalSearchParams<{ job?: string; about?: string; show?: string }>();
   const about = params.about?.trim() || null;
+  // Something best shown (damage, D3): the photo and the voice note come first, big, and words are optional.
+  const show = params.show === '1' && !!about;
   const end = useScrollEnd(28);
   const [jobs, setJobs] = useState<OfficeJob[]>([]);
   const [job, setJob] = useState<string | null>(params.job ?? null);
@@ -112,6 +114,27 @@ export default function WriteToTheOffice() {
   const chosen = shown.find((j) => j.id === job) ?? null;
   const all = more || shown.findIndex((j) => j.id === job) >= SHOW_JOBS;
 
+  // A photo, a screenshot, a short video or a voice note in Urdu often says it better than words.
+  const adds = (
+    <>
+      <AttachmentTray a={a} />
+      {a.recording ? (
+        <RecordingBar a={a} />
+      ) : (
+        <View style={s.adds}>
+          <Press onPress={a.openSheet} accessibilityRole="button" accessibilityLabel="Photo or video" sink={0.97} style={[s.add, show && s.addBig, !(a.can.photo || a.can.video) && s.addOff]} disabled={!(a.can.photo || a.can.video)}>
+            <DuoIcon name="camera" size={show ? 30 : 22} />
+            <Text style={s.addText}>Photo or video</Text>
+          </Press>
+          <Press onPress={a.startRecording} accessibilityRole="button" accessibilityLabel="Record a voice note, up to a minute" sink={0.97} style={[s.add, show && s.addBig, !a.can.voice && s.addOff]} disabled={!a.can.voice}>
+            <DuoIcon name="mic" size={show ? 30 : 22} />
+            <Text style={s.addText}>Voice note</Text>
+          </Press>
+        </View>
+      )}
+    </>
+  );
+
   return (
     <View style={{ flex: 1, backgroundColor: colour.canvas }}>
       <StatusBar style={pro ? 'light' : 'dark'} />
@@ -155,15 +178,21 @@ export default function WriteToTheOffice() {
           </View>
           )}
 
-          <Section>Your message</Section>
+          <Section>{show ? 'Show it' : 'Your message'}</Section>
           <View style={s.form}>
+            {show ? (
+              <>
+                {adds}
+                <Text style={s.showLine}>Take a photo. You can speak instead of typing.</Text>
+              </>
+            ) : null}
             <TextInput
               value={text}
               onChangeText={(t) => {
                 setText(t);
                 if (error) setError(null);
               }}
-              placeholder="What happened, and what do you need?"
+              placeholder={show ? 'A few words, if you like' : 'What happened, and what do you need?'}
               placeholderTextColor={colour.steel}
               multiline
               maxLength={about ? MAX - about.length - 2 : MAX}
@@ -174,22 +203,7 @@ export default function WriteToTheOffice() {
             <Text style={s.count}>
               {text.length} / {about ? MAX - about.length - 2 : MAX}
             </Text>
-            <AttachmentTray a={a} />
-            {/* A photo, a screenshot, a short video or a voice note in Urdu often says it better than words. */}
-            {a.recording ? (
-              <RecordingBar a={a} />
-            ) : (
-              <View style={s.adds}>
-                <Press onPress={a.openSheet} accessibilityRole="button" accessibilityLabel="Photo or video" sink={0.97} style={[s.add, !(a.can.photo || a.can.video) && s.addOff]} disabled={!(a.can.photo || a.can.video)}>
-                  <DuoIcon name="camera" size={22} />
-                  <Text style={s.addText}>Photo or video</Text>
-                </Press>
-                <Press onPress={a.startRecording} accessibilityRole="button" accessibilityLabel="Record a voice note, up to a minute" sink={0.97} style={[s.add, !a.can.voice && s.addOff]} disabled={!a.can.voice}>
-                  <DuoIcon name="mic" size={22} />
-                  <Text style={s.addText}>Voice note</Text>
-                </Press>
-              </View>
-            )}
+            {show ? null : adds}
             {error ? (
               <Text style={s.error} accessibilityRole="alert">
                 {error}
@@ -236,6 +250,8 @@ const s = StyleSheet.create({
   adds: { flexDirection: 'row', gap: 10 },
   add: { flex: 1, minHeight: 52, borderRadius: 16, backgroundColor: colour.softYellow, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingHorizontal: 10 },
   addOff: { opacity: 0.45 },
+  addBig: { minHeight: 96, flexDirection: 'column', gap: 6 },
+  showLine: { fontFamily: font.body, fontSize: 13.5, lineHeight: 19, color: colour.steel, textAlign: 'center' },
   addText: { fontFamily: font.displayBold, fontSize: 14, color: colour.ink },
   chosen: { flexDirection: 'row', alignItems: 'center' },
   change: { minHeight: 44, paddingHorizontal: 12, marginRight: 4, justifyContent: 'center' },

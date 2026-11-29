@@ -3,6 +3,7 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Redirect, router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { HelpTop, Section, helpStyles, topInk } from '../../src/components/HelpParts';
+import { DuoIcon } from '../../src/components/DuoIcon';
 import { Icon } from '../../src/components/Icon';
 import { Press } from '../../src/components/Press';
 import { AnswerText, useTradeSlug } from '../../src/components/SupportParts';
@@ -44,7 +45,8 @@ export default function JobHelp() {
   if (!job) return <Loading />;
 
   const slug = slugOf(job.trade);
-  const message = (p: Problem) => router.push({ pathname: '/office/write', params: { job: job.id, about: p.title } });
+  // A problem shown best in a photo (damage) opens the message with the photo and voice note first.
+  const message = (p: Problem) => router.push({ pathname: '/office/write', params: { job: job.id, about: p.title, ...(p.photo ? { show: '1' } : {}) } });
 
   return (
     <View style={{ flex: 1, backgroundColor: colour.canvas }}>
@@ -77,6 +79,10 @@ export default function JobHelp() {
                     sink={0.985}
                     style={s.problem}
                   >
+                    {/* The problem in a picture too: many customers read little. */}
+                    <View style={s.tile}>
+                      <DuoIcon name={p.icon} size={22} />
+                    </View>
                     <Text style={s.problemText}>{p.title}</Text>
                     {qa ? (
                       // Turned, not eased: only transform may change, and this one snaps.
@@ -114,6 +120,7 @@ const s = StyleSheet.create({
   rule: { borderTopWidth: 1, borderTopColor: colour.rule },
   openBg: { backgroundColor: '#fffbf0' },
   problem: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 58, paddingHorizontal: 16, paddingVertical: 12 },
+  tile: { width: 36, height: 36, borderRadius: 12, backgroundColor: colour.softYellow, alignItems: 'center', justifyContent: 'center' },
   problemText: { flex: 1, fontFamily: font.displayBold, fontSize: 15.5, lineHeight: 21, color: colour.ink },
   chevron: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
   chevronOpen: { transform: [{ rotate: '180deg' }] },

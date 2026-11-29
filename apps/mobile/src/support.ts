@@ -1,4 +1,5 @@
 import type { Report } from './components/Reports.tsx';
+import type { DuoName } from './components/DuoIcon';
 import { CUSTOMER_HELP, TECHNICIAN_HELP, type HelpQA } from './help.ts';
 
 /**
@@ -12,7 +13,11 @@ import { CUSTOMER_HELP, TECHNICIAN_HELP, type HelpQA } from './help.ts';
  */
 
 export type OfficeJob = { id: string; ref: string; title: string; status: string; trade: string | null };
-export type Problem = { title: string; q?: string };
+/**
+ * `icon` says the problem in a picture as well as words (many customers read
+ * little); `photo` opens Message Support with the photo and voice note first.
+ */
+export type Problem = { title: string; q?: string; icon: DuoName; photo?: boolean };
 
 /** How a job stands, in a few words, for a row. */
 export const JOB_STATUS: Record<string, string> = {
@@ -23,44 +28,50 @@ export const JOB_STATUS: Record<string, string> = {
   cancelled: 'Cancelled',
 };
 
-const ELSE: Problem = { title: 'Something else' };
+const ELSE: Problem = { title: 'Something else', icon: 'help' };
+
+/** D3 (A151): the technician is responsible; Support decides from the before photo. */
+const DAMAGE: Problem = { title: 'Something got damaged', q: 'Something got damaged. What now?', icon: 'broken', photo: true };
 
 const CUSTOMER: Record<string, Problem[]> = {
   open: [
-    { title: 'Nobody has offered yet', q: 'Nobody has offered. What can I do?' },
-    { title: 'I want to cancel', q: 'Can I cancel a job?' },
+    { title: 'Nobody has offered yet', q: 'Nobody has offered. What can I do?', icon: 'clock' },
+    { title: 'I want to cancel', q: 'Can I cancel a job?', icon: 'trash' },
   ],
   assigned: [
-    { title: 'He is late or cannot come', q: 'My technician is late or cannot come.' },
-    { title: 'He asks for a higher price', q: 'He asks for a higher price. What now?' },
-    { title: 'Is this the man Pechkas sent?', q: 'Is this the man Pechkas sent?' },
-    { title: 'I want to cancel', q: 'Can I cancel a job?' },
+    { title: 'He is late or cannot come', q: 'My technician is late or cannot come.', icon: 'clock' },
+    { title: 'He asks for a higher price', q: 'He asks for a higher price. What now?', icon: 'tag' },
+    DAMAGE,
+    { title: 'Is this the man Pechkas sent?', q: 'Is this the man Pechkas sent?', icon: 'person' },
+    { title: 'I want to cancel', q: 'Can I cancel a job?', icon: 'trash' },
   ],
   done: [
-    { title: 'It has failed again', q: 'It has failed again. What now?' },
-    { title: 'Pechkas asks me about a payment', q: 'Pechkas asks me about a payment.' },
-    { title: 'Something unsafe happened', q: 'How do I report something unsafe?' },
-    { title: 'I do not want him sent again', q: 'Can I stop a technician being sent again?' },
+    { title: 'It has failed again', q: 'It has failed again. What now?', icon: 'medal' },
+    DAMAGE,
+    { title: 'Pechkas asks me about a payment', q: 'Pechkas asks me about a payment.', icon: 'wallet' },
+    { title: 'Something unsafe happened', q: 'How do I report something unsafe?', icon: 'shield' },
+    { title: 'I do not want him sent again', q: 'Can I stop a technician being sent again?', icon: 'lock' },
   ],
   stopped: [
-    { title: 'I disagree with the visit fee', q: 'I disagree with a visit fee.' },
-    { title: 'Something unsafe happened', q: 'How do I report something unsafe?' },
-    { title: 'I do not want him sent again', q: 'Can I stop a technician being sent again?' },
+    { title: 'I disagree with the visit fee', q: 'I disagree with a visit fee.', icon: 'tag' },
+    DAMAGE,
+    { title: 'Something unsafe happened', q: 'How do I report something unsafe?', icon: 'shield' },
+    { title: 'I do not want him sent again', q: 'Can I stop a technician being sent again?', icon: 'lock' },
   ],
-  cancelled: [{ title: 'Was anything charged?', q: 'Does cancelling cost anything?' }],
+  cancelled: [{ title: 'Was anything charged?', q: 'Does cancelling cost anything?', icon: 'wallet' }],
 };
 
 const TECHNICIAN: Record<string, Problem[]> = {
   assigned: [
-    { title: 'Nobody answers at the door', q: 'Nobody answers at the door.' },
-    { title: 'The guard will not let me in', q: 'The guard will not let me in.' },
-    { title: 'The job needs more than the agreed price', q: 'The job needs more than the agreed price.' },
+    { title: 'Nobody answers at the door', q: 'Nobody answers at the door.', icon: 'home' },
+    { title: 'The guard will not let me in', q: 'The guard will not let me in.', icon: 'lock' },
+    { title: 'The job needs more than the agreed price', q: 'The job needs more than the agreed price.', icon: 'tag' },
   ],
   done: [
-    { title: 'The customer did not pay me in full', q: 'The customer did not pay me in full.' },
-    { title: 'The customer says it is not finished', q: 'The customer says it is not finished.' },
+    { title: 'The customer did not pay me in full', q: 'The customer did not pay me in full.', icon: 'wallet' },
+    { title: 'The customer says it is not finished', q: 'The customer says it is not finished.', icon: 'jobs' },
   ],
-  stopped: [{ title: 'The customer declined a new price', q: 'The customer declined a new price.' }],
+  stopped: [{ title: 'The customer declined a new price', q: 'The customer declined a new price.', icon: 'tag' }],
 };
 
 export function problemsFor(status: string, pro: boolean): Problem[] {

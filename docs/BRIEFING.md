@@ -542,6 +542,13 @@ The full wording is in `docs/DECISIONS.md`, Part 2.
   2026):** the offer is held, she sees nothing, and at 7am it goes live
   only if he is online then; an hour after 7am it is dropped with no mark
   against him.
+- **A151, damage at a customer's home (D3, 30 November 2026):** the
+  technician is responsible for damage he causes and for putting it right;
+  Pechkas does not pay. She reports it through Help, **Something got
+  damaged**, with a photo or a voice note; Support compares it with his
+  before photo and decides. Chosen over an eight-screen process because
+  many customers read little and damage should be rare: count the reports
+  for a few months first. Decided without a lawyer's reading.
 
 ## 7. Still open: what the owner has to decide
 
@@ -559,8 +566,6 @@ recorded as "not yet read by a lawyer". D1 is decided (A144, section 6).
   Pechkas, and the address, before the public launch; a trademark for the
   name when there is money; a single-member company when strangers use it
   or a partner asks; and sales tax on the fee, for an accountant.
-- **D3, damage:** who pays when a technician breaks something, and up to
-  how much. There is no insurance today.
 - **D4, the limit of liability:** the most Pechkas is ever responsible
   for, which law applies, and where disputes are heard.
 - **D5, guarantee charges:** the lawyer confirms the rule already built is
@@ -689,8 +694,8 @@ recorded as "not yet read by a lawyer". D1 is decided (A144, section 6).
 ## 8. Launch blockers, in a sensible order
 
 1. **The legal base:**
-   - D1 is decided (A144); D2 is seven small steps (D2.1–D2.7), two-step
-     sign-in first; the rest one at a time;
+   - D1 (A144) and D3 (A151) are decided; D2 is seven small steps
+     (D2.1–D2.7), two-step sign-in first; the rest one at a time;
    - Claude's suggestion, not decided: if money allows, one fixed-fee
      lawyer's reading of the riskiest ones (D3, D4, D35, D37.6) before the
      public launch; otherwise launch with the safest wording.

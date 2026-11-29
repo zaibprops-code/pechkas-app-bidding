@@ -3,7 +3,7 @@
 import type { LegalDoc, LegalSlug } from './legal.ts';
 
 /** The website commit these were copied from. */
-export const LEGAL_FROM = "e2fc52f";
+export const LEGAL_FROM = "101a4a3";
 
 export const LEGAL_DOCS: Record<LegalSlug, LegalDoc> = {
   "privacy": {
@@ -2103,11 +2103,21 @@ export const LEGAL_DOCS: Record<LegalSlug, LegalDoc> = {
           ],
           [
             {
-              "t": "If something is damaged while he works, report it straight away with a photo. "
+              "t": "If something in your home is damaged while he works, the technician who did the work is responsible for putting it right. Pechkas does not pay for damage. Report it in the app as soon as you see it: open "
             },
             {
-              "t": "[DECIDE WITH A LAWYER: who pays for damage, and up to how much.]",
-              "mark": true
+              "t": "Help",
+              "b": true
+            },
+            {
+              "t": " from the menu, choose the job, tap"
+            },
+            {
+              "t": "Something got damaged",
+              "b": true
+            },
+            {
+              "t": ", and send a photo, with a voice note if speaking is easier. Pechkas Support compares it with the photo he took before he started, decides, and tells you both in the app. A technician who caused damage and does not put it right can have his new offers paused, or be removed from Pechkas."
             }
           ],
           [
@@ -3387,6 +3397,11 @@ export const LEGAL_DOCS: Record<LegalSlug, LegalDoc> = {
           [
             {
               "t": "Never write a phone number or a CNIC number in an offer, a message or a note."
+            }
+          ],
+          [
+            {
+              "t": "You are responsible for damage you cause in a customer's home, and for putting it right. Pechkas does not pay for it. Your photo before you start shows how things were, so take it carefully; if something looks likely to break when you work on it, tell the customer before you touch it. If a customer reports damage, Pechkas Support compares her photos with yours and decides, and tells you both in the app. If it finds you caused the damage and you do not put it right, your new offers can be paused, or you can be removed from Pechkas."
             }
           ],
           [

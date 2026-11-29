@@ -266,6 +266,10 @@ export const CUSTOMER_HELP: HelpTopic[] = [
         a: 'When he has a photo on Pechkas, your job shows it at the door. If it is somebody else, tap **No, it is somebody else** and do not let him in: the job goes back to other technicians, Pechkas is told, and you pay nothing.',
       },
       {
+        q: 'Something got damaged. What now?',
+        a: 'Open the job\'s help, tap **Something got damaged**, then Message Support about this, and send a photo of the damage. If speaking is easier, tap **Voice note** and say what happened. The technician\'s photo from before the work shows how things were: Pechkas Support compares the two, decides, and answers you both here in the app. The technician who did the work is responsible for damage he causes; Pechkas does not pay for damage itself. Something missing from your home is not damage: tap **Report something unsafe**.',
+      },
+      {
         q: 'How do I report something unsafe?',
         a: 'During a job, tap **Report** on his card. Afterwards, open the job from My jobs, Past and tap **Report something unsafe**. Pechkas Support reads every report and answers you in writing, in the app.',
       },

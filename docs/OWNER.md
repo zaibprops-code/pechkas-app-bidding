@@ -3452,6 +3452,29 @@ No migration this time. The update reaches your test phone by itself.
    it is how D44 (urgent jobs after 10pm) gets decided.
 8. A new edition (11): ask for the update only once it is in the stores.
 
+## Something got damaged (A151, 30 November 2026)
+
+No database step and no new build: it reaches your test phone by itself.
+What you decided: the technician puts right any damage he causes; Pechkas
+does not pay. The customer reports it with a photo or a voice note, and you
+decide from his before photo, in the panel's **Problems**, as with any
+message.
+
+Try it:
+
+1. Sign in as a customer who has a job (one going on, or finished).
+2. Tap **☰**, then **Help**, then the job under **Need help with a job?**.
+3. Every problem now has a small picture. Tap **Something got damaged**,
+   then **Message Support about this**.
+4. **Photo or video** and **Voice note** are first and big. Add one and tap
+   **Send to Pechkas Support**. You don't have to type anything.
+5. In the admin panel, open **Problems**: the message starts with
+   "Something got damaged." Answer it there.
+
+Every message about damage starts with those words, so you can count them.
+If they become frequent, tell Claude: the fuller process you were shown
+(warnings before work, a "make it right" answer) is kept, ready to build.
+
 ## Putting the app on Google Play
 
 No migration this time. Do these in order; each says which screen and which

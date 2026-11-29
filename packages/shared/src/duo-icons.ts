@@ -121,6 +121,11 @@ export const DUO_ICONS = {
     { shape: "path", paint: "accent", d: "M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z" },
     { shape: "path", paint: "line", d: "M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z" },
   ],
+  broken: [
+    { shape: "rect", paint: "accent", x: 4, y: 4, width: 16, height: 16, rx: 3 },
+    { shape: "rect", paint: "line", x: 4, y: 4, width: 16, height: 16, rx: 3 },
+    { shape: "path", paint: "line", d: "M13 4l-2.5 5.5 3 3-2.5 3.5 1 4", strokeWidth: 2 },
+  ],
   camera: [
     { shape: "path", paint: "accent", d: "M3.5 8.5a2 2 0 0 1 2-2h2.3l1.7-2.5h5l1.7 2.5h2.3a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z" },
     { shape: "path", paint: "line", d: "M3.5 8.5a2 2 0 0 1 2-2h2.3l1.7-2.5h5l1.7 2.5h2.3a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z" },

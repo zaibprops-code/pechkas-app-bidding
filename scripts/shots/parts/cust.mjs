@@ -169,6 +169,15 @@ export default async function run({ start, take, takeLong }) {
     await r.getByText('Send to Pechkas Support', { exact: true }).last().click();
     await take(p, '12-help-office-b', 'Sent to Pechkas Support', 2000);
 
+    // Something got damaged (A151): its answer, then Message Support with the photo and voice note first.
+    await go(p, '/help');
+    await r.getByText(done.title, { exact: true }).first().click();
+    await p.waitForTimeout(1200);
+    await r.getByText('Something got damaged', { exact: true }).first().click();
+    await take(p, '12-help-damage', 'Help with one job: Something got damaged', 1500);
+    await r.getByText('Message Support about this', { exact: true }).first().click();
+    await take(p, '12-help-damage-write', 'Message Support about damage: the photo and the voice note come first', 1800);
+
     // Support messages: the inbox, and a conversation Support answered.
     await go(p, '/office');
     await take(p, '12-help-inbox', 'Support messages', 2000);

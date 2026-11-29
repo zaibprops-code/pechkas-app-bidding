@@ -1954,6 +1954,15 @@ cd apps/mobile && EXPO_OFFLINE=1 npx expo export --platform android
   every screen says it that way. The owner is deciding the other
   `[DECIDE WITH A LAWYER]` marks himself, one at a time: each answer
   replaces its mark and is recorded as not yet read by a lawyer.
+- **Damage is the technician's to put right (D3, A151, the owner, 30
+  November 2026, without a lawyer's reading)**; Pechkas never pays for
+  damage. The one way in is Help, the job, **Something got damaged**
+  (`DAMAGE` in `src/support.ts`, `photo: true`), which opens Message
+  Support with the photo and voice note first (`show=1` in
+  `app/office/write.tsx`); Support decides from his before photo. No
+  damage process beyond that until real reports show it is needed: the
+  owner's choice, for customers who read little. Every problem row has a
+  two-tone picture (`Problem.icon`).
 - **The guarantee promise is settled (November 2026):** 30 days for
   repairs and installations, 7 for services, the same on the website and in
   the app. Change it in both, and the terms, in the same week.
