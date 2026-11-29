@@ -1,6 +1,6 @@
 # Pechkas: a complete briefing for an adviser
 
-_Written 16 November 2026, updated 28 November 2026, from the two repositories as they stand today
+_Written 16 November 2026, updated 29 November 2026, from the two repositories as they stand today
 (app `zaibprops-code/pechkas-app-bidding`, website `zaibprops-code/Pechkas`).
 Every rule below is something the code actually does, not a plan, unless it
 says "open" or "not built"._
@@ -506,6 +506,12 @@ The full wording is in `docs/DECISIONS.md`, Part 2.
   record, takes its fee and stands behind the guarantee. Decided by the
   owner without a lawyer's reading. Built in the terms and the technician
   agreement; the website's old /terms still says otherwise (marketing).
+- **A145, "How will you use Pechkas?" (29 November 2026):** the first
+  question after signing in is two big picture cards, one tap each: a
+  woman pointing at her overflowing sink for **I need a repair**, a
+  repairman with his toolbox for **I am a technician**. New rule: every
+  picture that stands for a choice or a problem must say it to somebody
+  who cannot read.
 
 ## 7. Still open: what the owner has to decide
 

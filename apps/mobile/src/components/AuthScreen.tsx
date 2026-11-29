@@ -24,7 +24,8 @@ import { colour, font, glow, GLOW_STOPS, TAP } from '../theme';
  * the one link-style button is 46 points tall.
  */
 export function AuthScreen({ art, artOpen, artHop, title, sub, back = true, children, footer }: {
-  art: ArtKind;
+  /** The picture card's drawing; none on a screen whose choices carry their own pictures. */
+  art?: ArtKind;
   /** Passed to the drawing: the padlock opens. */
   artOpen?: boolean;
   /** Passed to the drawing: the side just picked hops. */
@@ -56,6 +57,7 @@ export function AuthScreen({ art, artOpen, artHop, title, sub, back = true, chil
     <KeyboardAvoidingView style={s.page} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <StatusBar style="dark" />
       <ScrollView ref={scroll} contentContainerStyle={{ paddingTop: insets.top + 6, paddingBottom: footer ? 16 : insets.bottom + 24 }} keyboardShouldPersistTaps="handled">
+        {art ? (
         <View style={[s.card, { height: cardH }]} onLayout={(e) => setCard({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}>
           {card.w > 0 ? <CardGlow width={card.w} height={card.h} /> : null}
           <View style={s.art}>
@@ -73,7 +75,8 @@ export function AuthScreen({ art, artOpen, artHop, title, sub, back = true, chil
             </Press>
           ) : null}
         </View>
-        <Animated.View style={{ paddingHorizontal: 24, paddingTop: 22, transform: [{ translateY: rise }] }}>
+        ) : null}
+        <Animated.View style={{ paddingHorizontal: 24, paddingTop: art ? 22 : 30, transform: [{ translateY: rise }] }}>
           <Text accessibilityRole="header" style={s.title}>
             {title}
           </Text>

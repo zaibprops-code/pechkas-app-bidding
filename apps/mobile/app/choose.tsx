@@ -1,38 +1,35 @@
-import { useState } from 'react';
-import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Image, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
-import Svg, { Path, Rect } from 'react-native-svg';
 import { showMobile } from '@pechkas/shared';
-import { AuthButton, AuthNote, AuthScreen } from '../src/components/AuthScreen';
+import { AuthScreen } from '../src/components/AuthScreen';
 import { Icon } from '../src/components/Icon';
 import { Press } from '../src/components/Press';
-import { Pop } from '../src/components/SignInArt';
 import { useAccount } from '../src/account';
 import type { Mode } from '../src/mode';
 import { colour, font } from '../src/theme';
 
 /**
- * The first question after signing in for the first time: customer or
- * technician? On the sign-in screen (AuthScreen, design "C"), so it follows
- * the code without a jump — there is no separate "signed in" screen (the
- * owner's choice, 24 November 2026): the code's boxes turn green, and the
- * app comes straight here.
+ * The first question after signing in for the first time: how will you use
+ * Pechkas? On the sign-in screens' white page (AuthScreen, no picture card),
+ * straight after the code — there is no separate "signed in" screen.
  *
- * Two cards side by side, each with its own drawing and the words people
- * use: "I need something repaired" / "I repair things and want work". A tap
- * picks a card — a tick pops in, its drawing in the picture above gives a
- * small hop — and the button underneath says what was picked ("Continue as
- * a customer"), so a slip of the finger goes nowhere. No back button: going
- * back to the code makes no sense once it has worked. It is not for ever —
- * either side can switch from the menu later (src/mode.ts,
- * public.switch_mode) — and the screen says so, so nobody agonises over it.
- * Which account this is, and Not you? Sign out, are at the foot.
+ * A145 (the owner, 29 November 2026, after finding the old page confusing:
+ * the same house and toolbox drawn twice, small cards, a tick and then a
+ * pale button). Two big cards, one under the other, each in its side's
+ * colour with a 3D picture that says which is which to somebody who cannot
+ * read (the owner's rule: nearly half of the people Pechkas serves cannot):
+ * a woman pointing at her overflowing sink, on yellow; a repairman with his
+ * toolbox and spanner, on green (assets/choose, never the welcome pages'
+ * pictures). The words people use and a round arrow. One tap goes on; a
+ * slip is put right on the next screen, which repeats the choice with
+ * Change. No back button: going back to the code makes no sense once it has
+ * worked. Either side can switch from the menu later (src/mode.ts,
+ * public.switch_mode), and the screen says so. Which account this is, and
+ * Not you? Sign out, are at the foot.
  */
 export default function Choose() {
   const { next } = useLocalSearchParams<{ next?: string }>();
   const { account, signOut } = useAccount();
-  const [picked, setPicked] = useState<Mode | null>(null);
-  const [hop, setHop] = useState<{ side: Mode; n: number } | null>(null);
 
   // Already chosen: this screen has nothing to ask.
   if (account?.role) {
@@ -40,126 +37,78 @@ export default function Choose() {
     return <Redirect href={account.role === 'pro' ? '/pro' : '/'} />;
   }
 
-  const pick = (as: Mode) => {
-    setPicked(as);
-    setHop((h) => ({ side: as, n: (h?.n ?? 0) + 1 }));
-  };
-  const go = () => picked && router.push({ pathname: '/welcome', params: { as: picked, next: next ?? '' } });
+  const go = (as: Mode) => router.push({ pathname: '/welcome', params: { as, next: next ?? '' } });
   const who = account?.phone ? showMobile(account.phone) : account?.email ?? null;
 
   return (
     <AuthScreen
-      art="both"
-      artHop={hop}
-      title="Are you a customer or a technician?"
+      title="How will you use Pechkas?"
+      sub="Pick one. You can switch any time from the menu."
       back={false}
       footer={
-        <>
-          <AuthButton
-            label={picked === 'customer' ? 'Continue as a customer' : picked === 'pro' ? 'Continue as a technician' : 'Continue'}
-            arrow
-            off={!picked}
-            hint="Choose customer or technician first."
-            onPress={go}
-          />
-          <View style={s.foot}>
-            {who ? (
-              <Text style={s.who} numberOfLines={1}>
-                Signed in as {who}
-              </Text>
-            ) : null}
-            <Press
-              onPress={async () => {
-                await signOut();
-                router.replace('/start');
-              }}
-              accessibilityRole="button"
-              accessibilityLabel="Not you? Sign out"
-              sink={0.94}
-              style={s.out}
-            >
-              <Text style={s.outText}>Not you? Sign out</Text>
-            </Press>
-          </View>
-        </>
+        <View style={s.foot}>
+          {who ? (
+            <Text style={s.who} numberOfLines={1}>
+              Signed in as {who}
+            </Text>
+          ) : null}
+          <Press
+            onPress={async () => {
+              await signOut();
+              router.replace('/start');
+            }}
+            accessibilityRole="button"
+            accessibilityLabel="Not you? Sign out"
+            sink={0.94}
+            style={s.out}
+          >
+            <Text style={s.outText}>Not you? Sign out</Text>
+          </Press>
+        </View>
       }
     >
-      <View style={s.cards} accessibilityRole="radiogroup">
-        <Card side="customer" picked={picked} label="Customer" line="I need something repaired" onPress={() => pick('customer')} />
-        <Card side="pro" picked={picked} label="Technician" line="I repair things and want work" onPress={() => pick('pro')} />
-      </View>
-      <AuthNote icon="swap" text="You can change this later from the menu." />
+      <Card side="customer" label="I need a repair" line="Post a job and choose who comes." onPress={() => go('customer')} />
+      <Card side="pro" label="I am a technician" line="Find jobs near you and make offers." onPress={() => go('pro')} />
     </AuthScreen>
   );
 }
 
-function Card({ side, picked, label, line, onPress }: { side: Mode; picked: Mode | null; label: string; line: string; onPress: () => void }) {
-  const on = picked === side;
-  // A small phone keeps both cards side by side; only the drawing and the type shrink.
+const LOOK = {
+  customer: { picture: require('../assets/choose/customer.webp'), bg: colour.yellow, title: colour.ink, line: 'rgba(20,23,26,0.72)', disc: colour.ink, arrow: colour.white },
+  pro: { picture: require('../assets/choose/technician.webp'), bg: colour.green, title: colour.white, line: 'rgba(255,255,255,0.78)', disc: colour.yellow, arrow: colour.ink },
+} as const;
+
+function Card({ side, label, line, onPress }: { side: Mode; label: string; line: string; onPress: () => void }) {
+  const look = LOOK[side];
+  // On a small phone the words and the arrow shrink a little to keep the left half.
   const narrow = useWindowDimensions().width < 360;
   return (
-    <Press
-      onPress={onPress}
-      accessibilityRole="radio"
-      accessibilityState={{ checked: on }}
-      accessibilityLabel={`${label}. ${line}.`}
-      sink={0.97}
-      style={[s.card, on ? s.cardOn : s.cardOff, narrow && s.cardNarrow]}
-    >
-      {on ? (
-        <Pop style={[s.mark, s.markOn]}>
-          <Icon name="check" size={14} color={colour.white} strokeWidth={3} />
-        </Pop>
-      ) : (
-        <View style={[s.mark, s.markOff]} />
-      )}
-      <View style={narrow ? s.drawingNarrow : s.drawing}>{side === 'customer' ? <House /> : <Toolbox />}</View>
-      <Text style={[s.label, narrow && s.labelNarrow]}>{label}</Text>
-      <Text style={s.line}>{line}</Text>
+    <Press onPress={onPress} accessibilityRole="button" accessibilityLabel={`${label}. ${line}`} sink={0.97} style={[s.card, { backgroundColor: look.bg }, narrow && s.cardNarrow]}>
+      <Image source={look.picture} style={s.picture} resizeMode="cover" accessibilityIgnoresInvertColors />
+      <View style={s.words}>
+        <Text style={[s.label, { color: look.title }, narrow && s.labelNarrow]}>{label}</Text>
+        <Text style={[s.line, { color: look.line }, narrow && s.lineNarrow]}>{line}</Text>
+      </View>
+      <View style={[s.disc, { backgroundColor: look.disc }]}>
+        <Icon name="arrowRight" size={20} color={look.arrow} strokeWidth={2.4} />
+      </View>
     </Press>
   );
 }
 
-const LINE = { stroke: colour.ink, strokeWidth: 3.2, strokeLinejoin: 'round' as const, strokeLinecap: 'round' as const };
-
-/** The customer's card: a house, its door yellow. */
-function House() {
-  return (
-    <Svg width="100%" height="100%" viewBox="0 0 120 110">
-      <Path d="M10 52 60 12l50 40" fill="none" {...LINE} />
-      <Path d="M22 44v58h76V44" fill={colour.white} {...LINE} />
-      <Rect x={50} y={68} width={20} height={34} fill={colour.yellow} {...LINE} />
-      <Rect x={30} y={56} width={14} height={14} fill={colour.greenSoft} {...LINE} />
-    </Svg>
-  );
-}
-
-/** The technician's card: a toolbox. */
-function Toolbox() {
-  return (
-    <Svg width="100%" height="100%" viewBox="0 0 120 110">
-      <Rect x={12} y={40} width={96} height={62} rx={9} fill={colour.yellow} {...LINE} />
-      <Path d="M42 40V28a8 8 0 0 1 8-8h20a8 8 0 0 1 8 8v12" fill="none" {...LINE} />
-      <Path d="M12 64h96" {...LINE} />
-      <Rect x={52} y={57} width={16} height={15} rx={3} fill={colour.white} {...LINE} />
-    </Svg>
-  );
-}
-
 const s = StyleSheet.create({
-  cards: { flexDirection: 'row', gap: 12 },
-  card: { flex: 1, minWidth: 0, borderRadius: 22, padding: 14, paddingBottom: 16, minHeight: 180 },
-  cardOn: { backgroundColor: colour.softYellow, borderWidth: 2.5, borderColor: colour.ink },
-  cardOff: { backgroundColor: colour.white, borderWidth: 1.5, borderColor: 'rgba(20,23,26,0.14)' },
-  cardNarrow: { padding: 12, minHeight: 0 },
-  mark: { position: 'absolute', right: 12, top: 12, width: 26, height: 26, borderRadius: 13 },
-  markOn: { backgroundColor: colour.ink, alignItems: 'center', justifyContent: 'center' },
-  markOff: { borderWidth: 2, borderColor: 'rgba(20,23,26,0.25)' },
-  drawing: { width: 74, height: 66 },
-  drawingNarrow: { width: 60, height: 54 },
-  label: { fontFamily: font.display, fontSize: 19, color: colour.ink, marginTop: 10 },
-  labelNarrow: { fontSize: 17 },
-  line: { fontFamily: font.body, fontSize: 14, lineHeight: 20, color: colour.steel, marginTop: 3 },
+  // The card has the picture's own shape (both pictures are 1720 x 864), so nobody's head is cut off.
+  card: { aspectRatio: 1720 / 864, borderRadius: 26, overflow: 'hidden', padding: 18, justifyContent: 'space-between' },
+  // A small phone's card is a little taller than the picture, so the words and the arrow fit.
+  cardNarrow: { padding: 14, aspectRatio: undefined, minHeight: 172 },
+  // The picture's empty left half carries the words.
+  picture: { position: 'absolute', left: 0, top: 0, width: '100%', height: '100%' },
+  words: { width: '46%' },
+  label: { fontFamily: font.display, fontSize: 21, lineHeight: 26 },
+  labelNarrow: { fontSize: 18, lineHeight: 23 },
+  line: { fontFamily: font.bodyMedium, fontSize: 14, lineHeight: 19, marginTop: 4 },
+  lineNarrow: { fontSize: 13.5, lineHeight: 18 },
+  disc: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
   foot: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center', columnGap: 4 },
   who: { fontFamily: font.bodyMedium, fontSize: 14, color: colour.steel, fontVariant: ['tabular-nums'] },
   out: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 6 },

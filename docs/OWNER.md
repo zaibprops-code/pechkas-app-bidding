@@ -3362,6 +3362,21 @@ panel, under **Problems**, where you see the whole conversation and its files.
 4. Back on the phone, ☰ → **Help** → **Support messages**: open the
    conversation, read the answer, and write again from the bar at the foot.
 
+## "How will you use Pechkas?" with two picture cards (A145)
+
+The first question after signing in is now two big cards with pictures,
+one tap each. No migration and no new build: the update reaches your test
+phone by itself.
+
+1. Close Pechkas fully and open it again, two or three times.
+2. ☰ → **Settings** → **Sign out**, then sign in with a number or email
+   that has never been used (a new account is the only way to see this
+   page).
+3. After the code you see **How will you use Pechkas?**: tap **I need a
+   repair** (the yellow card) or **I am a technician** (the green card).
+   The next screen says which you chose, with **Change** if you tapped the
+   wrong one.
+
 ## Putting the app on Google Play
 
 No migration this time. Do these in order; each says which screen and which

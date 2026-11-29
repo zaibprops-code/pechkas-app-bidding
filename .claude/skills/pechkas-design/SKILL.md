@@ -192,7 +192,16 @@ a screen; use the token.
   the object smaller and further up, its backdrop extended from the
   picture's own plain side so no seam shows (Wi-Fi's top was made so). Look at every new one on white and on the cream boxes, at 390
   and 320 wide, before it goes in.
-- No emoji. No stock photographs of strangers.
+- No emoji. No stock photographs of strangers, and no realistic pictures of
+  people that read as photographs.
+- **A picture must say it to somebody who cannot read** (the owner, 29
+  November 2026: nearly half of the people Pechkas serves cannot read).
+  Where a picture stands for a choice or a problem, show a person doing the
+  thing, or the problem itself plainly — water pouring over a sink, a
+  repairman with his toolbox — never an object that needs its words to make
+  sense. "How will you use Pechkas?" (`app/choose.tsx`) is the example: two
+  big coloured cards, a soft 3D picture on the right half, the words on the
+  empty left half, one tap.
 - The logo is `Mark` (`src/components/Mark.tsx`); its shapes come from the
   website and nobody draws it by hand.
 

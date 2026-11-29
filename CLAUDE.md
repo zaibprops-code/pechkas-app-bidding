@@ -187,9 +187,9 @@ cd apps/mobile && EXPO_OFFLINE=1 npx expo export --platform android
   `profiles.role` is the mode in use — which side of the app this phone
   shows — and nothing about a job reads it: every job function works out
   the asker's side from the job's own `customer_id` and `pro_id`. The first
-  question is `app/choose.tsx` (two cards side by side, a house and a toolbox,
-  picked with a tick and confirmed by a button naming the choice, on the
-  sign-in screen with no back button), then `welcome.tsx` takes
+  question is `app/choose.tsx` ("How will you use Pechkas?", A145: two big
+  coloured cards with pictures, one tap goes on, on the sign-in screen with
+  no back button), then `welcome.tsx` takes
   the name with the choice as `as`. Changing it later is only
   `switch_mode()` (`src/mode.ts`, `ModeSwitch` at the foot of the menu), never `start_as()`, which refuses a different mode. Technician
   mode needs an application on record (`field: 'apply'` opens one).
@@ -2301,10 +2301,16 @@ cd apps/mobile && EXPO_OFFLINE=1 npx expo export --platform android
   in" screen** (the owner's choice): a right code turns the six boxes green
   with "Verified. Signing you in…" for `SHOW_VERIFIED_MS` (700), then the
   app moves on by itself; a wrong one turns them brick with one sentence.
-  "Are you a customer or a technician?" has no back button: two cards side
-  by side, a tap picks one (tick, and its drawing above hops) and the
-  button says the choice ("Continue as a customer"), with "Signed in as …"
-  and **Not you? Sign out** under it. The name screen repeats the choice
+  **"How will you use Pechkas?"** (A145, the owner's choice of 29 November
+  2026, replacing two small cards, a tick and a Continue button he found
+  confusing) has no back button and no picture card: two big cards, one
+  under the other — **I need a repair** on yellow with a woman pointing at
+  her overflowing sink, **I am a technician** on green with a repairman
+  holding his toolbox and spanner (soft 3D, `assets/choose/`, both 1720 ×
+  864, the card the picture's own shape; never the welcome pages'
+  pictures) — the words on the picture's empty left half and a round
+  arrow; one tap goes on, with "Signed in as …" and **Not you? Sign out**
+  at the foot. The name screen repeats the choice
   with **Change**; an email account types its number there in the same
   `PhoneBox`. No passkey: it needs
   its own set-up and is not well supported on the phones customers have.
@@ -2332,7 +2338,14 @@ cd apps/mobile && EXPO_OFFLINE=1 npx expo export --platform android
   a turn the slot's lit wall is on the dark side; and clockwise, because
   that is the way a screw goes in. Native driver, so it keeps turning while
   JavaScript is busy loading.
-- One line-icon set (`Icon.tsx`), no emoji. No stock photos of strangers.
+- One line-icon set (`Icon.tsx`), no emoji. No stock photos of strangers,
+  and no realistic pictures of people that read as photographs.
+- **A picture must say it to somebody who cannot read** (the owner's rule,
+  29 November 2026: nearly half of the people Pechkas serves cannot read).
+  Where a picture stands for a choice or a problem, it shows a person doing
+  the thing or the problem itself plainly (water pouring over a sink, a
+  repairman with his tools), never only an object that needs the words
+  beside it to make sense.
 - **The logo is the website's machined screw head** (the owner's choice,
   October 2026): bevel lit from the upper left, a slot with a floor and a
   bronze wall, one glint. Its shapes live in ONE place, `src/lib/mark.js`
