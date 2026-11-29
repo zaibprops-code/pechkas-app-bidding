@@ -5,6 +5,7 @@ import { rupees, showMobile } from '@pechkas/shared';
 import { Button, Notice } from '../components/ui';
 import { Press } from '../components/Press';
 import { DuoIcon } from '../components/DuoIcon';
+import { Icon } from '../components/Icon';
 import { Action, Panel, SHADOW, SOFT_YELLOW, Steps } from './bits';
 import { toOffice } from '../office';
 import { useSignedUrls } from '../post/RemoteMedia';
@@ -92,7 +93,7 @@ const HEAD: Record<Stage, (name: string) => string> = {
   disputed: (n) => `Pechkas is looking at ${n}’s work`,
 };
 
-export function UnderWay({ job, onChanged, head = true, noCode = false }: { job: JobNow; onChanged: () => void; head?: boolean; /** The start code is in the sheet's head already (Coming.tsx, at the door). */ noCode?: boolean }) {
+export function UnderWay({ job, onChanged, head = true, noCode = false, coming = false }: { job: JobNow; onChanged: () => void; head?: boolean; /** The start code is in the sheet's head already (Coming.tsx, at the door). */ noCode?: boolean; /** In Coming.tsx's sheet (A151): no steps, Report as a row, Emergency soft red. */ coming?: boolean }) {
   const pro = job.pro!;
   const urls = useSignedUrls(job.change ? [{ kind: 'photo', path: job.change.photo, seconds: null }] : []);
   const [declining, setDeclining] = useState(false);
@@ -158,7 +159,8 @@ export function UnderWay({ job, onChanged, head = true, noCode = false }: { job:
                 : 'Another technician checked the work.'}
           </Text>
         ) : null}
-        <Steps stage={job.stage === 'checking' || job.stage === 'disputed' ? 'working' : job.stage} narrow={narrow} />
+        {/* In the map-and-sheet view (Coming.tsx, A151) the sheet's headline says where he has got to. */}
+        {coming ? null : <Steps stage={job.stage === 'checking' || job.stage === 'disputed' ? 'working' : job.stage} narrow={narrow} />}
         {head && (job.stage === 'chosen' || !job.stage) ? <Text style={s.line}>Your phone tells you when he sets off.</Text> : null}
         {/* Said only when the database verified it; never where he is. */}
         {job.arrival_verified && (job.stage === 'arrived' || job.stage === 'working') ? (
@@ -170,12 +172,20 @@ export function UnderWay({ job, onChanged, head = true, noCode = false }: { job:
             </View>
           </View>
         ) : null}
+        {coming ? (
+          <Press onPress={() => setReporting(!reporting)} accessibilityRole="button" accessibilityState={{ expanded: reporting }} sink={0.98} style={s.rowLine}>
+            <DuoIcon name="flag" size={22} />
+            <Text style={s.rowText}>Report a problem</Text>
+            <Icon name={reporting ? 'chevronDown' : 'chevronRight'} size={18} color={colour.steel} strokeWidth={2.2} />
+          </Press>
+        ) : (
         <View style={s.actions}>
           {head && pro.phone ? <Action icon="phone" label="Call" full={`Call ${pro.first_name}`} onPress={() => Linking.openURL(`tel:+${pro.phone!.replace(/^\+/, '')}`)} /> : null}
           {head ? <Action icon="chat" label="Chat" full={`Message ${pro.first_name}`} onPress={() => router.push({ pathname: '/chat/[job]', params: { job: job.id } })} /> : null}
           {head && early ? <Action icon="share" label="Family" full="Send his name to family on WhatsApp" onPress={() => Linking.openURL(`https://wa.me/?text=${family}`)} /> : null}
           <Action icon="flag" label="Report" full="Report a problem" on={reporting} onPress={() => setReporting(!reporting)} />
         </View>
+        )}
         {reporting ? (
           <View style={{ gap: 8 }}>
             <Text style={s.line}>Tell us what is wrong. Pechkas Support reads it and answers you here, in the app.</Text>
@@ -185,7 +195,15 @@ export function UnderWay({ job, onChanged, head = true, noCode = false }: { job:
         ) : null}
         {/* What she told the office, and its answer: the office answers in writing, never by a call. */}
         <JobReports job={job.id} again={reported} />
-        <Button kind="danger" label="Emergency" onPress={() => router.push({ pathname: '/emergency/[job]', params: { job: job.id } })} />
+        {/* A151: in the sheet, Emergency is lower and soft red (as inDrive's "Call 15"), still the full width. */}
+        {coming ? (
+          <Press onPress={() => router.push({ pathname: '/emergency/[job]', params: { job: job.id } })} accessibilityRole="button" accessibilityLabel="Emergency" sink={0.97} style={s.emergency}>
+            <DuoIcon name="phone" size={20} ink={colour.brick} accent={colour.brickTint} />
+            <Text style={s.emergencyText}>Emergency</Text>
+          </Press>
+        ) : (
+          <Button kind="danger" label="Emergency" onPress={() => router.push({ pathname: '/emergency/[job]', params: { job: job.id } })} />
+        )}
       </View>
 
       {job.face_needed && job.stage === 'arrived' ? (
@@ -277,6 +295,10 @@ const s = StyleSheet.create({
   verified: { flexDirection: 'row', gap: 10, alignItems: 'flex-start', padding: 12, borderRadius: 16, backgroundColor: colour.greenSoft },
   verifiedTitle: { fontFamily: font.bodySemi, fontSize: 14.5, color: colour.green },
   panel: { gap: 14, padding: 16, borderRadius: 24, backgroundColor: colour.white, boxShadow: SHADOW },
+  rowLine: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 52 },
+  rowText: { flex: 1, fontFamily: font.bodySemi, fontSize: 15, color: colour.ink },
+  emergency: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, minHeight: 52, borderRadius: 14, backgroundColor: colour.softBrick },
+  emergencyText: { fontFamily: font.display, fontSize: 15.5, color: colour.brick },
   top: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   avatar: { width: 52, height: 52, borderRadius: 26, backgroundColor: colour.green, alignItems: 'center', justifyContent: 'center' },
   avatarText: { fontFamily: font.display, fontSize: 22, color: colour.yellow },

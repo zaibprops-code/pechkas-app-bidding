@@ -3427,6 +3427,28 @@ No migration this time. The update reaches your test phone by itself.
 5. On the waiting screen, tap **+**: "was Rs …" and the black **Raise to
    Rs …** button appear. Before that there is no raise button.
 
+## Once you choose a technician: the inDrive way (A151)
+
+1. In Supabase, open the **SQL editor**, paste the whole file
+   `supabase/migrations/20261225000000_coming_screens.sql` and press
+   **Run**. It is safe to run twice.
+2. With your technician account: **My account** → **How customers pay
+   you**. Choose **JazzCash** or **Easypaisa**, type the number, **Save**.
+3. With your customer account, choose that technician on a job. The panel
+   opens tall, then slides down so the map shows. Pull it up: his round
+   buttons, "Pay … after the work" with his number (press and hold it to
+   copy), Tell your family, then the job, Report a problem, Emergency and
+   Cancel at the bottom.
+4. Tap **Chat**: the new chat page, with a yellow call button at the top
+   and quick replies above the box. Tap one: it is sent.
+5. When the technician taps Arrived, the customer sees "has arrived ·
+   waiting at your door" and **I'm coming to the door**. Tap it: the
+   technician's phone gets "… is coming to the door".
+6. On a finished job, under **Ask … again**, there is one new line about
+   the guarantee.
+7. Website, when you next change it: the privacy page should say that a
+   technician's payment number is shown to the customers he works for.
+
 ## Jobs posted at night (A149, A150)
 
 1. In Supabase, open the **SQL editor**, paste the whole file

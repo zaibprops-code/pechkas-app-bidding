@@ -92,6 +92,7 @@ const TECHNICIAN = [
   'You are asked to check a job, your checker is coming, your checked job passed or not, and your checker\u2019s fee',
   'Pechkas Support answers what you wrote, or writes to you first',
   'At 7am, how many jobs posted in the night are waiting near you',
+  'The customer is coming to the door',
 ];
 
 /** The lists above in five groups each, for the sheet. Every line appears once. */
@@ -104,7 +105,7 @@ const CUSTOMER_GROUPS: [DuoName, string, number[]][] = [
 ];
 const TECHNICIAN_GROUPS: [DuoName, string, number[]][] = [
   ['tag', 'New jobs and offers', [0, 26, 1, 2, 3, 15, 4]],
-  ['jobs', 'The job', [5, 8, 13, 14, 6, 25]],
+  ['jobs', 'The job', [5, 27, 8, 13, 14, 6, 25]],
   ['wallet', 'Money', [7, 17, 18, 12, 19, 20, 11]],
   ['shield', 'Guarantee', [9, 10]],
   ['person', 'Your work on Pechkas', [21, 16, 22, 23, 24]],
@@ -129,7 +130,7 @@ type Row = Note & { ids: number[]; more: number };
 /** The small badge on the drawing: what happened, at a glance. */
 function badgeOf(kind: string): DuoName {
   if (/^(offer|new_job|job_again|asked_again|no_offers|unclaimed|pref_passed|type_open|risky_open|job_out|night_jobs)/.test(kind)) return 'tag';
-  if (/^(on_way|arrived|running_late|no_show|late_arrival|not_home|arrival)/.test(kind)) return 'pin';
+  if (/^(on_way|arrived|running_late|no_show|late_arrival|not_home|arrival|coming_door)/.test(kind)) return 'pin';
   if (/^(change|stopped|fee_|pay|settled|over_limit|charge|refund|payment|guarantee_paid|referral|check_paid)/.test(kind)) return 'wallet';
   if (kind === 'message') return 'chat';
   if (kind === 'office_answer' || kind === 'office_wrote') return 'support';

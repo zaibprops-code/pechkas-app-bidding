@@ -156,6 +156,8 @@ async function seed() {
     if (!r?.ok) throw new Error(`${what}: ${JSON.stringify(r)}`);
     return r;
   };
+  // A151: Asad has told customers where to pay him (his own JazzCash, made up); Bilal has not yet.
+  must(await one(ASAD, `SELECT public.set_pay_account('jazzcash', '0300 1234567')`), 'pay account');
   // Ayesha's AC, finished last time with Asad (so she has a history and can rate).
   const service = await type('ac', '%service%');
   const done = must(await one(AYESHA, POST, ['ac', service, 'The AC needs a service before summer.', 300000, 'F-11', 'Street 34', 'House 12', 33.6837, 72.9876, tomorrow]), 'post done');

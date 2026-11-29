@@ -171,7 +171,7 @@ export default async function run({ start, take }) {
 
     await advance(p, 'chosen');
     await open();
-    await topAndEnd(p, take, '32-job-chosen', 'Technician chosen');
+    await long(p, take, '32-job-chosen', 'Technician chosen: the sheet settles low; pulled up, everything about him and the job', 4, 2500);
     await scrollTo(p, 'end');
     await tap(p, R(p).getByText('Cancel this job', { exact: true }).last());
     await scrollTo(p, 'Cancel PK-');
@@ -189,7 +189,12 @@ export default async function run({ start, take }) {
     await p.clock.fastForward('02:00');
     await advance(p, 'arrived');
     await open();
-    await topAndEnd(p, take, '34-job-arrived-code', 'He has arrived: the start code');
+    await long(p, take, '34-job-arrived-code', 'He has arrived: I\'m coming to the door, and the start code', 3, 2500);
+    await scrollTo(p, 'top');
+    await tap(p, R(p).getByText("I'm coming to the door", { exact: true }).last());
+    await p.waitForTimeout(1500);
+    await scrollTo(p, 'Approved by Pechkas');
+    await take(p, '34-job-arrived-coming', 'After I\'m coming: he is told', 1500);
     await advance(p, 'working');
     await open();
     await long(p, take, '35-job-working', 'He is working');
