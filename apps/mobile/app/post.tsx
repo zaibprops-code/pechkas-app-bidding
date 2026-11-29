@@ -1,13 +1,15 @@
 import { VisitFeeNote } from '../src/customer/VisitFee';
 import { DuoIcon, type DuoName } from '../src/components/DuoIcon';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { BackHandler, Image, Platform, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
+import { BackHandler, Image, Platform, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
+import { StatusBar } from 'expo-status-bar';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { openTrade } from '../src/pick';
 import { asapDay, DAY_OPENS_HOUR, pkNow, PRICE_STEP_PAISA, rupees } from '@pechkas/shared';
 import { Icon } from '../src/components/Icon';
 import { Press } from '../src/components/Press';
-import { Button, Chip, Loading, Notice, Screen } from '../src/components/ui';
+import { Button, Chip, Loading, Notice, Screen, SystemBars } from '../src/components/ui';
 import { Sheet, SheetOption } from '../src/components/Sheet';
 import { useAccount } from '../src/account';
 import { useLists } from '../src/lists';
@@ -96,7 +98,18 @@ export default function Post() {
   const [backToPrice, setBackToPrice] = useState(false);
   const [noticeKey, setNoticeKey] = useState(0);
   const opened = useRef(false);
-  const { width } = useWindowDimensions();
+  const { width, height } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
+  // How Pechkas works is said until her first job is done (DESIGN.md section 1); unknown counts as new.
+  const [firstTime, setFirstTime] = useState(true);
+  useEffect(() => {
+    supabase?.rpc('my_jobs').then(({ data, error }) => {
+      if (!error && Array.isArray(data)) setFirstTime(!(data as { status: string }[]).some((j) => j.status === 'done'));
+    });
+  }, []);
+  // The price step is the job large on top and one sheet at the foot; on a short phone the top folds into a row.
+  const [sheetH, setSheetH] = useState(0);
+  const [footH, setFootH] = useState(0);
 
   // Start from the draft on this phone, or from the address used last.
   useEffect(() => {
@@ -394,6 +407,8 @@ export default function Post() {
     }
     // Kept on this phone only: next time the form starts here, and a named one stays in the list.
     rememberPlace({ label: saveAs, sector: d.sector!, street: d.street.trim(), house: d.house.trim(), landmark: d.landmark.trim(), gateNote: d.gateNote.trim(), lat: d.lat!, lng: d.lng! }).catch(() => {});
+    // "Choose automatically", switched on before posting: the same switch as on the waiting screen.
+    if (d.auto) await ask('set_auto_choose', { p_job: r.id, p_on: true }).catch(() => null);
     clearDraft();
     // Straight to the job's own live screen, the way a ride app goes to the
     // search — on top of home, so Back from it is home, not the empty form.
@@ -458,8 +473,6 @@ export default function Post() {
     </>
   );
 
-  const steps = (n: 1 | 2 | 3, onYellow: boolean) => <StepBar n={n} onYellow={onYellow} />;
-
   // --- Step 2: where, on a map that fills the screen -------------------------------------------
   if (d.step === 2) {
     return (
@@ -476,148 +489,215 @@ export default function Post() {
           onAsk={askForCity}
           onBack={back}
           onNext={() => next(3)}
-          progress={steps(2, false)}
+          progress={null}
         />
         {sheets}
       </>
     );
   }
 
-  /** The yellow top of steps 1 and 3: back, the steps, and the job with Change. */
+  /**
+   * The yellow top of steps 1 and 3 (the owner's choice, 29 November 2026): back, the job's
+   * name with Change, and its picture in a white circle on the right. No step bar: the screens
+   * say what each step is, and the price step's button says it is the last.
+   */
+  const jobName = chosen?.name ?? 'Something else, or not sure';
+  const picture = (n: number) =>
+    d.trade ? (
+      <View style={[s.ring, { width: n, height: n, borderRadius: n / 2 }]}>
+        <WorkArt art={chosen ? workArt(d.trade, chosen.name) : d.trade} source={pictureOf(d.trade, chosen?.name)} size={Math.round(n * 0.62)} picture={n - 8} />
+      </View>
+    ) : null;
+  const change = (
+    <Press onPress={() => d.trade && openTrade('1', d.trade)} accessibilityRole="button" accessibilityLabel="Change the job" sink={0.94} style={s.topChange}>
+      <Text style={s.topChangeText}>Change</Text>
+    </Press>
+  );
+  const backButton = (
+    <Press onPress={back} accessibilityRole="button" accessibilityLabel="Back" sink={0.9} style={s.back}>
+      <Icon name="arrowLeft" size={22} color={colour.ink} strokeWidth={2.2} />
+    </Press>
+  );
   const top = (
-    <YellowTop
-      back={false}
-      after={
-        <>
-          <Press onPress={back} accessibilityRole="button" accessibilityLabel="Back" sink={0.9} style={s.back}>
-            <Icon name="arrowLeft" size={22} color={colour.ink} strokeWidth={2.2} />
-          </Press>
-          <View style={{ flex: 1 }}>{steps(d.step, true)}</View>
-        </>
-      }
-    >
-      {d.trade ? (
-        <View style={s.topJob}>
-          <View style={s.topArt}>
-            <WorkArt art={chosen ? workArt(d.trade, chosen.name) : d.trade} source={pictureOf(d.trade, chosen?.name)} size={width < 360 ? 46 : 54} picture={width < 360 ? 58 : 64} />
-          </View>
-          <View style={{ flex: 1, minWidth: 0 }}>
-            <Text style={s.topTrade}>{tradeName(d.trade)}</Text>
-            <Text style={[s.topName, width < 360 && { fontSize: 17, lineHeight: 22 }]}>{chosen?.name ?? 'Something else, or not sure'}</Text>
-            <Press onPress={() => d.trade && openTrade('1', d.trade)} accessibilityRole="button" accessibilityLabel="Change the job" sink={0.94} style={s.topChange}>
-              <Text style={s.topChangeText}>Change</Text>
-            </Press>
-          </View>
+    <YellowTop back={false}>
+      <View style={s.topRow}>
+        {backButton}
+        <View style={{ flex: 1, minWidth: 0 }}>
+          {d.trade ? <Text style={s.topTrade}>{tradeName(d.trade)}</Text> : null}
+          <Text style={[s.topName, width < 360 && { fontSize: 16, lineHeight: 21 }]}>{d.trade ? jobName : 'Post a job'}</Text>
+          {d.trade ? change : null}
         </View>
-      ) : null}
+        {picture(width < 360 ? 60 : 68)}
+      </View>
     </YellowTop>
   );
 
-  // --- Step 3: the price ------------------------------------------------------------------------
+  // --- Step 3: the price --------------------------------------------------------------------------
+  // Show only what matters now (DESIGN.md section 1): the price starts at the usual price, which the
+  // job's own card already showed, so nothing labels it; a line appears only when she moves it.
   if (d.step === 3) {
     const usual = chosen?.list_paisa ?? null;
     const range = chosen ? ranges[String(chosen.id)] : undefined;
     const atFloor = offer <= floor;
+    const moved = usual !== null && offer !== usual;
     const now = pkNow();
     const today = asapDay(now) === now.date;
     const early = today && now.hour < DAY_OPENS_HOUR;
-    const parts = [voice ? 'voice note' : null, photos.length ? `${photos.length} photo${photos.length > 1 ? 's' : ''}` : null, video ? '1 video' : null, d.description.trim() ? 'your words' : null].filter(Boolean).join(', ');
-    const what = parts ? parts[0].toUpperCase() + parts.slice(1) : '';
+    const fee = lists?.visit_fee_min_paisa ?? null;
+    const address = [d.house.trim(), d.street.trim(), d.sector?.replace(/-/g, '‑')].filter(Boolean).join(', ');
+    const narrow = width < 360;
+    // The picture takes the room the sheet leaves (the bar, the name and Change need about 172 more);
+    // below 72 points the top folds into one row instead.
+    const pic = Math.min(narrow ? 112 : 132, height - sheetH - footH - insets.top - 172);
+    const hero = sheetH === 0 || pic >= 72;
+    const caption = atFloor ? 'Lowest for this job' : moved && usual ? `Usual price ${rupees(usual)}` : null;
     return (
       <>
-        <Screen key="step3" top={top} footer={<Button kind="ink" label={progress ?? `Post job · ${rupees(offer)}`} icon={progress ? undefined : 'arrowRight'} onPress={post} busy={busy && !progress} disabled={busy} />}>
-          <Heading title="Your price" sub={byTime ? 'For the time you choose. Technicians accept it or offer theirs.' : 'Technicians accept it or offer theirs. You choose.'} />
-          {byTime ? (
-            <View style={{ gap: 8 }}>
-              <Text style={s.hoursAsk}>How long do you need him?</Text>
-              <View style={s.hoursRow}>
-                {WORK_HOURS.map((h) => (
-                  <Press key={h} onPress={() => update({ hours: h })} sink={0.97} accessibilityRole="button" accessibilityState={{ selected: d.hours === h }} accessibilityLabel={hoursText(h)} style={[s.hoursChip, d.hours === h && s.hoursOn]}>
-                    <Text style={[s.hoursText, d.hours === h && s.hoursTextOn]} numberOfLines={1}>{hoursShort(h)}</Text>
-                  </Press>
-                ))}
-              </View>
-              {errors.hours ? <Text style={s.error}>{errors.hours}</Text> : null}
-            </View>
-          ) : null}
-          <View style={s.stepper}>
-            <Press
-              onPress={atFloor ? undefined : () => update({ offer: Math.max(floor, offer - PRICE_STEP_PAISA) })}
-              sink={0.9}
-              accessibilityRole="button"
-              accessibilityState={{ disabled: atFloor }}
-              accessibilityLabel={`Lower by ${rupees(PRICE_STEP_PAISA)}`}
-              style={[s.step, width < 360 && s.stepNarrow, atFloor && s.stepOff]}
-            >
-              <Text style={[s.stepText, atFloor && { color: '#c9cdd0' }]}>−</Text>
-            </Press>
-            <Text style={[s.price, width < 360 && { fontSize: 30 }]} numberOfLines={1} accessibilityLiveRegion="polite">
-              {rupees(offer)}
-            </Text>
-            <Press
-              onPress={() => update({ offer: Math.min(50000000, offer + PRICE_STEP_PAISA) })}
-              sink={0.9}
-              accessibilityRole="button"
-              accessibilityLabel={`Raise by ${rupees(PRICE_STEP_PAISA)}`}
-              style={[s.step, width < 360 && s.stepNarrow, s.stepPlus]}
-            >
-              <Text style={s.stepText}>+</Text>
-            </Press>
-          </View>
-          {atFloor ? (
-            <View style={s.floorBox}>
-              <View style={s.floorTile}>
-                <DuoIcon name="tag" size={22} />
-              </View>
+        <View style={{ flex: 1, backgroundColor: colour.canvas }}>
+          <StatusBar style="dark" />
+          <ScrollView contentContainerStyle={{ flexGrow: 1 }} keyboardShouldPersistTaps="handled" bounces={false}>
+            {hero ? (
+              <YellowTop back={false} style={{ flex: 1, paddingBottom: 40 }} after={backButton}>
+                <View style={s.hero}>
+                  {picture(sheetH === 0 ? (narrow ? 112 : 132) : pic)}
+                  {d.trade ? <Text style={[s.topTrade, { marginTop: 10 }]}>{tradeName(d.trade)}</Text> : null}
+                  <Text style={[s.heroName, narrow && { fontSize: 19, lineHeight: 24 }]}>{jobName}</Text>
+                  {d.trade ? <View style={{ alignSelf: 'center' }}>{change}</View> : null}
+                </View>
+              </YellowTop>
+            ) : (
+              // Folded: the same row as the other steps, its yellow filling the room so the sheet still meets the button.
               <View style={{ flex: 1 }}>
-                <Text style={s.floorTitle}>{rupees(floor)} is the lowest for this job</Text>
-                <Text style={s.hint}>You can go higher with +.</Text>
+                <YellowTop back={false} style={{ flex: 1, justifyContent: 'center', paddingBottom: 40 }}>
+                  <View style={s.topRow}>
+                    {backButton}
+                    <View style={{ flex: 1, minWidth: 0 }}>
+                      {d.trade ? <Text style={s.topTrade}>{tradeName(d.trade)}</Text> : null}
+                      <Text style={[s.topName, narrow && { fontSize: 16, lineHeight: 21 }]}>{jobName}</Text>
+                      {d.trade ? change : null}
+                    </View>
+                    {picture(narrow ? 60 : 68)}
+                  </View>
+                </YellowTop>
               </View>
+            )}
+            <View style={s.sheet} onLayout={(e) => setSheetH(e.nativeEvent.layout.height)}>
+              <View style={s.card}>
+                <Text style={s.cardTitle} accessibilityRole="header">
+                  Your price
+                </Text>
+                {firstTime ? <Text style={s.cardSub}>{byTime ? 'For the time you choose. Technicians accept it or offer theirs.' : 'Technicians accept it or offer theirs. You choose.'}</Text> : null}
+                {byTime ? (
+                  <View style={{ gap: 8, marginTop: 10 }}>
+                    <Text style={s.hoursAsk}>How long do you need him?</Text>
+                    <View style={s.hoursRow}>
+                      {WORK_HOURS.map((h) => (
+                        <Press key={h} onPress={() => update({ hours: h })} sink={0.97} accessibilityRole="button" accessibilityState={{ selected: d.hours === h }} accessibilityLabel={hoursText(h)} style={[s.hoursChip, d.hours === h && s.hoursOn]}>
+                          <Text style={[s.hoursText, d.hours === h && s.hoursTextOn]} numberOfLines={1}>{hoursShort(h)}</Text>
+                        </Press>
+                      ))}
+                    </View>
+                    {errors.hours ? <Text style={s.error}>{errors.hours}</Text> : null}
+                  </View>
+                ) : null}
+                <View style={s.stepper}>
+                  <Press
+                    onPress={atFloor ? undefined : () => update({ offer: Math.max(floor, offer - PRICE_STEP_PAISA) })}
+                    sink={0.9}
+                    accessibilityRole="button"
+                    accessibilityState={{ disabled: atFloor }}
+                    accessibilityLabel={`Lower by ${rupees(PRICE_STEP_PAISA)}`}
+                    style={[s.step, narrow && s.stepNarrow, atFloor && s.stepOff]}
+                  >
+                    <Icon name="minus" size={22} color={atFloor ? '#c9cdd0' : colour.ink} strokeWidth={3} />
+                  </Press>
+                  <View style={{ flex: 1, alignItems: 'center' }}>
+                    <Text style={[s.price, narrow && { fontSize: 30 }]} numberOfLines={1} accessibilityLiveRegion="polite">
+                      {rupees(offer)}
+                    </Text>
+                    {/* Appears only once she has moved her price: the usual price, or the lowest she may go. */}
+                    {caption ? <Text style={[s.caption, atFloor && { color: colour.brick }]}>{caption}</Text> : null}
+                  </View>
+                  <Press
+                    onPress={() => update({ offer: Math.min(50000000, offer + PRICE_STEP_PAISA) })}
+                    sink={0.9}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Raise by ${rupees(PRICE_STEP_PAISA)}`}
+                    style={[s.step, narrow && s.stepNarrow, s.stepPlus]}
+                  >
+                    <Icon name="plus" size={22} color={colour.ink} strokeWidth={3} />
+                  </Press>
+                </View>
+                {/* From real finished jobs, once there are enough of them, and only while she is choosing a different price. */}
+                {range && moved ? (
+                  <View style={{ marginTop: 10 }}>
+                    <PriceRangeCard
+                      range={range}
+                      price={offer}
+                      say={{
+                        below: ['Below most jobs like this', 'Fewer technicians may take it at this price.'],
+                        within: ['In line with most jobs like this', 'A fair price for this job.'],
+                        above: ['Above most jobs like this', 'You should hear back quickly.'],
+                      }}
+                      foot={`From ${range.n} finished Pechkas jobs in the last ${range.days} days. For the work only; parts are extra.`}
+                    />
+                  </View>
+                ) : null}
+                <Press onPress={() => update({ auto: !d.auto })} accessibilityRole="switch" accessibilityState={{ checked: !!d.auto }} accessibilityLabel={`Choose automatically the first technician who accepts ${rupees(offer)}`} sink={0.98} style={s.auto}>
+                  <View style={s.autoTile}>
+                    <Icon name="bolt" size={20} color={colour.ink} strokeWidth={2} />
+                  </View>
+                  <View style={{ flex: 1 }}>
+                    <Text style={s.autoTitle}>Choose automatically</Text>
+                    <Text style={s.autoText}>The first technician who accepts {rupees(offer).replace(' ', '\u00a0')}</Text>
+                  </View>
+                  {/* Colours snap; only the knob moves, by transform. */}
+                  <View style={[s.switch, d.auto && s.switchOn]}>
+                    <View style={[s.knob, { transform: [{ translateX: d.auto ? 20 : 0 }] }]} />
+                  </View>
+                </Press>
+              </View>
+              {errors.offer ? <Text style={s.error}>{errors.offer}</Text> : null}
+
+              <View style={s.summary}>
+                <SummaryRow
+                  icon="pin"
+                  title={saveAs ?? 'Address'}
+                  sub={address || 'Where'}
+                  onPress={() => {
+                    setBackToPrice(true);
+                    go(2);
+                  }}
+                />
+                {/* Every job is as soon as possible, so the time is drawn only when it is not now. */}
+                {today && !early ? null : (
+                  <SummaryRow icon="clock" tone="green" title={`${today ? 'This' : 'Tomorrow'} morning`} sub={today ? 'Technicians start from 7am' : 'It is after 9pm: technicians start from 7am'} />
+                )}
+              </View>
+
+              {/* How Pechkas works, until her first job is done. */}
+              {firstTime ? (
+                <Press onPress={() => setSheet('pay')} accessibilityRole="button" accessibilityLabel="How paying works" sink={0.98} style={s.promise}>
+                  <Promise bold="Pay him after the work." text="Nothing in advance." />
+                  {fee ? <Promise text={`${rupees(fee)} visit fee only if you decide not to go ahead.`} /> : null}
+                  {byTime ? null : <Promise text="A Pechkas guarantee on the work." />}
+                </Press>
+              ) : null}
             </View>
-          ) : usual ? (
-            <FloorBar floor={floor} usual={usual} offer={offer} />
-          ) : null}
-          {/* From real finished jobs, once there are enough of them (price_ranges()). */}
-          {range ? (
-            <PriceRangeCard
-              range={range}
-              price={offer}
-              say={{
-                below: ['Below most jobs like this', 'Fewer technicians may take it at this price.'],
-                within: ['In line with most jobs like this', 'A fair price for this job.'],
-                above: ['Above most jobs like this', 'You should hear back quickly.'],
-              }}
-              foot={`From ${range.n} finished Pechkas jobs in the last ${range.days} days. For the work only; parts are extra.`}
-            />
-          ) : null}
-          <Press onPress={() => setSheet('pay')} accessibilityRole="button" sink={0.98} style={s.payRow}>
-            <DuoIcon name="wallet" size={22} />
-            <Text style={s.payText}>
-              Pay him after the work{lists?.visit_fee_min_paisa ? ` · Visit fee ${rupees(lists.visit_fee_min_paisa)} only if you say no` : ''}
-            </Text>
-            <Icon name="chevronRight" size={18} color="#9aa1a6" strokeWidth={2.2} />
-          </Press>
-          <View style={s.summary}>
-            <SummaryRow icon="clock" tone="green" title={today && !early ? 'As soon as possible' : `${today ? 'This' : 'Tomorrow'} morning, as soon as possible`} sub={today && !early ? 'Each offer shows how many minutes away he is' : 'Pechkas visits run from 7am to 10pm'} />
-            <SummaryRow
-              icon="mic"
-              title={what || 'Show us the problem'}
-              onPress={() => {
-                setBackToPrice(true);
-                go(1);
-              }}
-            />
-            <SummaryRow
-              icon="pin"
-              title={[saveAs, d.sector?.replace(/-/g, '‑')].filter(Boolean).join(' · ') || 'Where'}
-              onPress={() => {
-                setBackToPrice(true);
-                go(2);
-              }}
-            />
+          </ScrollView>
+          <View style={[s.foot, { paddingBottom: Math.max(insets.bottom, 16) }]} onLayout={(e) => setFootH(e.nativeEvent.layout.height)}>
+            {/* The visit fee is said before every post (the rule): one quiet line, the details a tap away. */}
+            {fee && !firstTime ? (
+              <Press onPress={() => setSheet('pay')} accessibilityRole="button" accessibilityLabel="How paying works" sink={0.98} style={s.fine}>
+                <Text style={s.fineText}>
+                  Visit fee {rupees(fee)} only if you decide not to go ahead · <Text style={s.fineLink}>{'How\u00a0paying\u00a0works'}</Text>
+                </Text>
+              </Press>
+            ) : null}
+            <Button kind="ink" label={progress ?? `Post job · ${rupees(offer)}`} icon={progress ? undefined : 'arrowRight'} onPress={post} busy={busy && !progress} disabled={busy} />
           </View>
-          {errors.offer ? <Text style={s.error}>{errors.offer}</Text> : null}
-        </Screen>
+          <SystemBars bg={colour.canvas} top={false} />
+        </View>
         {sheets}
       </>
     );
@@ -741,16 +821,15 @@ function fromPlace(p: Place): Partial<Draft> {
   return { sector: p.sector, sectorRead: false, street: p.street, house: p.house, landmark: p.landmark, gateNote: p.gateNote, lat: p.lat, lng: p.lng, accuracy: null };
 }
 
-/** "1 of 3" and three bars: dark on the yellow top, dark on the map's light top too. */
-function StepBar({ n, onYellow }: { n: 1 | 2 | 3; onYellow: boolean }) {
+/** One line of "what you can count on" on a first job. */
+function Promise({ bold, text }: { bold?: string; text: string }) {
   return (
-    <View style={s.steps} accessible accessibilityLabel={`Step ${n} of 3`}>
-      <View style={s.stepBars}>
-        {[1, 2, 3].map((i) => (
-          <View key={i} style={[s.stepBar, { backgroundColor: i <= n ? colour.ink : onYellow ? 'rgba(255,255,255,0.6)' : colour.rule }]} />
-        ))}
-      </View>
-      <Text style={s.stepCount}>{n} of 3</Text>
+    <View style={s.promiseRow}>
+      <Icon name="check" size={16} color={colour.green} strokeWidth={3} />
+      <Text style={s.promiseText}>
+        {bold ? <Text style={{ fontFamily: font.bodySemi }}>{bold} </Text> : null}
+        {text}
+      </Text>
     </View>
   );
 }
@@ -855,6 +934,31 @@ const s = StyleSheet.create({
   stepBars: { flex: 1, flexDirection: 'row', gap: 6 },
   stepBar: { flex: 1, height: 5, borderRadius: 3 },
   stepCount: { fontFamily: font.bodySemi, fontSize: 13, color: colour.ink },
+  topRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingBottom: 4 },
+  // The job's picture in a white circle on the yellow top (the owner's choice "B": never yellow on yellow).
+  ring: { backgroundColor: colour.white, alignItems: 'center', justifyContent: 'center', overflow: 'hidden', boxShadow: '0px 4px 14px rgba(61, 47, 18, 0.2)' },
+  hero: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12, paddingTop: 4 },
+  heroName: { fontFamily: font.display, fontSize: 21, lineHeight: 26, letterSpacing: -0.3, color: colour.ink, textAlign: 'center', maxWidth: 320 },
+  // Everything she acts on, in one sheet at the foot, by her thumb and the button.
+  sheet: { marginTop: -28, paddingTop: 14, paddingHorizontal: 16, paddingBottom: 12, gap: 10, borderTopLeftRadius: 28, borderTopRightRadius: 28, backgroundColor: colour.canvas, boxShadow: '0px -6px 24px rgba(61, 47, 18, 0.14)' },
+  card: { padding: 14, borderRadius: 22, backgroundColor: colour.white, boxShadow: '0px 1px 2px rgba(20, 23, 26, 0.05)' },
+  cardTitle: { fontFamily: font.display, fontSize: 20, letterSpacing: -0.3, color: colour.ink },
+  cardSub: { fontFamily: font.body, fontSize: 13, lineHeight: 18, color: colour.steel, marginTop: 2 },
+  caption: { fontFamily: font.bodySemi, fontSize: 12.5, color: colour.steel, marginTop: -2 },
+  auto: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 12, paddingTop: 12, borderTopWidth: 1, borderTopColor: colour.rule, minHeight: 56 },
+  autoTile: { width: 38, height: 38, borderRadius: 12, backgroundColor: colour.softYellow, alignItems: 'center', justifyContent: 'center' },
+  autoTitle: { fontFamily: font.displayBold, fontSize: 14.5, color: colour.ink },
+  autoText: { fontFamily: font.body, fontSize: 12.5, lineHeight: 17, color: colour.steel },
+  switch: { width: 48, height: 28, borderRadius: 14, padding: 3, backgroundColor: '#c9cdd0' },
+  switchOn: { backgroundColor: colour.green },
+  knob: { width: 22, height: 22, borderRadius: 11, backgroundColor: colour.white },
+  promise: { gap: 6, paddingVertical: 11, paddingHorizontal: 14, borderRadius: 20, backgroundColor: colour.greenSoft },
+  promiseRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 9 },
+  promiseText: { flex: 1, fontFamily: font.body, fontSize: 13, lineHeight: 18, color: colour.greenDark },
+  foot: { paddingHorizontal: 16, paddingTop: 6, backgroundColor: colour.canvas, gap: 4 },
+  fine: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 8 },
+  fineText: { fontFamily: font.body, fontSize: 12, lineHeight: 17, color: colour.steel, textAlign: 'center' },
+  fineLink: { fontFamily: font.displayBold, color: colour.green, textDecorationLine: 'underline' },
   topJob: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 10 },
   topArt: { width: 66, height: 66, borderRadius: 20, backgroundColor: 'rgba(255,255,255,0.55)', alignItems: 'center', justifyContent: 'center' },
   topTrade: { fontFamily: font.displayBold, fontSize: 13, color: colour.onYellow },

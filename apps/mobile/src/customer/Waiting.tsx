@@ -393,7 +393,8 @@ export function WaitingView({ job, search, trade, tick, onChanged, notify, askNo
                   </Press>
                   <View style={{ alignItems: 'center', flex: 1 }}>
                     <Text style={s.price} accessibilityLiveRegion="polite">{rupees(price + add)}</Text>
-                    {add ? <Text style={s.was}>was {rupees(price)}</Text> : null}
+                    {/* A line only when it means something: the price she is raising from, or that every raise is used. */}
+                    {add ? <Text style={s.was}>was {rupees(price)}</Text> : !canRaise && (search.raises_left ?? 0) === 0 ? <Text style={s.was}>You have used all your raises</Text> : null}
                   </View>
                   <Press
                     onPress={canRaise && step < STEPS.length ? () => setStep(step + 1) : undefined}
@@ -406,28 +407,12 @@ export function WaitingView({ job, search, trade, tick, onChanged, notify, askNo
                     <Text style={s.stepSign}>+</Text>
                   </Press>
                 </View>
-                <View style={s.usualRow}>
-                  {search.usual_paisa ? (
-                    <View style={s.usual}>
-                      <DuoIcon name="tag" size={16} />
-                      <Text style={s.usualText}>Usual price {rupees(search.usual_paisa)}</Text>
-                    </View>
-                  ) : (
-                    <View />
-                  )}
-                  <Text style={s.raisesLeft}>
-                    {search.raises_left ?? 0} {search.raises_left === 1 ? 'raise' : 'raises'} left
-                  </Text>
-                </View>
-                <Press
-                  onPress={add && !busy ? raise : undefined}
-                  accessibilityRole="button"
-                  accessibilityState={{ disabled: !add, busy }}
-                  sink={0.97}
-                  style={[s.raise, add ? s.raiseOn : null]}
-                >
-                  <Text style={[s.raiseText, add ? { color: colour.white } : null]}>{add ? `Raise to ${rupees(price + add)}` : 'Raise my price'}</Text>
-                </Press>
+                {/* The button appears once she has tapped + (DESIGN.md section 1): nothing to press before there is a raise. */}
+                {add ? (
+                  <Press onPress={busy ? undefined : raise} accessibilityRole="button" accessibilityState={{ busy }} sink={0.97} style={[s.raise, s.raiseOn]}>
+                    <Text style={[s.raiseText, { color: colour.white }]}>{`Raise to ${rupees(price + add)}`}</Text>
+                  </Press>
+                ) : null}
               </>
             ) : null}
 
@@ -440,9 +425,12 @@ export function WaitingView({ job, search, trade, tick, onChanged, notify, askNo
               style={s.auto}
             >
               <View style={s.autoTile}>
-                <DuoIcon name="star" size={22} />
+                <Icon name="bolt" size={20} color={colour.ink} strokeWidth={2} />
               </View>
-              <Text style={s.autoText}>Automatically choose the first technician who accepts {rupees(price)}</Text>
+              <View style={{ flex: 1 }}>
+                <Text style={s.autoTitle}>Choose automatically</Text>
+                <Text style={s.autoText}>The first technician who accepts {rupees(price).replace(' ', '\u00a0')}</Text>
+              </View>
               {/* Colours snap; only the knob moves, by transform. */}
               <View style={[s.switch, search.auto_choose && s.switchOn]}>
                 <View style={[s.knob, { transform: [{ translateX: search.auto_choose ? 20 : 0 }] }]} />
@@ -804,7 +792,8 @@ const s = StyleSheet.create({
   raiseText: { fontFamily: font.display, fontSize: 16, color: colour.steel },
   auto: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 60, padding: 10, borderRadius: 18, backgroundColor: colour.canvas },
   autoTile: { width: 40, height: 40, borderRadius: 12, backgroundColor: colour.white, alignItems: 'center', justifyContent: 'center' },
-  autoText: { flex: 1, fontFamily: font.bodySemi, fontSize: 13.5, lineHeight: 19, color: colour.ink },
+  autoTitle: { fontFamily: font.displayBold, fontSize: 14.5, color: colour.ink },
+  autoText: { fontFamily: font.body, fontSize: 12.5, lineHeight: 17, color: colour.steel },
   switch: { width: 48, height: 28, borderRadius: 14, padding: 3, backgroundColor: '#c9cdd0' },
   switchOn: { backgroundColor: colour.green },
   knob: { width: 22, height: 22, borderRadius: 11, backgroundColor: colour.white },

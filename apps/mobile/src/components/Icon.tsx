@@ -17,6 +17,8 @@ export type IconName =
   | 'video'
   | 'ac'
   | 'bolt'
+  | 'minus'
+  | 'plus'
   | 'drop'
   | 'cctv'
   | 'wifi'
@@ -104,6 +106,8 @@ export function Icon({ name, size = 24, color = colour.green, strokeWidth = 1.8,
         </>
       )}
       {name === 'bolt' && <Path {...s} d="M13 2L4 14h7l-1 8 9-12h-7z" />}
+      {name === 'minus' && <Path {...s} d="M5 12h14" />}
+      {name === 'plus' && <Path {...s} d="M5 12h14M12 5v14" />}
       {name === 'drop' && <Path {...s} d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z" />}
       {name === 'cctv' && <Path {...s} d="M3 7l13 4-2 5-13-4zM16 11l4 1M9 15l-1 5H4" />}
       {name === 'wifi' && (

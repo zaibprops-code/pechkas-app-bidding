@@ -3409,6 +3409,24 @@ phone by itself.
    job: office panel → **Settings** → "Seconds a technician counts as
    viewing a job after his phone last said so" (20 to 120).
 
+## Your price, and the waiting screen's raise, show only what matters now (A148)
+
+No migration this time. The update reaches your test phone by itself.
+
+1. Post a job with your customer account. The top shows the job with its
+   picture in a white circle, and no "1 of 3" bar.
+2. On **Your price**, the price starts at the usual price with nothing
+   under it. Tap **−** once: "Usual price Rs …" appears under it. Keep
+   tapping until it stops: it says "Lowest for this job" in red.
+3. Switch on **Choose automatically** if you like, and tap **Post job**.
+   The first technician who accepts your price is chosen for you.
+4. On an account that has never had a job done, the green box (pay after
+   the work, the visit fee, the guarantee) shows on Your price. Once a job
+   is done, it is gone and the visit fee is one small line above the
+   button, with **How paying works**.
+5. On the waiting screen, tap **+**: "was Rs …" and the black **Raise to
+   Rs …** button appear. Before that there is no raise button.
+
 ## Putting the app on Google Play
 
 No migration this time. Do these in order; each says which screen and which

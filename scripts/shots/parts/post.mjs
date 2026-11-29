@@ -42,10 +42,12 @@ export default async function run({ start, take }) {
     await take(p, '22-post-2-house', 'Step 2: the house number', 1500);
     await nextButton(p).click();
     await p.waitForTimeout(2500);
-    await take(p, '23-post-3-price', 'Step 3: your price', 1500);
+    await take(p, '23-post-3-price', 'Step 3: your price, as it opens (it starts at the usual price)', 1500);
+    for (let i = 0; i < 4; i++) await p.getByLabel(/^Lower by/).last().click().catch(() => {});
+    await take(p, '23-post-3-moved', 'Step 3: after −, the usual price appears under it', 800);
     for (let i = 0; i < 40; i++) await p.getByLabel(/^Lower by/).last().click().catch(() => {});
     await take(p, '23-post-3-lowest', 'Step 3: at the lowest', 1200);
-    await r.getByText(/^Pay him after the work/).last().click();
+    await p.getByLabel('How paying works', { exact: true }).last().click();
     await take(p, '23-post-3-paying', 'Step 3: how paying works', 1500);
     await b.close();
   }
@@ -63,6 +65,23 @@ export default async function run({ start, take }) {
     await take(p, '24-post-2-saved', 'Step 2: her last address', 2500);
     await p.getByLabel('Search a street or place', { exact: true }).last().click();
     await take(p, '25-post-2-search', 'Step 2: the search, saved places first', 1500);
+    await b.close();
+  }
+  // A customer who has had a job done (Ayesha): how Pechkas works is no longer said, the visit fee is
+  // one quiet line by the button, and the job's picture fills the top (A148).
+  {
+    const { b, p } = await start();
+    const r = R(p);
+    await signIn(p, '3001112222');
+    await p.evaluate(([home, place]) => { localStorage.setItem('pechkas.places', JSON.stringify([home])); window.__pechkasPlace = place; }, [HOME, PLACE]);
+    await openJob(p, 'plumber', 0, 'Wash basin or kitchen sink fitting');
+    await r.getByText('Rather type it?').last().click();
+    await p.getByLabel('What is wrong, in words', { exact: true }).last().fill('A new kitchen sink to fit, with its pipes.');
+    await nextButton(p).click();
+    await p.waitForTimeout(4000);
+    await nextButton(p).click();
+    await p.waitForTimeout(2500);
+    await take(p, '23-post-3-returning', 'Step 3 for a customer who has had a job done', 1500);
     await b.close();
   }
   // A Helper job is bought by time: the price step asks how long first.

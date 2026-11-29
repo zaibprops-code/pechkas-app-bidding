@@ -313,14 +313,28 @@ cd apps/mobile && EXPO_OFFLINE=1 npx expo export --platform android
      **signing out forgets them** and the draft (`account.tsx`). The privacy
      page says the pin, and any words typed in the search, go to the
      phone's map service.
-  3. **Your price**: the stepper starts at the usual price, Rs 50 a tap;
-     − stops at the floor ("Rs 1,200 is the lowest for this job"); a bar
-     shows Lowest and Usual; `PriceRangeCard` under it once real jobs give a
-     range; one line "Pay him after the work · Visit fee Rs … only if you
-     say no" opens how paying works (`VisitFeeNote` there); then three
-     lines — **As soon as possible** (no day to pick; after the last window
-     is 9pm it says tomorrow morning), what she showed, where —
-     the last two open their step and come straight back. **Post job · Rs …**.
+  3. **Your price** (A148, the owner's design of 29 November 2026, under
+     DESIGN.md's "show only what matters now"): the job large on the
+     yellow top (its picture in a white circle, sized to the room the sheet
+     leaves, `pic`; under 72 points the top folds into the other steps'
+     row and its yellow fills the room), and everything she acts on in one
+     sheet at the foot. The price starts at the usual price and **nothing
+     labels it** (the job's card already showed it); − and + are drawn icons,
+     Rs 50 a tap; a line appears under the price only once she moves it —
+     "Usual price Rs …", or "Lowest for this job" in brick at the floor;
+     `PriceRangeCard` only while she has moved it and real jobs give a range.
+     **Choose automatically** (the first technician who accepts her price)
+     is a switch here too (`Draft.auto`; `set_auto_choose()` right after the
+     post). Then her address (opens step 2 and comes back); a time row only
+     when it is not now ("Tomorrow morning" after 9pm, "This morning" before
+     7am). **Until her first job is done** (`firstTime`: no `done` job in
+     `my_jobs()`) the line "Technicians accept it or offer theirs. You
+     choose." and a soft-green box: pay him after the work, the visit fee,
+     and "A Pechkas guarantee on the work" (not for a job bought by time);
+     after that, the visit fee is one quiet line above the button with
+     **How paying works** (the rule: said before every post). The voice
+     note and photos row is gone (she made them a minute ago). **Post job
+     · Rs …**.
 - **Every job is as soon as possible; Google's minutes say when he is due** (Part 2c, below)
   (the owner, 25 November 2026: "a fast service app, not a delayed one").
   The app no longer asks for a day: it posts today while a window can
@@ -548,8 +562,10 @@ cd apps/mobile && EXPO_OFFLINE=1 npx expo export --platform android
   further · Widening the search"; after the clock "Still searching ·
   Reaching all of Islamabad", "… available", "Technicians can see your
   job". Then her price with − and + through the database's steps
-  (+200, +500, +1,000), "Usual price", "N raises left", **Raise my
-  price** (`raise_price()`); the automatic choice. "Still looking for a
+  (+200, +500, +1,000) and nothing else until she taps + (A148): then
+  "was Rs …" under it and the black **Raise to Rs …** (`raise_price()`);
+  with every raise used, + greys and "You have used all your raises"; then
+  **Choose automatically**. "Still looking for a
   technician?" with **45 seconds left** (**Keep searching** / **Cancel
   this job**) and "No offer yet. You don't have to wait here." at
   `nudge_at`, each once (`Ask`). **When an offer comes** a sound plays
@@ -2425,9 +2441,12 @@ cd apps/mobile && EXPO_OFFLINE=1 npx expo export --platform android
   rating, Saved addresses, the Past filters, Help and Support, and the
   technician's job from his list (A143).
 - **Post a job's look** (`app/post.tsx`, see "Post a job is three steps"
-  under Jobs): the yellow top carries back, the step bar ("1 of 3"), the
-  job's drawing, name and **Change** — never its price, which is on the
-  price step only (the owner: no duplicates). **One tap of − or + is Rs 50**
+  under Jobs): the yellow top is one row — back, the job's trade, name and
+  **Change**, and the job's picture in a **white circle** on the right
+  (A148: never yellow on yellow) — and **no step bar** (A148: the screens
+  say what each step is, and the price step's button says it is the last);
+  never its price, which is on the price step only (the owner: no
+  duplicates). **One tap of − or + is Rs 50**
   (`PRICE_STEP_PAISA` in `packages/shared`). The job is changed on the job pages themselves
   (A142): **Change** opens its kind of work's page with `pick`, "Another kind
   of work" opens `app/work/index.tsx`, and the job tapped goes back to the

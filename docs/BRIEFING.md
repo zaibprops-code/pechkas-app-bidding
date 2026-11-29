@@ -522,6 +522,13 @@ The full wording is in `docs/DECISIONS.md`, Part 2.
   sound plays, the search slides away and the offer cards rise over the
   map; one whose time is up slides off to the left. The sound is a
   placeholder until the owner chooses one.
+- **A148, show only what matters now (29 November 2026):** a new design
+  rule, and Post a job's price step rebuilt with it: the price starts at
+  the usual price with no label, words appear only when she moves it, the
+  job's picture in a white circle on top, everything she acts on at the
+  foot, no step bar, "Choose automatically" before posting, and how
+  Pechkas works only until her first job is done. The waiting screen's
+  raise appears only after she taps +.
 
 ## 7. Still open: what the owner has to decide
 

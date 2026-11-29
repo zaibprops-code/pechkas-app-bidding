@@ -33,6 +33,8 @@ export type Draft = {
   parts: 'pro_buys' | 'customer_has' | null;
   gateNote: string;
   offer: number | null;
+  /** "Choose automatically", switched on before posting (A148): set_auto_choose() runs once the job is posted. */
+  auto?: boolean;
   /** How long, for a job bought by time (Helper, A135): 2, 4 or 8 hours. */
   hours?: 2 | 4 | 8 | null;
   /**
