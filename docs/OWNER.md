@@ -3474,7 +3474,7 @@ No migration this time. The update reaches your test phone by itself.
    it is how D44 (urgent jobs after 10pm) gets decided.
 8. A new edition (11): ask for the update only once it is in the stores.
 
-## Something got damaged (A151, 30 November 2026)
+## Something got damaged (A152, 30 November 2026)
 
 No database step and no new build: it reaches your test phone by itself.
 What you decided: the technician puts right any damage he causes; Pechkas

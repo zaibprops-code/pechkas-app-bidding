@@ -30,7 +30,7 @@ export const JOB_STATUS: Record<string, string> = {
 
 const ELSE: Problem = { title: 'Something else', icon: 'help' };
 
-/** D3 (A151): the technician is responsible; Support decides from the before photo. */
+/** D3 (A152): the technician is responsible; Support decides from the before photo. */
 const DAMAGE: Problem = { title: 'Something got damaged', q: 'Something got damaged. What now?', icon: 'broken', photo: true };
 
 const CUSTOMER: Record<string, Problem[]> = {

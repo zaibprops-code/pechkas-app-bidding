@@ -551,7 +551,7 @@ The full wording is in `docs/DECISIONS.md`, Part 2.
   2026):** the offer is held, she sees nothing, and at 7am it goes live
   only if he is online then; an hour after 7am it is dropped with no mark
   against him.
-- **A151, damage at a customer's home (D3, 30 November 2026):** the
+- **A152, damage at a customer's home (D3, 30 November 2026):** the
   technician is responsible for damage he causes and for putting it right;
   Pechkas does not pay. She reports it through Help, **Something got
   damaged**, with a photo or a voice note; Support compares it with his
@@ -703,7 +703,7 @@ recorded as "not yet read by a lawyer". D1 is decided (A144, section 6).
 ## 8. Launch blockers, in a sensible order
 
 1. **The legal base:**
-   - D1 (A144) and D3 (A151) are decided; D2 is seven small steps
+   - D1 (A144) and D3 (A152) are decided; D2 is seven small steps
      (D2.1–D2.7), two-step sign-in first; the rest one at a time;
    - Claude's suggestion, not decided: if money allows, one fixed-fee
      lawyer's reading of the riskiest ones (D3, D4, D35, D37.6) before the

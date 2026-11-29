@@ -169,7 +169,7 @@ export default async function run({ start, take, takeLong }) {
     await r.getByText('Send to Pechkas Support', { exact: true }).last().click();
     await take(p, '12-help-office-b', 'Sent to Pechkas Support', 2000);
 
-    // Something got damaged (A151): its answer, then Message Support with the photo and voice note first.
+    // Something got damaged (A152): its answer, then Message Support with the photo and voice note first.
     await go(p, '/help');
     await r.getByText(done.title, { exact: true }).first().click();
     await p.waitForTimeout(1200);
