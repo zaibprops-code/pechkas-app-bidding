@@ -522,9 +522,13 @@ The full wording is in `docs/DECISIONS.md`, Part 2.
 time, in order, without waiting for a lawyer (28 November 2026); each is
 recorded as "not yet read by a lawyer". D1 is decided (A144, section 6).
 
-- **D2, the business itself:** the registered name and address, the legal
-  form, and the tax registration. An NTN or SECP registration is probably
-  also needed for the identity service.
+- **D2, the business itself, step by step (29 November 2026):** no
+  company is needed now. Seven small steps, decided one at a time as they
+  are needed and affordable: two-step sign-in on every account (free, now);
+  the free NTN when commission starts; who the legal pages say runs
+  Pechkas, and the address, before the public launch; a trademark for the
+  name when there is money; a single-member company when strangers use it
+  or a partner asks; and sales tax on the fee, for an accountant.
 - **D3, damage:** who pays when a technician breaks something, and up to
   how much. There is no insurance today.
 - **D4, the limit of liability:** the most Pechkas is ever responsible
@@ -652,7 +656,8 @@ recorded as "not yet read by a lawyer". D1 is decided (A144, section 6).
 ## 8. Launch blockers, in a sensible order
 
 1. **The legal base:**
-   - D1 is decided (A144); then D2, and the rest one at a time;
+   - D1 is decided (A144); D2 is seven small steps (D2.1–D2.7), two-step
+     sign-in first; the rest one at a time;
    - Claude's suggestion, not decided: if money allows, one fixed-fee
      lawyer's reading of the riskiest ones (D3, D4, D35, D37.6) before the
      public launch; otherwise launch with the safest wording.

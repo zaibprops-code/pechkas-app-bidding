@@ -20,7 +20,7 @@ Who decides:
   is about money owed or the law. A lawyer must read it before launch.
 - **You check** — a fact only you can confirm (a phone number, a price).
 
-_Last updated: 28 November 2026 (D1 decided as A144, by the owner without a lawyer: the repair agreement is with the technician, who runs his own work; Pechkas introduces, approves by rule and stands behind the guarantee). Before that, 22 November 2026 (D20 decided as A107: Twilio SMS now, WhatsApp after Meta approves; D21 decided as A108: keep email sign-in, sent through Resend. Earlier the same day: D18 decided and built as A105: the repeat rate looks back 12 months; D19 decided as A106: Online stays the technician's own switch). Before that, 18 November 2026 (D37.1 decided and built: the numbers as A102, the price limit on the work as A104; D15 decided as A103). Before that, 17 November 2026 (D38 decided and built as A99–A101; A5 decided and built; A25 reworded to match D37). The same list as a map you can tap through:
+_Last updated: 29 November 2026 (D2 split into seven steps, D2.1–D2.7, none decided yet). Before that, 28 November 2026 (D1 decided as A144, by the owner without a lawyer: the repair agreement is with the technician, who runs his own work; Pechkas introduces, approves by rule and stands behind the guarantee). Before that, 22 November 2026 (D20 decided as A107: Twilio SMS now, WhatsApp after Meta approves; D21 decided as A108: keep email sign-in, sent through Resend. Earlier the same day: D18 decided and built as A105: the repeat rate looks back 12 months; D19 decided as A106: Online stays the technician's own switch). Before that, 18 November 2026 (D37.1 decided and built: the numbers as A102, the price limit on the work as A104; D15 decided as A103). Before that, 17 November 2026 (D38 decided and built as A99–A101; A5 decided and built; A25 reworded to match D37). The same list as a map you can tap through:
 https://claude.ai/artifact/YBZXKEJ1QUo39BNK4k8Ha4 (private to your account)._
 
 ---
@@ -67,13 +67,36 @@ These sit under **[DECIDE WITH A LAWYER]** in the app's terms
 decided by the owner on 28 November 2026 (A144, below), without a lawyer:
 the rest are now decided on that base.
 
-#### D2. The business itself
-- **The question:** What is the registered name, address and legal form
-  (sole owner or company)? Which tax registration does the lawyer or
-  accountant say you need?
-- **Today:** `[REGISTERED BUSINESS NAME AND ADDRESS]` appears on the
-  terms, the technician agreement and the website's terms.
-- **Who decides:** You + lawyer or accountant.
+#### D2. The business itself, step by step
+- **The question:** Who owns Pechkas on paper, and what has to be
+  registered, and when? Think of Pechkas as a shop: the app is the shop,
+  the accounts (GitHub, Expo, Google Play Console, Supabase, email) are its
+  keys, the name is the board over the door, earning money is the
+  business, and a company is optional paperwork that protects the owner's
+  own money.
+- **Today:** Nothing registered. `[REGISTERED BUSINESS NAME AND ADDRESS]`
+  is a blank on the terms, the technician agreement and the privacy page,
+  and nothing breaks while it stays blank.
+- **Talked through 28–29 November 2026: no company is needed now.** The
+  owner asked for the steps to be listed so he decides them one at a time,
+  as they are needed and affordable. Nothing below is decided yet.
+  - **D2.1 Protect the keys:** two-step sign-in on every account. Free.
+    Suggestion: now.
+  - **D2.2 The free tax number (NTN)**, online on FBR's IRIS. Suggestion:
+    when the first commission arrives, or a partner company asks.
+  - **D2.3 Who the legal pages say runs Pechkas:** the owner as a person
+    (free) or a company. Needed before the public launch.
+  - **D2.4 The address on the legal pages:** home (free, public), a paid
+    registered-office address, or blank until D2.3.
+  - **D2.5 A trademark for "Pechkas"** with IPO Pakistan: only this
+    protects the name. A fee. Suggestion: when there is some money.
+  - **D2.6 A single-member company** (SECP, online): keeps a claim off the
+    owner's own money; about Rs 7,000–8,000 in government fees to start
+    (check SECP's fee calculator) plus a yearly accountant. Suggestion:
+    when strangers use the app, commission comes in, or a partner asks.
+  - **D2.7 Sales tax on Pechkas' fee:** not known; an accountant answers
+    it once money comes in.
+- **Who decides:** You, step by step; an accountant for D2.7.
 
 #### D3. Damage at a customer's home
 - **The question:** If a technician breaks something, who pays (him,
