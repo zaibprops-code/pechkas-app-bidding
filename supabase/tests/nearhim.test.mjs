@@ -61,6 +61,7 @@ async function post(customer = AYESHA, price = 300000) {
   if (!r?.ok) throw new Error(`post failed: ${JSON.stringify(r)}`);
   return r.id;
 }
+const agoSeconds = (job, seconds) => setup(`UPDATE public.jobs SET announced_at = now() - make_interval(secs => $2) WHERE id = $1`, [job, seconds]);
 const ago = (job, minutes) => setup(`UPDATE public.jobs SET announced_at = now() - make_interval(mins => $2) WHERE id = $1`, [job, minutes]);
 
 // =============================================================================
@@ -108,8 +109,8 @@ heading('The reach grows evenly, and each technician is told once');
 {
   const reach = async () => Number((await setup(`SELECT public.reach_at($1, now()) AS r`, [j1])).rows[0].r);
   ok('it starts at 5 km', (await reach()) >= 5000 && (await reach()) < 6000, String(await reach()));
-  await ago(j1, 5);
-  ok('after 5 of 8 minutes it is about 27 km', Math.abs((await reach()) - 26875) < 300, String(await reach()));
+  await agoSeconds(j1, 90);
+  ok('after 90 of 150 seconds (A146) it is about 26 km', Math.abs((await reach()) - 26000) < 300, String(await reach()));
   ok('Asad sees it now', await sees(j1, ASAD));
   const n = Number((await setup(`SELECT public.widen_reach() AS n`)).rows[0].n);
   ok('the clock tells him', n >= 1 && (await told(ASAD, j1)) === 1, String(n));
@@ -117,8 +118,8 @@ heading('The reach grows evenly, and each technician is told once');
   ok('once', (await told(ASAD, j1)) === 1);
   ok('Bilal is not told again', (await told(BILAL, j1)) === 1);
   ok('Danish still does not see it', !(await sees(j1, DANISH)));
-  await ago(j1, 9);
-  ok('after 8 minutes it is all of Islamabad: everyone in the trade sees it', await sees(j1, DANISH));
+  await agoSeconds(j1, 151);
+  ok('after 2 minutes 30 seconds it is all of Islamabad: everyone in the trade sees it', await sees(j1, DANISH));
   await setup(`SELECT public.widen_reach()`);
   ok('and is told', (await told(DANISH, j1)) === 1);
   await setup(`SELECT public.widen_reach()`);
@@ -195,7 +196,9 @@ heading('The office’s numbers, and forgetting');
   await setup(`SELECT public.make_owner('owner8@example.com', 'Zohaib')`);
   ok('the office can widen the first circle', (await call(OWNER, `SELECT public.admin_set_setting('search_start_m', 8000)`))?.ok === true);
   ok('but not past its range', (await call(OWNER, `SELECT public.admin_set_setting('search_start_m', 50000)`))?.ok === false);
-  ok('nor make the search take hours', (await call(OWNER, `SELECT public.admin_set_setting('search_full_minutes', 600)`))?.ok === false);
+  ok('nor make the search take hours', (await call(OWNER, `SELECT public.admin_set_setting('search_full_seconds', 6000)`))?.ok === false);
+  ok('the old minutes setting is no longer the office’s', (await call(OWNER, `SELECT public.admin_set_setting('search_full_minutes', 3)`))?.ok === false);
+  ok('the search takes 2 minutes 30 seconds (A146)', Number((await setup(`SELECT public.setting('search_full_seconds') AS v`)).rows[0].v) === 150);
   await setup(`UPDATE public.pro_positions SET at = now() - interval '7 hours' WHERE pro_id = $1`, [DANISH]);
   ok('old positions are forgotten', Number((await setup(`SELECT public.forget_positions() AS n`)).rows[0].n) === 1
     && (await setup(`SELECT count(*)::int AS n FROM public.pro_positions WHERE pro_id = $1`, [DANISH])).rows[0].n === 0);

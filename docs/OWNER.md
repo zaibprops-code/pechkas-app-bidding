@@ -3377,6 +3377,16 @@ phone by itself.
    The next screen says which you chose, with **Change** if you tapped the
    wrong one.
 
+## The search reaches all of Islamabad in 2 minutes 30 seconds (A146)
+
+1. Run `supabase/migrations/20261222000000_search_seconds.sql` in the SQL
+   editor, after `…_support_chat`. It is safe to run twice. Until you do,
+   the search still takes 8 minutes.
+2. The app's update reaches your test phone by itself. No new build.
+3. Post a job: the waiting screen's countdown starts at 2:30.
+4. To change the time later: office panel → **Settings** → "Seconds for
+   the search to grow to all of Islamabad" (60 to 1,800).
+
 ## Putting the app on Google Play
 
 No migration this time. Do these in order; each says which screen and which

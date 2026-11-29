@@ -427,8 +427,10 @@ cd apps/mobile && EXPO_OFFLINE=1 npx expo export --platform android
   replaced by `within_reach(job, pro)`: the job's pin within `reach_at(job,
   now)` of `pro_point(pro)` — `search_start_m` (5 km) at announcement,
   growing evenly to `search_full_m` (40 km: all of Islamabad) over
-  `search_full_minutes` (8), after which every technician in the trade may
-  see it. No pin, or no position and no home area: his sectors, as before.
+  `search_full_seconds` (150: 2 minutes 30 seconds, A146, migration
+  `…_search_seconds`, office 60–1,800; the old `search_full_minutes` is
+  read by nothing), after which every technician in the trade may see it;
+  her waiting screen's first countdown starts at 2:30. No pin, or no position and no home area: his sectors, as before.
   `widen_reach()` (pg_cron, every minute) tells the online technicians the
   growing reach has just come to, once each (`push_log` is who was told).
   The four numbers are the office's (setting_limits). Older tests set

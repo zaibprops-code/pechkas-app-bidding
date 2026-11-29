@@ -512,6 +512,9 @@ The full wording is in `docs/DECISIONS.md`, Part 2.
   repairman with his toolbox for **I am a technician**. New rule: every
   picture that stands for a choice or a problem must say it to somebody
   who cannot read.
+- **A146, a faster search (29 November 2026):** a new job reaches all of
+  Islamabad in 2 minutes 30 seconds instead of 8, and her waiting
+  screen's countdown starts at 2:30.
 
 ## 7. Still open: what the owner has to decide
 
