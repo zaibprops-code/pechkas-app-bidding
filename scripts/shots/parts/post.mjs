@@ -1,0 +1,85 @@
+// Post a job, in three steps: show us the problem, where (on the map), and the price.
+// Sara (300 111 3333) posts a leaking tap; then, with an address saved on her phone, the
+// last address and the search; then a Helper job, which asks for hours instead.
+import { R, go, signIn } from '../lib.mjs';
+
+export const section = { id: 'post', title: 'Customer: posting a job', blurb: 'Post a job in three steps: the problem, where, and the price.' };
+
+/** The browser has no geocoder; the map reads this as what is under the pin (Map.web.tsx). */
+const PLACE = { texts: ['Street 34', 'F-11/3', 'Islamabad'], street: 'Street 34' };
+const MIDDLE = { texts: ['Street 11', 'G-8/4', 'Islamabad'], street: 'Street 11' };
+const HOME = { label: 'Home', sector: 'F-11', street: 'Street 34', house: 'House 12', landmark: 'Near the park', gateNote: '', lat: 33.6837, lng: 72.9876 };
+
+async function openJob(p, trade, group, name) {
+  await go(p, group == null ? `/work/${trade}` : `/group?trade=${trade}&group=${group}`);
+  await p.waitForTimeout(800);
+  await R(p).getByText(name, { exact: true }).first().click();
+  await p.waitForTimeout(2000);
+}
+const nextButton = (p) => R(p).getByText('Next', { exact: true }).last();
+
+export default async function run({ start, take }) {
+  {
+    const { b, p } = await start();
+    const r = R(p);
+    await signIn(p, '3001113333');
+    await p.evaluate((place) => { localStorage.removeItem('pechkas.places'); window.__pechkasPlace = place; }, PLACE);
+    await openJob(p, 'plumber', 0, 'Wash basin or kitchen sink fitting');
+    await take(p, '20-post-1-problem', 'Step 1: show us the problem', 1500);
+    await r.getByText('Rather type it?').last().click();
+    await p.waitForTimeout(800);
+    await p.getByLabel('What is wrong, in words', { exact: true }).last().fill('A new kitchen sink to fit, with its pipes. The old one is cracked.');
+    await take(p, '20-post-1-typed', 'Step 1: typed instead', 1200);
+    // The browser's map opens on Islamabad's middle and cannot be moved (Map.web.tsx), so what
+    // is under the pin is said for that spot: a street off Agha Shahi Avenue in G-8.
+    await p.evaluate((place) => { window.__pechkasPlace = place; }, MIDDLE);
+    await nextButton(p).click();
+    await p.waitForTimeout(4000);
+    await take(p, '21-post-2-where', 'Step 2: where, on the map', 2500);
+    await r.getByText('Confirm this spot', { exact: true }).last().click();
+    await p.waitForTimeout(1200);
+    await p.getByLabel('House or flat', { exact: true }).last().fill('House 7');
+    await take(p, '22-post-2-house', 'Step 2: the house number', 1500);
+    await nextButton(p).click();
+    await p.waitForTimeout(2500);
+    await take(p, '23-post-3-price', 'Step 3: your price', 1500);
+    for (let i = 0; i < 40; i++) await p.getByLabel(/^Lower by/).last().click().catch(() => {});
+    await take(p, '23-post-3-lowest', 'Step 3: at the lowest', 1200);
+    await r.getByText(/^Pay him after the work/).last().click();
+    await take(p, '23-post-3-paying', 'Step 3: how paying works', 1500);
+    await b.close();
+  }
+  // With her home saved on the phone: her last address under the pin, and the search.
+  {
+    const { b, p } = await start();
+    const r = R(p);
+    await signIn(p, '3001113333');
+    await p.evaluate(([home, place]) => { localStorage.setItem('pechkas.places', JSON.stringify([home])); window.__pechkasPlace = place; }, [HOME, PLACE]);
+    await openJob(p, 'electrician', 0, 'Ceiling fan repair');
+    await r.getByText('Rather type it?').last().click();
+    await p.getByLabel('What is wrong, in words', { exact: true }).last().fill('The fan in the bedroom makes a grinding noise.');
+    await nextButton(p).click();
+    await p.waitForTimeout(4000);
+    await take(p, '24-post-2-saved', 'Step 2: her last address', 2500);
+    await p.getByLabel('Search a street or place', { exact: true }).last().click();
+    await take(p, '25-post-2-search', 'Step 2: the search, saved places first', 1500);
+    await b.close();
+  }
+  // A Helper job is bought by time: the price step asks how long first.
+  {
+    const { b, p } = await start();
+    const r = R(p);
+    await signIn(p, '3001113333');
+    await p.evaluate(([home, place]) => { localStorage.setItem('pechkas.places', JSON.stringify([home])); window.__pechkasPlace = place; }, [HOME, PLACE]);
+    await openJob(p, 'helper', 0, 'Furniture moved within the house');
+    await r.getByText('Rather type it?').last().click();
+    await p.getByLabel('What is wrong, in words', { exact: true }).last().fill('Move a sofa and two beds to the upstairs rooms.');
+    await nextButton(p).click();
+    await p.waitForTimeout(4000);
+    await nextButton(p).click();
+    await p.waitForTimeout(2500);
+    await r.getByLabel('Half a day', { exact: false }).first().click().catch(() => r.getByText('Half a day').first().click());
+    await take(p, '26-post-3-hours', 'Step 3 for a Helper: how long do you need him?', 1500);
+    await b.close();
+  }
+}
