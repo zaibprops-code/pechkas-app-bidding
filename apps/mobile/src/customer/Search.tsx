@@ -27,6 +27,8 @@ import { colour, font, shadow } from '../theme';
  */
 
 export type JobSearch = {
+  /** Posted at night: when it goes out (A149), else null. */
+  goes_out_at?: string | null;
   reach_m: number;
   start_m: number;
   full_m: number;

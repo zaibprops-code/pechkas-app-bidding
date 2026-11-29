@@ -6,7 +6,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { openTrade } from '../src/pick';
-import { asapDay, DAY_OPENS_HOUR, pkNow, PRICE_STEP_PAISA, rupees } from '@pechkas/shared';
+import { asapDay, pkClock, pkNow, PRICE_STEP_PAISA, rupees } from '@pechkas/shared';
 import { Icon } from '../src/components/Icon';
 import { Press } from '../src/components/Press';
 import { Button, Chip, Loading, Notice, Screen, SystemBars } from '../src/components/ui';
@@ -22,6 +22,7 @@ import { ask, supabase } from '../src/supabase';
 import { clearDraft, EMPTY, freshWhen, loadDraft, saveDraft, type Draft } from '../src/post/draft';
 import { loadPlaces, rememberPlace, type Place, type PlaceLabel } from '../src/post/places';
 import { Where } from '../src/post/Where';
+import { NightCard } from '../src/post/NightCard';
 import { switchedOff, type Message } from '../src/message';
 import { afterSheet, clock, detailOf, LIMITS, recoverLostPick, takePhoto, takeVideo, tooBigWords, upload, type Media } from '../src/post/media';
 import { VoicePlayback, VoiceTile } from '../src/post/VoiceNote';
@@ -110,6 +111,13 @@ export default function Post() {
   // The price step is the job large on top and one sheet at the foot; on a short phone the top folds into a row.
   const [sheetH, setSheetH] = useState(0);
   const [footH, setFootH] = useState(0);
+  // Posted from 9pm to 7am, a job goes out at 7am (A149). The database says when, so the
+  // screen and what really happens can never disagree; asked each time the price step opens.
+  const [goesOut, setGoesOut] = useState<string | null>(null);
+  useEffect(() => {
+    if (d?.step !== 3 || !supabase) return;
+    supabase.rpc('goes_out_at').then(({ data, error }) => setGoesOut(!error && typeof data === 'string' ? data : null));
+  }, [d?.step]);
 
   // Start from the draft on this phone, or from the address used last.
   useEffect(() => {
@@ -536,13 +544,11 @@ export default function Post() {
   // Show only what matters now (DESIGN.md section 1): the price starts at the usual price, which the
   // job's own card already showed, so nothing labels it; a line appears only when she moves it.
   if (d.step === 3) {
+    const outAt = goesOut ? pkClock(goesOut).replace(':00', '') : null;
     const usual = chosen?.list_paisa ?? null;
     const range = chosen ? ranges[String(chosen.id)] : undefined;
     const atFloor = offer <= floor;
     const moved = usual !== null && offer !== usual;
-    const now = pkNow();
-    const today = asapDay(now) === now.date;
-    const early = today && now.hour < DAY_OPENS_HOUR;
     const fee = lists?.visit_fee_min_paisa ?? null;
     const address = [d.house.trim(), d.street.trim(), d.sector?.replace(/-/g, '‑')].filter(Boolean).join(', ');
     const narrow = width < 360;
@@ -669,11 +675,11 @@ export default function Post() {
                     go(2);
                   }}
                 />
-                {/* Every job is as soon as possible, so the time is drawn only when it is not now. */}
-                {today && !early ? null : (
-                  <SummaryRow icon="clock" tone="green" title={`${today ? 'This' : 'Tomorrow'} morning`} sub={today ? 'Technicians start from 7am' : 'It is after 9pm: technicians start from 7am'} />
-                )}
               </View>
+
+              {/* Every job is as soon as possible: no time to choose. At night it goes out at 7am, said on
+                  the button; what to do now if water or power cannot wait is shown in pictures. */}
+              {outAt ? <NightCard /> : null}
 
               {/* How Pechkas works, until her first job is done. */}
               {firstTime ? (
@@ -694,7 +700,7 @@ export default function Post() {
                 </Text>
               </Press>
             ) : null}
-            <Button kind="ink" label={progress ?? `Post job · ${rupees(offer)}`} icon={progress ? undefined : 'arrowRight'} onPress={post} busy={busy && !progress} disabled={busy} />
+            <Button kind="ink" label={progress ?? `Post job · ${rupees(offer)}`} sub={progress || !outAt ? undefined : `Goes out at ${outAt}`} icon={progress ? undefined : 'arrowRight'} onPress={post} busy={busy && !progress} disabled={busy} />
           </View>
           <SystemBars bg={colour.canvas} top={false} />
         </View>

@@ -3,7 +3,7 @@ import { ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View } fr
 import { router, useFocusEffect } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { rupees, technicianKeeps } from '@pechkas/shared';
+import { pkClock, rupees, technicianKeeps } from '@pechkas/shared';
 import { TradeTile } from '../customer/bits';
 import { HelpTop } from '../components/HelpParts';
 import { Icon } from '../components/Icon';
@@ -91,7 +91,10 @@ function Request({ j, feed, away, firstCap, onChanged }: { j: FeedJob; feed: Fee
   const insets = useSafeAreaInsets();
   // At 320 wide "+Rs 1,000" must still fit its chip.
   const narrow = useWindowDimensions().width < 360;
-  const live = j.my_offer?.live ? j.my_offer : null;
+  // A150: posted at night, the job goes out at 7am; his offer is held till then, and is still his offer.
+  const outAt = j.out_at ? pkClock(j.out_at).replace(':00', '') : null;
+  const held = j.my_offer?.status === 'held' && new Date(j.my_offer.expires_at).getTime() > Date.now() ? j.my_offer : null;
+  const live = j.my_offer?.live ? j.my_offer : held;
   const [editing, setEditing] = useState(!live);
   const [price, setPrice] = useState(live?.price_paisa ?? j.offered_paisa);
   const [eta, setEta] = useState<number | null>(live?.eta_minutes ?? (j.when_kind === 'now' ? 30 : null));
@@ -216,15 +219,23 @@ function Request({ j, feed, away, firstCap, onChanged }: { j: FeedJob; feed: Fee
             <View style={s.card}>
               <View style={s.sent} accessibilityRole="text">
                 <Icon name="check" size={18} color={colour.white} strokeWidth={2.8} />
-                <Text style={s.sentText}>Offer sent to {j.customer_first_name}</Text>
+                <Text style={s.sentText}>{held && outAt ? fill(w.heldSaved, { time: outAt }) : `Offer sent to ${j.customer_first_name}`}</Text>
               </View>
               <Text style={s.waiting}>
-                {rupees(live.price_paisa)} · {w.waiting} · {fill(w.minutesLeft, { n: minutesLeft })}
+                {held && outAt
+                  ? fill(w.heldLine, { price: rupees(held.price_paisa), name: j.customer_first_name, time: outAt, late: pkClock(held.expires_at).replace(':00', '') })
+                  : `${rupees(live.price_paisa)} · ${w.waiting} · ${fill(w.minutesLeft, { n: minutesLeft })}`}
               </Text>
             </View>
           ) : (
             <>
               {j.my_offer && !j.my_offer.live && j.my_offer.status === 'pending' ? <Text style={s.expired}>{w.expired}</Text> : null}
+              {outAt ? (
+                <View style={[s.card, s.nightCard]}>
+                  <Icon name="moon" size={20} color={colour.green} strokeWidth={2.2} />
+                  <Text style={[s.fact, { flex: 1 }]}>{fill(w.nightNote, { time: outAt, name: j.customer_first_name })}</Text>
+                </View>
+              ) : null}
               {more.length ? (
                 <View style={[s.card, narrow && { paddingHorizontal: 12 }]}>
                   <Text style={s.label}>Or ask for more:</Text>
@@ -302,7 +313,7 @@ function Request({ j, feed, away, firstCap, onChanged }: { j: FeedJob; feed: Fee
         ) : (
           <Button
             kind="yellow"
-            label={price === j.offered_paisa ? fill(w.acceptFor, { price: rupees(price) }) : fill(w.offerFor, { price: rupees(price) })}
+            label={outAt ? fill(w.offerForMorning, { time: outAt, price: rupees(price) }) : price === j.offered_paisa ? fill(w.acceptFor, { price: rupees(price) }) : fill(w.offerFor, { price: rupees(price) })}
             onPress={() => send(price)}
             busy={busy}
           />
@@ -337,6 +348,7 @@ const s = StyleSheet.create({
   chipOn: { backgroundColor: colour.yellow },
   chipText: { fontFamily: font.display, fontSize: 15, color: colour.ink },
   fact: { fontFamily: font.bodyMedium, fontSize: 13.5, color: colour.inkSoft },
+  nightCard: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   input: { minHeight: 52, paddingHorizontal: 14, borderRadius: 14, borderWidth: 1, borderColor: colour.rule, backgroundColor: colour.white, fontFamily: font.bodySemi, fontSize: 17, color: colour.ink },
   error: { fontFamily: font.bodySemi, fontSize: 13.5, color: colour.brick },
   expired: { fontFamily: font.bodySemi, fontSize: 13.5, color: colour.brick, paddingHorizontal: 6 },

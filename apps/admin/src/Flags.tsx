@@ -133,6 +133,11 @@ const SAYS: Record<string, (f: Flag, limits: Record<string, number>) => [string,
     `${f.n} of this customer's safety reports, or "it does not work" on a first job, were found false.`,
     'See Exceptions for the report. A flag only: nothing happens on its own.',
   ],
+  // A149: flags only.
+  night_posts: (f) => [
+    `${f.n} jobs this customer posted at night ended with nobody ever chosen.`,
+    'Perhaps jobs posted for fun. A flag only: she can still post, two a night at most. Write to her in the app if it goes on.',
+  ],
   unpaid_jobs: (f) => [
     `This customer agreed, or the office found, ${f.n} times that she had not paid a technician in full.`,
     'See Payment disputes. Write to her in the app before anything else; a report alone never counts here.',

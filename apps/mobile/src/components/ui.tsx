@@ -196,9 +196,11 @@ type ButtonProps = {
   icon?: IconName;
   /** Something drawn before the words in place of an icon: Google's G, which is not a line icon. */
   leading?: ReactNode;
+  /** A short second line under the words ("Goes out at 7am"), said on the action it is about. */
+  sub?: string;
 } & Tone;
 
-export function Button({ label, onPress, kind = 'yellow', busy = false, disabled = false, dark = false, icon, leading }: ButtonProps) {
+export function Button({ label, onPress, kind = 'yellow', busy = false, disabled = false, dark = false, icon, leading, sub }: ButtonProps) {
   const bg = { yellow: colour.yellow, green: colour.green, danger: colour.brick, ink: colour.ink, soft: colour.tile, outline: 'transparent' }[kind];
   const fg = kind === 'yellow' || kind === 'soft' ? colour.ink : kind === 'outline' && !dark ? colour.ink : colour.paper;
   const border = kind === 'outline' ? (dark ? 'rgba(250,246,239,0.35)' : 'rgba(20,23,26,0.2)') : 'transparent';
@@ -216,7 +218,14 @@ export function Button({ label, onPress, kind = 'yellow', busy = false, disabled
         <View style={s.buttonRow}>
           {leading ?? null}
           {icon && icon !== 'arrowRight' ? <Icon name={icon} size={19} color={fg} strokeWidth={2.2} /> : null}
-          <Text style={[s.buttonText, { color: fg }]}>{label}</Text>
+          {sub ? (
+            <View style={s.buttonWords}>
+              <Text style={[s.buttonText, { color: fg }]}>{label}</Text>
+              <Text style={[s.buttonSub, { color: fg }]}>{sub}</Text>
+            </View>
+          ) : (
+            <Text style={[s.buttonText, { color: fg }]}>{label}</Text>
+          )}
           {/* An arrow says "onwards", so it comes after the words. */}
           {icon === 'arrowRight' ? <Icon name={icon} size={19} color={fg} strokeWidth={2.2} /> : null}
         </View>
@@ -416,6 +425,8 @@ const s = StyleSheet.create({
     paddingHorizontal: 16,
   },
   buttonText: { fontFamily: font.display, fontSize: 17, textAlign: 'center' },
+  buttonWords: { alignItems: 'center' },
+  buttonSub: { fontFamily: font.bodyMedium, fontSize: 13, lineHeight: 17, textAlign: 'center', opacity: 0.85 },
   label: { fontFamily: font.bodySemi, fontSize: 14 },
   input: { minHeight: 52, borderRadius: 14, paddingHorizontal: 14, fontFamily: font.bodyMedium, fontSize: 17 },
   hint: { fontFamily: font.body, fontSize: 12, lineHeight: 17 },

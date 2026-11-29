@@ -532,6 +532,13 @@ const PRO = {
   offerSent: 'Your offer: {price}',
   acceptFor: 'Accept for {price}',
   offerFor: 'Offer {price}',
+  // A150: a job posted at night goes out at 7am; an offer on it waits till then.
+  goesOutAt: 'Goes out at {time}',
+  heldTag: 'Your offer for {time}: {price}',
+  nightNote: 'This job goes out at {time}. Your offer reaches {name} then, once you are online.',
+  offerForMorning: 'Offer for {time} · {price}',
+  heldSaved: 'Offer saved for {time}',
+  heldLine: '{price} · reaches {name} at {time} if you are online. Not online by {late}, and it is dropped.',
   orChange: 'Or ask for more',
   closeJob: 'Close',
   owedShort: 'Owed',

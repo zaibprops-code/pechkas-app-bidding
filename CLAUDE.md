@@ -325,9 +325,13 @@ cd apps/mobile && EXPO_OFFLINE=1 npx expo export --platform android
      `PriceRangeCard` only while she has moved it and real jobs give a range.
      **Choose automatically** (the first technician who accepts her price)
      is a switch here too (`Draft.auto`; `set_auto_choose()` right after the
-     post). Then her address (opens step 2 and comes back); a time row only
-     when it is not now ("Tomorrow morning" after 9pm, "This morning" before
-     7am). **Until her first job is done** (`firstTime`: no `done` job in
+     post). Then her address (opens step 2 and comes back). No time row:
+     posted from 9pm to 7am, the button says **Goes out at 7am** under
+     "Post job · Rs …" (`Button sub`, from `goes_out_at()`: the database
+     says when, never the phone) and `NightCard` shows "Water or power
+     emergency now?" with two pictures (a hand closing the main water
+     valve, a hand switching off the main switch, `assets/night/`) and
+     1122 and 16 from `src/emergency.ts` (A149). **Until her first job is done** (`firstTime`: no `done` job in
      `my_jobs()`) the line "Technicians accept it or offer theirs. You
      choose." and a soft-green box: pay him after the work, the visit fee,
      and "A Pechkas guarantee on the work" (not for a job bought by time);
@@ -535,6 +539,60 @@ cd apps/mobile && EXPO_OFFLINE=1 npx expo export --platform android
   `LateCard` names his due time; his job says `dueBy` / `dueByRule`. The
   terms, technician agreement, privacy page and Help say the same; change
   them together. Tests: `latefrom.test.mjs`.
+
+### Jobs posted at night (A149, A150, migration `…_night_jobs`)
+- **Jobs still run 7am to 10pm. A job posted from 9pm to 7am goes out at
+  7am** (the owner, 29–30 November 2026). `out_at(at)` is the one rule;
+  the `jobs_out_at` trigger moves every announcement made at night
+  (`post_job()`, `raise_price()`, `reopen_job()` through
+  `announce_again()`, alike) to 7am and sets `held_until`; `night_post`
+  says it was posted at night, for ever. `night_hold` (1, locked) switches
+  it on; **the test harness switches it off after the migrations**, because
+  the tests run on the real clock, and `nighttime.test.mjs` switches it on.
+  The demo runs with it off too, and shows the night screens only when the
+  screenshots set `window.__pechkasNight` (`server.mjs`).
+- **Nobody is buzzed before 7am**: `tell()` drops `new_job`, `job_again`
+  and `asked_again` for a job whose `announced_at` is still ahead;
+  `widen_reach()` leaves held jobs to `night_clock()` (pg_cron, every
+  minute), which tells her "Your job has gone out" (`job_out`) at 7am and,
+  once the search has reached everybody (`search_full_seconds` after 7am),
+  each technician who may see any of the morning's jobs ONE notification,
+  "3 jobs are waiting near you" (`night_jobs`, once a morning, online or
+  not). The no-offer nudge is `nudge_night_minutes` (60) after 7am, and
+  `job_search().nudge_at` says the same.
+- **Offers made at night are held (A150).** Before 7am `reach_at()` is the
+  whole city, so a technician up at night sees the job (`pro_feed().out_at`)
+  and may offer: the `offers_held` trigger (named to run before
+  `offers_where`) makes it `held`, with `held_at` and `expires_at` =
+  7am + `night_hold_minutes` (60). Every reader of live offers reads
+  `pending`, so she sees nothing, Choose automatically and `choose_offer()`
+  cannot take it, Google is asked nothing, and she is not buzzed.
+  `withdraw_offer()` takes back a held offer too. At 7am `night_clock()`
+  makes it live (`pending`, fresh `created_at` and `expires_at`) only while
+  `held_may_go_live()`: he is online with a position from the last 10
+  minutes, and every rule `make_offer()` keeps still lets him (the same
+  functions, asked again). At 7am the search is near first, so a far
+  technician's offer waits up to 2½ minutes. Still held after
+  `expires_at`, it is dead and never goes live: no mark against him.
+- **Guards**: `night_cap_why()` (trigger `job_night_cap`, a `P0001` raise
+  the app shows as it is): at most `max_night_posts` (2) jobs a night per
+  account, replacements excepted; the flag `night_posts` (night jobs that
+  ended cancelled with nobody ever chosen, `flag_night_posts` 3).
+- **`night_jobs` is a nameless record** of every night job (hour, trade,
+  kind, sector, offers made at night and how many went live, the first
+  live offer, when she chose, how it ended: done, stopped,
+  cancelled_before_out, cancelled, closed). No person; `job_id` is cleared
+  when the job is deleted, so it outlives the account. Readable by nobody;
+  the office reads counts through `admin_night()` (Admin → Demand → "Jobs
+  posted at night"). D44 (urgent jobs after 10pm) waits on these numbers.
+- Screens: Post a job's price step (above), the waiting screen's night
+  state (`Waiting.tsx`: the moon chip "Goes out at 7am", "First in line
+  when technicians start", "Your job goes out at 7am · Technicians work
+  7am to 10pm", no clock, no waves, the price and Choose automatically
+  stay), the technician's list (a "Goes out at 7am" tag, "Your offer for
+  7am: Rs …") and request page ("Offer for 7am · Rs …", then "Offer saved
+  for 7am" with when it is dropped). `APP_EDITION` is 11. Tests:
+  `nighttime.test.mjs`.
 
 ### The screens exactly as the approved mocks (A117, migration `…_as_the_mocks`)
 - **The owner's words: "build exactly as those approved mocks pages".**

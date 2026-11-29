@@ -38,6 +38,9 @@ export async function migrate() {
       process.exit(1);
     }
   }
+  // A149: a job posted from 9pm to 7am goes out at 7am. The tests run on the real clock, so
+  // that would change what every other test sees by the hour; nighttime.test.mjs turns it on.
+  await db.exec(`UPDATE public.settings SET value = 0 WHERE key = 'night_hold'`);
 }
 
 /**

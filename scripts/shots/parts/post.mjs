@@ -101,4 +101,23 @@ export default async function run({ start, take }) {
     await take(p, '26-post-3-hours', 'Step 3 for a Helper: how long do you need him?', 1500);
     await b.close();
   }
+  // At night (A149): the job goes out at 7am. The demo is shown "at night" by __pechkasNight.
+  {
+    const { b, p } = await start();
+    const r = R(p);
+    await signIn(p, '3001112222');
+    await p.evaluate(([home, place]) => { localStorage.setItem('pechkas.places', JSON.stringify([home])); window.__pechkasPlace = place; window.__pechkasNight = true; }, [HOME, PLACE]);
+    await openJob(p, 'plumber', 0, 'Wash basin or kitchen sink fitting');
+    await r.getByText('Rather type it?').last().click();
+    await p.getByLabel('What is wrong, in words', { exact: true }).last().fill('Water is leaking under the kitchen sink.');
+    await nextButton(p).click();
+    await p.waitForTimeout(4000);
+    await nextButton(p).click();
+    await p.waitForTimeout(2500);
+    await take(p, '23-post-3-night', 'Step 3 at night: what to do now, and "Goes out at 7am" on the button', 1500);
+    await r.getByText(/^Post job/).last().click();
+    await r.getByText(/goes out at/).first().waitFor({ timeout: 20000 }).catch(() => console.log('  (no night waiting screen)'));
+    await take(p, '27-job-night', 'Posted at night: the job goes out at 7am', 2500);
+    await b.close();
+  }
 }

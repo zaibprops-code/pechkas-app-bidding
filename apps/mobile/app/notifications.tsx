@@ -61,6 +61,7 @@ const CUSTOMER = [
   'Your job is open to others again because the check it needed could not be arranged',
   'A kind of job you asked about is now available in your sector',
   'Pechkas Support answers what you wrote, or writes to you first',
+  'A job you posted at night has gone out at 7am',
 ];
 
 const TECHNICIAN = [
@@ -90,18 +91,19 @@ const TECHNICIAN = [
   'Your identity check is verified or not',
   'You are asked to check a job, your checker is coming, your checked job passed or not, and your checker\u2019s fee',
   'Pechkas Support answers what you wrote, or writes to you first',
+  'At 7am, how many jobs posted in the night are waiting near you',
 ];
 
 /** The lists above in five groups each, for the sheet. Every line appears once. */
 const CUSTOMER_GROUPS: [DuoName, string, number[]][] = [
-  ['tag', 'Offers', [0, 9, 10, 21]],
+  ['tag', 'Offers', [23, 0, 9, 10, 21]],
   ['pin', 'The visit', [1, 18, 14, 15, 17, 20]],
   ['wallet', 'The price and paying', [2, 12, 13, 19]],
   ['shield', 'After the job', [3, 4, 7, 5, 11, 6, 16]],
   ['chat', 'Messages', [8, 22]],
 ];
 const TECHNICIAN_GROUPS: [DuoName, string, number[]][] = [
-  ['tag', 'New jobs and offers', [0, 1, 2, 3, 15, 4]],
+  ['tag', 'New jobs and offers', [0, 26, 1, 2, 3, 15, 4]],
   ['jobs', 'The job', [5, 8, 13, 14, 6, 25]],
   ['wallet', 'Money', [7, 17, 18, 12, 19, 20, 11]],
   ['shield', 'Guarantee', [9, 10]],
@@ -126,7 +128,7 @@ type Row = Note & { ids: number[]; more: number };
 
 /** The small badge on the drawing: what happened, at a glance. */
 function badgeOf(kind: string): DuoName {
-  if (/^(offer|new_job|job_again|asked_again|no_offers|unclaimed|pref_passed|type_open|risky_open)/.test(kind)) return 'tag';
+  if (/^(offer|new_job|job_again|asked_again|no_offers|unclaimed|pref_passed|type_open|risky_open|job_out|night_jobs)/.test(kind)) return 'tag';
   if (/^(on_way|arrived|running_late|no_show|late_arrival|not_home|arrival)/.test(kind)) return 'pin';
   if (/^(change|stopped|fee_|pay|settled|over_limit|charge|refund|payment|guarantee_paid|referral|check_paid)/.test(kind)) return 'wallet';
   if (kind === 'message') return 'chat';
@@ -256,7 +258,7 @@ export default function Notifications() {
     if (row.kind === 'office_answer' || row.kind === 'office_wrote') return router.push('/office');
     if (row.job_id && row.side === 'customer') return router.push(`/job/${row.job_id}` as Href);
     if (pro && money.test(row.kind)) return router.push('/pro/money');
-    if (pro && (row.job_id || /^(new_job|job_again|asked_again)/.test(row.kind))) return router.push('/pro');
+    if (pro && (row.job_id || /^(new_job|job_again|asked_again|night_jobs)/.test(row.kind))) return router.push('/pro');
   }
 
   if (!ready) return <Loading />;

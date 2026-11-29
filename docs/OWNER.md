@@ -3427,6 +3427,31 @@ No migration this time. The update reaches your test phone by itself.
 5. On the waiting screen, tap **+**: "was Rs …" and the black **Raise to
    Rs …** button appear. Before that there is no raise button.
 
+## Jobs posted at night (A149, A150)
+
+1. In Supabase, open the **SQL editor**, paste the whole file
+   `supabase/migrations/20261224000000_night_jobs.sql` and press **Run**.
+   It is safe to run twice.
+2. After 9pm, post a job with your customer account. On **Your price**
+   there is no "Tomorrow morning" row: the black button says **Goes out
+   at 7am** under the price, and a card shows what to do in a water or
+   power emergency, with 1122 and 16 (a tap rings them).
+3. Post it. The waiting screen says **Your job goes out at 7am**. Nobody
+   is buzzed at night.
+4. With your technician account, go online at night: the job shows with
+   **Goes out at 7am**. Open it and tap **Offer for 7am**: it says
+   **Offer saved for 7am**. Your customer account sees no offer.
+5. At 7am the customer gets "Your job has gone out". If the technician is
+   online, his offer appears for her then. About three minutes after 7am
+   each technician gets one notification: "1 job is waiting near you".
+6. Try posting a third job the same night: it says you can post 2 at
+   night. To change the number: office panel → **Settings** → "Jobs one
+   customer may post between 9pm and 7am" (1 to 5).
+7. Office panel → **Demand** → **Jobs posted at night** shows what
+   happens to night jobs. "Cancelled before 7am" is the number to watch:
+   it is how D44 (urgent jobs after 10pm) gets decided.
+8. A new edition (11): ask for the update only once it is in the stores.
+
 ## Putting the app on Google Play
 
 No migration this time. Do these in order; each says which screen and which

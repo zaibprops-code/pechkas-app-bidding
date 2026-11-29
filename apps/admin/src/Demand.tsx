@@ -30,6 +30,24 @@ type Report = {
   closed_asks?: ClosedAsk[];
 };
 
+/** A149: what happens to jobs posted at night, from the nameless record (public.admin_night()). */
+type Night = {
+  days: number;
+  posted: number;
+  offered_by_9: number;
+  chosen: number;
+  done: number;
+  cancelled_before_out: number;
+  cancelled: number;
+  closed: number;
+  night_offers: number;
+  night_offers_live: number;
+  by_hour: { hour: number; posted: number }[];
+  by_trade: { trade: string; trade_name: string; posted: number; done: number; cancelled_before_out: number }[];
+  by_sector: { sector: string; posted: number }[];
+};
+const hourText = (h: number) => `${h % 12 === 0 ? 12 : h % 12}${h < 12 ? 'am' : 'pm'}`;
+
 const WINDOWS = [7, 30, 90] as const;
 const day = (t: string) => new Date(t).toLocaleDateString('en-GB', { dateStyle: 'medium' });
 
@@ -37,6 +55,7 @@ export function Demand() {
   const [days, setDays] = useState<(typeof WINDOWS)[number]>(30);
   const [r, setR] = useState<Report | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
+  const [night, setNight] = useState<Night | null>(null);
 
   const load = useCallback(async () => {
     if (!supabase) return;
@@ -44,6 +63,9 @@ export function Demand() {
     if (error) return setProblem(`Could not load: ${error.message}`);
     setProblem(null);
     setR(data as Report);
+    // An older database has no night report yet: the page simply leaves that part out.
+    const n = await supabase.rpc('admin_night', { p_days: days });
+    setNight(n.error ? null : (n.data as Night));
   }, [days]);
 
   useEffect(() => {
@@ -118,6 +140,51 @@ export function Demand() {
               </div>
             )}
           </section>
+
+          {night ? (
+            <section className="card">
+              <h2>Jobs posted at night</h2>
+              <p className="muted">
+                Posted from 9pm to 7am; each goes out at 7am. “Cancelled before 7am” means she could not wait: if it grows, it is the
+                proof that night jobs are needed. Counts only, from a record that names nobody.
+              </p>
+              {night.posted === 0 ? (
+                <p className="lead">No jobs posted at night in the last {night.days} days.</p>
+              ) : (
+                <>
+                  <ul className="extras">
+                    <li><strong>{night.posted}</strong> posted · <strong>{night.offered_by_9}</strong> had an offer by 9am · <strong>{night.chosen}</strong> had a technician chosen · <strong>{night.done}</strong> done</li>
+                    <li><strong>{night.cancelled_before_out}</strong> cancelled before 7am · <strong>{night.cancelled}</strong> cancelled later · <strong>{night.closed}</strong> closed with nobody</li>
+                    <li><strong>{night.night_offers}</strong> offers made at night by technicians · <strong>{night.night_offers_live}</strong> of them went live at 7am</li>
+                    <li>By hour: {night.by_hour.map((h) => `${hourText(h.hour)} ${h.posted}`).join(' · ')}</li>
+                    <li>By sector: {night.by_sector.map((x) => `${x.sector} ${x.posted}`).join(' · ')}</li>
+                  </ul>
+                  <div className="scroll">
+                    <table className="ledger">
+                      <thead>
+                        <tr>
+                          <th>Trade</th>
+                          <th className="num">Posted</th>
+                          <th className="num">Done</th>
+                          <th className="num">Cancelled before 7am</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {night.by_trade.map((x) => (
+                          <tr key={x.trade} className={x.cancelled_before_out > 0 ? 'short' : undefined}>
+                            <td>{x.trade_name}</td>
+                            <td className="num">{x.posted}</td>
+                            <td className="num">{x.done}</td>
+                            <td className="num">{x.cancelled_before_out}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </>
+              )}
+            </section>
+          ) : null}
 
           <section className="card">
             <h2>Nobody to send</h2>

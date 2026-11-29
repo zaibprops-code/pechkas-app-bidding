@@ -1,5 +1,5 @@
 // Technician: Bilal's everyday screens (he is approved, online, AC and Electrician).
-import { signIn, R, go, phoneBars } from '../lib.mjs';
+import { signIn, R, go, phoneBars, rpc, P } from '../lib.mjs';
 
 export const section = { id: 'tech', title: 'Technician: everyday screens', blurb: "Bilal's side: jobs near him, making an offer, his account, settings and help." };
 
@@ -15,7 +15,7 @@ async function close(p, label) {
 export default async function run({ start, take: plainTake, takeLong: plainLong }) {
   // Green-topped screens ask the phone for a light status bar (StatusBar style="light"), so the
   // picture draws the clock and icons in white there, as the phone would.
-  const LIGHT = /^(52-|53-tech-offer-sent|61-tech-settings($|-rating|-delete)|62-|63-(?!tech-support-thread|tech-message-sent))/; // the Sent page is light, so its clock is dark
+  const LIGHT = /^(52-|53-tech-offer-sent|53-tech-offer-held|61-tech-settings($|-rating|-delete)|62-|63-(?!tech-support-thread|tech-message-sent))/; // the Sent page is light, so its clock is dark
   const take = async (p, file, ...rest) => {
     const light = LIGHT.test(file);
     if (light) await phoneBars(p, true);
@@ -28,6 +28,28 @@ export default async function run({ start, take: plainTake, takeLong: plainLong 
     await plainLong(p, file, ...rest);
     if (light) await phoneBars(p);
   };
+  // ---- At night (A150): Sara's job posted at night goes out at 7am; Bilal may offer for the morning.
+  {
+    const { b, p } = await start();
+    await p.evaluate(() => { window.__pechkasNight = true; });
+    const j = await rpc(p, P.SARA, 'post_job', {
+      p_trade: 'electrician', p_job_type: null, p_description: 'The lights in the kitchen keep tripping the switch.', p_offer_paisa: 150000,
+      p_when_kind: 'today', p_when_part: null, p_sector: 'F-11', p_street: 'Street 9', p_house: 'House 3',
+      p_lat: 33.6850, p_lng: 72.9900, p_media: [], p_when_date: new Date(Date.now() + 29 * 3600e3).toISOString().slice(0, 10), p_when_from: null,
+    });
+    console.log('  night job', JSON.stringify(j));
+    await signIn(p, BILAL);
+    await R(p).getByText(/Goes out at/).first().waitFor({ timeout: 30000 }).catch(() => console.log('  (no night tag)'));
+    await p.waitForTimeout(1500);
+    await take(p, '50-tech-jobs-night', 'At night: a job that goes out at 7am');
+    await R(p).getByText(/Goes out at/).first().click();
+    await p.waitForTimeout(2500);
+    await take(p, '52-tech-offer-night', 'A night job: offer for 7am');
+    await R(p).getByText(/^Offer for/).last().click();
+    await p.waitForTimeout(2500);
+    await take(p, '53-tech-offer-held', 'Offer saved for 7am: it reaches her then, if he is online');
+    await b.close();
+  }
   // ---- Jobs, the menu, an offer, his account, settings and deleting the account.
   {
     const { b, p } = await start();

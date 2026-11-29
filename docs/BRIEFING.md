@@ -1,6 +1,6 @@
 # Pechkas: a complete briefing for an adviser
 
-_Written 16 November 2026, updated 29 November 2026, from the two repositories as they stand today
+_Written 16 November 2026, updated 30 November 2026, from the two repositories as they stand today
 (app `zaibprops-code/pechkas-app-bidding`, website `zaibprops-code/Pechkas`).
 Every rule below is something the code actually does, not a plan, unless it
 says "open" or "not built"._
@@ -529,6 +529,19 @@ The full wording is in `docs/DECISIONS.md`, Part 2.
   foot, no step bar, "Choose automatically" before posting, and how
   Pechkas works only until her first job is done. The waiting screen's
   raise appears only after she taps +.
+- **A149, a job posted at night goes out at 7am (30 November 2026):**
+  jobs still run 7am to 10pm. A job posted from 9pm waits for 7am, first
+  in line, and nobody is buzzed at night. The price step says "Goes out at
+  7am" on the button and shows what to do in a water or power emergency
+  (pictures of a hand closing the main valve and switching off the main
+  switch, and 1122 and 16). At 7am she is told it has gone out; each
+  technician gets one notification for all the morning's jobs. Guards
+  against jobs posted for fun: 2 a night per account and a flag. A
+  nameless record of night jobs shows the office what happens to them.
+- **A150, technicians may offer at night, for the morning (30 November
+  2026):** the offer is held, she sees nothing, and at 7am it goes live
+  only if he is online then; an hour after 7am it is dropped with no mark
+  against him.
 
 ## 7. Still open: what the owner has to decide
 
@@ -588,6 +601,9 @@ recorded as "not yet read by a lawyer". D1 is decided (A144, section 6).
   (for the lawyer, with D3).
 - **D43, Welding safety rules:** which welding jobs need extra rules, and
   how the first welders are checked.
+- **D44, urgent jobs after 10pm, as a trial:** decided later, from the
+  office's "Jobs posted at night" numbers (if "cancelled before 7am"
+  grows, people could not wait).
 - **D16:** keep the lowest offer at Rs 1,000 and the highest at 2× her
   price?
 - **D17:** are F-11, E-11 and G-13 the right sectors to start in? They

@@ -3,7 +3,7 @@ import { AccessibilityInfo, Animated, Easing, LayoutAnimation, ScrollView, Style
 import { StatusBar } from 'expo-status-bar';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Defs, RadialGradient, Stop } from 'react-native-svg';
-import { rupees } from '@pechkas/shared';
+import { pkClock, rupees } from '@pechkas/shared';
 import { MapBox, type Point } from '../components/Map';
 import { ScrewDot } from '../components/MapMarks';
 import { DuoIcon } from '../components/DuoIcon';
@@ -184,6 +184,10 @@ export function WaitingView({ job, search, trade, tick, onChanged, notify, askNo
     return () => clearInterval(t);
   }, []);
 
+  // Posted at night, it goes out at 7am (A149): until then the screen says so and nothing searches.
+  const outAt = search.goes_out_at ? new Date(search.goes_out_at).getTime() : 0;
+  const night = outAt > now;
+  const outText = search.goes_out_at ? pkClock(search.goes_out_at).replace(':00', '') : '';
   const start = new Date(search.announced_at).getTime();
   const fullAt = new Date(search.full_at).getTime();
   const nudgeAt = search.nudge_at ? new Date(search.nudge_at).getTime() : fullAt + 12 * 60000;
@@ -223,11 +227,11 @@ export function WaitingView({ job, search, trade, tick, onChanged, notify, askNo
   // The two questions, each asked once, only while nobody has offered: "Still looking?" with 45 seconds
   // left (or on opening before `nudge_at`), "No offer yet" at `nudge_at`. Opened later than both, only the second.
   useEffect(() => {
-    if (live) return;
+    if (live || night) return;
     const past = now >= nudgeAt || Boolean(job.nudged);
     if (stillAsk === 'none') setStillAsk((wide || left <= 45) && !past ? 'shown' : past ? 'done' : 'none');
     else if (past && stillAsk === 'done' && nobody === 'none') setNobody('shown');
-  }, [live, wide, left, now, nudgeAt, stillAsk, nobody, job.nudged]);
+  }, [live, night, wide, left, now, nudgeAt, stillAsk, nobody, job.nudged]);
 
   // The sweep along the full bar once the clock has ended: transform only.
   const sweep = useRef(new Animated.Value(0)).current;
@@ -268,7 +272,7 @@ export function WaitingView({ job, search, trade, tick, onChanged, notify, askNo
   // Street level, as the mock: the top part shows about the search's reach from top to bottom. The map
   // itself fills the screen (under the sheet, and behind the offers), so it is taller in the same
   // proportion and its middle is moved south: her home stays in the middle of the top part.
-  const zoomTop = Math.min(0.4, Math.max(0.02, (search.reach_m * 1.1) / 111000));
+  const zoomTop = Math.min(0.4, Math.max(0.02, ((night ? search.start_m : search.reach_m) * 1.1) / 111000));
   const zoom = (zoomTop * height) / mapH;
   const home = at ?? { latitude: 33.6844, longitude: 73.0479 };
   const centre = { latitude: home.latitude - (zoom * (height / 2 - mapH / 2)) / height, longitude: home.longitude };
@@ -312,7 +316,7 @@ export function WaitingView({ job, search, trade, tick, onChanged, notify, askNo
       {/* The map fills the screen behind everything. */}
       <MapBox center={centre} zoom={zoom} dots={(search.near ?? []).map((n) => ({ latitude: n.lat, longitude: n.lng }))} style={StyleSheet.absoluteFill} />
       <View style={[s.top, { height: mapH }]} pointerEvents="none">
-        <Waves />
+        {night ? null : <Waves />}
         <View style={s.centre}>
           <ScrewDot />
         </View>
@@ -323,19 +327,19 @@ export function WaitingView({ job, search, trade, tick, onChanged, notify, askNo
         <ScrollView contentContainerStyle={{ paddingTop: mapH, flexGrow: 1 }} bounces={false} style={{ backgroundColor: 'transparent' }}>
           <View style={s.chipRow} pointerEvents="none">
             <View style={s.chip}>
-              <Icon name="search" size={16} color={colour.ink} strokeWidth={2.2} />
-              <Text style={s.chipText}>{search.full ? 'Searching all of Islamabad' : `Searching within ${km} km`}</Text>
+              <Icon name={night ? 'moon' : 'search'} size={16} color={night ? colour.green : colour.ink} strokeWidth={2.2} />
+              <Text style={s.chipText}>{night ? `Goes out at ${outText}` : search.full ? 'Searching all of Islamabad' : `Searching within ${km} km`}</Text>
             </View>
           </View>
           <View style={s.lookRow}>
             <View style={{ flex: 1 }} accessibilityLiveRegion="polite">
-              <Turn k={look.key} height={20}>
+              <Turn k={night ? 'night' : look.key} height={20}>
                 <Text style={s.lookText} numberOfLines={1}>
-                  {look.text}
+                  {night ? 'First in line when technicians start' : look.text}
                 </Text>
               </Turn>
             </View>
-            {shownLetters.length ? (
+            {shownLetters.length && !night ? (
               <View style={s.letters} accessible={false}>
                 {shownLetters.map((l, i) => (
                   <View key={i} style={[s.letter, i > 0 && { marginLeft: -8 }, { backgroundColor: DISC[i % 4] }]}>
@@ -353,6 +357,21 @@ export function WaitingView({ job, search, trade, tick, onChanged, notify, askNo
 
           <View style={[s.sheet, { flexGrow: 1, paddingBottom: 16 + end }]}>
             <View style={s.handle} />
+            {night ? (
+              <>
+                <View style={s.head}>
+                  <View style={s.moonTile}>
+                    <Icon name="moon" size={22} color={colour.green} strokeWidth={2} />
+                  </View>
+                  <View style={{ flex: 1 }}>
+                    <Text style={s.title} numberOfLines={1} adjustsFontSizeToFit>{`Your job goes out at ${outText}`}</Text>
+                    <Text style={s.sub} numberOfLines={1}>Technicians work 7am to 10pm</Text>
+                  </View>
+                </View>
+                <Text style={s.nightNote}>You don't have to wait here. We tell you the moment the first offer comes.</Text>
+              </>
+            ) : (
+            <>
             <View style={s.head}>
               <View style={{ flex: 1 }} accessibilityLiveRegion="polite">
                 <Turn k={title} height={50}>
@@ -377,6 +396,8 @@ export function WaitingView({ job, search, trade, tick, onChanged, notify, askNo
               <View style={[s.fill, { transform: [{ scaleX: bar }] }]} />
               {wide && !still ? <Animated.View style={[s.sweep, { transform: [{ translateX: sweep.interpolate({ inputRange: [0, 1], outputRange: [-90, 420] }) }] }]} /> : null}
             </View>
+            </>
+            )}
 
             {search.can_raise !== false ? (
               <>
@@ -798,6 +819,8 @@ const s = StyleSheet.create({
   switchOn: { backgroundColor: colour.green },
   knob: { width: 22, height: 22, borderRadius: 11, backgroundColor: colour.white },
   note: { fontFamily: font.body, fontSize: 13, lineHeight: 18, color: colour.steel },
+  moonTile: { width: 48, height: 48, borderRadius: 16, backgroundColor: colour.greenSoft, alignItems: 'center', justifyContent: 'center' },
+  nightNote: { fontFamily: font.body, fontSize: 14, lineHeight: 20, color: colour.ink, backgroundColor: colour.canvas, borderRadius: 16, paddingHorizontal: 14, paddingVertical: 12 },
   banner: { position: 'absolute', left: 12, right: 12, flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: 20, backgroundColor: colour.white, boxShadow: '0px 6px 20px rgba(20, 23, 26, 0.18)' },
   bannerDisc: { width: 44, height: 44, borderRadius: 22, backgroundColor: colour.ink, alignItems: 'center', justifyContent: 'center' },
   bannerDiscText: { fontFamily: font.display, fontSize: 17, color: colour.yellow },

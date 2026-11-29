@@ -140,6 +140,10 @@ const POST = `SELECT public.post_job(p_trade => $1, p_job_type => $2, p_descript
   p_when_kind => 'later', p_when_part => NULL, p_sector => $5, p_street => $6, p_house => $7,
   p_lat => $8, p_lng => $9, p_media => '[]'::jsonb, p_when_date => $10::date, p_when_from => NULL)`;
 async function seed() {
+  // A149: a job posted from 9pm to 7am goes out at 7am. The demo behaves as by day at any hour, so
+  // its example jobs and offers are the same whenever it is opened; the night screens are shown by
+  // globalThis.__pechkasNight (the screenshots set it), which holds each new job for 7am below.
+  await asOwner(`UPDATE public.settings SET value = 0 WHERE key = 'night_hold'`);
   // A stand-in key, so the database asks for minutes; answerRoutes() answers (see above).
   await asOwner(`INSERT INTO vault.decrypted_secrets (name, decrypted_secret) VALUES ('google_routes_key', 'demo-not-a-key') ON CONFLICT (name) DO NOTHING`);
   const day = async (n) => (await asOwner(`SELECT ((now() AT TIME ZONE 'Asia/Karachi')::date + $1::int)::text AS d`, [n])).rows[0].d;
@@ -316,8 +320,17 @@ async function route(req) {
     const args = req.method === 'GET' ? Object.fromEntries(url.searchParams) : await body();
     const keys = Object.keys(args).filter((k) => /^[a-z_0-9]+$/.test(k));
     const call = `SELECT * FROM public.${fn}(${keys.map((k, i) => `${k} => $${i + 1}`).join(', ')})`;
+    const seven = `public.day_open_at((now() AT TIME ZONE 'Asia/Karachi')::date + CASE WHEN extract(hour FROM now() AT TIME ZONE 'Asia/Karachi') >= 7 THEN 1 ELSE 0 END)`;
+    if (fn === 'goes_out_at' && globalThis.__pechkasNight) return reply(200, (await asOwner(`SELECT ${seven} AS t`)).rows[0].t);
     try {
       const r = await asRole(subFrom(req.headers), call, keys.map((k) => asArg(args[k])));
+      // The night screens (see seed()): a job posted "at night" is held for 7am, as the real database does.
+      if (globalThis.__pechkasNight && (fn === 'post_job' || fn === 'post_timed_job') && r.rows[0]?.[fn]?.ok) {
+        const id = r.rows[0][fn].id;
+        await asOwner(`ALTER TABLE public.jobs DISABLE TRIGGER jobs_out_at`);
+        await asOwner(`UPDATE public.jobs SET announced_at = ${seven}, held_until = ${seven}, night_post = true WHERE id = $1`, [id]);
+        await asOwner(`ALTER TABLE public.jobs ENABLE TRIGGER jobs_out_at`);
+      }
       const cols = r.fields.map((f) => f.name);
       if (cols.length === 1 && cols[0] === fn) return reply(200, r.rows[0]?.[fn] ?? null);
       return reply(200, r.rows);

@@ -3,7 +3,7 @@ import { Linking, RefreshControl, ScrollView, StyleSheet, Text, View } from 'rea
 import { router, useFocusEffect } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { rupees, sectorIn, whenLabel, type WhenFields } from '@pechkas/shared';
+import { pkClock, rupees, sectorIn, whenLabel, type WhenFields } from '@pechkas/shared';
 import { hoursText } from '@pechkas/shared/src/work';
 import { MenuButton } from '../components/Menu';
 import { Mark } from '../components/Mark';
@@ -62,6 +62,8 @@ export type FeedJob = {
   media: StoredMedia[];
   my_offer: Offer | null;
   created_at?: string;
+  /** Posted at night: when it goes out (A150), else null. An offer on it is held till then. */
+  out_at?: string | null;
   /** The customer asked for him by name: his alone until `asked_until`. */
   asked_you?: boolean;
   asked_until?: string | null;
@@ -559,6 +561,9 @@ export function awayText(n: Near | undefined): string | null {
 
 function RequestRow({ j, w, trade, near, onOpen }: { j: FeedJob; w: ProWords; trade: string; near?: Near; onOpen: () => void }) {
   const live = j.my_offer?.live ? j.my_offer : null;
+  // A150: an offer made at night waits for 7am; still standing, so it is said like a live one.
+  const held = j.my_offer?.status === 'held' && new Date(j.my_offer.expires_at).getTime() > Date.now() ? j.my_offer : null;
+  const outAt = j.out_at ? pkClock(j.out_at).replace(':00', '') : null;
   const media = mediaLine(j.media, w);
   const when = ago(j.created_at, w);
   return (
@@ -597,6 +602,15 @@ function RequestRow({ j, w, trade, near, onOpen }: { j: FeedJob; w: ProWords; tr
             <View style={[s.tag, s.tagGreen]}>
               <Text style={[s.tagText, { color: colour.white }]}>{fill(w.offerSent, { price: rupees(live.price_paisa) })}</Text>
             </View>
+          ) : held && outAt ? (
+            <View style={[s.tag, s.tagGreen]}>
+              <Text style={[s.tagText, { color: colour.white }]}>{fill(w.heldTag, { time: outAt, price: rupees(held.price_paisa) })}</Text>
+            </View>
+          ) : outAt ? (
+            <View style={[s.tag, s.tagNear, s.tagRow]}>
+              <Icon name="moon" size={13} color={colour.green} strokeWidth={2.4} />
+              <Text style={[s.tagText, { color: colour.green }]}>{fill(w.goesOutAt, { time: outAt })}</Text>
+            </View>
           ) : null}
           {media ? (
             <View style={s.tag}>
@@ -610,7 +624,7 @@ function RequestRow({ j, w, trade, near, onOpen }: { j: FeedJob; w: ProWords; tr
           ) : null}
         </View>
         {/* Says what a tap does, as a designed app would; the whole card is the button. */}
-        {live ? null : (
+        {live || held ? null : (
           <View style={s.offerPill} accessible={false}>
             <Text style={s.offerPillText}>{w.makeOffer}</Text>
             <Icon name="chevronRight" size={16} color={colour.ink} strokeWidth={2.4} />
