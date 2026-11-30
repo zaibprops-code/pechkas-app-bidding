@@ -20,6 +20,9 @@ import { ask } from './supabase';
 export type NotifyState = 'on' | 'ask' | 'off' | 'unavailable';
 
 const KEY = 'pechkas.pushToken';
+/** The offers' own notification category and its sound file; the same two names are in …_offer_sound.sql and app.json. */
+export const OFFERS_CHANNEL = 'offers';
+export const OFFER_SOUND = 'pechkas_offer.wav';
 const SUPPORTED = Platform.OS === 'android' || Platform.OS === 'ios';
 const projectId: string | undefined = Constants.expoConfig?.extra?.eas?.projectId;
 
@@ -44,11 +47,27 @@ if (SUPPORTED) {
 async function channel() {
   if (Platform.OS !== 'android') return;
   await Notifications.setNotificationChannelAsync('jobs', {
-    name: 'Jobs and offers',
+    name: 'Jobs and updates',
     importance: Notifications.AndroidImportance.HIGH,
     vibrationPattern: [0, 250, 150, 250],
     lightColor: '#ffc53d',
     sound: 'default',
+  });
+  // A158: a new offer rings with Pechkas' own sound, "Ringing" (the one the
+  // waiting screen plays, src/sound.ts), so she knows it without looking.
+  // Android fixes a category's sound when it is made, so offers have their
+  // own. The database asks for it by this id and file name
+  // (…_offer_sound.sql: send_push); the file is put into the build by the
+  // expo-notifications plugin in app.json, so it needs a build, not an
+  // update. She can change or mute it in the phone's own settings. The buzz
+  // is the same as every other notification's (the owner's choice).
+  await Notifications.setNotificationChannelAsync(OFFERS_CHANNEL, {
+    name: 'Offers',
+    description: 'A technician has made an offer on your job',
+    importance: Notifications.AndroidImportance.HIGH,
+    vibrationPattern: [0, 250, 150, 250],
+    lightColor: '#ffc53d',
+    sound: OFFER_SOUND,
   });
 }
 

@@ -185,6 +185,8 @@ ok('Bilal takes her price, 20 minutes away', (await call('authenticated', BILAL,
   ok('Ayesha is told, and nobody else', m.length === 1 && Boolean(a), JSON.stringify(m.map((x) => x.to)));
   ok('it says who, the price, and how soon', a?.title === `New offer on ${ref}: Rs 5,500` && /^Bilal took your price and can be there in 20 minutes/.test(a?.body ?? ''), JSON.stringify(a));
   ok('tapping it opens her jobs', a?.data?.url === '/jobs');
+  // A158: a new offer, and only a new offer, rings with Pechkas' own sound.
+  ok('it asks for Pechkas\' own sound: the Offers category on Android, the sound file on an iPhone', a?.channelId === 'offers' && a?.sound === 'pechkas_offer.wav', JSON.stringify({ channelId: a?.channelId, sound: a?.sound }));
 }
 ok('Bilal changes his mind about the price', (await call('authenticated', BILAL, `SELECT public.make_offer($1, 560000, 20, NULL)`, [jobId])).value?.ok === true);
 ok('nudging a live offer does not buzz her again', (await sentSince()).length === 0);
@@ -340,6 +342,12 @@ heading('The words');
 nothing('nobody can read the words table directly', await as('authenticated', AYESHA, `SELECT * FROM public.push_words`));
 ok('nobody can make the database say something', Boolean((await as('authenticated', AYESHA, `SELECT public.say('new_job.title', 'en')`)).error));
 ok('every slot in every message was filled', all.every((m) => !/\{[a-z_]+\}/.test(`${m.title} ${m.body}`)), JSON.stringify(all.find((m) => /\{/.test(`${m.title} ${m.body}`))));
+ok('only a new offer asks for Pechkas\' own sound; every other message is as the phone does (A158)',
+  all.some((m) => /^New offer on /.test(m.title)) && all.some((m) => !/^New offer on /.test(m.title)) &&
+  all.every((m) => (/^New offer on /.test(m.title)
+    ? m.channelId === 'offers' && m.sound === 'pechkas_offer.wav'
+    : m.channelId === 'jobs' && m.sound === 'default')),
+  JSON.stringify(all.filter((m) => m.channelId !== 'jobs' || m.sound !== 'default').map((m) => [m.title, m.channelId, m.sound])));
 {
   const bilal = all.filter((m) => m.to === token('bilal'));
   ok('Bilal, whose old app asked for Roman Urdu, only ever got English', bilal.length >= 4 && bilal.every((m) => !/\b(kaam|aap|nahi|kholein|chuna|jayein|baqaya|shukriya|Abhi|Kal)\b/i.test(`${m.title} ${m.body}`)), JSON.stringify(bilal.map((m) => m.title)));

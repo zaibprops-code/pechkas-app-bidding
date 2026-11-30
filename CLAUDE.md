@@ -640,8 +640,9 @@ cd apps/mobile && EXPO_OFFLINE=1 npx expo export --platform android
   buzz and chose the sound alone); the silent switch obeyed, her music
   dipped, never stopped. Do not change the file, add a second sound or add
   a vibration without him: he chose this one by ear, over many rounds.
-  A sound for technicians, and Pechkas' sound on a notification
-  with the app closed (a new build), are not built), the band
+  The offer notification plays the same sound when the app is closed
+  (A158, under Notifications). A sound for technicians is not built), the
+  band
   and the sheet slide down off the screen, the map darkens (the dark layer
   snaps) and `OffersOver` brings the cards up over it under "Choose a
   technician": each rises from below the screen into its place, **in the
@@ -787,6 +788,26 @@ cd apps/mobile && EXPO_OFFLINE=1 npx expo export --platform android
   panel. Jobs older than a day are never announced.
 - **Every word is in `push_words.en`**, filled by `say()` with `{slots}`.
   Change wording with a migration that updates the table.
+- **A new offer rings with Pechkas' own sound, "Ringing" (A158, the owner,
+  1 December 2026: "same sound, offers only, keep the buzz"; migration
+  `…_offer_sound`).** Only kind `offer` (her "New offer on …"): `send_push()`
+  sends it with `channelId` `offers` and `sound` `pechkas_offer.wav`; every
+  other kind stays `jobs` / `default`. The phone has a second category,
+  **Offers** (`OFFERS_CHANNEL`, `OFFER_SOUND` in `src/notifications.ts`,
+  made beside `jobs` in `channel()`), with that sound and the same buzz as
+  every notification. The file is `assets/sounds/pechkas_offer.wav`, the
+  same master as the in-app `offer.mp3` (an iPhone's notification cannot
+  play an mp3), put into the build by the expo-notifications plugin's
+  `sounds` in app.json — **native, so changing the file or the list needs a
+  new build** (version 1.0.1 was raised for it). Android fixes a category's
+  sound when it is made: a different sound later needs a NEW category id,
+  never an edit of this one. She never hears it twice: with the app open
+  `setNotificationHandler` keeps a notification quiet and the waiting
+  screen plays the in-app sound. A copy of the app without the category
+  shows the notification in expo-notifications' fallback category with the
+  phone's normal sound, so the migration is safe before the build. The
+  three places must name the same id and file (`chime.test.ts`), and
+  `notifications.test.mjs` checks only an offer asks for them.
 - **English only, everywhere — the owner's decision.** Roman Urdu read as
   informal and unofficial, so the screens, the notifications and the store
   copy are formal English for customers and technicians alike. There is no

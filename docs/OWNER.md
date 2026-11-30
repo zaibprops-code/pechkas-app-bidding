@@ -3442,8 +3442,44 @@ update.
 5. On an iPhone with the silent switch on it stays quiet.
 
 To change the sound later, tell me: it is one file and an update. When the
-app is closed, the phone's own notification sound plays; giving the
-notification this sound needs a new build, so ask when you want it.
+app is closed, the offer notification plays the same sound (A158, next).
+
+## Ringing on the offer notification, when the app is closed (A158)
+
+**ONE database step, then a new build.** Do them in this order.
+
+1. **Supabase → SQL Editor**: paste the whole file
+   `supabase/migrations/20261227000000_offer_sound.sql` and press **Run**.
+   It should say **Success**. It is safe to run twice, and safe to run
+   before the new build: a phone on the old build still gets the
+   notification, with its normal sound.
+2. Make a new **preview** build from GitHub (same settings as always) and
+   install it over the old one. **This is version 1.0.1.** The build you
+   have now (1.0.0) gets no more updates after this change, because the
+   sound file has to be inside the app itself.
+3. Open the new build, signed in as the customer, and open ☰ →
+   **Notifications** once. Its top card shows whether notifications are
+   on for this phone; turn them on if not. Opening that page (or My jobs,
+   or a job) is when the phone gets its new notification category,
+   **Offers**.
+4. **Try it:** as the customer, post a job. Then leave the app (press the
+   Home button) or lock the phone. From the technician side (a second
+   phone), make an offer. The customer's phone shows **New offer on PK-…**
+   and plays Ringing, with the usual short buzz.
+5. Open the app on the waiting screen and make another offer: you hear
+   Ringing once, from the app, and the notification stays quiet.
+6. Every other notification (chosen, on his way, a message) sounds as it
+   always did.
+
+Good to know:
+
+- The sound follows the phone's **notification** volume, and its silent
+  and Do Not Disturb settings, like every app's notifications.
+- In the phone's settings (**Apps → Pechkas → Notifications**) there are
+  now two categories: **Offers** and **Jobs and updates**. Anybody can
+  change or mute either on their own phone.
+- To change the notification's sound later needs a new build; the in-app
+  sound is still one file and an update.
 
 ## Everything built is shown, even before it is switched on (A156)
 

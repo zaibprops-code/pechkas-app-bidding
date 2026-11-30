@@ -11,6 +11,14 @@ apps/mobile/src/sound.ts): measure its loudness, bring it to -11.3 LUFS, mono mp
     ffmpeg -i ringing.wav -af ebur128 -f null -        # read "I:" in the summary, say -12.8
     ffmpeg -i ringing.wav -af "volume=1.5dB,alimiter=limit=0.9:attack=2:release=60:level=false" \
            -ac 1 -codec:a libmp3lame -b:a 160k offer.mp3
+
+The offer notification plays the same sound when the app is closed (A158). A notification cannot
+play an mp3 on an iPhone, so that copy is a .wav from the same master with the same loudness
+(apps/mobile/assets/sounds/pechkas_offer.wav, put into the build by the expo-notifications plugin
+in app.json; changing it needs a new build):
+
+    ffmpeg -i ringing.wav -af "volume=1.5dB,alimiter=limit=0.9:attack=2:release=60:level=false" \
+           -ac 1 -ar 44100 -c:a pcm_s16le pechkas_offer.wav
 """
 import numpy as np, wave, sys, os
 R = 44100

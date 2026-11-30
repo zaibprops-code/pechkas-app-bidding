@@ -538,6 +538,10 @@ The full wording is in `docs/DECISIONS.md`, Part 2.
   technician gets one notification for all the morning's jobs. Guards
   against jobs posted for fun: 2 a night per account and a flag. A
   nameless record of night jobs shows the office what happens to them.
+- **A158, the same sound on the notification (1 December 2026):** when
+  the app is closed, the "new offer" notification plays Ringing too, and
+  only that notification; the buzz stays. Needs a new build (version
+  1.0.1) and one small database step.
 - **A157, the offer sound (1 December 2026):** "Ringing", chosen by the
   owner by ear: three soft water drops that bend up and ring into one
   chord, one second, the same sound for every offer, no vibration. Pechkas'

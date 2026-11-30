@@ -4,7 +4,7 @@
     "slug": "pechkas-app",
     "owner": "fixmindss-team",
     "scheme": "pechkas",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "runtimeVersion": {
       "policy": "appVersion"
     },
@@ -131,7 +131,8 @@
         {
           "icon": "./assets/notification-icon.png",
           "color": "#0b5148",
-          "defaultChannel": "jobs"
+          "defaultChannel": "jobs",
+          "sounds": ["./assets/sounds/pechkas_offer.wav"]
         }
       ]
     ],
