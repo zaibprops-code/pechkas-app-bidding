@@ -1,17 +1,21 @@
 import { useState } from 'react';
 import { Redirect, router } from 'expo-router';
 import { authErrorDetails, explainAuthError, pakistaniMobile } from '@pechkas/shared';
+import { Text } from 'react-native';
 import { PhoneBox } from '../../src/components/PhoneBox';
-import { Button, Loading, Notice, Screen } from '../../src/components/ui';
+import { Loading, Notice } from '../../src/components/ui';
+import { BigButton, FormPage, formStyles as fs } from '../../src/pro/Form';
 import { useAccount } from '../../src/account';
 import { supabase, url } from '../../src/supabase';
 import { useProWords } from '../../src/words';
 
 /**
  * An account made with an email address has no number checked by SMS, and
- * D37 asks for one before a technician's first job. Supabase sends a code to
- * the number typed here; the code screen (`/verify`, with `change`) checks it
- * and the number becomes the account's own.
+ * D37 asks for one before a technician's first job. The application asks it
+ * on its first part (A153); this page is for anybody who still has not, from
+ * his application page. Supabase sends a code to the number typed here; the
+ * code screen (`/verify`, with `change`) checks it and the number becomes the
+ * account's own.
  */
 export default function CheckNumber() {
   const { ready, session, account } = useAccount();
@@ -29,7 +33,7 @@ export default function CheckNumber() {
     setNotice(null);
     const phone = pakistaniMobile(typed);
     if (!phone) {
-      setError('Write your mobile number after +92, like 300 1234567.');
+      setError(w.phoneWrong);
       return;
     }
     if (!supabase) return;
@@ -44,9 +48,10 @@ export default function CheckNumber() {
   }
 
   return (
-    <Screen hero={{ title: w.numberTitle, sub: w.numberSub, back: true }} footer={<Button label={w.numberSend} onPress={send} busy={busy} />}>
+    <FormPage onClose={() => router.replace('/pro')} title={w.numberTitle} foot={<BigButton label={w.numberSend} onPress={send} busy={busy} />}>
+      <Text style={fs.sub}>{w.numberSub}</Text>
       <PhoneBox value={typed} onChangeText={setTyped} error={error} autoFocus />
       <Notice text={notice} />
-    </Screen>
+    </FormPage>
   );
 }

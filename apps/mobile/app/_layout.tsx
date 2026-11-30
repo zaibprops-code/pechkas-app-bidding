@@ -99,7 +99,11 @@ const SETTING_UP = new Set(['choose', 'welcome', 'verify', 'auth-callback', 'leg
 function Gate({ onDecided }: { onDecided: () => void }) {
   const { ready, session, account, trouble } = useAccount();
   const { checked } = useControl();
-  const first = useSegments()[0] ?? '';
+  const segments = useSegments() as string[];
+  const first = segments[0] ?? '';
+  // A new technician gives his name in the application itself (A153), so an
+  // account with no mode yet may be on the technician's start and form.
+  const applying = first === 'pro' && (segments[1] === 'start' || segments[1] === 'apply');
 
   useEffect(() => {
     // Wait for the office's switches too (a few seconds at most), so the
@@ -121,14 +125,14 @@ function Gate({ onDecided }: { onDecided: () => void }) {
         routeFor(account);
         moved = true;
       }
-    } else if (account && (!account.role || account.needs_phone) && !SETTING_UP.has(first)) {
+    } else if (account && (!account.role || account.needs_phone) && !SETTING_UP.has(first) && !applying) {
       router.replace(account.role ? '/welcome' : '/choose');
       moved = true;
     }
     // Give a redirect a moment to draw before the green lifts off it.
     const t = setTimeout(onDecided, moved ? 150 : 0);
     return () => clearTimeout(t);
-  }, [ready, session, account, trouble, checked, first, onDecided]);
+  }, [ready, session, account, trouble, checked, first, applying, onDecided]);
 
   return null;
 }

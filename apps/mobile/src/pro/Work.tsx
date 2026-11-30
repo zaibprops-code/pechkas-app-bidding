@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useRef, useCallback, useEffect, useState } from 'react';
 import { Linking, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
@@ -24,6 +24,8 @@ import { PayPauseBanner, type PayPause } from './PayPause';
 import { fill, useProWords, type ProWords } from '../words';
 import { colour, font, radius, shadow } from '../theme';
 import * as Location from 'expo-location';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { BigButton } from './Form';
 import { fixNow, readPlace } from '../components/Map';
 import { done, type Message } from '../message';
 
@@ -109,7 +111,7 @@ export const ETAS = [15, 30, 45, 60, 90];
 /** Asking for more is in plain steps above her price, never a price we suggest. */
 export const STEPS = [20000, 50000, 100000];
 
-export function Work({ firstName }: { firstName: string }) {
+export function Work({ firstName, startOnline = false }: { firstName: string; /** From "You are approved": go online straight away (A153). */ startOnline?: boolean }) {
   const { w } = useProWords();
   const { notify, ask: askNotify } = useNotify(true);
   const lists = useLists();
@@ -132,6 +134,8 @@ export function Work({ firstName }: { firstName: string }) {
   const [area, setArea] = useState<string | null>(null);
   const [where, setWhere] = useState<null | 'explain' | 'denied' | 'off' | 'unavailable'>(null);
   const [homing, setHoming] = useState(false);
+  // Asked once, the first time he goes online, in place of choosing sectors (A153).
+  const [homeAsk, setHomeAsk] = useState(false);
   const [said, setSaid] = useState<string | Message | null>(null);
 
   const load = useCallback(async () => {
@@ -219,6 +223,24 @@ export function Work({ firstName }: { firstName: string }) {
     if (!r.ok && r.field === 'location') setWhere('unavailable');
     await load();
     setSwitching(false);
+    if (next && r.ok) askHomeOnce();
+  }
+
+  /** "Is this where you usually work?": once, after he first goes online, if he has no home area. */
+  async function askHomeOnce() {
+    let asked: string | null = null;
+    try {
+      asked = await AsyncStorage.getItem(HOME_ASKED);
+    } catch {
+      asked = null;
+    }
+    if (asked) return;
+    const { data } = (await supabase?.rpc('has_home_area')) ?? { data: true };
+    if (data === false) setHomeAsk(true);
+  }
+  function homeDone() {
+    setHomeAsk(false);
+    AsyncStorage.setItem(HOME_ASKED, '1').catch(() => {});
   }
 
   /** His home area: where he is now, kept for when his last position is hours old. */
@@ -230,6 +252,17 @@ export function Work({ firstName }: { firstName: string }) {
     const r = await ask('set_home_area', { p_lat: fix.lat, p_lng: fix.lng });
     setSaid(r.ok ? done('Jobs near it reach you when Pechkas has not seen where you are for a few hours.', 'Home area saved') : r.why);
   }
+
+  // From "You are approved": straight on, the same as tapping Go online.
+  const started = useRef(false);
+  useEffect(() => {
+    if (startOnline && !started.current) {
+      started.current = true;
+      setOnline(true);
+    }
+    // Once, on opening.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [startOnline]);
 
   const hour = new Date().getHours();
   const greeting = hour >= 5 && hour < 12 ? w.goodMorning : hour >= 12 && hour < 17 ? w.goodAfternoon : w.goodEvening;
@@ -467,6 +500,17 @@ export function Work({ firstName }: { firstName: string }) {
       {/* The top bar already covers the clock; this keeps the list clear of the button bar. */}
       <SystemBars bg={colour.canvas} top={false} />
 
+      {homeAsk ? (
+        <Sheet onClose={homeDone} bare>
+          <View style={{ gap: 12 }}>
+            <Text style={s.homeTitle}>{w.homeTitle}</Text>
+            <Text style={s.homeText}>{w.homeText}</Text>
+            <BigButton label={w.homeYes} busy={homing} onPress={async () => { await setHome(); homeDone(); }} />
+            <BigButton grey label={w.notNow} onPress={homeDone} />
+          </View>
+        </Sheet>
+      ) : null}
+
       {where ? (
         <Sheet onClose={() => setWhere(null)}>
           <WhereCard kind={where} onAllow={() => { setWhere(null); setOnline(true, true); }} onClose={() => setWhere(null)} />
@@ -476,6 +520,8 @@ export function Work({ firstName }: { firstName: string }) {
     </View>
   );
 }
+
+const HOME_ASKED = 'pechkas-home-area-asked';
 
 export function ago(iso: string | undefined, w: ProWords): string | null {
   if (!iso) return null;
@@ -641,6 +687,8 @@ export function whenText(j: WhenFields & { work_hours?: number | null }, _w?: Pr
 }
 
 const s = StyleSheet.create({
+  homeTitle: { fontFamily: font.display, fontSize: 21, lineHeight: 27, color: colour.ink },
+  homeText: { fontFamily: font.bodyMedium, fontSize: 14.5, lineHeight: 21, color: colour.steel },
   bar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, paddingHorizontal: 12, paddingBottom: 10 },
   switch: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 48, paddingLeft: 16, paddingRight: 8, borderRadius: radius.pill, backgroundColor: colour.white, boxShadow: '0px 3px 10px rgba(20, 23, 26, 0.12)' },
   switchOn: { backgroundColor: colour.yellow },

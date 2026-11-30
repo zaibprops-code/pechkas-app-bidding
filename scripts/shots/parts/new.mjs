@@ -1,51 +1,121 @@
-// A brand-new technician: his name, the application, its mistakes, and his first steps.
+// A brand-new technician, the inDrive way (A153): the start page, his work, the parts of
+// the form one by one (with what a missing box looks like), Thank you, his application page
+// as it fills in, the quiz, "You are approved", going online and his home area.
 import { signIn, R, go } from '../lib.mjs';
 
-export const section = { id: 'new', title: 'New technician applying', blurb: "A brand-new technician's application and his first steps." };
+export const section = { id: 'new', title: 'New technician applying', blurb: "A brand-new technician's start, the inDrive way: his work, his photo and name, his identity, then approval and going online." };
+
+const FACE = new URL('../../../apps/mobile/assets/apply/good.webp', import.meta.url).pathname;
+const sql = (p, q) => p.evaluate((q) => window.__pechkasSql(q), q);
+/** A popup (a Sheet) is drawn outside #root. */
+const tap = async (p, text, wait = 900) => {
+  await p.getByText(text, { exact: true }).last().click();
+  await p.waitForTimeout(wait);
+};
+const click = async (p, text, wait = 900) => {
+  await R(p).getByText(text, { exact: true }).last().click();
+  await p.waitForTimeout(wait);
+};
 
 export default async function run({ start, take, takeLong }) {
   const { b, p } = await start();
+  // The identity check and the rules quiz switched on, as the office will: so every page shows.
+  await sql(p, `UPDATE public.identity_service SET is_on = true, service = 'example' WHERE id = 1`);
+  await sql(p, `UPDATE public.quizzes SET is_on = true WHERE key = 'rules'`);
+
   await signIn(p, '3007776666');
-  await R(p).getByText('I am a technician', { exact: true }).first().click();
+  await click(p, 'I am a technician', 1800);
+  await take(p, '79-new-start', 'Earn with Pechkas (before the application)');
+
+  await click(p, 'Technician', 1500);
+  await take(p, '80-new-work', 'Choose your work');
+  await click(p, 'Plumber', 300);
+  await click(p, 'Water tank', 300);
+  await take(p, '80-new-work-chosen', 'Choose your work · two chosen');
+  await R(p).getByText('Next · 2 chosen', { exact: true }).last().click();
+  await p.waitForTimeout(250);
+  await take(p, '81-new-loading', 'Getting his form ready', 100);
+  await p.waitForTimeout(900);
+
+  await take(p, '82-new-part1', '1 of 3 · Personal information');
+  await click(p, 'Next', 700);
+  await take(p, '82-new-part1-missing', '1 of 3 · Personal information, with what is missing in red');
+
+  await R(p).getByLabel('Your photo', { exact: true }).last().click();
+  await p.waitForTimeout(900);
+  await take(p, '83-new-photo-guide', 'Your photo: right and wrong, then Take a picture');
+  // A browser has no camera: the picture is handed to the file picker, as a phone's camera would.
+  const [chooser] = await Promise.all([p.waitForEvent('filechooser', { timeout: 8000 }).catch(() => null), click(p, 'Take a picture', 300)]);
+  if (chooser) await chooser.setFiles(FACE);
   await p.waitForTimeout(1500);
-  await R(p).getByLabel('Your first name', { exact: true }).last().fill('Kamran');
-  await take(p, '79-new-name', 'His first name, as a technician');
-  await R(p).getByText('Continue to the application', { exact: true }).last().click();
-  await p.waitForTimeout(2500);
+  await R(p).getByLabel('Full name (as on your ID card)', { exact: true }).last().fill('Kamran Iqbal');
+  await take(p, '83-new-part1-done', '1 of 3 · Personal information, done');
+  await click(p, 'Next', 1200);
 
-  await takeLong(p, '80-apply', 'Work with Pechkas (application)', 7, 2000);
+  await take(p, '84-new-part2', '2 of 3 · Your work');
+  await R(p).getByLabel('Years of experience', { exact: true }).last().click();
+  await p.waitForTimeout(900);
+  await take(p, '84-new-years', 'Years of experience: a list from below');
+  await tap(p, '6 years', 800);
+  await R(p).getByLabel('Code from a technician', { exact: true }).last().click();
+  await p.waitForTimeout(800);
+  await take(p, '84-new-code', 'Code from a technician (optional)');
+  const code = (await sql(p, `SELECT public.referral_code(id) AS c FROM public.pros WHERE status = 'approved' LIMIT 1`))[0]?.c ?? '';
+  await p.getByLabel('Code from a technician', { exact: true }).last().fill(code);
+  await tap(p, 'OK', 600);
+  await take(p, '85-new-part2-done', '2 of 3 · Your work, done');
+  await click(p, 'Next', 3000);
 
-  // Sent with nothing filled in: the red line beside the box, and the message at the top.
-  await R(p).getByText('Submit application', { exact: true }).last().click();
-  await p.waitForTimeout(1200);
-  // Bring the marked box into view under the message at the top.
-  await p.evaluate(() => {
-    const box = [...document.querySelectorAll('#root input')].find((e) => e.getAttribute('aria-label') === 'Full name, as on your ID card');
-    const sc = window.__sc;
-    if (box && sc) sc.scrollTop += box.getBoundingClientRect().top - 330;
-  });
-  await take(p, '81-apply-mistakes', 'Application sent with a mistake', 2000);
+  await take(p, '86-new-part3', '3 of 3 · Your identity');
+  await R(p).getByLabel('CNIC card and your face', { exact: true }).last().click();
+  await p.waitForTimeout(900);
+  await take(p, '86-new-id-guide', 'CNIC card and your face: right and wrong, then Start the check');
+  // The check itself is the identity company's own page (not Pechkas'): the demo stops here.
+  await R(p).getByLabel('Back', { exact: true }).first().click();
+  await p.waitForTimeout(700);
+  await click(p, 'Do it later, from my application', 1200);
+  await take(p, '87-new-thanks', 'Thank you');
+  await click(p, 'OK', 2500);
 
-  await R(p).getByLabel('Full name, as on your ID card', { exact: true }).last().fill('Kamran Iqbal');
-  for (const t of ['Plumber', 'Water tank']) await R(p).getByText(t, { exact: true }).first().click();
-  for (let i = 0; i < 5; i++) await R(p).getByLabel('+1', { exact: true }).first().click();
-  for (const s of ['G‑13', 'G‑14', 'G‑15']) await R(p).getByText(s, { exact: true }).first().click();
-  await R(p).getByLabel('About you (optional)').last().fill('Trained at a plumbing workshop in Rawalpindi. Taps, geysers, water motors and overhead tanks.').catch(() => {});
-  await R(p).getByText('Submit application', { exact: true }).last().click();
-  await p.waitForTimeout(3000);
-  await takeLong(p, '82-apply-received', 'Application received', 3, 1500);
+  await take(p, '88-new-application', 'His application: what is done, and the next step');
+  // The identity company has his pictures and is checking: the row turns to "being checked".
+  await sql(p, `INSERT INTO public.identity_checks (pro_id, service, status) SELECT id, 'example', 'pending' FROM public.pros WHERE full_name = 'Kamran Iqbal'`);
+  await go(p, '/pro/money');
+  await go(p, '/pro');
+  await take(p, '88-new-application-checking', 'His application: identity being checked', 2000);
 
   await R(p).getByLabel('Menu', { exact: true }).first().click();
-  await take(p, '83-new-menu', 'Menu, before he is approved');
+  await take(p, '89-new-menu', 'Menu, before he is approved');
   await R(p).getByLabel('Close the menu', { exact: true }).last().click();
   await p.waitForTimeout(600);
 
-  await go(p, '/pro/first-jobs');
-  await takeLong(p, '83-new-first-jobs', 'Your first jobs, before the first job', 4, 2500);
-  await go(p, '/pro/check-number');
-  await take(p, '84-check-number', 'Check your number', 2000);
+  await R(p).getByText('Take quiz', { exact: true }).last().click();
+  await p.waitForTimeout(2000);
+  await take(p, '90-new-quiz', 'The rules quiz, one question a page (once it is switched on)');
+  await go(p, '/pro');
+  await sql(p, `UPDATE public.quizzes SET is_on = false WHERE key = 'rules'`);
   await go(p, '/pro/quiz?key=rules');
-  await take(p, '85-quiz', 'The rules quiz (opened while it is off)', 2500);
+  await take(p, '90-new-quiz-off', 'The rules quiz, opened while it is off', 2000);
+
+  await go(p, '/pro/check-number');
+  await take(p, '91-new-check-number', 'Check your mobile number (an email account)', 1500);
+
+  // Approved by the rules: "You are approved", once.
+  await sql(p, `UPDATE public.pros SET status = 'approved', approved_how = 'rule' WHERE full_name = 'Kamran Iqbal'`);
+  await go(p, '/pro/money');
+  await go(p, '/pro');
+  await take(p, '92-new-approved', 'You are approved', 2000);
+
+  // Going online: why location, then the home area, asked once.
+  await p.context().grantPermissions(['geolocation']);
+  await p.context().setGeolocation({ latitude: 33.6837, longitude: 72.9876, accuracy: 8 });
+  await click(p, 'Go online', 2500);
+  if (await R(p).getByText('Allow location', { exact: false }).count()) {
+    await take(p, '93-new-where', 'Why Pechkas needs his location');
+    await R(p).getByText('Allow location', { exact: false }).last().click();
+    await p.waitForTimeout(3000);
+  }
+  await take(p, '94-new-home-area', 'Is this where you usually work? (asked once, the first time he goes online)', 1500);
   if (p.errs.length) console.log('  page errors:', p.errs.slice(0, 3));
   await b.close();
 }

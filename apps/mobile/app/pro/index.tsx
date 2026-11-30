@@ -1,127 +1,236 @@
 import { useCallback, useEffect, useState } from 'react';
-import { RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Image, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Redirect, router, useFocusEffect } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { MenuButton } from '../../src/components/Menu';
-import { DuoIcon } from '../../src/components/DuoIcon';
-import { DuoRow, RowCard } from '../../src/components/Rows';
-import { Button, Loading, SystemBars } from '../../src/components/ui';
+import { Icon } from '../../src/components/Icon';
+import { Press } from '../../src/components/Press';
+import { Loading, Notice, SystemBars } from '../../src/components/ui';
+import { BigButton, formStyles as fs } from '../../src/pro/Form';
 import { useAccount } from '../../src/account';
-import { supabase } from '../../src/supabase';
-import { useProWords } from '../../src/words';
-import { colour, font, shadow } from '../../src/theme';
+import { openIdentityCheck } from '../../src/identity';
+import { useSwitchMode } from '../../src/mode';
+import { detailOf, takePhoto, upload } from '../../src/post/media';
+import { ask, supabase } from '../../src/supabase';
+import { done, type Message } from '../../src/message';
+import { fill, useProWords, type ProWords } from '../../src/words';
+import { colour, font } from '../../src/theme';
 import { Work } from '../../src/pro/Work';
+import type { MyTrades } from './first-jobs';
 
 /**
- * The technician's home. Approved: his work — online, new jobs, the jobs he
- * was chosen for (src/pro/Work.tsx). Otherwise: where his application
- * stands, in the same white cards as everything else.
+ * The technician's home. Approved: his work (src/pro/Work.tsx), after "You
+ * are approved" once. Before that: inDrive's driver page with his
+ * application on it (A153) — every step from my_trades(), each done one
+ * ticked and the next one with its button right there, updating by itself;
+ * then Edit my application and Go to customer mode. Nothing on it is a
+ * person's decision: the app approves him by its rules.
  */
 export default function ProHome() {
   const { ready, session, account, refresh } = useAccount();
   const { w } = useProWords();
   const insets = useSafeAreaInsets();
-  const [names, setNames] = useState<Record<string, string>>({});
+  const [data, setData] = useState<MyTrades | null>(null);
+  const [seen, setSeen] = useState<boolean | null>(null);
+  const [going, setGoing] = useState(false);
+  const [busy, setBusy] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | Message | null>(null);
+  const mode = useSwitchMode();
+  const approved = account?.pro?.status === 'approved';
+  const seenKey = session ? `pechkas-approved-seen:${session.user.id}` : null;
 
-  useEffect(() => {
-    supabase?.rpc('app_lists').then(({ data }) => {
-      const trades = (data as { trades?: { slug: string; name: string }[] } | null)?.trades ?? [];
-      setNames(Object.fromEntries(trades.map((t) => [t.slug, t.name])));
-    });
+  const load = useCallback(async () => {
+    if (!supabase) return;
+    const { data: d } = await supabase.rpc('my_trades');
+    if (d) setData(d as MyTrades);
   }, []);
 
-  // Coming back to this screen asks again, so an approval made in the office
-  // shows up without him having to sign out and in.
+  // Coming back here asks again, so a step done elsewhere (the quiz, the
+  // identity company, an approval by rule) shows without signing out and in.
   useFocusEffect(
     useCallback(() => {
       refresh();
-    }, [refresh]),
+      load();
+    }, [refresh, load]),
   );
+  // While he waits, it updates by itself.
+  useEffect(() => {
+    if (approved) return;
+    const t = setInterval(() => {
+      refresh();
+      load();
+    }, 15000);
+    return () => clearInterval(t);
+  }, [approved, refresh, load]);
+  useEffect(() => {
+    if (!seenKey) return;
+    AsyncStorage.getItem(seenKey)
+      .then((v) => setSeen(Boolean(v)))
+      .catch(() => setSeen(true));
+  }, [seenKey]);
 
   if (!ready) return <Loading />;
   if (!session) return <Redirect href="/start" />;
   // In customer mode the technician's screens are put away, whoever opens
   // this address — a tapped notification included. The menu switches back.
   if (account?.role === 'customer' && account.pro) return <Redirect href="/" />;
-  if (!account?.pro) return <Redirect href="/pro/apply" />;
-
+  if (!account?.pro) return <Redirect href="/pro/start" />;
   const pro = account.pro;
-  if (pro.status === 'approved') return <Work firstName={pro.full_name.split(' ')[0]} />;
-
-  const state = {
-    applied: { title: w.appliedTitle, text: w.appliedText, icon: 'jobs' as const, bad: false },
-    rejected: { title: w.rejectedTitle, text: w.rejectedText, icon: 'lock' as const, bad: true },
-    suspended: { title: w.suspendedTitle, text: w.suspendedText, icon: 'lock' as const, bad: true },
-  }[pro.status];
   const first = pro.full_name.split(' ')[0];
 
+  if (approved) {
+    if (seen === null) return <Loading />;
+    if (!seen) {
+      // "You are approved", once, the first time he opens the app after it.
+      return (
+        <View style={[s.page, { paddingTop: insets.top + 16, paddingBottom: insets.bottom + 18 }]}>
+          <StatusBar style="dark" />
+          <View style={fs.centre}>
+            <Image source={require('../../assets/apply/approved.webp')} style={s.approvedPic} resizeMode="cover" accessible={false} />
+            <Text style={fs.resultTitle}>{fill(w.approvedTitle, { name: first })}</Text>
+            <Text style={fs.resultText}>{w.approvedText}</Text>
+          </View>
+          <View style={{ paddingHorizontal: 16 }}>
+            <BigButton
+              label={w.goOnline}
+              onPress={() => {
+                if (seenKey) AsyncStorage.setItem(seenKey, '1').catch(() => {});
+                setGoing(true);
+                setSeen(true);
+              }}
+            />
+          </View>
+          <SystemBars bg={colour.white} />
+        </View>
+      );
+    }
+    return <Work firstName={first} startOnline={going} />;
+  }
+
+  async function photo() {
+    setNotice(null);
+    setBusy('photo');
+    try {
+      const m = await takePhoto(true);
+      if (!m) return;
+      const path = await upload(m, session!.user.id);
+      const r = await ask('set_my_face', { p_path: path });
+      setNotice(r.ok ? done(w.photoSaved) : r.why);
+      await load();
+    } catch (e) {
+      setNotice(`That did not work. Try again. (Details: ${detailOf(e)})`);
+    } finally {
+      setBusy(null);
+    }
+  }
+  async function identity() {
+    setBusy('identity');
+    const r = await openIdentityCheck();
+    setBusy(null);
+    setNotice(r.problem ?? done(w.idStarted));
+    await load();
+  }
+
+  const steps = data ? stepsOf(data, w) : [];
+  const left = steps.filter((x) => x.state !== 'ok').length;
+  const sub = pro.status === 'rejected' ? w.rejectedText : left === 0 ? w.appAllDone : left === 1 ? w.appOneLeft : w.appWaiting;
+
   return (
-    <View style={{ flex: 1, backgroundColor: colour.canvas }}>
+    <View style={s.page}>
       <StatusBar style="dark" />
       <ScrollView
-        contentContainerStyle={{ paddingTop: insets.top + 12, paddingHorizontal: 16, paddingBottom: insets.bottom + 32, gap: 14 }}
-        refreshControl={<RefreshControl refreshing={false} onRefresh={refresh} tintColor={colour.green} />}
+        contentContainerStyle={{ paddingTop: insets.top + 8, paddingHorizontal: 16, paddingBottom: insets.bottom + 120, gap: 14 }}
+        refreshControl={<RefreshControl refreshing={false} onRefresh={() => { refresh(); load(); }} tintColor={colour.green} />}
       >
         <MenuButton />
-        <View style={s.greet}>
-          <Text style={s.hello}>
-            {greeting(w)}, {first}
+        <View style={s.card}>
+          <Text style={s.cardTitle} accessibilityRole="header">
+            {pro.status === 'rejected' ? w.rejectedTitle : w.appCard}
           </Text>
-          <Text style={s.title} accessibilityRole="header">
-            {state.title}
-          </Text>
-        </View>
-
-        {/* Where the application stands, on one card, with the one thing he can do about it. */}
-        <View style={[s.card, state.bad && s.cardBad]}>
-          <View style={[s.tile, state.bad && s.tileBad]}>
-            <DuoIcon name={state.icon} size={28} accent={state.bad ? colour.brickTint : colour.yellow} ink={state.bad ? colour.brick : colour.ink} />
-          </View>
-          <Text style={s.text}>{state.text}</Text>
+          <Text style={s.cardSub}>{sub}</Text>
           {pro.status_reason ? <Text style={s.reason}>{pro.status_reason}</Text> : null}
           {pro.status === 'applied' ? (
-            <View style={s.steps}>
-              <DuoIcon name="shield" size={20} />
-              <Text style={s.stepsText}>{w.appliedSteps}</Text>
+            <View style={s.rows}>
+              {steps.map((st, i) => (
+                <View key={st.key} style={[s.row, i === steps.length - 1 && { borderBottomWidth: 0 }]}>
+                  <View style={[s.dot, st.state === 'ok' ? s.dotOk : st.state === 'wait' ? s.dotWait : s.dotTodo]}>
+                    {st.state === 'ok' ? <Icon name="check" size={14} color={colour.white} /> : st.state === 'wait' ? <Icon name="clock" size={14} color={colour.onYellow} /> : null}
+                  </View>
+                  <Text style={s.rowText}>{st.label}</Text>
+                  {st.action ? (
+                    <Press
+                      onPress={() => (st.key === 'photo' ? photo() : st.key === 'identity' ? identity() : st.key === 'number' ? router.push('/pro/check-number') : router.push({ pathname: '/pro/quiz', params: { key: 'rules' } }))}
+                      accessibilityRole="button"
+                      accessibilityLabel={`${st.label}: ${st.action}`}
+                      sink={0.95}
+                      style={s.doIt}
+                    >
+                      <Text style={s.doItText}>{busy === st.key ? '…' : st.action}</Text>
+                    </Press>
+                  ) : null}
+                </View>
+              ))}
+              {!data ? <Loading /> : null}
             </View>
           ) : null}
-          {pro.status === 'applied' ? <Button label={w.firstJobs} icon="arrowRight" onPress={() => router.push('/pro/first-jobs')} /> : null}
-          {pro.status === 'applied' ? <Button kind="outline" label={w.editForm} onPress={() => router.push('/pro/apply')} /> : null}
-          {pro.status === 'rejected' ? <Button label={w.applyAgain} icon="arrowRight" onPress={() => router.push('/pro/apply')} /> : null}
         </View>
-
-        <Text style={s.h2} accessibilityRole="header">
-          {w.yourDetails}
-        </Text>
-        <RowCard>
-          <DuoRow icon="doc" label={pro.full_name} />
-          <DuoRow icon="briefcase" label={pro.trades.map((t) => names[t] ?? t).join(' · ')} />
-          <DuoRow icon="pin" label={pro.sectors.join(' · ')} last />
-        </RowCard>
+        <Notice text={notice} />
+        {pro.status === 'applied' || pro.status === 'rejected' ? (
+          <Press onPress={() => router.push('/pro/apply')} accessibilityRole="button" style={s.edit}>
+            <Text style={s.editText}>{pro.status === 'rejected' ? w.applyAgain : w.editApp}</Text>
+          </Press>
+        ) : null}
       </ScrollView>
-      <SystemBars bg={colour.canvas} />
+      <View style={[s.foot, { paddingBottom: insets.bottom + 18 }]}>
+        <BigButton grey label={w.toCustomer} busy={mode.busy} onPress={() => mode.go()} />
+        {mode.why ? <Text style={s.why}>{mode.why}</Text> : null}
+      </View>
+      <SystemBars bg={colour.white} />
     </View>
   );
 }
 
-/** A greeting by the phone's clock, the same as on his work screen. */
-function greeting(w: { goodMorning: string; goodAfternoon: string; goodEvening: string }) {
-  const h = new Date().getHours();
-  return h < 12 ? w.goodMorning : h < 17 ? w.goodAfternoon : w.goodEvening;
+type StepRow = { key: 'sent' | 'photo' | 'number' | 'identity' | 'quiz'; label: string; state: 'ok' | 'wait' | 'todo'; action?: string };
+
+/** His steps, from my_trades(): only those that apply now (the quiz and the identity check only while switched on). */
+function stepsOf(d: MyTrades, w: ProWords): StepRow[] {
+  const out: StepRow[] = [{ key: 'sent', label: w.rowSent, state: 'ok' }];
+  out.push(d.face ? { key: 'photo', label: w.rowPhoto, state: 'ok' } : { key: 'photo', label: w.rowPhotoTodo, state: 'todo', action: w.doIt });
+  out.push(d.phone_checked ? { key: 'number', label: w.rowNumber, state: 'ok' } : { key: 'number', label: w.rowNumberTodo, state: 'todo', action: w.doIt });
+  if (d.identity_service) {
+    if (d.identity.kind === 'verified') out.push({ key: 'identity', label: w.rowIdOk, state: 'ok' });
+    else if (d.identity_pending) out.push({ key: 'identity', label: w.rowIdWait, state: 'wait' });
+    else out.push({ key: 'identity', label: w.rowIdTodo, state: 'todo', action: w.doIt });
+  }
+  if (d.rules_quiz.on) {
+    const later = d.rules_quiz.again_from && new Date(d.rules_quiz.again_from) > new Date();
+    if (d.rules_quiz.passed) out.push({ key: 'quiz', label: w.rowQuizOk, state: 'ok' });
+    else if (later) out.push({ key: 'quiz', label: fill(w.rowQuizLater, { date: new Date(d.rules_quiz.again_from!).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'Asia/Karachi' }) }), state: 'wait' });
+    else out.push({ key: 'quiz', label: w.rowQuizTodo, state: 'todo', action: w.takeQuizShort });
+  }
+  return out;
 }
 
 const s = StyleSheet.create({
-  greet: { gap: 2, paddingHorizontal: 4, marginTop: 4 },
-  hello: { fontFamily: font.bodyMedium, fontSize: 15, color: colour.steel },
-  title: { fontFamily: font.display, fontSize: 28, lineHeight: 34, color: colour.ink },
-  card: { gap: 14, padding: 18, borderRadius: 24, backgroundColor: colour.white, boxShadow: shadow.card },
-  cardBad: { backgroundColor: '#fbeee9' },
-  tile: { width: 56, height: 56, borderRadius: 18, backgroundColor: colour.softYellow, alignItems: 'center', justifyContent: 'center' },
-  tileBad: { backgroundColor: colour.white },
-  text: { fontFamily: font.body, fontSize: 15.5, lineHeight: 22, color: colour.ink },
+  page: { flex: 1, backgroundColor: colour.white },
+  approvedPic: { width: 320, height: 186, borderRadius: 22 },
+  card: { borderRadius: 20, backgroundColor: colour.canvas, padding: 16, gap: 6 },
+  cardTitle: { fontFamily: font.display, fontSize: 21, color: colour.ink },
+  cardSub: { fontFamily: font.bodyMedium, fontSize: 14, lineHeight: 20, color: colour.steel },
   reason: { fontFamily: font.bodySemi, fontSize: 15, lineHeight: 22, color: colour.greenDark },
-  steps: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, padding: 12, borderRadius: 16, backgroundColor: colour.canvas },
-  stepsText: { flex: 1, fontFamily: font.body, fontSize: 13.5, lineHeight: 19, color: colour.inkSoft },
-  h2: { fontFamily: font.display, fontSize: 19, color: colour.ink, paddingHorizontal: 4, marginTop: 4, marginBottom: -6 },
+  rows: { marginTop: 8, borderRadius: 14, backgroundColor: colour.white, overflow: 'hidden' },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 54, paddingHorizontal: 14, paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: colour.rule },
+  dot: { width: 26, height: 26, borderRadius: 13, alignItems: 'center', justifyContent: 'center' },
+  dotOk: { backgroundColor: colour.green },
+  dotWait: { backgroundColor: colour.softYellow, borderWidth: 2, borderColor: colour.yellow },
+  dotTodo: { borderWidth: 2, borderColor: colour.steel },
+  rowText: { flex: 1, fontFamily: font.bodySemi, fontSize: 15, color: colour.ink },
+  doIt: { minHeight: 40, paddingHorizontal: 14, borderRadius: 12, backgroundColor: colour.yellow, alignItems: 'center', justifyContent: 'center' },
+  doItText: { fontFamily: font.displayBold, fontSize: 14, color: colour.ink },
+  edit: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 4 },
+  editText: { fontFamily: font.bodySemi, fontSize: 15, color: colour.ink, textDecorationLine: 'underline' },
+  foot: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 16, paddingTop: 10, backgroundColor: colour.white, gap: 6 },
+  why: { fontFamily: font.bodyMedium, fontSize: 13.5, color: colour.brick, textAlign: 'center' },
 });

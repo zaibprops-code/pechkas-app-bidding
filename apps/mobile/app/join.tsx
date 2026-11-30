@@ -11,5 +11,5 @@ export default function Join() {
   if (!ready) return <Loading dark />;
   if (!session) return <Redirect href="/start" />;
   if (!account?.role) return <Redirect href={{ pathname: '/welcome', params: { as: 'pro', next: 'join' } }} />;
-  return <Redirect href={account.pro ? '/pro' : '/pro/apply'} />;
+  return <Redirect href={account.pro ? '/pro' : '/pro/start'} />;
 }

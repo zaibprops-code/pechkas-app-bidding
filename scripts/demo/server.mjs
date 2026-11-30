@@ -15,6 +15,8 @@ let db;
 let queue = Promise.resolve();
 const serial = (f) => (queue = queue.then(f, f));
 const asOwner = (sql, params = []) => serial(() => db.query(sql, params));
+// For the screenshot script only: switch things on that the office would (the identity check, a quiz).
+window.__pechkasSql = (sql, params = []) => asOwner(sql, params).then((r) => r.rows);
 async function asRole(sub, sql, params) {
   return serial(async () => {
     const role = sub ? 'authenticated' : 'anon';

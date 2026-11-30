@@ -1201,6 +1201,40 @@ cd apps/mobile && EXPO_OFFLINE=1 npx expo export --platform android
   `guarantee` (2 in 60 days) and `guarantee_review` (3 in 90). Tests:
   `checks.test.mjs`, `guarantee.test.mjs`, `followups.test.mjs`.
 
+### A new technician's start, the inDrive way (A153, migration `…_technician_start`)
+- **The owner's design from his inDrive recording; compare a change to the
+  video he approved.** "I am a technician" opens `app/pro/start.tsx` (Earn
+  with Pechkas, a Technician row, Go to customer mode), then
+  `app/pro/apply.tsx`: Choose your work (a list, up to 6) → 1 Personal
+  information (photo tile → guide page with examples → Pechkas' camera;
+  full name; an email account's number, checked by SMS through `/verify`
+  `change` with `next=apply`, which comes back) → 2 Your work (kind of work
+  goes back to the list, years and the referral code open as Sheets; its
+  Next saves: `start_as('pro', first word)` for a new account,
+  `apply_as_pro(…, p_sectors = [])`, `set_my_face`, `set_referrer`) → 3
+  Your identity only while `identity_service_on()` (card guide →
+  `openIdentityCheck()`; "Do it later") → Thank you. The pieces are
+  `src/pro/Form.tsx` (`FormPage` with Close and Help, `PartNav`,
+  `FormInput`, `FormSelect`, `PhotoTile`, `Ticks`, `Examples`,
+  `ResultSign`, `BigButton`); the quiz and Check your number use them too.
+  The example pictures are `assets/apply/` (cartoon faces, a card with no
+  writing and no numbers). The phone's Back goes one step back.
+- **A technician's name is asked once, in the form**: `choose.tsx` sends a
+  technician to `/pro/start`, never `/welcome`; the Gate lets an account
+  with no mode stay on `pro/start` and `pro/apply`. Customers keep their
+  first-name page.
+- **No sectors** (`pros_sectors_check` now allows 0). `pro_covers(sectors,
+  sector)` is the one rule wherever a technician's sectors were read: empty
+  covers all of Islamabad (`within_reach`, `job_preferred`, `pick_checker`,
+  `type_open`, `admin_set_sector`). An older copy may still send a list.
+- **After sending**, `app/pro/index.tsx` is his application (rows from
+  `my_trades()`: photo, number, identity and quiz only while switched on,
+  each with its button; every 15 s), Edit my application, Go to customer
+  mode; approved, "You are approved" once (AsyncStorage), whose Go online
+  goes straight online (`Work startOnline`); the first time online with no
+  home area, the home-area Sheet (`has_home_area()`, asked once).
+  Tests: `technicianstart.test.mjs`.
+
 ### A new technician's first jobs (D37, migrations `…_first_jobs`, `…_quiz_questions`)
 - **The owner's standing rule made this**: nobody watches a trial, the office
   is never in a routine step. Read `docs/DECISIONS.md` A85–A98 before

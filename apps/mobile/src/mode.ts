@@ -51,7 +51,7 @@ export function useSwitchMode() {
       if (from) cover.drop();
       if (r.field === 'apply') {
         before?.();
-        router.push('/pro/apply');
+        router.push('/pro/start');
       } else setWhy(r.why);
       return;
     }

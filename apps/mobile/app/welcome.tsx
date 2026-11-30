@@ -71,7 +71,7 @@ export default function Welcome() {
     await refresh();
     setBusy(false);
     if (router.canDismiss()) router.dismissAll();
-    if (chosen === 'pro') router.replace(account?.pro ? '/pro' : '/pro/apply');
+    if (chosen === 'pro') router.replace(account?.pro ? '/pro' : '/pro/start');
     else router.replace(next === 'post' ? '/post' : '/');
   }
 

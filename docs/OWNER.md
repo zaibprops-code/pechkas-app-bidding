@@ -3427,6 +3427,26 @@ No migration this time. The update reaches your test phone by itself.
 5. On the waiting screen, tap **+**: "was Rs …" and the black **Raise to
    Rs …** button appear. Before that there is no raise button.
 
+## A new technician's start, the inDrive way (A153)
+
+1. In Supabase, open the **SQL editor**, paste the whole file
+   `supabase/migrations/20261226000000_technician_start.sql` and press
+   **Run**. It is safe to run twice.
+2. On a phone with no Pechkas account yet (or after **Delete my account**
+   on a test account): sign in, tap **I am a technician**. You see **Earn
+   with Pechkas**. Tap **Technician**.
+3. **Choose your work**: tick one or two, **Next**.
+4. **1 of 3 · Personal information**: tap **Next** first: the empty boxes
+   go red ("Fill in information"). Tap the photo tile, read the examples,
+   **Take a picture**, keep it. Type your full name. **Next**.
+5. **2 of 3 · Your work**: tap **Years of experience**, pick one. **Next**
+   (or **Send** while the identity check is off). Then **Thank you**, then
+   **OK**: your application page, with each step ticked.
+6. When the app approves the account (as before, within ten minutes once
+   every step is done): **You are approved** once, then **Go online**: the
+   first time, **Is this where you usually work?** Tap **Yes**.
+7. Nothing asks for sectors any more.
+
 ## Once you choose a technician: the inDrive way (A151)
 
 1. In Supabase, open the **SQL editor**, paste the whole file

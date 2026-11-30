@@ -150,7 +150,9 @@ export default function Verify() {
     const shown = new Promise((r) => setTimeout(r, SHOW_VERIFIED_MS));
     if (changing) {
       await Promise.all([refresh(), shown]);
-      router.replace('/pro/first-jobs');
+      // From the application's first part: back to it, where Next carries on (A153).
+      if (next === 'apply' && router.canGoBack()) router.back();
+      else router.replace('/pro');
       return;
     }
     const [{ data }] = await Promise.all([supabase.rpc('my_account'), refresh(), shown]);

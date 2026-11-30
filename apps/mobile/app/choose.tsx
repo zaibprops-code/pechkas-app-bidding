@@ -37,7 +37,8 @@ export default function Choose() {
     return <Redirect href={account.role === 'pro' ? '/pro' : '/'} />;
   }
 
-  const go = (as: Mode) => router.push({ pathname: '/welcome', params: { as, next: next ?? '' } });
+  // A technician gives his name once, in the application (A153); a customer gives her first name here.
+  const go = (as: Mode) => (as === 'pro' ? router.push('/pro/start') : router.push({ pathname: '/welcome', params: { as, next: next ?? '' } }));
   const who = account?.phone ? showMobile(account.phone) : account?.email ?? null;
 
   return (

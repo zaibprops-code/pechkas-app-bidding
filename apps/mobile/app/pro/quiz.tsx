@@ -2,8 +2,8 @@ import { useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import * as Speech from 'expo-speech';
-import { Button, Loading, Notice, Screen } from '../../src/components/ui';
-import { Panel } from '../../src/components/Panel';
+import { Loading, Notice } from '../../src/components/ui';
+import { BigButton, FormPage, PartNav, ResultSign, formStyles as fs } from '../../src/pro/Form';
 import { Press } from '../../src/components/Press';
 import { Icon } from '../../src/components/Icon';
 import { useLists } from '../../src/lists';
@@ -59,28 +59,41 @@ export default function Quiz() {
     setResult({ passed: r.passed, correct: r.correct, of: r.of, again_from: r.again_from });
   }
 
+  const close = () => router.replace('/pro');
+
   if (result) {
     return (
-      <Screen hero={{ title, back: true }} footer={<Button label={w.backToFirstJobs} onPress={() => router.replace('/pro/first-jobs')} />}>
-        <Panel icon={result.passed ? 'shield' : 'clock'} title={result.passed ? w.quizPassedTitle : w.quizFailedTitle}>
-          <Text style={s.body}>{fill(w.quizScore, { n: result.correct, of: result.of })}</Text>
+      <FormPage onClose={close} foot={<BigButton label={w.ok} onPress={close} />}>
+        <View style={fs.centre}>
+          <ResultSign tone={result.passed ? 'green' : 'yellow'} icon={result.passed ? 'check' : 'clock'} />
+          <Text style={fs.resultTitle}>{result.passed ? w.quizYouPassed : w.quizNotPassed}</Text>
+          <Text style={fs.resultText}>{fill(w.quizScore, { n: result.correct, of: result.of })}</Text>
           {!result.passed && result.again_from ? (
-            <Text style={s.body}>
+            <Text style={fs.resultText}>
               {fill(w.quizAgain, {
                 date: new Date(result.again_from).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'Asia/Karachi' }),
               })}
             </Text>
           ) : null}
-        </Panel>
-      </Screen>
+        </View>
+      </FormPage>
     );
   }
 
   if (!quiz) {
+    // Not open (switched off), or no answer yet: a card, never an empty page.
     return (
-      <Screen hero={{ title, back: true }}>
-        {notice ? <Notice text={notice} /> : <Loading />}
-      </Screen>
+      <FormPage onClose={close} foot={notice ? <BigButton label={w.ok} onPress={close} /> : undefined}>
+        {notice ? (
+          <View style={fs.centre}>
+            <ResultSign tone="yellow" icon="clock" />
+            <Text style={fs.resultTitle}>{w.quizClosedTitle}</Text>
+            <Text style={fs.resultText}>{w.quizClosedText}</Text>
+          </View>
+        ) : (
+          <Loading />
+        )}
+      </FormPage>
     );
   }
 
@@ -88,15 +101,19 @@ export default function Quiz() {
   const last = at === quiz.questions.length - 1;
   const chosen = answers[at];
   return (
-    <Screen
-      hero={{ title, sub: fill(w.quizOf, { n: at + 1, of: quiz.questions.length }), back: true }}
-      footer={
-        <Button
-          label={last ? w.finishQuiz : w.next}
-          icon={last ? undefined : 'arrowRight'}
-          disabled={chosen === null}
+    <FormPage
+      onClose={close}
+      title={title}
+      foot={
+        <PartNav
+          n={at + 1}
+          of={quiz.questions.length}
+          onBack={at > 0 ? () => setAt(at - 1) : undefined}
+          ready={chosen !== null}
           busy={busy}
-          onPress={() => {
+          label={last ? w.finishQuiz : w.quizNext}
+          onNext={() => {
+            if (chosen === null) return;
             Speech.stop();
             if (last) finish();
             else setAt(at + 1);
@@ -105,7 +122,7 @@ export default function Quiz() {
       }
     >
       <Notice text={notice} />
-      <Panel>
+      <View style={{ gap: 6 }}>
         <Text style={s.ur}>{q.ur}</Text>
         <Text style={s.en}>{q.en}</Text>
         {voice ? (
@@ -121,37 +138,36 @@ export default function Quiz() {
             <Text style={s.hearText}>{w.hearIt}</Text>
           </Press>
         ) : null}
-      </Panel>
-      <View style={{ gap: 10 }}>
+      </View>
+      <View style={s.options}>
         {q.options.map((o, i) => (
           <Press
             key={i}
             onPress={() => setAnswers(answers.map((a, n) => (n === at ? i : a)))}
             accessibilityRole="radio"
             accessibilityState={{ checked: chosen === i }}
-            style={[s.option, chosen === i && s.optionOn]}
+            style={[s.option, i === q.options.length - 1 && { borderBottomWidth: 0 }]}
           >
-            <View style={[s.radio, chosen === i && s.radioOn]} />
             <View style={{ flex: 1, gap: 2 }}>
               <Text style={s.optionUr}>{o.ur}</Text>
               <Text style={s.optionEn}>{o.en}</Text>
             </View>
+            <View style={[s.radio, chosen === i && s.radioOn]} />
           </Press>
         ))}
       </View>
-    </Screen>
+    </FormPage>
   );
 }
 
 const s = StyleSheet.create({
-  body: { fontFamily: font.body, fontSize: 15, lineHeight: 21, color: colour.ink },
   // Urdu takes the phone's own Urdu font: the app's typeface has no Urdu letters.
   ur: { fontSize: 22, lineHeight: 40, color: colour.ink, writingDirection: 'rtl', textAlign: 'right' },
   en: { fontFamily: font.body, fontSize: 14, lineHeight: 20, color: colour.steel },
   hear: { flexDirection: 'row', alignItems: 'center', gap: 8, alignSelf: 'flex-start', minHeight: 44, paddingHorizontal: 16, borderRadius: 999, backgroundColor: colour.softYellow },
   hearText: { fontFamily: font.bodySemi, fontSize: 14.5, color: colour.ink },
-  option: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 64, padding: 14, borderRadius: 20, backgroundColor: colour.white },
-  optionOn: { backgroundColor: colour.softYellow },
+  options: { marginHorizontal: -16, borderTopWidth: 1, borderTopColor: colour.rule },
+  option: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 64, paddingHorizontal: 18, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: colour.rule },
   radio: { width: 22, height: 22, borderRadius: 11, borderWidth: 2, borderColor: colour.steel },
   radioOn: { borderColor: colour.ink, borderWidth: 7 },
   optionUr: { fontSize: 18, lineHeight: 32, color: colour.ink, writingDirection: 'rtl', textAlign: 'right' },

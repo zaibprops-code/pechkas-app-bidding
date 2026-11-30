@@ -538,6 +538,13 @@ The full wording is in `docs/DECISIONS.md`, Part 2.
   technician gets one notification for all the morning's jobs. Guards
   against jobs posted for fun: 2 a night per account and a flag. A
   nameless record of night jobs shows the office what happens to them.
+- **A153, a new technician's start, the inDrive way (30 November
+  2026):** Earn with Pechkas → choose your work → three short parts, as on
+  inDrive (personal information with his photo and full name, his work,
+  his identity once the check is on) → Thank you → his application page
+  updating by itself → You are approved → going online asks his home area
+  once. Nothing is asked twice: his name once, no sectors (jobs reach him
+  by distance), no page repeating his answers.
 - **A151, after choosing a technician, the inDrive way (30 November
   2026):** one panel over the map: where he has got to in one line, the
   start code like a number plate, round buttons (him, Call, Chat, Safety),

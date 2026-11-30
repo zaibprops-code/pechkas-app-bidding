@@ -111,10 +111,22 @@ ok('and the nudge comes an hour after 7am, not 20 minutes',
 await setup(`SELECT public.widen_reach()`);
 const raised = (await call(AYESHA, `SELECT public.raise_price($1, 20000)`, [J])).value;
 ok('she may raise her price at night', raised?.ok === true, JSON.stringify(raised));
+// raise_price() announces the job again on the REAL clock: at night it is held to 7am; by day it
+// goes out at once, as it should. So which of the two is checked depends on when this test runs.
+const pkHour = (await setup(`SELECT extract(hour FROM now() AT TIME ZONE 'Asia/Karachi')::int AS h`)).rows[0].h;
+const reallyNight = pkHour >= 21 || pkHour < 7;
 const buzz = await sentSince();
-ok('nobody is buzzed about it at night: not the search, not her raise', !buzz.some((m) => m.to === token('bilal-nt') || m.to === token('asad-nt')), JSON.stringify(buzz));
-ok('her raise did not bring it out early',
-  (await setup(`SELECT to_char(announced_at AT TIME ZONE 'Asia/Karachi', 'HH24:MI') AS hm, held_until IS NOT NULL AS h FROM public.jobs WHERE id = $1`, [J])).rows[0].hm === '07:00');
+const afterRaise = (await setup(`SELECT to_char(announced_at AT TIME ZONE 'Asia/Karachi', 'HH24:MI') AS hm, announced_at <= now() AS out FROM public.jobs WHERE id = $1`, [J])).rows[0];
+if (reallyNight) {
+  ok('nobody is buzzed about it at night: not the search, not her raise', !buzz.some((m) => m.to === token('bilal-nt') || m.to === token('asad-nt')), JSON.stringify(buzz));
+  ok('her raise did not bring it out early', afterRaise.hm === '07:00');
+} else {
+  ok('(run by day) her raise goes out at once, as a raise by day should', afterRaise.out === true, JSON.stringify(afterRaise));
+  ok('(run by day) and the technicians near her are told', buzz.length > 0);
+  // Back into tomorrow's small hours, for the night checks below.
+  await setup(`UPDATE public.jobs SET announced_at = ((now() AT TIME ZONE 'Asia/Karachi')::date + 1 + time '03:00') AT TIME ZONE 'Asia/Karachi' WHERE id = $1`, [J]);
+  await sentSince();
+}
 
 // =============================================================================
 heading('Offers made at night are held for the morning');

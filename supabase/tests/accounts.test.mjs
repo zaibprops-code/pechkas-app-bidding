@@ -90,7 +90,6 @@ for (const [what, form, field] of [
   ['no kind of work', ['Bilal Ahmed', [], 8, ['F-11'], null], 'trades'],
   ['a kind of work we do not offer', ['Bilal Ahmed', ['astrology'], 8, ['F-11'], null], 'trades'],
   ['negative years', ['Bilal Ahmed', ['ac'], -1, ['F-11'], null], 'years'],
-  ['no area', ['Bilal Ahmed', ['ac'], 8, [], null], 'sectors'],
   ['an area we do not know', ['Bilal Ahmed', ['ac'], 8, ['Atlantis'], null], 'sectors'],
   ['a CNIC number written into "about me"', ['Bilal Ahmed', ['ac'], 8, ['F-11'], `My CNIC is ${FAKE_CNIC}`], 'about'],
 ]) {

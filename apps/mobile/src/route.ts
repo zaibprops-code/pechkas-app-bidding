@@ -13,8 +13,8 @@ export function routeFor(account: Account | null, next?: string) {
   // give a number to ring before anything else.
   if (!account?.role) return router.replace({ pathname: '/choose', params: { next: next ?? '' } });
   if (account.needs_phone) return router.replace({ pathname: '/welcome', params: { next: next ?? '' } });
-  if (account.role === 'pro') return router.replace(account.pro ? '/pro' : '/pro/apply');
-  if (next === 'join') return router.replace('/pro/apply');
+  if (account.role === 'pro') return router.replace(account.pro ? '/pro' : '/pro/start');
+  if (next === 'join') return router.replace('/pro/start');
   if (next === 'post') return router.replace('/post');
   return router.replace('/');
 }

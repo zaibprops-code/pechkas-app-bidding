@@ -47,11 +47,8 @@ export default async function run({ start, take }) {
     await take(p, '06-choose-side', 'How will you use Pechkas? (a new account)', 1200);
     await r.getByText('I need a repair').first().click();
     await take(p, '07-welcome-customer', 'Welcome, customer (after tapping I need a repair)', 1500);
-    // Change, back to the question, then the technician's way.
-    await p.getByLabel('Change customer or technician').last().click();
-    await p.waitForTimeout(1500);
-    await r.getByText('I am a technician').first().click();
-    await take(p, '08-welcome-technician', 'About you, technician (after tapping I am a technician)', 1500);
+    // The technician's way no longer asks his name here (A153): he gives it once, in the
+    // application. Those screens are the "New technician applying" part.
     await b.close();
   }
   // Sign in with email.
