@@ -538,6 +538,12 @@ The full wording is in `docs/DECISIONS.md`, Part 2.
   technician gets one notification for all the morning's jobs. Guards
   against jobs posted for fun: 2 a night per account and a flag. A
   nameless record of night jobs shows the office what happens to them.
+- **A155, the last older screens in the new style (30 November 2026):**
+  the customer's job after the work starts stays on the map, a new price
+  is one large card, Is it working? is one page; the guarantee claim
+  shows the fault first and then tracks itself in four steps; Emergency;
+  the technician's claims, first jobs and checks; the pages inside My
+  account. No rule or figure changed.
 - **A154, a technician's job in progress, the inDrive way (30 November
   2026):** while he has a job, a map with one panel over it and one big
   button for the next step (on my way, arrived, the start code, work

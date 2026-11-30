@@ -1,8 +1,8 @@
 import { Share, StyleSheet, Text, View } from 'react-native';
 import { rupees } from '@pechkas/shared';
-import { Button } from '../components/ui';
 import { Panel } from '../components/Panel';
 import { fill, type ProWords } from '../words';
+import { BigButton } from './Form';
 import { colour, font, radius } from '../theme';
 
 /**
@@ -126,7 +126,7 @@ export function ReferralCard({ l, w }: { l: Launch; w: ProWords }) {
           {l.code}
         </Text>
       </View>
-      {l.app_link ? <Button icon="share" label={w.referTell} onPress={tell} /> : <Text style={s.small}>{w.referNoLink}</Text>}
+      {l.app_link ? <BigButton label={w.referTell} onPress={tell} /> : <Text style={s.small}>{w.referNoLink}</Text>}
       {l.earned >= l.cap ? <Text style={s.small}>{fill(w.referCapReached, { cap: l.cap })}</Text> : null}
       {l.brought_in.length ? (
         <View style={s.list}>

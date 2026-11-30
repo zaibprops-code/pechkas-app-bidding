@@ -1,13 +1,15 @@
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { rupees } from '@pechkas/shared';
-import { Button, Field, Notice } from '../components/ui';
+import { Field, Notice } from '../components/ui';
 import { DuoIcon } from '../components/DuoIcon';
 import { Press } from '../components/Press';
 import { useToast } from '../components/Toast';
 import { done } from '../message';
 import { ask } from '../supabase';
 import { fill, type ProWords } from '../words';
+import { useOnItsPage } from './OnItsPage';
+import { BigButton } from './Form';
 import { colour, font, radius } from '../theme';
 import { dayLabel, pkDayOf } from './PayDates';
 
@@ -61,12 +63,13 @@ export type PaymentJob = {
 
 /** Every job he may still report, and every case he has: one card on My account. */
 export function UnpaidCard({ jobs, w, onChanged }: { jobs: PaymentJob[]; w: ProWords; onChanged: () => void }) {
+  const plain = useOnItsPage();
   if (!jobs.length) return null;
   const cases = jobs.filter((j) => j.payment);
   const open = jobs.filter((j) => !j.payment && j.can_report);
   return (
-    <View style={s.card}>
-      <View style={s.head}>
+    <View style={[s.card, plain && s.plainCard]}>
+      <View style={[s.head, plain && s.hidden]}>
         <View style={s.soft}>
           <DuoIcon name="wallet" size={22} />
         </View>
@@ -139,8 +142,8 @@ function AmountForm({ j, w, initial, busy, msg, onSend, onBack }: {
         />
       ) : null}
       {err ? <Text style={s.error}>{err}</Text> : null}
-      {kind ? <Button kind="green" label={w.unpaidSend} busy={busy} onPress={send} /> : null}
-      <Button kind="outline" label={w.recordBack} onPress={onBack} />
+      {kind ? <BigButton green label={w.unpaidSend} busy={busy} onPress={send} /> : null}
+      <BigButton grey label={w.recordBack} onPress={onBack} />
       <Notice text={msg} inline />
     </View>
   );
@@ -168,7 +171,7 @@ function ReportRow({ j, w, onChanged }: { j: PaymentJob; w: ProWords; onChanged:
       {open ? (
         <AmountForm j={j} w={w} initial={null} busy={busy} msg={msg} onSend={send} onBack={() => setOpen(false)} />
       ) : (
-        <Button kind="outline" label={w.unpaidReport} onPress={() => setOpen(true)} />
+        <BigButton grey label={w.unpaidReport} onPress={() => setOpen(true)} />
       )}
     </View>
   );
@@ -224,8 +227,8 @@ function CaseRow({ j, w, onChanged }: { j: PaymentJob; w: ProWords; onChanged: (
         <AmountForm j={j} w={w} initial={p.reported_paisa === 0 ? 'none' : 'less'} busy={busy === 'change'} msg={msg} onSend={correct} onBack={() => setChanging(false)} />
       ) : (
         <View style={{ gap: 8 }}>
-          {p.can_now_paid ? <Button kind="green" label={w.unpaidNowPaid} busy={busy === 'paid'} onPress={nowPaid} /> : null}
-          {p.can_correct ? <Button kind="outline" label={w.unpaidChange} onPress={() => setChanging(true)} /> : null}
+          {p.can_now_paid ? <BigButton green label={w.unpaidNowPaid} busy={busy === 'paid'} onPress={nowPaid} /> : null}
+          {p.can_correct ? <BigButton grey label={w.unpaidChange} onPress={() => setChanging(true)} /> : null}
           <Notice text={msg} inline />
         </View>
       )}
@@ -235,6 +238,8 @@ function CaseRow({ j, w, onChanged }: { j: PaymentJob; w: ProWords; onChanged: (
 
 const s = StyleSheet.create({
   card: { gap: 10, padding: 16, borderRadius: 22, backgroundColor: colour.white, boxShadow: '0px 2px 10px rgba(20, 23, 26, 0.04)' },
+  plainCard: { padding: 0, backgroundColor: 'transparent', boxShadow: 'none' },
+  hidden: { display: 'none' },
   head: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 2 },
   soft: { width: 38, height: 38, borderRadius: 12, backgroundColor: colour.softYellow, alignItems: 'center', justifyContent: 'center' },
   headText: { flex: 1, fontFamily: font.display, fontSize: 17, color: colour.ink },

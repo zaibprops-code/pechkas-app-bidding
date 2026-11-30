@@ -1,11 +1,13 @@
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { Button, Field, Notice } from '../components/ui';
+import { Field, Notice } from '../components/ui';
 import { DuoIcon } from '../components/DuoIcon';
 import { useToast } from '../components/Toast';
 import { done } from '../message';
 import { ask } from '../supabase';
 import { fill, proError, type ProWords } from '../words';
+import { useOnItsPage } from './OnItsPage';
+import { BigButton } from './Form';
 import { colour, font } from '../theme';
 
 /**
@@ -53,10 +55,11 @@ const dayTime = (iso: string) =>
   new Date(iso).toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Karachi' });
 
 export function RecordCard({ record, w, onChanged }: { record: ProRecord; w: ProWords; onChanged: () => void }) {
+  const plain = useOnItsPage();
   const noShowsAt = Number(record.no_shows_at ?? 1);
   return (
-    <View style={s.card}>
-      <View style={s.head}>
+    <View style={[s.card, plain && s.plainCard]}>
+      <View style={[s.head, plain && s.hidden]}>
         <View style={s.soft}>
           <DuoIcon name="clock" size={22} />
         </View>
@@ -166,12 +169,12 @@ function IncidentRow({ i, w, onChanged }: { i: Incident; w: ProWords; onChanged:
       <Text style={[s.status, i.status === 'dismissed' && { color: colour.green }]}>{status}</Text>
       {i.pro_text ? <Text style={s.note}>{fill(w.recordYou, { text: i.pro_text })}</Text> : null}
       {i.office_note ? <Text style={s.quote}>{fill(w.recordOffice, { note: i.office_note })}</Text> : null}
-      {i.can_dispute && !writing ? <Button kind="outline" label={w.recordDispute} onPress={() => setWriting(true)} /> : null}
+      {i.can_dispute && !writing ? <BigButton grey label={w.recordDispute} onPress={() => setWriting(true)} /> : null}
       {writing ? (
         <View style={{ gap: 8 }}>
           <Field label={w.recordDisputeLabel} value={text} onChangeText={setText} maxLength={300} multiline />
-          <Button kind="green" label={w.recordSend} busy={busy} onPress={send} />
-          <Button kind="outline" label={w.recordBack} onPress={() => setWriting(false)} />
+          <BigButton green label={w.recordSend} busy={busy} onPress={send} />
+          <BigButton grey label={w.recordBack} onPress={() => setWriting(false)} />
         </View>
       ) : null}
       <Notice text={msg} />
@@ -181,6 +184,8 @@ function IncidentRow({ i, w, onChanged }: { i: Incident; w: ProWords; onChanged:
 
 const s = StyleSheet.create({
   card: { gap: 8, padding: 16, borderRadius: 22, backgroundColor: colour.white, boxShadow: '0px 2px 10px rgba(20, 23, 26, 0.04)' },
+  plainCard: { padding: 0, backgroundColor: 'transparent', boxShadow: 'none' },
+  hidden: { display: 'none' },
   head: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 4 },
   soft: { width: 38, height: 38, borderRadius: 12, backgroundColor: colour.softYellow, alignItems: 'center', justifyContent: 'center' },
   headText: { flex: 1, fontFamily: font.display, fontSize: 17, color: colour.ink },

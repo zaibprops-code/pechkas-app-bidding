@@ -1,9 +1,11 @@
 import { useCallback, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Redirect, useFocusEffect } from 'expo-router';
 import { rupees, whenLabel } from '@pechkas/shared';
-import { Button, Chip, Field, Loading, Notice, Screen } from '../../src/components/ui';
-import { Panel } from '../../src/components/Panel';
+import { Chip, Field, Loading, Notice, SystemBars } from '../../src/components/ui';
+import { GreenTop } from '../../src/pro/GreenTop';
+import { BigButton } from '../../src/pro/Form';
 import { MediaPick } from '../../src/components/MediaPick';
 import { DuoIcon } from '../../src/components/DuoIcon';
 import { Trouble } from '../../src/components/Trouble';
@@ -12,7 +14,7 @@ import { ask, supabase } from '../../src/supabase';
 import { done, type Message } from '../../src/message';
 import { noAnswer, type NoAnswer } from '../../src/net';
 import { fill, useProWords, type ProWords } from '../../src/words';
-import { colour, font } from '../../src/theme';
+import { colour, font, shadow } from '../../src/theme';
 
 type Check = {
   id: string;
@@ -50,6 +52,7 @@ const clockOf = (at: string) =>
 export default function Checks() {
   const { ready, session } = useAccount();
   const { w } = useProWords();
+  const insets = useSafeAreaInsets();
   const [list, setList] = useState<Check[] | null>(null);
   const [trouble, setTrouble] = useState<NoAnswer | null>(null);
   const [notice, setNotice] = useState<string | Message | null>(null);
@@ -71,7 +74,10 @@ export default function Checks() {
   if (!session) return <Redirect href="/start" />;
 
   return (
-    <Screen hero={{ title: w.checksTitle, sub: w.checksSub, back: true }}>
+    <View style={{ flex: 1, backgroundColor: colour.canvas }}>
+    <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}>
+      <GreenTop title={w.checksTitle} sub={w.checksSub} />
+      <View style={{ paddingHorizontal: 16, paddingTop: 14, gap: 14 }}>
       <Notice text={notice} />
       {!list && trouble ? <Trouble kind={trouble} onRetry={load} /> : null}
       {!list && !trouble ? <Loading /> : null}
@@ -84,7 +90,11 @@ export default function Checks() {
         </View>
       ) : null}
       {list?.map((c) => <CheckCard key={c.id} c={c} w={w} userId={session.user.id} onChanged={load} setNotice={setNotice} />)}
-    </Screen>
+      </View>
+    </ScrollView>
+    <SystemBars bg={colour.green} bottom={false} />
+    <SystemBars bg={colour.canvas} top={false} />
+    </View>
   );
 }
 
@@ -118,23 +128,35 @@ function CheckCard({ c, w, userId, onChanged, setNotice }: {
 
   if (c.status === 'asked') {
     return (
-      <Panel icon="shield" title={fill(w.checkAskTitle, { ref })}>
-        <Text style={s.body}>
-          {fill(w.checkAskText, {
-            pro: c.pro, trade: c.trade_name, when, sector: c.sector.replace('-', '‑'),
-            fee: rupees(c.fee_paisa), by: c.answer_by ? clockOf(c.answer_by) : '',
-          })}
-        </Text>
-        <Button label={w.checkYes} onPress={() => answer(true)} busy={busy === 'yes'} />
-        <Button kind="outline" label={w.checkNo} onPress={() => answer(false)} busy={busy === 'no'} />
-      </Panel>
+      <View style={[s.card, s.cardNow]}>
+        <View style={s.head}>
+          <View style={s.headTile}>
+            <DuoIcon name="search" size={24} />
+          </View>
+          <View style={{ flex: 1 }}>
+            <Text style={s.title}>{fill(w.checkAskTitle, { ref })}</Text>
+            <Text style={s.value}>{`${c.pro} · ${c.trade_name} · ${c.title}`}</Text>
+          </View>
+        </View>
+        <View style={s.facts}>
+          <Fact k="When" v={when} />
+          <Fact k="Where" v={c.sector.replace('-', '‑')} />
+          <Fact k="Pechkas pays you" v={rupees(c.fee_paisa)} />
+          <Fact k="Answer by" v={c.answer_by ? clockOf(c.answer_by) : '—'} />
+        </View>
+        <BigButton label={w.checkYes} onPress={() => answer(true)} busy={busy === 'yes'} />
+        <BigButton grey label={w.checkNo} onPress={() => answer(false)} busy={busy === 'no'} />
+        <Text style={[s.value, { textAlign: 'center' }]}>The fee is credited to your Pechkas account.</Text>
+      </View>
     );
   }
 
   if (c.status === 'accepted') {
     const all = c.items.every((i) => items[i.key] !== undefined);
     return (
-      <Panel icon="shield" title={fill(w.checkComing, { ref })} hint={`${c.title} · ${when}`}>
+      <View style={s.card}>
+        <Text style={s.title}>{fill(w.checkComing, { ref })}</Text>
+        <Text style={s.value}>{`${c.title} · ${when}`}</Text>
         {c.street ? (
           <View style={s.box}>
             <Text style={s.label}>{[c.house, c.street, c.sector.replace('-', '‑')].filter(Boolean).join(', ')}</Text>
@@ -163,24 +185,42 @@ function CheckCard({ c, w, userId, onChanged, setNotice }: {
               <Chip label={w.checkUnsafeBtn} on={result === 'unsafe'} onPress={() => setResult('unsafe')} />
             </View>
             {result && result !== 'passed' ? <Field label={w.checkNote} value={note} onChangeText={setNote} multiline maxLength={500} /> : null}
-            <Button label={w.checkSendResult} onPress={report} busy={busy === 'report'} disabled={!result || !all || !photos.length} />
+            <BigButton label={w.checkSendResult} onPress={report} busy={busy === 'report'} pale={!result || !all || !photos.length} />
           </>
         ) : (
           <Text style={s.value}>{w.checkWaitStart}</Text>
         )}
-      </Panel>
+      </View>
     );
   }
 
   const words = { passed: w.checkPass, not_yet: w.checkNotYetBtn, unsafe: w.checkUnsafeBtn };
   return (
-    <Panel icon="shield" title={ref} hint={c.result ? fill(w.checkDone, { result: words[c.result] }) : undefined}>
+    <View style={s.card}>
+      <Text style={s.title}>{ref}</Text>
+      {c.result ? <Text style={s.label}>{fill(w.checkDone, { result: words[c.result] })}</Text> : null}
       <Text style={s.value}>{`${c.title} · ${c.pro}`}</Text>
-    </Panel>
+    </View>
+  );
+}
+
+function Fact({ k, v }: { k: string; v: string }) {
+  return (
+    <View style={s.fact}>
+      <Text style={s.value}>{k}</Text>
+      <Text style={s.label}>{v}</Text>
+    </View>
   );
 }
 
 const s = StyleSheet.create({
+  card: { gap: 12, padding: 16, borderRadius: 22, backgroundColor: colour.white, boxShadow: shadow.card },
+  cardNow: { borderWidth: 2, borderColor: colour.yellow },
+  head: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  headTile: { width: 48, height: 48, borderRadius: 24, backgroundColor: colour.softYellow, alignItems: 'center', justifyContent: 'center' },
+  title: { fontFamily: font.display, fontSize: 18, lineHeight: 23, color: colour.ink },
+  facts: { flexDirection: 'row', flexWrap: 'wrap', rowGap: 10, padding: 12, borderRadius: 16, backgroundColor: colour.canvas },
+  fact: { width: '50%', gap: 1 },
   body: { fontFamily: font.body, fontSize: 15, lineHeight: 21, color: colour.ink },
   label: { fontFamily: font.bodySemi, fontSize: 15.5, color: colour.ink },
   value: { fontFamily: font.body, fontSize: 13.5, lineHeight: 19, color: colour.steel },

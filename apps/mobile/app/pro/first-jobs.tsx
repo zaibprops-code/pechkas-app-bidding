@@ -1,9 +1,12 @@
 import { useCallback, useState } from 'react';
-import { Image, StyleSheet, Text, View } from 'react-native';
+import { Image, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Redirect, router, useFocusEffect } from 'expo-router';
 import { rupees } from '@pechkas/shared';
-import { Button, Field, Loading, Notice, Screen } from '../../src/components/ui';
-import { Panel } from '../../src/components/Panel';
+import { Button, Field, Loading, Notice, SystemBars } from '../../src/components/ui';
+import { Press } from '../../src/components/Press';
+import { TradeTile } from '../../src/customer/bits';
+import { GreenTop } from '../../src/pro/GreenTop';
 import { DuoIcon } from '../../src/components/DuoIcon';
 import { Icon } from '../../src/components/Icon';
 import { Trouble } from '../../src/components/Trouble';
@@ -16,7 +19,7 @@ import { openIdentityCheck } from '../../src/identity';
 import { done, type Message } from '../../src/message';
 import { noAnswer, type NoAnswer } from '../../src/net';
 import { fill, useProWords, type ProWords } from '../../src/words';
-import { colour, font } from '../../src/theme';
+import { colour, font, shadow } from '../../src/theme';
 
 type Quiz = { key: string; on: boolean; passed: boolean; again_from: string | null };
 type FirstJob = { ref: string; status: 'open' | 'waiting' | 'good' | 'not_counted'; why: string | null; answered: boolean };
@@ -68,6 +71,7 @@ const day = (d: string) =>
 export default function FirstJobs() {
   const { ready, session, account } = useAccount();
   const { w } = useProWords();
+  const insets = useSafeAreaInsets();
   const [data, setData] = useState<MyTrades | null>(null);
   const [trouble, setTrouble] = useState<NoAnswer | null>(null);
   const [notice, setNotice] = useState<string | Message | null>(null);
@@ -119,43 +123,55 @@ export default function FirstJobs() {
     await load();
   }
 
+  // The first trade still on its first jobs, for the top's progress bar (A155).
+  const trial = data?.trades.find((t) => t.status === 'trial' && !t.opens_with);
+  const need = data?.trial_jobs_needed ?? 3;
+
   return (
-    <Screen hero={{ title: w.firstJobs, sub: w.firstJobsSub, back: true }}>
+    <View style={{ flex: 1, backgroundColor: colour.canvas }}>
+    <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}>
+      <GreenTop title={w.firstJobs} sub={trial ? `${trial.name}: ${fill(w.goodOf, { n: Math.min(trial.good, need), of: need })}. ${w.limitsTrial}` : w.firstJobsSub}>
+        {trial ? (
+          <View style={s.bars} accessibilityLabel={fill(w.goodOf, { n: Math.min(trial.good, need), of: need })}>
+            {Array.from({ length: need }, (_, i) => (
+              <View key={i} style={[s.bar, i < trial.good && s.barOn]} />
+            ))}
+          </View>
+        ) : null}
+      </GreenTop>
+      <View style={{ paddingHorizontal: 16, paddingTop: 14, gap: 14 }}>
       <Notice text={notice} />
       {!data && trouble ? <Trouble kind={trouble} onRetry={load} /> : null}
       {!data && !trouble ? <Loading /> : null}
       {data ? (
         <>
-          <Panel icon="shield" title={w.beforeTitle}>
-            <Step done={data.phone_checked} label={w.stepNumber} value={data.phone_checked ? w.stepNumberDone : w.stepNumberTodo}>
-              {!data.phone_checked ? <Button kind="outline" label={w.checkNumber} onPress={() => router.push('/pro/check-number')} /> : null}
-            </Step>
+          <Card title={w.beforeTitle}>
+            <Step done={data.phone_checked} label={w.stepNumber} value={data.phone_checked ? w.stepNumberDone : w.stepNumberTodo} action={!data.phone_checked ? <Pill label={w.checkNumber} onPress={() => router.push('/pro/check-number')} /> : null} />
             <FaceStep data={data} w={w} busy={busy === 'photo'} onTake={photo} userId={session.user.id} onChanged={load} setNotice={setNotice} />
             <Step
               done={!data.rules_quiz.on || data.rules_quiz.passed}
               label={w.stepRules}
               value={quizLine(data.rules_quiz, w)}
-            >
-              {data.rules_quiz.on && !data.rules_quiz.passed && !data.rules_quiz.again_from ? (
-                <Button kind="outline" label={w.takeQuiz} onPress={() => router.push({ pathname: '/pro/quiz', params: { key: 'rules' } })} />
-              ) : null}
-            </Step>
-            <Step done={data.identity.kind === 'verified'} label={w.stepIdentity} value={identityLine(data, w)} last>
-              {data.identity_service && data.identity.kind !== 'verified' ? (
-                <Button kind="outline" label={data.identity_pending ? w.idContinue : w.idStart} onPress={identity} busy={busy === 'identity'} />
-              ) : null}
-            </Step>
+              action={data.rules_quiz.on && !data.rules_quiz.passed && !data.rules_quiz.again_from ? <Pill label={w.takeQuizShort} onPress={() => router.push({ pathname: '/pro/quiz', params: { key: 'rules' } })} /> : null}
+            />
+            <Step
+              done={data.identity.kind === 'verified'}
+              label={w.stepIdentity}
+              value={identityLine(data, w)}
+              last
+              action={data.identity_service && data.identity.kind !== 'verified' ? <Pill label={data.identity_pending ? w.idContinue : w.idStart} onPress={identity} busy={busy === 'identity'} /> : null}
+            />
             {data.status === 'applied' && data.missing ? <Text style={s.small}>{w.personWaiting}</Text> : null}
-          </Panel>
+          </Card>
 
           {data.trades.some((t) => t.status === 'trial') ? (
-            <Panel icon="doc" title={w.limitsTitle}>
+            <Card title={w.limitsTitle}>
               <Tick text={w.limitsTrial} />
               <Tick text={data.price_cap_paisa ? `${w.limitsBasic} The limit is ${rupees(data.price_cap_paisa)}.` : w.limitsBasic} />
               <Tick text={w.limitsCheck} />
               {!data.identity_ok ? <Tick text={data.identity_service ? w.limitsIdentityOn : w.limitsIdentity} /> : null}
               <Tick text={w.limitsRisky} />
-            </Panel>
+            </Card>
           ) : null}
 
           {data.trades.map((t) => (
@@ -163,15 +179,40 @@ export default function FirstJobs() {
           ))}
 
           {data.reports.length ? (
-            <Panel icon="flag" title={w.reportsTitle}>
+            <Card title={w.reportsTitle}>
               {data.reports.map((r, i) => (
                 <ReportRow key={r.id} r={r} w={w} last={i === data.reports.length - 1} onChanged={load} setNotice={setNotice} />
               ))}
-            </Panel>
+            </Card>
           ) : null}
         </>
       ) : null}
-    </Screen>
+      </View>
+    </ScrollView>
+    <SystemBars bg={colour.green} bottom={false} />
+    <SystemBars bg={colour.canvas} top={false} />
+    </View>
+  );
+}
+
+/** A white card with its title, the page's one kind of box (A155). */
+function Card({ title, children }: { title: string; children?: React.ReactNode }) {
+  return (
+    <View style={s.card}>
+      <Text style={s.cardTitle} accessibilityRole="header">
+        {title}
+      </Text>
+      {children}
+    </View>
+  );
+}
+
+/** The one thing a step needs, as a small yellow button on its right. */
+function Pill({ label, onPress, busy = false }: { label: string; onPress: () => void; busy?: boolean }) {
+  return (
+    <Press onPress={busy ? undefined : onPress} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ busy }} sink={0.95} style={s.pill}>
+      <Text style={s.pillText}>{busy ? '…' : label}</Text>
+    </Press>
   );
 }
 
@@ -190,7 +231,7 @@ function identityLine(d: MyTrades, w: ProWords) {
 }
 
 /** One step: a tick or an empty disc, the words, and the one button that does it. */
-function Step({ done: isDone, label, value, children, last = false }: { done: boolean; label: string; value: string; children?: React.ReactNode; last?: boolean }) {
+function Step({ done: isDone, label, value, children, last = false, action }: { done: boolean; label: string; value: string; children?: React.ReactNode; last?: boolean; action?: React.ReactNode }) {
   return (
     <View style={[s.step, !last && s.stepRule]}>
       <View style={s.stepHead}>
@@ -199,6 +240,7 @@ function Step({ done: isDone, label, value, children, last = false }: { done: bo
           <Text style={s.label}>{label}</Text>
           <Text style={s.value}>{value}</Text>
         </View>
+        {action}
       </View>
       {children}
     </View>
@@ -248,7 +290,7 @@ function FaceStep({ data, w, busy, onTake, userId, onChanged, setNotice }: {
 
   const waiting = data.face_change?.status === 'waiting';
   return (
-    <Step done={Boolean(data.face)} label={w.stepPhoto} value={!data.face ? w.stepPhotoTodo : locked ? w.stepPhotoLocked : w.stepPhotoDone}>
+    <Step done={Boolean(data.face)} label={w.stepPhoto} value={!data.face ? w.stepPhotoTodo : locked ? w.stepPhotoLocked : w.stepPhotoDone} action={!data.face ? <Pill label={w.doIt} onPress={onTake} busy={busy} /> : null}>
       <View style={s.faceRow}>
         {data.face && urls[data.face.path] && !broken ? (
           <Image source={{ uri: urls[data.face.path] }} style={s.face} accessibilityLabel={w.stepPhoto} onError={() => setBroken(true)} />
@@ -259,7 +301,7 @@ function FaceStep({ data, w, busy, onTake, userId, onChanged, setNotice }: {
         )}
         <Text style={[s.small, { flex: 1 }]}>{w.stepPhotoHint}</Text>
       </View>
-      {!locked ? <Button kind={data.face ? 'outline' : 'yellow'} label={data.face ? w.retakePhoto : w.takePhoto} onPress={onTake} busy={busy} /> : null}
+      {!locked && data.face ? <Button kind="outline" label={w.retakePhoto} onPress={onTake} busy={busy} /> : null}
       {locked && waiting ? <Text style={s.small}>{w.changeWaiting}</Text> : null}
       {locked && !waiting && data.face_change?.note ? <Text style={s.small}>{fill(w.changeAnswered, { note: data.face_change.note })}</Text> : null}
       {locked && !waiting && !asking ? <Button kind="soft" label={w.askChange} onPress={() => setAsking(true)} /> : null}
@@ -294,7 +336,14 @@ function TradeCard({ t, data, w, onChanged, setNotice }: {
   }
 
   return (
-    <Panel icon="briefcase" title={t.name} hint={status}>
+    <View style={s.card}>
+      <View style={s.tradeHead}>
+        <TradeTile trade={t.trade} size={44} />
+        <Text style={[s.cardTitle, { flex: 1 }]}>{t.name}</Text>
+        <View style={[s.chip, t.status === 'paused' || t.status === 'stopped' ? s.chipBad : t.status === 'trial' ? s.chipTrial : s.chipOk]}>
+          <Text style={[s.chipText, t.status === 'paused' || t.status === 'stopped' ? { color: colour.brick } : t.status === 'trial' ? { color: colour.onYellow } : { color: colour.green }]}>{status}</Text>
+        </View>
+      </View>
       <Text style={s.body}>{t.opens_with ? fill(w.opensWith, { trade: lists?.trades.find((x) => x.slug === t.opens_with)?.name ?? t.opens_with }) : level}</Text>
 
       {t.status === 'trial' && !t.opens_with ? (
@@ -356,7 +405,7 @@ function TradeCard({ t, data, w, onChanged, setNotice }: {
           ) : null}
         </View>
       ) : null}
-    </Panel>
+    </View>
   );
 }
 
@@ -410,6 +459,19 @@ function ReportRow({ r, w, last, onChanged, setNotice }: {
 
 
 const s = StyleSheet.create({
+  bars: { flexDirection: 'row', gap: 6, marginTop: 14 },
+  bar: { flex: 1, height: 8, borderRadius: 4, backgroundColor: 'rgba(255,255,255,0.25)' },
+  barOn: { backgroundColor: colour.yellow },
+  card: { gap: 10, padding: 16, borderRadius: 22, backgroundColor: colour.white, boxShadow: shadow.card },
+  cardTitle: { fontFamily: font.display, fontSize: 17, color: colour.ink },
+  pill: { minHeight: 40, paddingHorizontal: 14, borderRadius: 12, backgroundColor: colour.yellow, alignItems: 'center', justifyContent: 'center' },
+  pillText: { fontFamily: font.displayBold, fontSize: 13.5, color: colour.ink },
+  tradeHead: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  chip: { paddingHorizontal: 10, paddingVertical: 5, borderRadius: 999 },
+  chipTrial: { backgroundColor: colour.softYellow },
+  chipOk: { backgroundColor: colour.greenSoft },
+  chipBad: { backgroundColor: colour.softBrick },
+  chipText: { fontFamily: font.bodySemi, fontSize: 12, color: colour.ink },
   step: { gap: 10, paddingVertical: 12 },
   stepRule: { borderBottomWidth: 1, borderBottomColor: colour.rule },
   stepHead: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },

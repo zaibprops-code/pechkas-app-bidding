@@ -2,7 +2,7 @@
 // with the clock moved on for the later questions), then Ayesha's leaking-AC job moved along
 // with advance(), and her finished, visit-fee and cancelled jobs.
 import { createRequire } from 'node:module';
-import { signIn, R, go, rpc, P, phoneBars, advance, openJobId } from '../lib.mjs';
+import { signIn, R, go, rpc, P, phoneBars, advance, openJobId, upload } from '../lib.mjs';
 const { chromium } = createRequire(import.meta.url)('playwright');
 
 export const section = {
@@ -231,8 +231,14 @@ export default async function run({ start, take }) {
     await long(p, take, '43-job-steps', 'See every step (a page of its own)');
 
     await go(p, `/claim/${id}`);
-    await p.getByLabel('Describe it in a few words').last().fill('Water is dripping from the indoor unit again.').catch(() => {});
+    await p.getByLabel('What has gone wrong?').last().fill('Water is dripping from the indoor unit again.').catch(() => {});
     await long(p, take, '42-guarantee-claim', 'It has failed again (guarantee claim)');
+    // Sent (with a photo, as the page needs): where it stands, as steps on her job.
+    await rpc(p, P.AYESHA, 'claim_guarantee', { p_job: id, p_text: 'Water is dripping from the indoor unit again.', p_media: [await upload(p, P.AYESHA)] });
+    await go(p, '/');
+    await go(p, `/job/${id}`);
+    await scrollTo(p, 'Your guarantee claim');
+    await take(p, '42-guarantee-claim-tracker', 'Her guarantee claim, as steps on her job', 1500);
 
     const all = await jobsOf(p, P.AYESHA);
     const stopped = all.find((j) => j.status === 'stopped');
@@ -257,6 +263,8 @@ export default async function run({ start, take }) {
     await go(p, `/emergency/${id}`);
     await R(p).getByText(/Pechkas has been told/).first().waitFor({ timeout: 30000 }).catch(() => {});
     await take(p, '40-emergency', 'Emergency pressed', 2000);
+    await R(p).getByText('Pressed by mistake', { exact: true }).last().click().catch(() => {});
+    await take(p, '40-emergency-mistake', 'Emergency: pressed by mistake', 1500);
     await b.close();
   }
 }

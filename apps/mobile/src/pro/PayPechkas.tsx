@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Image, StyleSheet, Text, View } from 'react-native';
 import { rupees } from '@pechkas/shared';
-import { Button, Field, Notice } from '../components/ui';
+import { Field, Notice } from '../components/ui';
 import { Press } from '../components/Press';
 import { DuoIcon } from '../components/DuoIcon';
 import { useAccount } from '../account';
@@ -10,6 +10,8 @@ import { ask } from '../supabase';
 import { done, type Message } from '../message';
 import { fill, type ProWords } from '../words';
 import { ShortfallCard } from './PayPause';
+import { useOnItsPage } from './OnItsPage';
+import { BigButton } from './Form';
 import { colour, font, radius } from '../theme';
 
 /**
@@ -63,6 +65,7 @@ export function PayPechkas({ owed, payTo, claims, w, onSent, correctDays = 30, s
   /** Opened from "I have paid" on My account (A154): the form is open from the start. */
   startOpen?: boolean;
 }) {
+  const plain = useOnItsPage();
   const { session } = useAccount();
   const latest = claims[0] ?? null;
   const waiting = latest?.status === 'pending' ? latest : null;
@@ -128,8 +131,8 @@ export function PayPechkas({ owed, payTo, claims, w, onSent, correctDays = 30, s
   }
 
   return (
-    <View style={s.card}>
-      <View style={s.head}>
+    <View style={[s.card, plain && s.plainCard]}>
+      <View style={[s.head, plain && s.hidden]}>
         <View style={s.soft}>
           <DuoIcon name="wallet" size={22} />
         </View>
@@ -180,7 +183,7 @@ export function PayPechkas({ owed, payTo, claims, w, onSent, correctDays = 30, s
 
       {!waiting && owed > 0 && !open ? (
         <>
-          <Button icon="arrowRight" label={w.iHavePaid} onPress={() => setOpen(true)} />
+          <BigButton label={w.iHavePaid} onPress={() => setOpen(true)} />
           <Text style={s.note}>{fill(w.payOutside, { days: correctDays })}</Text>
         </>
       ) : null}
@@ -233,11 +236,11 @@ export function PayPechkas({ owed, payTo, claims, w, onSent, correctDays = 30, s
           <View style={{ gap: 8 }}>
             <Text style={s.label}>{w.payShotNeeded}</Text>
             {shot ? <Image source={{ uri: shot.uri }} style={s.shot} resizeMode="contain" accessibilityLabel={w.payShotNeeded} /> : null}
-            <Button kind="outline" icon="camera" label={shot ? w.payShotChange : w.payShot} onPress={pick} />
+            <BigButton grey label={shot ? w.payShotChange : w.payShot} onPress={pick} />
             {errors.screenshot ? <Text style={s.error}>{errors.screenshot}</Text> : null}
           </View>
-          <Button kind="green" label={w.paySend} busy={busy} onPress={send} />
-          <Button kind="outline" label={w.payCancel} onPress={() => setOpen(false)} />
+          <BigButton green label={w.paySend} busy={busy} onPress={send} />
+          <BigButton grey label={w.payCancel} onPress={() => setOpen(false)} />
           <Text style={s.note}>{fill(w.payOutside, { days: correctDays })}</Text>
         </View>
       ) : null}
@@ -248,6 +251,8 @@ export function PayPechkas({ owed, payTo, claims, w, onSent, correctDays = 30, s
 
 const s = StyleSheet.create({
   card: { gap: 10, padding: 16, borderRadius: 22, backgroundColor: colour.white, boxShadow: '0px 2px 10px rgba(20, 23, 26, 0.04)' },
+  plainCard: { padding: 0, backgroundColor: 'transparent', boxShadow: 'none' },
+  hidden: { display: 'none' },
   head: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 4 },
   soft: { width: 38, height: 38, borderRadius: 12, backgroundColor: colour.softYellow, alignItems: 'center', justifyContent: 'center' },
   headText: { flex: 1, fontFamily: font.display, fontSize: 17, color: colour.ink },

@@ -2,12 +2,14 @@ import type { PayPause } from './PayPause';
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { rupees } from '@pechkas/shared';
-import { Button, Field, Notice } from '../components/ui';
+import { Field, Notice } from '../components/ui';
 import { DuoIcon } from '../components/DuoIcon';
 import { useToast } from '../components/Toast';
 import { done } from '../message';
 import { ask } from '../supabase';
 import { fill, type ProWords } from '../words';
+import { useOnItsPage } from './OnItsPage';
+import { BigButton } from './Form';
 import { colour, font } from '../theme';
 
 /**
@@ -71,11 +73,12 @@ export const dayLabel = (day: string) =>
   new Date(`${day.slice(0, 10)}T12:00:00+05:00`).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'Asia/Karachi' });
 
 export function PayDatesCard({ pay, w }: { pay: PayState; w: ProWords }) {
+  const plain = useOnItsPage();
   const open = pay.fees.filter((f) => f.unpaid_paisa > 0);
   const graceEnd = open.filter((f) => f.status === 'grace').map((f) => f.last_grace_day).sort()[0];
   return (
-    <View style={s.card}>
-      <View style={s.head}>
+    <View style={[s.card, plain && s.plainCard]}>
+      <View style={[s.head, plain && s.hidden]}>
         <View style={s.soft}>
           <DuoIcon name="clock" size={22} />
         </View>
@@ -135,9 +138,10 @@ export function PayDatesCard({ pay, w }: { pay: PayState; w: ProWords }) {
 
 /** A visit-fee refund charged to him: shown with its date, and his one appeal. */
 export function RefundCharges({ items, w, onChanged }: { items: RefundCharge[]; w: ProWords; onChanged: () => void }) {
+  const plain = useOnItsPage();
   if (!items.length) return null;
   return (
-    <View style={s.card}>
+    <View style={[s.card, plain && s.plainCard]}>
       <View style={s.head}>
         <View style={s.soft}>
           <DuoIcon name="wallet" size={22} />
@@ -185,12 +189,12 @@ function RefundRow({ r, w, onChanged }: { r: RefundCharge; w: ProWords; onChange
       </View>
       <Text style={s.line}>{state}</Text>
       {r.note ? <Text style={s.quote}>Pechkas: “{r.note}”</Text> : null}
-      {r.can_appeal && !writing ? <Button kind="outline" label="Appeal" onPress={() => setWriting(true)} /> : null}
+      {r.can_appeal && !writing ? <BigButton grey label="Appeal" onPress={() => setWriting(true)} /> : null}
       {writing ? (
         <View style={{ gap: 8 }}>
           <Field label={w.refundAppealLabel} value={text} onChangeText={setText} maxLength={300} multiline />
-          <Button kind="green" label={w.refundAppealSend} busy={busy} onPress={send} />
-          <Button kind="outline" label={w.recordBack} onPress={() => setWriting(false)} />
+          <BigButton green label={w.refundAppealSend} busy={busy} onPress={send} />
+          <BigButton grey label={w.recordBack} onPress={() => setWriting(false)} />
         </View>
       ) : null}
       <Notice text={msg} />
@@ -200,6 +204,8 @@ function RefundRow({ r, w, onChanged }: { r: RefundCharge; w: ProWords; onChange
 
 const s = StyleSheet.create({
   card: { gap: 10, padding: 16, borderRadius: 22, backgroundColor: colour.white, boxShadow: '0px 2px 10px rgba(20, 23, 26, 0.04)' },
+  plainCard: { padding: 0, backgroundColor: 'transparent', boxShadow: 'none' },
+  hidden: { display: 'none' },
   head: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 2 },
   soft: { width: 38, height: 38, borderRadius: 12, backgroundColor: colour.softYellow, alignItems: 'center', justifyContent: 'center' },
   headText: { flex: 1, fontFamily: font.display, fontSize: 17, color: colour.ink },

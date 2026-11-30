@@ -15,6 +15,7 @@ import { ask, supabase } from '../supabase';
 import { colour, font, shadow } from '../theme';
 import { JobCard, type Job } from './JobCard';
 import { decode } from './Live';
+import { NewPriceCard } from './AfterStart';
 
 /**
  * Once she has chosen him, until he starts the work — the inDrive way (A151, the
@@ -81,18 +82,20 @@ export function ComingView({ job, trade, tick, onChanged, problem }: { job: Job;
   const top = Math.max(120, height - peek);
   // The first time, the sheet opens tall with everything on it, then settles low (as inDrive's does).
   // At the door it opens tall again: what she does now is in it.
+  // A new price to answer (A155) opens it tall too, and it stays up: she has to answer it.
+  const asked = job.change ? job.change.id : null;
   useEffect(() => {
-    const key = `${job.id}:${arrived ? 'door' : 'on'}`;
+    const key = asked ? `${job.id}:change:${asked}` : `${job.id}:${arrived ? 'door' : job.stage === 'working' ? 'working' : 'on'}`;
     if (OPENED.has(key) || peek === 190) return;
     OPENED.add(key);
-    const tall = Math.max(0, top - Math.round(height * 0.3));
+    const tall = Math.max(0, top - Math.round(height * (asked ? 0.12 : 0.3)));
     const t1 = setTimeout(() => scroll.current?.scrollTo({ y: tall, animated: true }), 250);
-    const t2 = arrived ? null : setTimeout(() => scroll.current?.scrollTo({ y: 0, animated: true }), 4200);
+    const t2 = arrived || asked ? null : setTimeout(() => scroll.current?.scrollTo({ y: 0, animated: true }), 4200);
     return () => {
       clearTimeout(t1);
       if (t2) clearTimeout(t2);
     };
-  }, [job.id, arrived, peek, top, height]);
+  }, [job.id, job.stage, arrived, asked, peek, top, height]);
 
   const home: Point | null = typeof job.lat === 'number' && typeof job.lng === 'number' ? { latitude: job.lat, longitude: job.lng } : null;
   const him: Point | null = live?.live && live.lat !== undefined && live.lng !== undefined ? { latitude: live.lat, longitude: live.lng } : null;
@@ -106,7 +109,10 @@ export function ComingView({ job, trade, tick, onChanged, problem }: { job: Job;
   const waited = arrived && info?.arrived_at ? Math.max(0, Math.floor((now - new Date(info.arrived_at).getTime()) / 1000)) : 0;
   const clock = `${Math.floor(waited / 60)}:${String(waited % 60).padStart(2, '0')}`;
 
-  const title = arrived
+  const working = job.stage === 'working';
+  const title = working
+    ? `${pro.first_name} is working on it`
+    : arrived
     ? `${pro.first_name} has arrived`
     : min !== null
       ? `${pro.first_name} is arriving in ~${min} min`
@@ -115,7 +121,9 @@ export function ComingView({ job, trade, tick, onChanged, problem }: { job: Job;
         : job.stage === 'on_way'
           ? `${pro.first_name} is on his way`
           : `${pro.first_name} is your technician`;
-  const sub = arrived
+  const sub = working
+    ? `${trade} technician · ${pro.years} ${pro.years === 1 ? 'year' : 'years'}${job.agreed_paisa ? ` · Agreed Rs ${(job.agreed_paisa / 100).toLocaleString('en-PK')}` : ''}`
+    : arrived
     ? info?.arrived_at ? `Waiting at your door · ${clock}` : 'Waiting at your door'
     : min !== null
       ? `${km} km by road · from Google Maps`
@@ -123,7 +131,7 @@ export function ComingView({ job, trade, tick, onChanged, problem }: { job: Job;
         ? 'His minutes appear here while his app is open'
         : `${trade} technician · ${pro.years} ${pro.years === 1 ? 'year' : 'years'}`;
   // The code waits for her to confirm his photo at the door (D37), exactly as before.
-  const code = job.start_code && !job.code_locked && !(job.face_needed && arrived) ? job.start_code : null;
+  const code = job.start_code && !working && !job.code_locked && !(job.face_needed && arrived) ? job.start_code : null;
   const done = info?.jobs_done ?? 0;
   const coming = Boolean(info?.coming_at);
 
@@ -182,12 +190,29 @@ export function ComingView({ job, trade, tick, onChanged, problem }: { job: Job;
 
         <View style={[s.sheet, { paddingBottom: insets.bottom + 20 }]}>
           <View onLayout={(e) => setPeek(Math.round(e.nativeEvent.layout.height + insets.bottom + 6))}>
-            <View style={s.strip}>
-              <DuoIcon name="shield" size={18} />
-              <Text style={s.stripText} numberOfLines={1}>
-                Approved by Pechkas rules · {done ? `${done} ${done === 1 ? 'job' : 'jobs'} done` : 'new on Pechkas'}
-              </Text>
-            </View>
+            {/* One line saying where things stand: yellow while a new price waits on her (A155). */}
+            {job.change ? (
+              <View style={[s.strip, s.stripYellow]}>
+                <DuoIcon name="clock" size={18} />
+                <Text style={[s.stripText, { color: colour.onYellow }]} numberOfLines={2}>
+                  {pro.first_name} asks for a new price · nothing changes unless you say yes
+                </Text>
+              </View>
+            ) : working && job.arrival_verified ? (
+              <View style={s.strip}>
+                <DuoIcon name="shield" size={18} />
+                <Text style={s.stripText} numberOfLines={1}>
+                  Arrival checked at your address · working now
+                </Text>
+              </View>
+            ) : (
+              <View style={s.strip}>
+                <DuoIcon name="shield" size={18} />
+                <Text style={s.stripText} numberOfLines={1}>
+                  Approved by Pechkas rules · {done ? `${done} ${done === 1 ? 'job' : 'jobs'} done` : 'new on Pechkas'}
+                </Text>
+              </View>
+            )}
             <View style={s.handle} />
             <View style={s.head}>
               <View style={{ flex: 1, minWidth: 0 }}>
@@ -207,6 +232,9 @@ export function ComingView({ job, trade, tick, onChanged, problem }: { job: Job;
               </View>
             </View>
           </View>
+
+          {/* A new price he asks for, large, before anything else (A155). */}
+          {job.change ? <NewPriceCard job={job} onChanged={onChanged} /> : null}
 
           {/* At the door: what to do now. */}
           {arrived ? (
@@ -346,6 +374,7 @@ const s = StyleSheet.create({
   sheet: { minHeight: 600, borderTopLeftRadius: 26, borderTopRightRadius: 26, overflow: 'hidden', backgroundColor: colour.white, boxShadow: shadow.card, paddingHorizontal: 14 },
   strip: { flexDirection: 'row', alignItems: 'center', gap: 8, marginHorizontal: -14, paddingHorizontal: 16, paddingVertical: 9, backgroundColor: colour.greenSoft },
   stripText: { flex: 1, fontFamily: font.bodySemi, fontSize: 13.5, color: colour.green },
+  stripYellow: { backgroundColor: colour.softYellow },
   handle: { alignSelf: 'center', width: 40, height: 4, borderRadius: 2, backgroundColor: colour.rule, marginTop: 8 },
   head: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingTop: 8, paddingBottom: 6 },
   title: { fontFamily: font.display, fontSize: 22, lineHeight: 28, letterSpacing: -0.3, color: colour.ink },

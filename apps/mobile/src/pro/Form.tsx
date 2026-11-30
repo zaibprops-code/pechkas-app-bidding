@@ -109,10 +109,10 @@ export function PartNav({ n, of, onBack, onNext, ready, busy, label = 'Next' }: 
 }
 
 /** One full-width button: yellow, or grey for the other way. */
-export function BigButton({ label, onPress, grey = false, busy = false, pale = false, red = false }: { label: string; onPress: () => void; grey?: boolean; busy?: boolean; /** Not ready yet: pale, but a tap still says what is missing. */ pale?: boolean; red?: boolean }) {
+export function BigButton({ label, onPress, grey = false, busy = false, pale = false, red = false, green = false, dark = false }: { label: string; onPress: () => void; grey?: boolean; busy?: boolean; /** Not ready yet: pale, but a tap still says what is missing. */ pale?: boolean; red?: boolean; green?: boolean; dark?: boolean }) {
   return (
-    <Press onPress={busy ? undefined : onPress} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ busy }} sink={0.97} style={[s.big, grey && s.bigGrey, red && s.bigRed, pale && (red ? s.bigRedPale : s.bigPale)]}>
-      {busy ? <ScrewSpinner size={22} label="Working" /> : <Text style={[s.bigText, red && { color: colour.white }, pale && !red && { color: colour.steel }]}>{label}</Text>}
+    <Press onPress={busy ? undefined : onPress} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ busy }} sink={0.97} style={[s.big, grey && s.bigGrey, red && s.bigRed, green && s.bigGreen, dark && s.bigDark, pale && (red || green || dark ? s.bigRedPale : s.bigPale)]}>
+      {busy ? <ScrewSpinner size={22} label="Working" /> : <Text style={[s.bigText, (red || green || dark) && { color: colour.white }, pale && !red && !green && !dark && { color: colour.steel }]}>{label}</Text>}
     </Press>
   );
 }
@@ -260,6 +260,8 @@ const s = StyleSheet.create({
   bigGrey: { backgroundColor: colour.canvas },
   bigPale: { backgroundColor: colour.softYellow },
   bigRed: { backgroundColor: colour.brick },
+  bigGreen: { backgroundColor: colour.green },
+  bigDark: { backgroundColor: colour.ink },
   bigRedPale: { opacity: 0.5 },
   barMid: { position: 'absolute', left: 80, right: 80, top: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' },
   bigText: { fontFamily: font.displayBold, fontSize: 16.5, color: colour.ink },

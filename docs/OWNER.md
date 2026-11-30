@@ -3427,6 +3427,24 @@ No migration this time. The update reaches your test phone by itself.
 5. On the waiting screen, tap **+**: "was Rs …" and the black **Raise to
    Rs …** button appear. Before that there is no raise button.
 
+## The last older screens, in the new style (A155)
+
+Nothing to run in Supabase: this is only the app. Your test phone gets it
+by itself (close Pechkas fully and open it again, twice).
+
+1. With your customer account, follow a job until the technician starts:
+   the map stays, with "… is working on it". When he asks for a new price,
+   the panel opens on it: the new figure large, **Approve** or **Decline**.
+2. When he taps Work finished: the **Is it working?** page, with his photos
+   and his JazzCash number. Tap **Yes, it works**.
+3. On that finished job, tap **It has failed again**: add a photo, write a
+   few words, **Send the claim**, then **See my job**: the claim is four
+   steps.
+4. On the technician phone: Menu → **Guarantee claims**: tap the claim, then
+   **I’ll come** and pick a time.
+5. Menu → **My account**: each row's page now has no box inside it.
+6. Try **Emergency** on a test job: then **Pressed by mistake**.
+
 ## A technician's job in progress, the inDrive way (A154)
 
 Nothing to run in Supabase: this is only the app. Your test phone gets it

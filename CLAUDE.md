@@ -1201,6 +1201,41 @@ cd apps/mobile && EXPO_OFFLINE=1 npx expo export --platform android
   `guarantee` (2 in 60 days) and `guarantee_review` (3 in 90). Tests:
   `checks.test.mjs`, `guarantee.test.mjs`, `followups.test.mjs`.
 
+### The last older screens, in the new style (A155, no migration)
+- **The owner's approved mocks of 30 November 2026 (21 screens in five
+  groups); compare a change to them.**
+- **Her job after the start code**: `app/job/[id].tsx` keeps `ComingView`
+  for stage `working` (headline "… is working on it", no code plate, a
+  yellow strip while a new price waits, the sheet opening tall on it) and
+  draws `NewPriceCard` (`src/customer/AfterStart.tsx`) as the sheet's first
+  card; `UnderWay` (`coming`) no longer draws the change panel or the
+  arrival box. Stage `checking` is `CheckView` (same file): one page with
+  his before and after photos, the amount and his own pay number from
+  `coming_info()`, D37's three questions when asked, **Yes, it works**
+  (`confirm_work()`) and **Not finished yet** (`app/check/[id].tsx`).
+  `disputed` keeps the older stack.
+- **The claim**: `app/claim/[id].tsx` is a `FormPage` (**Show it** with
+  `MediaPick` before the words; the page refuses to send without a photo
+  or video, as `claim_guarantee()` does) and a **Claim sent** page.
+  `ClaimCard` in `Checking.tsx` draws the usual way (waiting → coming →
+  checking → fixed) as four steps and every other state in words, with
+  **Message Support about this**.
+- **Emergency** (`app/emergency/[job].tsx`): a red top while it is an
+  emergency, calm once taken back; the words are unchanged.
+- **The technician**: `src/pro/GreenTop.tsx` is his lit green top.
+  Guarantee claims is a list (`app/pro/claims.tsx`) and each claim a page
+  (`ClaimPage` in `src/pro/Claims.tsx`, route `app/pro/claim/[id].tsx`)
+  whose answers are steps of the page; the labels **I’ll come**, **This
+  isn’t my work** and **It’s fixed** stay (Help names them). Your first
+  jobs and Checks use the green top, white cards and a yellow pill or big
+  buttons.
+- **My account's parts**: inside `AccountPage`, `OnItsPage`
+  (`src/pro/OnItsPage.ts`) is true, and `Panel` and the account cards drop
+  their frame and heading there. Their buttons are `BigButton` (now also
+  `green` and `dark`) everywhere.
+- Shots: `job.mjs` (the claim tracker, Emergency by mistake), `onjob.mjs`
+  (every My account part, the technician's claim pages).
+
 ### A technician's job in progress, the inDrive way (A154, no migration)
 - **The owner's approved mocks of 30 November 2026 (20 screens, in the
   gallery's order); compare a change to them.** While he has a job,

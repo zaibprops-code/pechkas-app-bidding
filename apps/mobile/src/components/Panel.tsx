@@ -3,6 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { DuoIcon, type DuoName } from './DuoIcon';
 import { Press } from './Press';
 import { colour, font, shadow } from '../theme';
+import { useOnItsPage } from '../pro/OnItsPage';
 
 /**
  * The two building blocks most screens are made of (docs/DESIGN.md):
@@ -15,6 +16,15 @@ export const SHADOW = shadow.card;
 
 /** A white card that says what it is the way Post a job's do: a two-tone icon on a soft tile, a title, a line under it. */
 export function Panel({ icon, title, hint, tone, children }: { icon?: DuoName; title?: string; hint?: string; tone?: 'money'; children?: ReactNode }) {
+  // On a page of its own (A155: a part of My account), the page's title says what it is: no frame, no heading.
+  if (useOnItsPage()) {
+    return (
+      <View style={{ gap: 14 }}>
+        {hint ? <Text style={s.hint}>{hint}</Text> : null}
+        {children}
+      </View>
+    );
+  }
   return (
     <View style={[s.panel, tone === 'money' && s.panelMoney]}>
       {title ? (

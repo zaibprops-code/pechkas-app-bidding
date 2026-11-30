@@ -221,6 +221,28 @@ export default async function run({ start, take, takeLong }) {
     await click(p, 'When to pay');
     await p.waitForTimeout(1500);
     await take(p, '76-tech-account-when', 'My account: When to pay');
+    for (const [part, file, caption] of [
+      ['pay', '76-tech-account-pay', 'My account: I have paid'],
+      ['unpaid', '76-tech-account-unpaid', 'My account: Not paid in full?'],
+      ['record', '76-tech-account-on-time', 'My account: Arriving on time'],
+      ['fees', '76-tech-account-fees', 'My account: Visit fees'],
+      ['bring', '76-tech-account-bring', 'My account: Bring a technician'],
+      ['paid-to', '76-tech-account-paid-to', 'My account: How customers pay you'],
+    ]) {
+      await go(p, `/pro/account/${part}`);
+      await take(p, file, caption, 2000);
+    }
+
+    // A guarantee claim on his work: the list, the claim, and I'll come.
+    await rpc(p, P.AYESHA, 'claim_guarantee', { p_job: j2.id, p_text: 'Water is dripping from the indoor unit again.', p_media: [await upload(p, P.AYESHA)] });
+    await go(p, '/pro/claims');
+    await take(p, '77-tech-claims', 'Guarantee claims: one needs him', 2000);
+    await R(p).getByText(/^Answer needed/).last().click();
+    await p.waitForTimeout(1500);
+    await take(p, '77-tech-claim', 'A claim: what she says, and I’ll come or This isn’t my work');
+    await click(p, 'I’ll come');
+    await p.getByRole('radio').first().click().catch(() => {});
+    await take(p, '77-tech-claim-come', 'I’ll come: when, within 48 hours', 600);
     if (p.errs.length) console.log('page errors', p.errs.slice(0, 5));
   } finally {
     await b.close();

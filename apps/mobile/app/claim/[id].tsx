@@ -1,20 +1,21 @@
 import { useCallback, useState } from 'react';
-import { StyleSheet, Text } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { Redirect, router, useFocusEffect, useLocalSearchParams } from 'expo-router';
-import { Button, Field, Loading, Notice, Screen } from '../../src/components/ui';
-import { Panel } from '../../src/components/Panel';
+import { Loading, Notice } from '../../src/components/ui';
 import { MediaPick } from '../../src/components/MediaPick';
-import { useToast } from '../../src/components/Toast';
-import { done } from '../../src/message';
 import { useAccount } from '../../src/account';
 import { supabase, ask } from '../../src/supabase';
+import { BigButton, FormInput, FormPage, ResultSign, formStyles as fs } from '../../src/pro/Form';
+import { Box } from '../../src/pro/JobPages';
 import { colour, font } from '../../src/theme';
 
 /**
- * "It has failed again": the guarantee claim. Words, and at least one photo
- * or a short video of the fault — the technician brings the right part,
- * and it is the record if anybody disagrees later. claim_guarantee() checks
- * it is her job, still guaranteed, and the only open claim.
+ * "It has failed again": the guarantee claim, as a page of its own (A155, the
+ * owner's approved mocks): the guarantee in green, then **Show it** first — a
+ * photo or a short video of the fault, for somebody who reads little — then
+ * a few words, and Send the claim; then a page that says it was sent.
+ * claim_guarantee() checks it is her job, still guaranteed, the only open
+ * claim, with words and at least one photo or video, exactly as before.
  */
 
 type Mine = {
@@ -25,13 +26,13 @@ type Mine = {
 export default function ClaimScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { ready, session } = useAccount();
-  const toast = useToast();
   const [job, setJob] = useState<Mine | null | undefined>(undefined);
   const [text, setText] = useState('');
   const [media, setMedia] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [sent, setSent] = useState(false);
 
   useFocusEffect(
     useCallback(() => {
@@ -44,10 +45,12 @@ export default function ClaimScreen() {
   const name = job?.pro?.first_name ?? 'The technician';
   // D35: while a payment question is open on the job, the office takes the claim instead of him. The guarantee is the same.
   const office = !!job?.payment && job.payment.status !== 'closed';
+  const close = () => (router.canGoBack() ? router.back() : router.replace('/jobs'));
 
   async function send() {
     setErrors({});
     setMsg(null);
+    if (!media.length) return setErrors({ media: 'A photo or a video is needed.' });
     setBusy(true);
     const r = await ask('claim_guarantee', { p_job: id, p_text: text, p_media: media });
     setBusy(false);
@@ -55,47 +58,80 @@ export default function ClaimScreen() {
       if (r.field === 'text' || r.field === 'media') return setErrors({ [r.field]: r.why });
       return setMsg(r.why);
     }
-    toast.show(done(office ? 'Pechkas Support will look at it and decide. Your job shows where it has got to.' : `${name} has 24 hours to answer. Your job shows where it has got to.`, 'Claim sent'));
-    router.back();
+    setSent(true);
+  }
+
+  if (sent) {
+    return (
+      <FormPage onClose={close} foot={<BigButton label="See my job" onPress={close} />}>
+        <View style={fs.centre}>
+          <ResultSign tone="green" icon="check" />
+          <Text style={fs.resultTitle}>Claim sent</Text>
+          <Text style={fs.resultText}>
+            {office
+              ? 'Pechkas Support will look at it and decide. Your job shows where it has got to.'
+              : `${name} has 24 hours to answer and 48 hours to come back. If he does not, Pechkas sends another technician and pays for the repair.`}
+          </Text>
+        </View>
+      </FormPage>
+    );
   }
 
   const until = job?.guarantee_until
-    ? new Date(job.guarantee_until).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', timeZone: 'Asia/Karachi' })
+    ? new Date(job.guarantee_until).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'Asia/Karachi' })
     : null;
 
   return (
-    <Screen
-      hero={{ title: 'It has failed again', sub: job ? `${job.title} · ${job.ref}` : undefined, back: true }}
-      footer={job?.can_claim ? <Button kind="yellow" icon="arrowRight" label="Send the claim" busy={busy} onPress={send} /> : undefined}
+    <FormPage
+      onClose={close}
+      bar={job ? <Text style={s.bar}>{job.ref}</Text> : undefined}
+      title="It has failed again"
+      foot={
+        job?.can_claim ? (
+          <>
+            <Text style={[fs.note, { textAlign: 'center' }]}>A photo or a video is needed.</Text>
+            <BigButton label="Send the claim" pale={!media.length} busy={busy} onPress={send} />
+          </>
+        ) : (
+          <BigButton grey label="Back" onPress={close} />
+        )
+      }
     >
+      {job ? (
+        <Text style={fs.sub}>
+          {job.title}
+          {job.pro ? ` · fixed by ${name}` : ''}
+        </Text>
+      ) : null}
       {!job || !job.can_claim ? (
-        <Panel icon="shield" title="This job cannot be claimed now" hint="Its guarantee has ended, or a claim is already open. The job’s own screen says which." />
+        <Box tone="yellow" text="This job cannot be claimed now. Its guarantee has ended, or a claim is already open. The job’s own screen says which." />
       ) : (
         <>
-          <Panel icon="shield" title={until ? `Guaranteed until ${until}` : 'Guaranteed'} hint={`${job.guarantee_days ?? ''} days on this job. The same fault, or anything his work caused, is covered.`}>
-            <Text style={s.line}>
+          <View style={s.guarantee}>
+            <Text style={s.guaranteeTitle}>{until ? `Guaranteed until ${until}` : 'Guaranteed'}</Text>
+            <Text style={s.guaranteeText}>
               {office
-                ? 'A payment question is open on this job, so Pechkas Support handles your claim. It decides what happens next, and your job shows it; your guarantee is not affected.'
-                : `${name} has 24 hours to answer and must come back within 48 hours of that. If he does not, Pechkas sends another technician and pays for the repair.`}
+                ? 'A payment question is open on this job, so Pechkas Support handles your claim. Your guarantee is not affected.'
+                : `The same fault, or anything his work caused, is free. ${name} must answer within 24 hours.`}
             </Text>
-          </Panel>
-          <Panel icon="help" title="What has gone wrong?">
-            <Field label="Describe it in a few words" value={text} onChangeText={(t) => { setText(t); setErrors({}); }} maxLength={500} multiline error={errors.text} />
-          </Panel>
-          <Panel icon="camera" title="Photos or a video" hint="At least one. Show the fault itself.">
-            <MediaPick paths={media} setPaths={(p) => { setMedia(p); setErrors({}); }} userId={session.user.id} video onProblem={setMsg} />
-            {errors.media ? <Text style={s.error}>{errors.media}</Text> : null}
-          </Panel>
-          <Text style={s.small}>A part he fitted is covered by the shop’s warranty for the part itself; Pechkas covers the work to fit it again.</Text>
+          </View>
+          <Text style={s.label}>Show it</Text>
+          <MediaPick paths={media} setPaths={(p) => { setMedia(p); setErrors({}); }} userId={session.user.id} video onProblem={setMsg} />
+          {errors.media ? <Text style={s.error}>{errors.media}</Text> : null}
+          <FormInput label="What has gone wrong?" value={text} onChangeText={(t) => { setText(t); setErrors({}); }} maxLength={500} multiline error={errors.text} />
+          <Text style={fs.note}>A part he fitted is covered by the shop’s warranty for the part itself; Pechkas covers the work to fit it again.</Text>
         </>
       )}
       <Notice text={msg} />
-    </Screen>
+    </FormPage>
   );
 }
 
 const s = StyleSheet.create({
-  line: { fontFamily: font.body, fontSize: 14, lineHeight: 20, color: colour.inkSoft },
-  small: { fontFamily: font.body, fontSize: 13, lineHeight: 18, color: colour.steel, paddingHorizontal: 4 },
+  bar: { fontFamily: font.displayBold, fontSize: 15, color: colour.ink },
+  guarantee: { gap: 3, padding: 14, borderRadius: 16, backgroundColor: colour.greenSoft },
+  guaranteeTitle: { fontFamily: font.displayBold, fontSize: 15.5, color: colour.green },
+  guaranteeText: { fontFamily: font.bodyMedium, fontSize: 13.5, lineHeight: 19, color: colour.green },
+  label: { fontFamily: font.displayBold, fontSize: 15.5, color: colour.ink },
   error: { fontFamily: font.bodySemi, fontSize: 13.5, color: colour.brick },
 });

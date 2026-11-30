@@ -14,7 +14,10 @@ import { useSignedUrls } from '../post/RemoteMedia';
 import { toOffice } from '../office';
 import { ask } from '../supabase';
 import { answered, NO_ANSWERS, sendAnswers, TrialQuestions, type TrialAnswers } from './FirstJobs';
-import { colour, font, radius } from '../theme';
+import { colour, font, radius, shadow } from '../theme';
+import { Icon } from '../components/Icon';
+import { DuoIcon } from '../components/DuoIcon';
+import { BigButton } from '../pro/Form';
 
 /**
  * He says finished, she confirms; and the guarantee (migration
@@ -83,7 +86,7 @@ export function when(iso: string) {
 }
 
 /** His finish photos and video, newest round last, as thumbnails that open full size. */
-function FinishShots({ photos }: { photos: { stage: string; path: string }[] }) {
+export function FinishShots({ photos }: { photos: { stage: string; path: string }[] }) {
   const shots = photos.filter((p) => p.stage === 'after' || p.stage === 'video' || p.stage === 'fix');
   const urls = useSignedUrls(shots.map((p) => ({ kind: isVideo(p.path) ? 'video' : 'photo', path: p.path, seconds: null })));
   if (!shots.length) return null;
@@ -248,24 +251,66 @@ export function ClaimCard({ job, onChanged }: { job: CheckFields; onChanged: () 
     not_covered: ['Not covered', 'Pechkas looked at your claim and found it is not covered by the guarantee:'],
   };
   const [title, line] = status[claim.status];
+  // The usual way a claim goes, as four steps that tick as they happen (A155); anything else is said in words.
+  const order = ['waiting', 'coming', 'checking', 'fixed'] as const;
+  const at = order.indexOf(claim.status as (typeof order)[number]);
+  const steps = [
+    { title: 'Claim sent', sub: when(claim.created_at) },
+    { title: `${name} answers`, sub: `By ${when(claim.answer_due)}` },
+    { title: 'He comes and fixes it', sub: claim.visit_date ? `${dayLabel(claim.visit_date, now.date)}, ${windowLabel(claim.visit_from ?? 8)}` : 'Within 48 hours of his answer' },
+    { title: 'You check it', sub: claim.check_due && claim.status === 'checking' ? `By ${when(claim.check_due)}` : 'Free: you pay nothing' },
+  ];
 
   return (
-    <Panel icon="shield" title={title} hint={line}>
-      {claim.status === 'not_covered' && claim.office_note ? <Text style={s.quote}>“{claim.office_note}”</Text> : null}
+    <View style={s.claim}>
+      <Text style={s.claimHead} accessibilityRole="header">
+        Your guarantee claim
+      </Text>
+      {at >= 0 ? (
+        <View>
+          {steps.map((st, i) => {
+            const state = i === 0 || i <= at ? 'ok' : i === at + 1 ? 'now' : 'todo';
+            return (
+              <View key={st.title}>
+                {i ? <View style={s.vline} /> : null}
+                <View style={s.stepRow}>
+                  <View style={[s.dot, state === 'ok' ? s.dotOk : state === 'now' ? s.dotNow : s.dotTodo]}>
+                    {state === 'ok' ? <Icon name="check" size={14} color={colour.white} strokeWidth={3} /> : state === 'now' ? <Icon name="clock" size={14} color={colour.ink} strokeWidth={2.4} /> : null}
+                  </View>
+                  <View style={{ flex: 1 }}>
+                    <Text style={s.stepTitle}>{st.title}</Text>
+                    <Text style={s.small}>{st.sub}</Text>
+                  </View>
+                </View>
+              </View>
+            );
+          })}
+        </View>
+      ) : (
+        <View style={s.claimState}>
+          <Text style={s.stepTitle}>{title}</Text>
+          <Text style={s.line}>{line}</Text>
+          {claim.status === 'not_covered' && claim.office_note ? <Text style={s.quote}>“{claim.office_note}”</Text> : null}
+        </View>
+      )}
+      {claim.status === 'waiting' || claim.status === 'coming' ? (
+        <View style={s.claimState}>
+          <Text style={s.line}>If he does not answer or does not come, you book another technician here, and Pechkas pays.</Text>
+        </View>
+      ) : null}
       {claim.status === 'checking' ? (
         <>
           <FinishShots photos={job.photos.filter((p) => p.stage === 'fix')} />
-          {claim.check_due ? <Text style={s.small}>If you do nothing, it counts as fixed on {when(claim.check_due)}.</Text> : null}
           {!broken ? (
             <>
-              <Button kind="green" label="Yes, it is fixed" busy={busy} onPress={() => check(true)} />
-              <Button kind="outline" label="Still broken" onPress={() => setBroken(true)} />
+              <BigButton green label="Yes, it is fixed" busy={busy} onPress={() => check(true)} />
+              <BigButton grey label="Still broken" onPress={() => setBroken(true)} />
             </>
           ) : (
             <>
               <Field label="What is still wrong?" value={text} onChangeText={setText} maxLength={300} multiline />
-              <Button kind="yellow" label="Send to Pechkas" busy={busy} onPress={() => check(false)} />
-              <Button kind="outline" label="Go back" onPress={() => setBroken(false)} />
+              <BigButton label="Send to Pechkas" busy={busy} onPress={() => check(false)} />
+              <BigButton grey label="Go back" onPress={() => setBroken(false)} />
             </>
           )}
         </>
@@ -278,11 +323,16 @@ export function ClaimCard({ job, onChanged }: { job: CheckFields; onChanged: () 
         </View>
       ) : null}
       {claim.status === 'replacing' && claim.replacement_job_id ? (
-        <Button kind="yellow" icon="arrowRight" label="Open the repair" onPress={() => router.push({ pathname: '/job/[id]', params: { id: claim.replacement_job_id! } })} />
+        <BigButton label="Open the repair" onPress={() => router.push({ pathname: '/job/[id]', params: { id: claim.replacement_job_id! } })} />
       ) : null}
       <Text style={s.small}>Your claim: “{claim.description}”</Text>
+      <Press onPress={() => toOffice(job.id)} accessibilityRole="button" sink={0.98} style={s.claimRow}>
+        <DuoIcon name="chat" size={22} />
+        <Text style={s.claimRowText}>Message Support about this</Text>
+        <Icon name="chevronRight" size={18} color={colour.steel} strokeWidth={2.2} />
+      </Press>
       <Notice text={msg} />
-    </Panel>
+    </View>
   );
 }
 
@@ -309,4 +359,16 @@ const s = StyleSheet.create({
   strong: { fontFamily: font.bodySemi, color: colour.ink },
   quote: { fontFamily: font.bodyMedium, fontSize: 15, lineHeight: 21, color: colour.ink },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  claim: { gap: 14, padding: 16, borderRadius: 24, backgroundColor: colour.white, boxShadow: shadow.card },
+  claimHead: { fontFamily: font.display, fontSize: 19, color: colour.ink },
+  claimState: { gap: 6, padding: 14, borderRadius: 16, backgroundColor: colour.softYellow },
+  stepRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
+  stepTitle: { fontFamily: font.displayBold, fontSize: 15.5, color: colour.ink },
+  dot: { width: 26, height: 26, borderRadius: 13, alignItems: 'center', justifyContent: 'center', marginTop: 1 },
+  dotOk: { backgroundColor: colour.green },
+  dotNow: { backgroundColor: colour.yellow },
+  dotTodo: { borderWidth: 2, borderColor: colour.steel, backgroundColor: colour.white },
+  vline: { width: 2, height: 16, marginLeft: 12, backgroundColor: colour.rule },
+  claimRow: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 52 },
+  claimRowText: { flex: 1, fontFamily: font.bodySemi, fontSize: 15, color: colour.ink },
 });

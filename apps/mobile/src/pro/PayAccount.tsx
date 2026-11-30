@@ -3,10 +3,12 @@ import { StyleSheet, Text, TextInput, View } from 'react-native';
 import { showMobile } from '@pechkas/shared';
 import { DuoIcon } from '../components/DuoIcon';
 import { Press } from '../components/Press';
-import { Button, Notice } from '../components/ui';
+import { Notice } from '../components/ui';
 import { useToast } from '../components/Toast';
 import { done } from '../message';
 import { ask, supabase } from '../supabase';
+import { useOnItsPage } from './OnItsPage';
+import { BigButton } from './Form';
 import { colour, font, shadow } from '../theme';
 import type { ProWords } from '../words';
 
@@ -19,6 +21,7 @@ import type { ProWords } from '../words';
 type Method = 'jazzcash' | 'easypaisa';
 
 export function PayAccountCard({ w }: { w: ProWords }) {
+  const plain = useOnItsPage();
   const [method, setMethod] = useState<Method | null>(null);
   const [number, setNumber] = useState('');
   const [saved, setSaved] = useState<{ method: Method | null; number: string | null } | null>(null);
@@ -51,8 +54,8 @@ export function PayAccountCard({ w }: { w: ProWords }) {
 
   const has = Boolean(saved?.number);
   return (
-    <View style={s.card}>
-      <View style={s.head}>
+    <View style={[s.card, plain && s.plainCard]}>
+      <View style={[s.head, plain && s.hidden]}>
         <DuoIcon name="wallet" size={24} />
         <Text style={s.title}>{w.payAccountTitle}</Text>
       </View>
@@ -60,7 +63,7 @@ export function PayAccountCard({ w }: { w: ProWords }) {
         <>
           <Text style={s.number}>{showMobile(saved!.number!)}</Text>
           <Text style={s.line}>{saved!.method === 'jazzcash' ? 'JazzCash' : 'Easypaisa'} · {w.payAccountShown}</Text>
-          <Button kind="outline" label={w.change} onPress={() => setEditing(true)} />
+          <BigButton grey label={w.change} onPress={() => setEditing(true)} />
         </>
       ) : (
         <>
@@ -81,8 +84,8 @@ export function PayAccountCard({ w }: { w: ProWords }) {
             accessibilityLabel={w.payAccountTitle}
             style={s.input}
           />
-          <Button kind="green" label={w.save} busy={busy} onPress={save} />
-          {has ? <Button kind="outline" label={w.back} onPress={() => setEditing(false)} /> : null}
+          <BigButton green label={w.save} busy={busy} onPress={save} />
+          {has ? <BigButton grey label={w.back} onPress={() => setEditing(false)} /> : null}
         </>
       )}
       <Notice text={msg} />
@@ -92,6 +95,8 @@ export function PayAccountCard({ w }: { w: ProWords }) {
 
 const s = StyleSheet.create({
   card: { gap: 10, padding: 16, borderRadius: 24, backgroundColor: colour.white, boxShadow: shadow.card },
+  plainCard: { padding: 0, backgroundColor: 'transparent', boxShadow: 'none' },
+  hidden: { display: 'none' },
   head: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   title: { flex: 1, fontFamily: font.display, fontSize: 17, color: colour.ink },
   number: { fontFamily: font.display, fontSize: 22, letterSpacing: 0.5, color: colour.ink },

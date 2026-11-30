@@ -15,6 +15,7 @@ import { UnpaidCard, type PaymentJob } from './Unpaid';
 import { PayDatesCard, RefundCharges, type PayState, type RefundCharge } from './PayDates';
 import { LaunchCard, ReferralCard, type Launch } from './Launch';
 import { FormPage } from './Form';
+import { OnItsPage } from './OnItsPage';
 
 /**
  * The technician's account with Pechkas (A154, the owner's approved mocks):
@@ -114,6 +115,7 @@ export function AccountPage({ part }: { part: AccountPart }) {
   if (!m && !problem) return <Loading />;
   return (
     <FormPage onClose={close} bar={<Text style={s.bar}>{w.moneyTitle}</Text>} title={TITLE(w)[part]}>
+      <OnItsPage.Provider value>
       <Notice text={problem} />
       {m && part === 'pay' ? (
         <PayPechkas
@@ -193,6 +195,7 @@ export function AccountPage({ part }: { part: AccountPart }) {
       ) : null}
       {part === 'launch' && launch ? <LaunchCard l={launch} w={w} /> : null}
       {part === 'bring' && launch ? <ReferralCard l={launch} w={w} /> : null}
+      </OnItsPage.Provider>
     </FormPage>
   );
 }
@@ -229,7 +232,7 @@ function Row({ k, v }: { k: string; v: string }) {
 
 const s = StyleSheet.create({
   bar: { fontFamily: font.displayBold, fontSize: 15, color: colour.ink },
-  card: { gap: 8, padding: 16, borderRadius: 20, backgroundColor: colour.white, boxShadow: shadow.card },
+  card: { gap: 8 },
   big: { fontFamily: font.display, fontSize: 20, color: colour.ink },
   note: { fontFamily: font.body, fontSize: 13, lineHeight: 18, color: colour.steel },
   row: { flexDirection: 'row', justifyContent: 'space-between' },

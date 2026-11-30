@@ -163,7 +163,7 @@ export function UnderWay({ job, onChanged, head = true, noCode = false, coming =
         {coming ? null : <Steps stage={job.stage === 'checking' || job.stage === 'disputed' ? 'working' : job.stage} narrow={narrow} />}
         {head && (job.stage === 'chosen' || !job.stage) ? <Text style={s.line}>Your phone tells you when he sets off.</Text> : null}
         {/* Said only when the database verified it; never where he is. */}
-        {job.arrival_verified && (job.stage === 'arrived' || job.stage === 'working') ? (
+        {job.arrival_verified && !coming && (job.stage === 'arrived' || job.stage === 'working') ? (
           <View style={s.verified}>
             <DuoIcon name="shield" size={20} />
             <View style={{ flex: 1 }}>
@@ -232,7 +232,8 @@ export function UnderWay({ job, onChanged, head = true, noCode = false, coming =
         </View>
       ) : null}
 
-      {job.change ? (
+      {/* In the map-and-sheet view the new price is the sheet's own first card (AfterStart.tsx, A155). */}
+      {job.change && !coming ? (
         <Panel
           tone="money"
           icon="wallet"

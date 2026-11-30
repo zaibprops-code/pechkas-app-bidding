@@ -14,6 +14,7 @@ import { OnHisWay } from '../../src/customer/Live';
 import { WaitingView, type Search } from '../../src/customer/Waiting';
 import { ChooseView } from '../../src/customer/Choose';
 import { ComingView } from '../../src/customer/Coming';
+import { CheckView } from '../../src/customer/AfterStart';
 import { supabase } from '../../src/supabase';
 import { Trouble } from '../../src/components/Trouble';
 import { noAnswer, type NoAnswer } from '../../src/net';
@@ -138,9 +139,11 @@ export default function LiveJob() {
   // The approved mocks (sheet 2): waiting on the map, choosing, then him coming on the map.
   if (open && search && view === 'choose') return <ChooseView job={job} trade={trade} tick={tick} onChanged={load} />;
   if (open && search) return <WaitingView job={job} search={search as Search} trade={trade} tick={tick} onChanged={load} notify={notify} askNotify={askNotify} />;
-  if (job.status === 'assigned' && job.pro && (job.stage === 'chosen' || job.stage === 'on_way' || job.stage === 'arrived')) {
+  if (job.status === 'assigned' && job.pro && (job.stage === 'chosen' || job.stage === 'on_way' || job.stage === 'arrived' || job.stage === 'working')) {
     return <ComingView job={job} trade={trade} tick={tick} onChanged={load} problem={problem} />;
   }
+  // He says it is finished (A155): one clear page to check it.
+  if (job.status === 'assigned' && job.pro && job.stage === 'checking') return <CheckView job={job} trade={trade} onChanged={load} />;
 
   const offers = job.live_offers;
   const head = headline(job);
