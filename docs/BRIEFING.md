@@ -1,6 +1,6 @@
 # Pechkas: a complete briefing for an adviser
 
-_Written 16 November 2026, updated 30 November 2026, from the two repositories as they stand today
+_Written 16 November 2026, updated 1 December 2026, from the two repositories as they stand today
 (app `zaibprops-code/pechkas-app-bidding`, website `zaibprops-code/Pechkas`).
 Every rule below is something the code actually does, not a plan, unless it
 says "open" or "not built"._
@@ -521,9 +521,7 @@ The full wording is in `docs/DECISIONS.md`, Part 2.
   it"; "Still looking?" with 45 seconds left. When an offer comes, a
   sound plays, the search slides away and the offer cards rise over the
   map; one whose time is up slides off to the left. The sound is
-  Pechkas' own (30 November 2026: the whole two seconds for the first
-  offer, its last two notes for the next ones); the owner still chooses
-  between three.
+  the owner's choice (A157).
 - **A148, show only what matters now (29 November 2026):** a new design
   rule, and Post a job's price step rebuilt with it: the price starts at
   the usual price with no label, words appear only when she moves it, the
@@ -540,6 +538,11 @@ The full wording is in `docs/DECISIONS.md`, Part 2.
   technician gets one notification for all the morning's jobs. Guards
   against jobs posted for fun: 2 a night per account and a flag. A
   nameless record of night jobs shows the office what happens to them.
+- **A157, the offer sound (1 December 2026):** "Ringing", chosen by the
+  owner by ear: three soft water drops that bend up and ring into one
+  chord, one second, the same sound for every offer, no vibration. Pechkas'
+  own, made from nothing; it was measured against a well-known ride app's
+  offer sound for length, loudness and clarity only.
 - **A156, every built feature is shown (30 November 2026):** a button
   whose service is not set up yet (Google sign-in, the identity check, the
   rules quiz, the share link) is drawn anyway and says exactly why when

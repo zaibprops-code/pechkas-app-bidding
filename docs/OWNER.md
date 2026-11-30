@@ -3403,12 +3403,7 @@ phone by itself.
    sound plays (turn the volume up), the search slides down and the offer
    card rises over the map. Tap **No thanks**: the card slides off to the
    left and the search comes back.
-6. The sound is Pechkas' own two-second sound (30 November 2026). A
-   second offer within a minute plays only its last two notes, so five
-   offers are not five tunes. With the iPhone's silent switch on it stays
-   quiet; on Android the media volume decides. Three versions were sent
-   to you: tell me "sound 1", "sound 2" or "sound 3" (1 is in the app now),
-   or what to change.
+6. The sound is "Ringing", the one you chose (A157, below).
 7. To change how long a technician counts as "viewing" after he leaves the
    job: office panel → **Settings** → "Seconds a technician counts as
    viewing a job after his phone last said so" (20 to 120).
@@ -3430,6 +3425,25 @@ No migration this time. The update reaches your test phone by itself.
    button, with **How paying works**.
 5. On the waiting screen, tap **+**: "was Rs …" and the black **Raise to
    Rs …** button appear. Before that there is no raise button.
+
+## The offer sound: "Ringing" (A157)
+
+Nothing to run in Supabase, and no new build: it reaches your test phone by
+update.
+
+1. On one phone (or the demo's customer), post a job and stay on the
+   waiting screen. Turn the **media volume** up (the volume buttons while
+   the app is open).
+2. From the technician side, make an offer on that job. As his card rises
+   you hear "Ringing": three soft drops, one second.
+3. Make a second offer from another technician a few seconds later: the
+   same sound plays again. Two offers at the same moment make one sound.
+4. No vibration, as you chose.
+5. On an iPhone with the silent switch on it stays quiet.
+
+To change the sound later, tell me: it is one file and an update. When the
+app is closed, the phone's own notification sound plays; giving the
+notification this sound needs a new build, so ask when you want it.
 
 ## Everything built is shown, even before it is switched on (A156)
 

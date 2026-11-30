@@ -629,13 +629,19 @@ cd apps/mobile && EXPO_OFFLINE=1 npx expo export --platform android
   this job**) and "No offer yet. You don't have to wait here." at
   `nudge_at`, each once (`Ask`). **When an offer comes** a sound plays
   (`offerChime()` in `src/sound.ts`, only for offers that arrive while she
-  is there: Pechkas' own sound, made by `scripts/offer-sound.py` — the whole
-  two seconds (`assets/sounds/offer.mp3`) for the first offer, only its
-  ending (`offer-short.mp3`) while one played in the last minute, never
-  twice within 3 seconds (`chimeKind()`, `src/chime.ts`, tested in
-  `chime.test.ts`); the silent switch obeyed, her music dipped, never
-  stopped. Sound 1 of three sent to the owner on 30 November 2026; he has
-  not chosen, and replacing the two files is the whole change), the band
+  is there: **"Ringing", the owner's choice (A157, 1 December 2026)** —
+  three soft water drops, each a nearly pure note that bends up into its
+  pitch and keeps ringing, so they build into one chord; one second, as
+  loud as the ride app's offer sound it was measured against, Pechkas' own,
+  made by `scripts/offer-sound.py`, which makes `assets/sounds/offer.mp3`
+  again sample for sample. **The same sound for every offer**, never twice
+  within 3 seconds (`mayChime()`, `src/chime.ts`, tested in
+  `chime.test.ts`), and **no vibration** (he heard a mock with a one-second
+  buzz and chose the sound alone); the silent switch obeyed, her music
+  dipped, never stopped. Do not change the file, add a second sound or add
+  a vibration without him: he chose this one by ear, over many rounds.
+  A sound for technicians, and Pechkas' sound on a notification
+  with the app closed (a new build), are not built), the band
   and the sheet slide down off the screen, the map darkens (the dark layer
   snaps) and `OffersOver` brings the cards up over it under "Choose a
   technician": each rises from below the screen into its place, **in the
