@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import * as Speech from 'expo-speech';
+import { notSetUp, type Message } from '../../src/message';
 import { Loading, Notice } from '../../src/components/ui';
 import { BigButton, FormPage, PartNav, ResultSign, formStyles as fs } from '../../src/pro/Form';
 import { Press } from '../../src/components/Press';
@@ -29,7 +30,7 @@ export default function Quiz() {
   const [answers, setAnswers] = useState<(number | null)[]>([]);
   const [at, setAt] = useState(0);
   const [result, setResult] = useState<Result | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | Message | null>(null);
   const [busy, setBusy] = useState(false);
   const [voice, setVoice] = useState(false);
 
@@ -125,9 +126,13 @@ export default function Quiz() {
       <View style={{ gap: 6 }}>
         <Text style={s.ur}>{q.ur}</Text>
         <Text style={s.en}>{q.en}</Text>
-        {voice ? (
+        {/* Always shown (the owner's rule); a phone without an Urdu voice says so. */}
+        {(
           <Press
             onPress={() => {
+              if (!voice) {
+                return setNotice(notSetUp('Hear it', 'This phone has no Urdu voice. Read the question instead.', 'install an Urdu text-to-speech voice in the phone’s settings (Settings → Accessibility → Text-to-speech).'));
+              }
               Speech.stop();
               Speech.speak([q.ur, ...q.options.map((o) => o.ur)].join('۔ '), { language: 'ur-PK' });
             }}
@@ -137,7 +142,7 @@ export default function Quiz() {
             <Icon name="mic" size={18} color={colour.ink} />
             <Text style={s.hearText}>{w.hearIt}</Text>
           </Press>
-        ) : null}
+        )}
       </View>
       <View style={s.options}>
         {q.options.map((o, i) => (

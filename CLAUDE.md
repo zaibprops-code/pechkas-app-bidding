@@ -215,9 +215,10 @@ cd apps/mobile && EXPO_OFFLINE=1 npx expo export --platform android
   (PKCE), and the one-time code is traded by `tradeCode()`, which the
   auth-callback screen uses too — Android hands the code to both, only the
   first trade can work, and a refusal while a session exists is that, not a
-  failure. The button is drawn **only when `googleReady()` reads
-  `/auth/v1/settings` and Google is on**, so no copy of the app shows a
-  button that does nothing, and never on iOS (Apple 4.8 wants Sign in with
+  failure. The button is **always drawn on Android** (the owner's rule:
+  every built feature is shown); `googleReady()` reads `/auth/v1/settings`
+  and, while Google is off there, a tap shows `notSetUp()` naming the
+  Supabase switch instead of opening Google. Never on iOS (Apple 4.8 wants Sign in with
   Apple beside it; not built). A Google account is an email account with no
   checked number: the welcome screen asks for one, with the first name
   prefilled by `firstNameFrom()`. What Google sends (email, name, picture
@@ -1286,8 +1287,9 @@ cd apps/mobile && EXPO_OFFLINE=1 npx expo export --platform android
   goes back to the list, years and the referral code open as Sheets; its
   Next saves: `start_as('pro', first word)` for a new account,
   `apply_as_pro(…, p_sectors = [])`, `set_my_face`, `set_referrer`) → 3
-  Your identity only while `identity_service_on()` (card guide →
-  `openIdentityCheck()`; "Do it later") → Thank you. The pieces are
+  Your identity, always shown (card guide → `openIdentityCheck()`, or
+  `notSetUp()` while `identity_service_on()` is false; "Do it later") →
+  Thank you. The pieces are
   `src/pro/Form.tsx` (`FormPage` with Close and Help, `PartNav`,
   `FormInput`, `FormSelect`, `PhotoTile`, `Ticks`, `Examples`,
   `ResultSign`, `BigButton`); the quiz and Check your number use them too.
@@ -1302,8 +1304,8 @@ cd apps/mobile && EXPO_OFFLINE=1 npx expo export --platform android
   covers all of Islamabad (`within_reach`, `job_preferred`, `pick_checker`,
   `type_open`, `admin_set_sector`). An older copy may still send a list.
 - **After sending**, `app/pro/index.tsx` is his application (rows from
-  `my_trades()`: photo, number, identity and quiz only while switched on,
-  each with its button; every 15 s), Edit my application, Go to customer
+  `my_trades()`: photo, number, identity and quiz, each with its button;
+  identity and quiz while off as grey rows with **Why?**; every 15 s), Edit my application, Go to customer
   mode; approved, "You are approved" once (AsyncStorage), whose Go online
   goes straight online (`Work startOnline`); the first time online with no
   home area, the home-area Sheet (`has_home_area()`, asked once).
@@ -2529,8 +2531,9 @@ cd apps/mobile && EXPO_OFFLINE=1 npx expo export --platform android
   buttons as steps (the owner's question), then **Google** and **Email** as
   two white cards side by side, each mark on the same grey circle — Google's
   G and `MailMark`, a plain dark-grey envelope outline, not Pechkas' colours
-  (the owner's choice) — (Google only when it is on; Email alone full
-  width otherwise; their screen-reader names stay "Continue with …"), and
+  (the owner's choice) — (Google always on Android, a tap saying why while
+  it is off in Supabase; Email alone full width on the iPhone; their
+  screen-reader names stay "Continue with …"), and
   the terms line. Less on each page on purpose: people swipe past welcome pages. The
   words and buttons take the current page's colours when it settles —
   colours snap. The headline shrinks with the width so "technicians." never
@@ -2649,6 +2652,19 @@ cd apps/mobile && EXPO_OFFLINE=1 npx expo export --platform android
 - No button may do nothing, and nothing says "coming soon": the stores reject
   both. The `/soon` screen was deleted before the first store build; a
   feature that is not built has no button.
+- **Every built feature is shown, even before it is switched on** (the
+  owner's standing rule, 30 November 2026: he will not make the app public
+  until everything is set up, and a hidden button tells him nothing about
+  what has been built). Never hide a built button, step or row because its
+  outside service or setting is not ready (Supabase's Google provider, the
+  identity company, the rules quiz, `office_info.app_link`, a phone's Urdu
+  voice): draw it, and on a tap show `notSetUp(what, text, where)` from
+  `src/message.ts` — "… is not switched on yet", what to do instead, and the
+  exact switch in the details. An off row is grey with a dashed disc and
+  **Why?**, and never counts as a step left. A new feature that needs set-up
+  follows the same rule from the start. Only a rule outside Pechkas may hide
+  one: Google sign-in stays off the iPhone (Apple 4.8). Before the app goes
+  public, every such switch must be on (docs/OWNER.md's launch steps).
 - Every tap target is at least 44 × 44.
 - **A popup only for a quick choice; everything else is a page** (A142,
   the owner, 28 November 2026). A `Sheet` is for a yes or no (Cancel this

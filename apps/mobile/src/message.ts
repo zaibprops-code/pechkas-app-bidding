@@ -57,5 +57,15 @@ export function switchedOff(what: 'camera' | 'microphone' | 'location' | 'notifi
   };
 }
 
+/**
+ * A feature that is built but not switched on yet (the owner's rule, 30
+ * November 2026: every built button is shown, and a tap on one that is not set
+ * up says exactly why). The words say it plainly; the details name the exact
+ * switch, for the owner's screenshot.
+ */
+export function notSetUp(what: string, text: string, where: string): Message {
+  return { tone: 'warning', title: `${what} is not switched on yet`, text, detail: `Not set up yet: ${where}` };
+}
+
 /** Something that worked, said briefly. */
 export const done = (text: string, title?: string): Message => ({ tone: 'success', text, title });

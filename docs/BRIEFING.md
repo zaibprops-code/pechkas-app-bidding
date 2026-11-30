@@ -538,6 +538,11 @@ The full wording is in `docs/DECISIONS.md`, Part 2.
   technician gets one notification for all the morning's jobs. Guards
   against jobs posted for fun: 2 a night per account and a flag. A
   nameless record of night jobs shows the office what happens to them.
+- **A156, every built feature is shown (30 November 2026):** a button
+  whose service is not set up yet (Google sign-in, the identity check, the
+  rules quiz, the share link) is drawn anyway and says exactly why when
+  tapped, so the owner sees what is built and what is left to switch on
+  before launch.
 - **A155, the last older screens in the new style (30 November 2026):**
   the customer's job after the work starts stays on the map, a new price
   is one large card, Is it working? is one page; the guarantee claim

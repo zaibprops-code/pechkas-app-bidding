@@ -12,6 +12,7 @@ import { TradeTile } from '../../src/customer/bits';
 import { BigButton, Examples, FormInput, FormPage, FormSelect, PartNav, PhotoTile, ResultSign, Ticks, formStyles as fs } from '../../src/pro/Form';
 import { useAccount } from '../../src/account';
 import { openIdentityCheck } from '../../src/identity';
+import { notSetUp, type Message } from '../../src/message';
 import { openLegal } from '../../src/legal';
 import { detailOf, takePhoto, upload, type Media } from '../../src/post/media';
 import { useSignedUrls } from '../../src/post/RemoteMedia';
@@ -73,7 +74,7 @@ export default function Apply() {
   const [yearsOpen, setYearsOpen] = useState(false);
   const [codeOpen, setCodeOpen] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const [notice, setNotice] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | Message | null>(null);
   const [busy, setBusy] = useState(false);
   const awaitingPhone = useRef(false);
 
@@ -113,7 +114,8 @@ export default function Apply() {
     }
   }, [account?.phone_checked]);
 
-  const parts = identityOn ? 3 : 2;
+  // The identity part is always shown (the owner's rule): while the check is off, Start says why.
+  const parts = 3;
   const close = useCallback(() => {
     if (account?.role) router.replace('/pro');
     else router.replace('/choose');
@@ -234,7 +236,7 @@ export default function Apply() {
       }
       await refresh();
       if (editing) router.replace('/pro');
-      else setStep(identityOn ? 'p3' : 'thanks');
+      else setStep('p3');
     } catch (e) {
       if (e instanceof Refused) {
         setStep(e.step);
@@ -248,6 +250,11 @@ export default function Apply() {
   }
 
   async function startCheck() {
+    if (!identityOn) {
+      return setNotice(
+        notSetUp('The identity check', 'You can send your application without it. You are told here when it is switched on.', 'no identity company is connected yet (D37.2); the owner switches it on in the Pechkas admin panel.'),
+      );
+    }
     setBusy(true);
     const r = await openIdentityCheck();
     setBusy(false);
@@ -334,7 +341,7 @@ export default function Apply() {
   if (step === 'p2') {
     const names = Object.fromEntries((lists?.trades ?? []).map((t) => [t.slug, t.name]));
     return (
-      <FormPage onClose={close} onHelp={help} title={w.part2} foot={<PartNav n={2} of={parts} onBack={back} onNext={save} ready={trades.length > 0 && years !== null} busy={busy} label={parts === 2 || editing ? w.sendShort : w.next} />}>
+      <FormPage onClose={close} onHelp={help} title={w.part2} foot={<PartNav n={2} of={parts} onBack={back} onNext={save} ready={trades.length > 0 && years !== null} busy={busy} label={editing ? w.sendShort : w.next} />}>
         <FormSelect label={w.kindOfWork} value={trades.map((t) => names[t] ?? t).join(', ')} onPress={() => { setWorkReturn('p2'); setStep('work'); }} error={errors.trades} />
         <FormSelect label={w.yearsBox} value={years === null ? null : yearsText(years, w)} onPress={() => setYearsOpen(true)} error={errors.years} />
         <FormSelect label={w.codeBox} value={refCode || null} onPress={() => setCodeOpen(true)} optional error={errors.ref} />

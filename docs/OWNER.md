@@ -3427,6 +3427,24 @@ No migration this time. The update reaches your test phone by itself.
 5. On the waiting screen, tap **+**: "was Rs …" and the black **Raise to
    Rs …** button appear. Before that there is no raise button.
 
+## Everything built is shown, even before it is switched on (A156)
+
+Nothing to run in Supabase. From now on every button the app has is on the
+screen, even when the service behind it is not set up yet. Tapping one that
+is not switched on shows a yellow message: "… is not switched on yet", and
+**Show details** names the exact switch. Use these as your to-do list before
+the app goes public:
+
+1. **Google** on the welcome screen: switch Google on in Supabase
+   ("Continue with Google (once)" below).
+2. **Identity check** (a technician's part 3, his application page, Your
+   first jobs): choose the identity company (D37.2), then switch it on.
+3. **Rules quiz** on a technician's application: switch it on in the office
+   panel once its questions are checked.
+4. **Tell a technician** (Bring a technician): set the Play Store link in the
+   office panel's Settings once the app is in the store.
+5. **Hear it** in the quiz depends on the phone: it needs an Urdu voice.
+
 ## The last older screens, in the new style (A155)
 
 Nothing to run in Supabase: this is only the app. Your test phone gets it

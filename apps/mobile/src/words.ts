@@ -668,7 +668,7 @@ const PRO = {
   changeWaiting: 'Your request is waiting for the owner.',
   changeAnswered: 'The owner answered: {note}',
   stepRules: 'The rules quiz',
-  quizOff: 'Not open yet. Nothing to do.',
+  quizOff: 'Not switched on yet. Nothing to do.',
   quizTodo: 'Not taken yet',
   quizPassed: 'Passed',
   quizAgain: 'You can take it again from {date}.',
@@ -800,6 +800,10 @@ const PRO = {
   numberSub: 'Pechkas sends a code by SMS to the number you type.',
   numberSend: 'Send the code',
   numberDone: 'Your number is checked.',
+  // Built but not switched on yet (the owner's rule): the row stays, and says so.
+  rowIdOff: 'Identity check: not switched on yet',
+  rowQuizOff: 'Rules quiz: not switched on yet',
+  whyOff: 'Why?',
   // During a job, the inDrive way (A154): the map, one sheet, one button for the next step.
   tripChosen: '{name} chose you',
   tripDue: 'Due by {time}',

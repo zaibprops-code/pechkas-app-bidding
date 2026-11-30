@@ -13,6 +13,8 @@ import { ThisCopy } from '../src/components/ThisCopy';
 import { useAccount } from '../src/account';
 import { openLegal } from '../src/legal';
 import { googleReady, signInWithGoogle } from '../src/supabase';
+import { notSetUp, type Message } from '../src/message';
+import { Notice } from '../src/components/ui';
 import { MailMark } from '../src/components/MailMark';
 import { colour, font, glow, GLOW_STOPS, shadow, TAP } from '../src/theme';
 
@@ -171,7 +173,7 @@ export default function Start() {
   const [page, setPage] = useState(0);
   const [google, setGoogle] = useState(false);
   const [googleBusy, setGoogleBusy] = useState(false);
-  const [problem, setProblem] = useState<string | null>(null);
+  const [problem, setProblem] = useState<string | Message | null>(null);
 
   useEffect(() => {
     if (!GOOGLE_HERE || !connected) return;
@@ -184,6 +186,16 @@ export default function Start() {
 
   async function withGoogle() {
     setProblem(null);
+    // Built, but Google is not switched on in Supabase yet: say so, never a button that does nothing.
+    if (!google) {
+      const on = connected ? await googleReady() : false;
+      setGoogle(on);
+      if (!on) {
+        return setProblem(
+          notSetUp('Google sign-in', 'Continue with phone or email for now.', 'Supabase → Authentication → Sign In / Providers → Google is off (docs/OWNER.md, "Continue with Google (once)").'),
+        );
+      }
+    }
     setGoogleBusy(true);
     const r = await signInWithGoogle();
     setGoogleBusy(false);
@@ -280,11 +292,7 @@ export default function Start() {
             <ThisCopy dark />
           </View>
         )}
-        {problem ? (
-          <View style={s.problem} accessibilityRole="alert">
-            <Text style={s.problemText}>{problem}</Text>
-          </View>
-        ) : null}
+        <Notice text={problem} />
         {/* Where you are among the pages. Not buttons: swiping is the way. */}
         <View style={s.dots} accessible={false}>
           {PAGES.map((p, i) => (
@@ -299,7 +307,7 @@ export default function Start() {
           <View style={[s.orRule, { backgroundColor: on.dotOff }]} />
         </View>
         <View style={s.cards}>
-          {google ? <SideCard label="Google" full="Continue with Google" tile={<GoogleG size={18} />} tileBg={colour.canvas} onPress={withGoogle} busy={googleBusy} /> : null}
+          {GOOGLE_HERE ? <SideCard label="Google" full="Continue with Google" tile={<GoogleG size={18} />} tileBg={colour.canvas} onPress={withGoogle} busy={googleBusy} /> : null}
           <SideCard label="Email" full="Continue with email" tile={<MailMark size={20} />} tileBg={colour.canvas} onPress={() => go('email')} />
         </View>
         <View style={s.legal}>

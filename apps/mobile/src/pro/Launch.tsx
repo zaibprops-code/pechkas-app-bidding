@@ -1,8 +1,11 @@
+import { useState } from 'react';
 import { Share, StyleSheet, Text, View } from 'react-native';
 import { rupees } from '@pechkas/shared';
 import { Panel } from '../components/Panel';
 import { fill, type ProWords } from '../words';
 import { BigButton } from './Form';
+import { notSetUp, type Message } from '../message';
+import { Notice } from '../components/ui';
 import { colour, font, radius } from '../theme';
 
 /**
@@ -115,6 +118,7 @@ export function LaunchCard({ l, w }: { l: Launch; w: ProWords }) {
 
 /** His code, who he brought in, and the "Tell a technician" button. */
 export function ReferralCard({ l, w }: { l: Launch; w: ProWords }) {
+  const [why, setWhy] = useState<Message | null>(null);
   if (!l.code) return null;
   const tell = () => void Share.share({ message: shareMessage(l, w) }).catch(() => {});
   return (
@@ -126,7 +130,9 @@ export function ReferralCard({ l, w }: { l: Launch; w: ProWords }) {
           {l.code}
         </Text>
       </View>
-      {l.app_link ? <BigButton label={w.referTell} onPress={tell} /> : <Text style={s.small}>{w.referNoLink}</Text>}
+      {/* Always shown (the owner's rule); without the store link, a tap says why. */}
+      <BigButton label={w.referTell} onPress={l.app_link ? tell : () => setWhy(notSetUp('Sharing your code', w.referNoLink, 'the Play Store link is not set yet (the Pechkas admin panel → Settings → app link).'))} />
+      <Notice text={why} />
       {l.earned >= l.cap ? <Text style={s.small}>{fill(w.referCapReached, { cap: l.cap })}</Text> : null}
       {l.brought_in.length ? (
         <View style={s.list}>

@@ -16,7 +16,7 @@ import { useAccount } from '../../src/account';
 import { useLists } from '../../src/lists';
 import { ask, supabase } from '../../src/supabase';
 import { openIdentityCheck } from '../../src/identity';
-import { done, type Message } from '../../src/message';
+import { done, notSetUp, type Message } from '../../src/message';
 import { noAnswer, type NoAnswer } from '../../src/net';
 import { fill, useProWords, type ProWords } from '../../src/words';
 import { colour, font, shadow } from '../../src/theme';
@@ -149,17 +149,31 @@ export default function FirstJobs() {
             <Step done={data.phone_checked} label={w.stepNumber} value={data.phone_checked ? w.stepNumberDone : w.stepNumberTodo} action={!data.phone_checked ? <Pill label={w.checkNumber} onPress={() => router.push('/pro/check-number')} /> : null} />
             <FaceStep data={data} w={w} busy={busy === 'photo'} onTake={photo} userId={session.user.id} onChanged={load} setNotice={setNotice} />
             <Step
-              done={!data.rules_quiz.on || data.rules_quiz.passed}
+              done={data.rules_quiz.passed}
               label={w.stepRules}
               value={quizLine(data.rules_quiz, w)}
-              action={data.rules_quiz.on && !data.rules_quiz.passed && !data.rules_quiz.again_from ? <Pill label={w.takeQuizShort} onPress={() => router.push({ pathname: '/pro/quiz', params: { key: 'rules' } })} /> : null}
+              action={
+                !data.rules_quiz.on ? (
+                  // Built, not switched on yet: shown all the same, and a tap says why (the owner's rule).
+                  <Pill label={w.whyOff} onPress={() => setNotice(notSetUp('The rules quiz', 'Nothing waits on it while it is off. You are told here when it is switched on.', 'the rules quiz is off; the owner switches it on in the Pechkas admin panel once its questions are checked.'))} />
+                ) : !data.rules_quiz.passed && !data.rules_quiz.again_from ? (
+                  <Pill label={w.takeQuizShort} onPress={() => router.push({ pathname: '/pro/quiz', params: { key: 'rules' } })} />
+                ) : null
+              }
             />
             <Step
               done={data.identity.kind === 'verified'}
               label={w.stepIdentity}
               value={identityLine(data, w)}
               last
-              action={data.identity_service && data.identity.kind !== 'verified' ? <Pill label={data.identity_pending ? w.idContinue : w.idStart} onPress={identity} busy={busy === 'identity'} /> : null}
+              action={
+                data.identity.kind === 'verified' ? null : data.identity_service ? (
+                  <Pill label={data.identity_pending ? w.idContinue : w.idStart} onPress={identity} busy={busy === 'identity'} />
+                ) : (
+                  // Built, not switched on yet: shown all the same, and a tap says why (the owner's rule).
+                  <Pill label={w.idStart} onPress={() => setNotice(notSetUp('The identity check', 'Nothing waits on it while it is off. You are told here when it is switched on.', 'no identity company is connected yet (D37.2); the owner switches it on in the Pechkas admin panel.'))} />
+                )
+              }
             />
             {data.status === 'applied' && data.missing ? <Text style={s.small}>{w.personWaiting}</Text> : null}
           </Card>

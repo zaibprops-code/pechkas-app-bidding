@@ -14,7 +14,7 @@ import { openIdentityCheck } from '../../src/identity';
 import { useSwitchMode } from '../../src/mode';
 import { detailOf, takePhoto, upload } from '../../src/post/media';
 import { ask, supabase } from '../../src/supabase';
-import { done, type Message } from '../../src/message';
+import { done, notSetUp, type Message } from '../../src/message';
 import { fill, useProWords, type ProWords } from '../../src/words';
 import { colour, font } from '../../src/theme';
 import { Work } from '../../src/pro/Work';
@@ -141,7 +141,7 @@ export default function ProHome() {
   }
 
   const steps = data ? stepsOf(data, w) : [];
-  const left = steps.filter((x) => x.state !== 'ok').length;
+  const left = steps.filter((x) => x.state !== 'ok' && x.state !== 'off').length;
   const sub = pro.status === 'rejected' ? w.rejectedText : left === 0 ? w.appAllDone : left === 1 ? w.appOneLeft : w.appWaiting;
 
   return (
@@ -162,17 +162,25 @@ export default function ProHome() {
             <View style={s.rows}>
               {steps.map((st, i) => (
                 <View key={st.key} style={[s.row, i === steps.length - 1 && { borderBottomWidth: 0 }]}>
-                  <View style={[s.dot, st.state === 'ok' ? s.dotOk : st.state === 'wait' ? s.dotWait : s.dotTodo]}>
+                  <View style={[s.dot, st.state === 'ok' ? s.dotOk : st.state === 'wait' ? s.dotWait : st.state === 'off' ? s.dotOff : s.dotTodo]}>
                     {st.state === 'ok' ? <Icon name="check" size={14} color={colour.white} /> : st.state === 'wait' ? <Icon name="clock" size={14} color={colour.onYellow} /> : null}
                   </View>
-                  <Text style={s.rowText}>{st.label}</Text>
+                  <Text style={[s.rowText, st.state === 'off' && { color: colour.steel }]}>{st.label}</Text>
                   {st.action ? (
                     <Press
-                      onPress={() => (st.key === 'photo' ? photo() : st.key === 'identity' ? identity() : st.key === 'number' ? router.push('/pro/check-number') : router.push({ pathname: '/pro/quiz', params: { key: 'rules' } }))}
+                      onPress={() =>
+                        st.state === 'off'
+                          ? setNotice(
+                              st.key === 'identity'
+                                ? notSetUp('The identity check', 'Nothing waits on it while it is off. You are told here when it is switched on.', 'no identity company is connected yet (D37.2); the owner switches it on in the Pechkas admin panel.')
+                                : notSetUp('The rules quiz', 'Nothing waits on it while it is off. You are told here when it is switched on.', 'the rules quiz is off; the owner switches it on in the Pechkas admin panel once its questions are checked.'),
+                            )
+                          : st.key === 'photo' ? photo() : st.key === 'identity' ? identity() : st.key === 'number' ? router.push('/pro/check-number') : router.push({ pathname: '/pro/quiz', params: { key: 'rules' } })
+                      }
                       accessibilityRole="button"
                       accessibilityLabel={`${st.label}: ${st.action}`}
                       sink={0.95}
-                      style={s.doIt}
+                      style={[s.doIt, st.state === 'off' && s.doItOff]}
                     >
                       <Text style={s.doItText}>{busy === st.key ? '…' : st.action}</Text>
                     </Press>
@@ -199,18 +207,21 @@ export default function ProHome() {
   );
 }
 
-type StepRow = { key: 'sent' | 'photo' | 'number' | 'identity' | 'quiz'; label: string; state: 'ok' | 'wait' | 'todo'; action?: string };
+type StepRow = { key: 'sent' | 'photo' | 'number' | 'identity' | 'quiz'; label: string; state: 'ok' | 'wait' | 'todo' | 'off'; action?: string };
 
 /** His steps, from my_trades(): only those that apply now (the quiz and the identity check only while switched on). */
 function stepsOf(d: MyTrades, w: ProWords): StepRow[] {
   const out: StepRow[] = [{ key: 'sent', label: w.rowSent, state: 'ok' }];
   out.push(d.face ? { key: 'photo', label: w.rowPhoto, state: 'ok' } : { key: 'photo', label: w.rowPhotoTodo, state: 'todo', action: w.doIt });
   out.push(d.phone_checked ? { key: 'number', label: w.rowNumber, state: 'ok' } : { key: 'number', label: w.rowNumberTodo, state: 'todo', action: w.doIt });
+  // Every step is shown, switched on or not (the owner's rule): an off one says so and why.
+  if (!d.identity_service) out.push({ key: 'identity', label: w.rowIdOff, state: 'off', action: w.whyOff });
   if (d.identity_service) {
     if (d.identity.kind === 'verified') out.push({ key: 'identity', label: w.rowIdOk, state: 'ok' });
     else if (d.identity_pending) out.push({ key: 'identity', label: w.rowIdWait, state: 'wait' });
     else out.push({ key: 'identity', label: w.rowIdTodo, state: 'todo', action: w.doIt });
   }
+  if (!d.rules_quiz.on) out.push({ key: 'quiz', label: w.rowQuizOff, state: 'off', action: w.whyOff });
   if (d.rules_quiz.on) {
     const later = d.rules_quiz.again_from && new Date(d.rules_quiz.again_from) > new Date();
     if (d.rules_quiz.passed) out.push({ key: 'quiz', label: w.rowQuizOk, state: 'ok' });
@@ -233,8 +244,10 @@ const s = StyleSheet.create({
   dotOk: { backgroundColor: colour.green },
   dotWait: { backgroundColor: colour.softYellow, borderWidth: 2, borderColor: colour.yellow },
   dotTodo: { borderWidth: 2, borderColor: colour.steel },
+  dotOff: { borderWidth: 2, borderColor: colour.rule, borderStyle: 'dashed' },
   rowText: { flex: 1, fontFamily: font.bodySemi, fontSize: 15, color: colour.ink },
   doIt: { minHeight: 40, paddingHorizontal: 14, borderRadius: 12, backgroundColor: colour.yellow, alignItems: 'center', justifyContent: 'center' },
+  doItOff: { backgroundColor: colour.canvas },
   doItText: { fontFamily: font.displayBold, fontSize: 14, color: colour.ink },
   edit: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 4 },
   editText: { fontFamily: font.bodySemi, fontSize: 15, color: colour.ink, textDecorationLine: 'underline' },

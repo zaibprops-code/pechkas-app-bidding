@@ -417,6 +417,18 @@ home.
   screen that shows the real figure.
 - Safety advice and emergency numbers are never reworded for the look.
 - Nothing says "coming soon", and no button does nothing.
+- **Every built feature is shown, switched on or not** (the owner's rule,
+  30 November 2026: "if I don't see the buttons, how would I know something
+  has been built?"). A button, step or row whose outside service or setting
+  is not set up yet (Google sign-in, the identity check, the rules quiz, the
+  Play Store link, a phone's Urdu voice) is drawn all the same; a tap on it
+  shows `notSetUp()` (`src/message.ts`): a yellow warning titled "… is not
+  switched on yet", one plain sentence on what to do instead, and the exact
+  switch behind **Show details**. A row that is off is grey with a dashed
+  disc and a **Why?** button, and never counts as a step left to do. Nothing
+  is hidden while it waits for its set-up; the app goes public only once the
+  owner has switched each one on. The one exception is a rule outside
+  Pechkas: Google sign-in stays off the iPhone (Apple 4.8).
 
 ## 10. Small phones (check 320 and 412 wide)
 
