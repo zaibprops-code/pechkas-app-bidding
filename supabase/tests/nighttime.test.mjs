@@ -228,6 +228,8 @@ heading('At most two jobs a night');
 const night = await pk(`${(await setup(`SELECT ((now() AT TIME ZONE 'Asia/Karachi')::date + 1)::text AS d`)).rows[0].d} 00:30`);
 const cap = async () => (await setup(`SELECT public.night_cap_why($1, $2) AS w`, [SARA, night])).rows[0].w;
 await setup(`UPDATE public.jobs SET created_at = $2::timestamptz - interval '1 hour' WHERE id = $1`, [two[0], night]);
+// The other one by day (12 hours before), whatever hour this test runs at: posted now, at night, it would count too.
+await setup(`UPDATE public.jobs SET created_at = $2::timestamptz - interval '12 hours' WHERE id = $1`, [two[1], night]);
 ok('one job tonight: she may post another', (await cap()) === null);
 await setup(`UPDATE public.jobs SET created_at = $2::timestamptz - interval '2 hours' WHERE id = $1`, [two[1], night]);
 const why = await cap();

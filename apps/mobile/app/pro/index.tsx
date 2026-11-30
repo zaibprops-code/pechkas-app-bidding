@@ -40,6 +40,9 @@ export default function ProHome() {
   const mode = useSwitchMode();
   const approved = account?.pro?.status === 'approved';
   const seenKey = session ? `pechkas-approved-seen:${session.user.id}` : null;
+  // "You are approved" is only for a technician who waited for it on this phone: anybody
+  // approved before this screen existed, or on another phone, goes straight to his work.
+  const waitedKey = session ? `pechkas-applied-here:${session.user.id}` : null;
 
   const load = useCallback(async () => {
     if (!supabase) return;
@@ -65,11 +68,15 @@ export default function ProHome() {
     return () => clearInterval(t);
   }, [approved, refresh, load]);
   useEffect(() => {
-    if (!seenKey) return;
-    AsyncStorage.getItem(seenKey)
-      .then((v) => setSeen(Boolean(v)))
+    if (!seenKey || !waitedKey || !approved) return;
+    // Read when the approval arrives, so a wait on this screen has been written down first.
+    Promise.all([AsyncStorage.getItem(seenKey), AsyncStorage.getItem(waitedKey)])
+      .then(([shown, waited]) => setSeen(Boolean(shown) || !waited))
       .catch(() => setSeen(true));
-  }, [seenKey]);
+  }, [seenKey, waitedKey, approved]);
+  useEffect(() => {
+    if (waitedKey && account?.pro && account.pro.status !== 'approved') AsyncStorage.setItem(waitedKey, '1').catch(() => {});
+  }, [waitedKey, account?.pro]);
 
   if (!ready) return <Loading />;
   if (!session) return <Redirect href="/start" />;

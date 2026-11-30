@@ -27,6 +27,7 @@ export function FormPage({
   children,
   foot,
   closeLabel = 'Close',
+  bar,
 }: {
   onClose?: () => void;
   onHelp?: () => void;
@@ -36,12 +37,15 @@ export function FormPage({
   children?: ReactNode;
   foot?: ReactNode;
   closeLabel?: string;
+  /** A short title in the middle of the top bar: the job's number on a job's pages (A154). */
+  bar?: ReactNode;
 }) {
   const insets = useSafeAreaInsets();
   return (
     <View style={[s.page, { paddingTop: insets.top }]}>
       <StatusBar style="dark" />
       <View style={s.bar}>
+        {bar ? <View style={s.barMid} pointerEvents="none">{bar}</View> : null}
         {onClose ? (
           <Press onPress={onClose} accessibilityRole="button" accessibilityLabel={closeLabel} sink={0.94} style={s.close}>
             <Text style={s.closeText}>{closeLabel}</Text>
@@ -105,10 +109,10 @@ export function PartNav({ n, of, onBack, onNext, ready, busy, label = 'Next' }: 
 }
 
 /** One full-width button: yellow, or grey for the other way. */
-export function BigButton({ label, onPress, grey = false, busy = false }: { label: string; onPress: () => void; grey?: boolean; busy?: boolean }) {
+export function BigButton({ label, onPress, grey = false, busy = false, pale = false, red = false }: { label: string; onPress: () => void; grey?: boolean; busy?: boolean; /** Not ready yet: pale, but a tap still says what is missing. */ pale?: boolean; red?: boolean }) {
   return (
-    <Press onPress={onPress} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ busy }} sink={0.97} style={[s.big, grey && s.bigGrey]}>
-      {busy ? <ScrewSpinner size={22} label="Working" /> : <Text style={s.bigText}>{label}</Text>}
+    <Press onPress={busy ? undefined : onPress} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ busy }} sink={0.97} style={[s.big, grey && s.bigGrey, red && s.bigRed, pale && (red ? s.bigRedPale : s.bigPale)]}>
+      {busy ? <ScrewSpinner size={22} label="Working" /> : <Text style={[s.bigText, red && { color: colour.white }, pale && !red && { color: colour.steel }]}>{label}</Text>}
     </Press>
   );
 }
@@ -254,6 +258,10 @@ const s = StyleSheet.create({
   nextTextPale: { color: colour.steel },
   big: { minHeight: 54, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: colour.yellow, paddingHorizontal: 16 },
   bigGrey: { backgroundColor: colour.canvas },
+  bigPale: { backgroundColor: colour.softYellow },
+  bigRed: { backgroundColor: colour.brick },
+  bigRedPale: { opacity: 0.5 },
+  barMid: { position: 'absolute', left: 80, right: 80, top: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' },
   bigText: { fontFamily: font.displayBold, fontSize: 16.5, color: colour.ink },
   box: { minHeight: 58, borderRadius: 14, backgroundColor: colour.canvas, paddingHorizontal: 14, paddingVertical: 8, justifyContent: 'center' },
   boxBad: { backgroundColor: colour.white, borderWidth: 1.5, borderColor: colour.brick },

@@ -13,8 +13,9 @@ import { Icon } from '../components/Icon';
 import { Sheet } from '../components/Sheet';
 import { Button, Notice, NotifyCard, SystemBars } from '../components/ui';
 import { type StoredMedia } from '../post/RemoteMedia';
-import { Chosen, Finished, type ActiveJob, type FinishedJob } from './OnTheJob';
-import { useAccount } from '../account';
+import { Finished, type ActiveJob, type FinishedJob } from './OnTheJob';
+import { TripView } from './Trip';
+import { TradeTile } from '../customer/bits';
 import { useLists } from '../lists';
 import { useNotify } from '../notifications';
 import { ask, supabase } from '../supabase';
@@ -119,7 +120,6 @@ export function Work({ firstName, startOnline = false }: { firstName: string; /*
   const [feed, setFeed] = useState<Feed | null>(null);
   const [mine, setMine] = useState<ActiveJob[]>([]);
   const [finished, setFinished] = useState<FinishedJob[]>([]);
-  const { session } = useAccount();
   const [problem, setProblem] = useState<string | null>(null);
   const [trouble, setTrouble] = useState<NoAnswer | null>(null);
   const [switching, setSwitching] = useState(false);
@@ -137,6 +137,12 @@ export function Work({ firstName, startOnline = false }: { firstName: string; /*
   // Asked once, the first time he goes online, in place of choosing sectors (A153).
   const [homeAsk, setHomeAsk] = useState(false);
   const [said, setSaid] = useState<string | Message | null>(null);
+  // While he has a job, its map and sheet fill the screen (A154); "Jobs near you" shows the list.
+  const [list, setList] = useState(false);
+  // The next job he is chosen for opens on its map again.
+  useEffect(() => {
+    if (!mine.length) setList(false);
+  }, [mine.length]);
 
   const load = useCallback(async () => {
     if (!supabase) return;
@@ -299,6 +305,10 @@ export function Work({ firstName, startOnline = false }: { firstName: string; /*
     }, [online, load]),
   );
 
+  if (mine.length && !list) {
+    return <TripView jobs={mine} w={w} tradeName={tradeName} nearCount={online ? (feed?.jobs.length ?? 0) : null} onList={() => setList(true)} onChanged={load} />;
+  }
+
   return (
     <View style={{ flex: 1, backgroundColor: colour.canvas }}>
       <StatusBar style="dark" />
@@ -352,15 +362,15 @@ export function Work({ firstName, startOnline = false }: { firstName: string; /*
             </Text>
             <View style={s.listHead}>
               <Text style={s.ask} accessibilityRole="header">
-                {mine.length ? w.myJobs : online ? w.requestsTitle : w.readyTitle}
+                {online ? w.requestsTitle : w.readyTitle}
               </Text>
-              {!mine.length && online && feed.jobs.length ? (
+              {online && feed.jobs.length ? (
                 <View style={s.count}>
                   <Text style={s.countText}>{feed.jobs.length}</Text>
                 </View>
               ) : null}
             </View>
-            {!mine.length && online ? (
+            {online ? (
               <View style={s.areaRow}>
                 <Icon name="pin" size={15} color={colour.green} strokeWidth={2.4} />
                 <Text style={s.areaText}>
@@ -426,23 +436,24 @@ export function Work({ firstName, startOnline = false }: { firstName: string; /*
         {online && notify === 'ask' ? <NotifyCard title={w.notifyAsk} text={w.notifyAskText} action={w.notifyTurnOn} onPress={askNotify} /> : null}
         {online && notify === 'off' ? <NotifyCard title={w.notifyOff} text={w.notifyOffText} action={w.openSettings} onPress={() => Linking.openSettings()} /> : null}
 
-        {mine.length ? (
-          <View style={{ gap: 10 }}>
-            {mine.map((j) => (
-              <Chosen
-                key={j.id}
-                j={j}
-                w={w}
-                trade={tradeName(j.trade)}
-                when={whenText(j, w)}
-                userId={session?.user.id ?? ''}
-                commissionBps={j.commission_bps ?? feed?.commission_bps ?? null}
-                firstCap={first?.price_cap_paisa ?? null}
-                onChanged={load}
-              />
-            ))}
-          </View>
-        ) : null}
+        {/* His job, one tap back to its map and sheet. */}
+        {mine.map((j) => (
+          <Press key={j.id} onPress={() => setList(false)} accessibilityRole="button" accessibilityLabel={`${w.tripBack}: ${j.title}`} sink={0.98} style={s.mineCard}>
+            <TradeTile trade={j.trade} job={j.title} size={44} />
+            <View style={{ flex: 1, minWidth: 0 }}>
+              <Text style={s.mineLabel}>
+                {w.tripYourJob} · {j.ref}
+              </Text>
+              <Text style={s.mineTitle} numberOfLines={1}>
+                {j.title}
+              </Text>
+            </View>
+            <View style={s.offerPill} accessible={false}>
+              <Text style={s.offerPillText}>{w.tripBack}</Text>
+              <Icon name="chevronRight" size={16} color={colour.ink} strokeWidth={2.4} />
+            </View>
+          </Press>
+        ))}
 
         {feed && !online ? (
           <View style={s.offline}>
@@ -465,19 +476,6 @@ export function Work({ firstName, startOnline = false }: { firstName: string; /*
 
         {online ? (
           <View style={{ gap: 10 }}>
-            {/* With a job of his own on top, the jobs in his areas get their own heading here. */}
-            {mine.length ? (
-              <View style={[s.listHead, { paddingHorizontal: 6, marginTop: 6 }]}>
-                <Text style={s.section} accessibilityRole="header">
-                  {w.requestsTitle}
-                </Text>
-                {feed?.jobs.length ? (
-                  <View style={s.count}>
-                    <Text style={s.countText}>{feed.jobs.length}</Text>
-                  </View>
-                ) : null}
-              </View>
-            ) : null}
             {feed && feed.jobs.length === 0 ? (
               <View style={s.emptyQuiet}>
                 <DuoIcon name="bell" size={26} />
@@ -687,6 +685,9 @@ export function whenText(j: WhenFields & { work_hours?: number | null }, _w?: Pr
 }
 
 const s = StyleSheet.create({
+  mineCard: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: 22, backgroundColor: colour.white, borderWidth: 2, borderColor: colour.yellow, boxShadow: shadow.card },
+  mineLabel: { fontFamily: font.bodySemi, fontSize: 12.5, color: colour.green },
+  mineTitle: { fontFamily: font.displayBold, fontSize: 15.5, color: colour.ink },
   homeTitle: { fontFamily: font.display, fontSize: 21, lineHeight: 27, color: colour.ink },
   homeText: { fontFamily: font.bodyMedium, fontSize: 14.5, lineHeight: 21, color: colour.steel },
   bar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, paddingHorizontal: 12, paddingBottom: 10 },

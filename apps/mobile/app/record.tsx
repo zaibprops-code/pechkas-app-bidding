@@ -2,12 +2,13 @@ import { useEffect, useRef, useState } from 'react';
 import { AppState, Linking, Platform, StyleSheet, Text, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import { BigButton } from '../src/pro/Form';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CameraView, useCameraPermissions, useMicrophonePermissions } from 'expo-camera';
 import { File } from 'expo-file-system';
 import { Icon } from '../src/components/Icon';
 import { Press } from '../src/components/Press';
-import { Button, Notice } from '../src/components/ui';
+import { Notice } from '../src/components/ui';
 import { clock, detailOf, LIMITS, shrink } from '../src/post/media';
 import { cancelled, recorded } from '../src/post/recorded';
 import { colour, font } from '../src/theme';
@@ -176,9 +177,13 @@ export default function Record() {
   const canAsk = (!camNo || cam?.canAskAgain) && (!micNo || mic?.canAskAgain);
   if (camNo || micNo) {
     return (
-      <View style={[s.screen, s.centre, { paddingTop: insets.top + 24, paddingBottom: insets.bottom + 24 }]}>
+      <View style={[s.screen, { justifyContent: 'flex-end', paddingHorizontal: 16, paddingTop: insets.top + 24, paddingBottom: insets.bottom + 20 }]}>
         <StatusBar style="light" />
+        {/* A white card at the foot over the dark camera, its one button yellow (A154, the approved mocks). */}
         <View style={s.askCard}>
+          <View style={s.askIcon}>
+            <Icon name={photo ? 'camera' : 'video'} size={30} color={colour.ink} />
+          </View>
           <Text style={s.askTitle} accessibilityRole="header">{photo ? 'The camera is off for Pechkas' : 'Pechkas needs the camera and the microphone'}</Text>
           <Text style={s.askText}>
             {photo
@@ -190,7 +195,7 @@ export default function Record() {
                 : "To record a video of the fault, allow both for Pechkas in your phone's settings, then come back. Or go back and choose a video from the gallery."}
           </Text>
           {canAsk ? (
-            <Button
+            <BigButton
               label={photo ? 'Allow the camera' : 'Allow them'}
               onPress={() => {
                 if (camNo) askCam();
@@ -198,9 +203,9 @@ export default function Record() {
               }}
             />
           ) : (
-            <Button label="Open settings" onPress={() => Linking.openSettings()} />
+            <BigButton label="Open settings" onPress={() => Linking.openSettings()} />
           )}
-          <Button kind="outline" dark label="Go back" onPress={close} />
+          <BigButton grey label="Go back" onPress={close} />
         </View>
       </View>
     );
@@ -345,7 +350,8 @@ const s = StyleSheet.create({
   shutter: { width: 84, height: 84, borderRadius: 42, borderWidth: 5, borderColor: colour.white, alignItems: 'center', justifyContent: 'center' },
   recCircle: { width: 60, height: 60, borderRadius: 30, backgroundColor: '#e5372b' },
   stopSquare: { width: 32, height: 32, borderRadius: 6, backgroundColor: '#e5372b' },
-  askCard: { gap: 12, padding: 20, borderRadius: 22, backgroundColor: '#1c2126', alignSelf: 'stretch' },
-  askTitle: { fontFamily: font.display, fontSize: 22, lineHeight: 27, color: colour.white },
-  askText: { fontFamily: font.body, fontSize: 15, lineHeight: 22, color: '#d8dde1' },
+  askCard: { gap: 12, padding: 20, borderRadius: 24, backgroundColor: colour.white, alignSelf: 'stretch' },
+  askIcon: { width: 56, height: 56, borderRadius: 16, backgroundColor: colour.softYellow, alignItems: 'center', justifyContent: 'center' },
+  askTitle: { fontFamily: font.display, fontSize: 21, lineHeight: 27, color: colour.ink },
+  askText: { fontFamily: font.bodyMedium, fontSize: 14.5, lineHeight: 21, color: colour.steel },
 });

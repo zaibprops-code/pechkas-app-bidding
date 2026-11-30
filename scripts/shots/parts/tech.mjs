@@ -86,7 +86,7 @@ export default async function run({ start, take: plainTake, takeLong: plainLong 
     await p.waitForTimeout(2500);
 
     await go(p, '/pro/money');
-    await takeLong(p, '55-tech-my-account', 'My account', 5, 2500);
+    await take(p, '55-tech-my-account', 'My account', 2500);
     await go(p, '/pro/claims');
     await take(p, '56-tech-guarantee-claims', 'Guarantee claims', 2000);
     await go(p, '/pro/first-jobs');

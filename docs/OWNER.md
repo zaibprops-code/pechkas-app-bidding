@@ -3427,6 +3427,27 @@ No migration this time. The update reaches your test phone by itself.
 5. On the waiting screen, tap **+**: "was Rs …" and the black **Raise to
    Rs …** button appear. Before that there is no raise button.
 
+## A technician's job in progress, the inDrive way (A154)
+
+Nothing to run in Supabase: this is only the app. Your test phone gets it
+as an update by itself (close Pechkas fully and open it again, twice).
+
+1. With your customer account, post a job and choose your technician.
+2. On the technician phone: the job opens as **a map with one panel over
+   it**. One yellow button says the next step: **I am on my way**. Under it,
+   **I’m running late** (a choice from below) and **I can’t come** (its own
+   page; press **Close**, do not send it).
+3. Tap **I am on my way**, then **I have arrived**. The button becomes
+   **Enter the start code**: a page with four big boxes. Take the photo,
+   type the customer's code, **Start the job**.
+4. Working: **Request a new price** and **Work finished** each open their
+   own page. Try **Work finished** without a photo: it says what is missing.
+5. Pull the panel up: **Emergency** in soft red, then **Jobs near you**,
+   which shows the list with your job on top as a card to come back to.
+6. Menu → **My account**: the green top says what you owe and when, with
+   **I have paid**; under it three numbers and a list. Each row opens its
+   own page.
+
 ## A new technician's start, the inDrive way (A153)
 
 1. In Supabase, open the **SQL editor**, paste the whole file

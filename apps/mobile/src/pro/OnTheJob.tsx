@@ -1,32 +1,36 @@
-import { DuoIcon, type DuoName } from '../components/DuoIcon';
-import { JobReports } from '../components/Reports';
-import { useEffect, useState } from 'react';
-import { Image, Linking, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useState } from 'react';
+import { StyleSheet, Text, TextInput, View } from 'react-native';
 import { router } from 'expo-router';
-import { commission, pkClock, rupees, showMobile, technicianKeeps } from '@pechkas/shared';
+import { rupees } from '@pechkas/shared';
 import { Button } from '../components/ui';
 import { Press } from '../components/Press';
 import { Stars } from '../components/Stars';
 import { TradeTile } from '../customer/bits';
-import { toOffice } from '../office';
-import { RemoteMedia, useSignedUrls, type StoredMedia } from '../post/RemoteMedia';
-import { takePhoto, takeVideo, upload } from '../post/media';
+import { type StoredMedia } from '../post/RemoteMedia';
 import { ask } from '../supabase';
-import { useToast } from '../components/Toast';
-import { done as asDone } from '../message';
-import { MapBox, fixNow } from '../components/Map';
-import { CantCome, type Reliability } from './CantCome';
+import { fixNow } from '../components/Map';
 import { fill, proError, type ProWords } from '../words';
-import { colour, font, radius } from '../theme';
+import { colour, font, radius, shadow } from '../theme';
 
 /**
- * A job the technician has been chosen for, and the one button for the step
- * it is at: On my way → Arrived → (code and a photo) Start → (a photo) Done.
- *
- * The database decides every step. The button sends the step the screen was
- * showing, so a tap repeated on bad signal cannot move the job twice; a new
- * price is only a request until the customer approves it on her phone.
+ * What a job in progress is, as pro_my_jobs() gives it, and the pieces both
+ * the job's screen (Trip.tsx) and its pages (JobPages.tsx) use: the arrival
+ * check, and the last day's finished jobs on Jobs. The database decides every
+ * step; the screens send the step they were showing, so a tap repeated on bad
+ * signal cannot move the job twice.
  */
+
+/** I'm running late and I can't come (D11): what pro_my_jobs() says about them. */
+export type Reliability = {
+  id: string;
+  customer_first_name: string;
+  withdraw_kind_now?: 'normal' | 'late' | null;
+  eta_at?: string | null;
+  etas_left?: number;
+  eta_latest?: string;
+  late_withdrawals_at?: number;
+  flag_days?: number;
+};
 
 export type Stage = 'chosen' | 'on_way' | 'arrived' | 'working' | 'checking' | 'disputed';
 export type Change = {
@@ -142,443 +146,8 @@ export type FinishedJob = {
   visit_fee?: VisitFee | null;
 };
 
-type Props = {
-  j: ActiveJob;
-  w: ProWords;
-  trade: string;
-  when: string;
-  userId: string;
-  commissionBps: number | null;
-  /** A104: the limit on his work on a first job (my_trades().price_cap_paisa); null when none is set. */
-  firstCap?: number | null;
-  onChanged: () => void;
-};
-
-export function Chosen({ j, w, trade, when, userId, commissionBps, firstCap = null, onChanged }: Props) {
-  const [busy, setBusy] = useState(false);
-  const [msg, setMsg] = useState<string | null>(null);
-  // Which box the refusal is about, so it shows beside that box and not
-  // at the bottom of a long card he has to scroll.
-  const [msgField, setMsgField] = useState<string | null>(null);
-  const [code, setCode] = useState('');
-  const [photos, setPhotos] = useState<string[]>([]);
-  // What of the price was parts. The receipt photo is asked for only once
-  // there is a figure; commission is shown on what is left.
-  const [parts, setParts] = useState('');
-  const [receipt, setReceipt] = useState<string[]>([]);
-  const [reporting, setReporting] = useState(false);
-  const [reportText, setReportText] = useState('');
-  const [reported, setReported] = useState(0);
-  const partsPaisa = Number(parts || '0') * 100;
-  const labour = Math.max(j.agreed_paisa - partsPaisa, 0);
-  const [changing, setChanging] = useState(false);
-  const [video, setVideo] = useState<string | null>(null);
-  const [videoBusy, setVideoBusy] = useState(false);
-  const [reply, setReply] = useState('');
-  // His optional note for her (job_story): saved first, so a refused note never leaves the job finished without it.
-  const [advice, setAdvice] = useState('');
-
-  const map =
-    j.lat !== null && j.lng !== null
-      ? `https://www.google.com/maps/search/?api=1&query=${j.lat},${j.lng}`
-      : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${j.house} ${j.street} ${j.sector} Islamabad`)}`;
-
-  async function run(fn: string, args: Record<string, unknown>, after?: () => void) {
-    setBusy(true);
-    setMsg(null);
-    setMsgField(null);
-    const r = await ask(fn, args);
-    setBusy(false);
-    if (!r.ok) {
-      setMsg(proError(w, r.field, r.why));
-      setMsgField(r.field ?? null);
-      if (r.field === 'stage' || r.field === 'code') onChanged();
-      return;
-    }
-    after?.();
-    onChanged();
-  }
-
-  const reset = () => {
-    setAdvice('');
-    setPhotos([]);
-    setCode('');
-    setParts('');
-    setReceipt([]);
-    setVideo(null);
-  };
-
-  async function addVideo() {
-    setMsg(null);
-    setVideoBusy(true);
-    try {
-      const m = await takeVideo(true);
-      if (m) setVideo(await upload(m, userId));
-    } catch {
-      setMsg(w.errPhotos);
-      setMsgField('video');
-    } finally {
-      setVideoBusy(false);
-    }
-  }
-
-  async function sendReport() {
-    setBusy(true);
-    setMsg(null);
-    setMsgField(null);
-    const r = await ask('report', { p_job: j.id, p_kind: 'problem', p_text: reportText });
-    setBusy(false);
-    if (!r.ok) {
-      setMsg(proError(w, r.field, r.why));
-      setMsgField('report');
-      return;
-    }
-    setReported((n) => n + 1);
-    setReporting(false);
-    setReportText('');
-  }
-
-  return (
-    <View style={[s.card, s.chosen]}>
-      <View style={s.cardTop}>
-        <View style={s.badge}>
-          <Text style={s.badgeText}>
-            {trade} · {j.ref}
-          </Text>
-        </View>
-        <Text style={s.when}>{j.stage === 'working' || j.stage === 'checking' || j.stage === 'disputed' ? w.working : when}</Text>
-      </View>
-      <View style={s.titleRow}>
-        <TradeTile trade={j.trade} job={j.title} size={52} />
-        <Text style={[s.title, { flex: 1 }]}>{j.title}</Text>
-      </View>
-      {j.due_at && j.late_from && (j.stage === 'chosen' || j.stage === 'on_way') ? (
-        <Text style={s.dueLine}>{fill(j.due_by_google ? w.dueBy : w.dueByRule, { due: pkClock(j.due_at), late: pkClock(j.late_from) })}</Text>
-      ) : null}
-      {j.paid_by_pechkas ? (
-        <View style={s.paidBox}>
-          <Text style={s.paidTitle}>{w.guaranteeRepair}</Text>
-          <Text style={s.note}>{w.guaranteeRepairNote}</Text>
-        </View>
-      ) : null}
-      <Text style={s.addr}>
-        {j.house}, {j.street}, {j.sector}
-      </Text>
-      {j.landmark ? (
-        <Text style={s.addrSub}>
-          {w.landmark}: {j.landmark}
-        </Text>
-      ) : null}
-      {j.gate_note ? (
-        <Text style={s.addrSub}>
-          {w.gate}: {j.gate_note}
-        </Text>
-      ) : null}
-      <Text style={s.addrSub}>
-        {j.customer_first_name}
-        {j.customer_phone ? ` · ${showMobile(j.customer_phone)}` : ''}
-      </Text>
-      <View style={s.money}>
-        <View>
-          <Text style={s.moneyLabel}>{w.agreed}</Text>
-          <Text style={s.moneyBig}>{rupees(j.agreed_paisa)}</Text>
-        </View>
-        <View style={{ alignItems: 'flex-end' }}>
-          <Text style={s.moneyLabel}>{w.youKeep}</Text>
-          {/* Follows the parts as he types them: the fee is on his labour only. */}
-          <Text style={s.keep}>{rupees(commissionBps !== null ? j.agreed_paisa - commission(labour, commissionBps) : j.keeps_paisa)}</Text>
-        </View>
-      </View>
-      <RemoteMedia items={j.media} voiceLabel={w.playVoice} videoLabel={w.watchVideo} />
-      {/* What he reaches for at a gate, as one row of square buttons — the way ride apps lay it out. */}
-      <View style={s.actions}>
-        {j.customer_phone ? (
-          <Action icon="phone" label={w.actCall} full={w.callCustomer} onPress={() => Linking.openURL(`tel:+${j.customer_phone!.replace(/^\+/, '')}`)} />
-        ) : null}
-        <Action icon="chat" label={w.actMessage} full={w.message} onPress={() => router.push({ pathname: '/chat/[job]', params: { job: j.id } })} />
-        {j.stage === 'chosen' || j.stage === 'on_way' ? <Action icon="pin" label={w.actMap} full={w.openMap} onPress={() => Linking.openURL(map)} /> : null}
-        <Action icon="flag" label={w.actReport} full={w.reportProblem} on={reporting} onPress={() => setReporting(!reporting)} />
-      </View>
-      {/* The customer's own pin, once he is the one chosen; tapping it opens directions
-          in Google Maps, which needs no key. Without the key the box shows the drawn
-          street plan, and the tap still opens the directions. */}
-      {(j.stage === 'chosen' || j.stage === 'on_way') && j.lat !== null && j.lng !== null ? (
-        <Press onPress={() => Linking.openURL(map)} accessibilityRole="button" accessibilityLabel={w.openMap} sink={0.98}>
-          <MapBox center={{ latitude: j.lat, longitude: j.lng }} pin={{ latitude: j.lat, longitude: j.lng }} zoom={0.006} style={s.map} />
-        </Press>
-      ) : null}
-      {/* Safety stays a full-width red button, never one tile among four. */}
-      <Button kind="danger" label={w.emergency} onPress={() => router.push({ pathname: '/emergency/[job]', params: { job: j.id } })} />
-      {reporting ? (
-        <View style={s.step}>
-          <TextInput
-            value={reportText}
-            onChangeText={setReportText}
-            maxLength={500}
-            multiline
-            placeholder={w.reportPlaceholder}
-            placeholderTextColor={colour.steel}
-            accessibilityLabel={w.reportPlaceholder}
-            style={[s.input, { minHeight: 72, paddingTop: 12 }]}
-          />
-          {msg && msgField === 'report' ? <Text style={s.error} accessibilityRole="alert">{msg}</Text> : null}
-          <Button kind="green" label={w.reportSend} busy={busy} onPress={sendReport} />
-        </View>
-      ) : null}
-      {/* What he told the office, and its answer: the office answers in writing, never by a call. */}
-      <JobReports job={j.id} again={reported} />
-
-      <View style={s.rule} />
-
-      {j.late && (j.stage === 'chosen' || j.stage === 'on_way') ? <Text style={s.warn}>{w.lateBanner}</Text> : null}
-
-      {/* Running late, or cannot come (D11): only until his arrival counts; the database says when. */}
-      <CantCome j={j} w={w} onChanged={onChanged} />
-
-      {j.stage === 'chosen' ? (
-        <View style={s.step}>
-          <Button kind="yellow" label={w.onWay} busy={busy} onPress={() => run('tech_step', { p_job: j.id, p_from: 'chosen' })} />
-          <Text style={s.note}>{w.onWayNote}</Text>
-        </View>
-      ) : null}
-
-      {j.stage === 'on_way' ? (
-        <View style={s.step}>
-          {/* One fresh reading, sent with the tap; the database judges it. A failed check never stops him. */}
-          <Button
-            kind="yellow"
-            label={w.arrived}
-            busy={busy}
-            onPress={async () => {
-              setBusy(true);
-              const loc = await fixNow();
-              await run('tech_step', { p_job: j.id, p_from: 'on_way', p_loc: loc });
-            }}
-          />
-          <Text style={s.note}>{w.arrivedNote}</Text>
-          <Text style={s.note}>{w.locationWhy}</Text>
-        </View>
-      ) : null}
-
-      {/* D37: one of his first jobs, a checker coming, and her answer at the door before the code. */}
-      {j.first_job ? <Text style={s.note}>{w.firstJobTag}</Text> : null}
-      {j.check ? (
-        <Text style={s.note}>{j.check.status === 'asked' ? w.checkerWaiting : fill(w.checkerComing, { name: j.check.checker ?? '' })}</Text>
-      ) : null}
-      {j.stage === 'arrived' && j.face_needed ? <Text style={s.label}>{w.faceWait}</Text> : null}
-
-      {j.stage === 'arrived' && j.arrival ? <ArrivalCheck j={j} w={w} onChanged={onChanged} /> : null}
-
-      {j.stage === 'arrived' && j.code_locked ? (
-        <View style={s.step}>
-          <Text style={s.warn}>{w.codeLocked}</Text>
-          <Button kind="green" label={w.callOffice} onPress={() => toOffice(j.id)} />
-        </View>
-      ) : null}
-
-      {j.stage === 'arrived' && !j.code_locked && !changing ? (
-        <View style={s.step}>
-          <Text style={s.label}>{w.askCode}</Text>
-          <TextInput
-            value={code}
-            onChangeText={(t) => setCode(t.replace(/[^0-9]/g, '').slice(0, 4))}
-            keyboardType="number-pad"
-            maxLength={4}
-            placeholder="0000"
-            placeholderTextColor={colour.steel}
-            accessibilityLabel={w.codeLabel}
-            style={s.code}
-          />
-          {msg && msgField === 'code' ? <Text style={s.error} accessibilityRole="alert">{msg}</Text> : null}
-          {j.code_tries_left < 5 ? <Text style={s.warnSmall}>{fill(w.triesLeft, { n: j.code_tries_left })}</Text> : null}
-          <Photos label={w.beforePhoto} paths={photos} setPaths={setPhotos} userId={userId} w={w} onProblem={(m) => { setMsg(m); setMsgField(m ? 'photos' : null); }} />
-          {msg && msgField === 'photos' ? <Text style={s.error} accessibilityRole="alert">{msg}</Text> : null}
-          <Button
-            kind="yellow"
-            label={w.start}
-            busy={busy}
-            onPress={() => run('start_work', { p_job: j.id, p_code: code, p_photos: photos }, reset)}
-          />
-        </View>
-      ) : null}
-
-      {/* She said it is not finished: her reason, her photo, and his one-line answer. */}
-      {j.stage === 'working' && j.last_check && j.dispute_outcome !== 'return' ? (
-        <View style={s.saidBox}>
-          <Text style={s.saidTitle}>{fill(w.saidNotFinished, { name: j.customer_first_name, reason: j.last_check.reason })}</Text>
-          {j.last_check.note ? <Text style={s.saidQuote}>“{j.last_check.note}”</Text> : null}
-          {j.last_check.photo ? <RemoteMedia items={[{ kind: 'photo', path: j.last_check.photo, seconds: null }]} voiceLabel={w.playVoice} videoLabel={w.watchVideo} /> : null}
-          <Text style={s.note}>{w.notFinishedNote}</Text>
-          {(j.not_finished ?? 0) >= 1 ? <Text style={s.note}>{fill(w.notFinishedTwice, { name: j.customer_first_name })}</Text> : null}
-          {j.last_check.pro_reply ? (
-            <Text style={s.note}>{fill(w.replySent, { reply: j.last_check.pro_reply })}</Text>
-          ) : j.last_check.can_reply ? (
-            <View style={{ gap: 8 }}>
-              <TextInput value={reply} onChangeText={setReply} maxLength={200} placeholder={fill(w.replyLabel, { name: j.customer_first_name })} placeholderTextColor={colour.steel} accessibilityLabel={fill(w.replyLabel, { name: j.customer_first_name })} style={s.input} />
-              {msg && msgField === 'reply' ? <Text style={s.error} accessibilityRole="alert">{msg}</Text> : null}
-              <Button kind="outline" label={w.replySend} busy={busy} onPress={() => run('reply_check', { p_job: j.id, p_text: reply }, () => setReply(''))} />
-            </View>
-          ) : null}
-        </View>
-      ) : null}
-      {j.dispute_outcome === 'return' && j.dispute_note && j.stage === 'working' ? (
-        <View style={s.saidBox}>
-          <Text style={s.saidTitle}>{w.decidedTitle}</Text>
-          <Text style={s.saidQuote}>“{j.dispute_note}”</Text>
-          <Text style={s.note}>{w.decidedReturn}</Text>
-        </View>
-      ) : null}
-
-      {j.change ? (
-        <View style={s.step}>
-          <Text style={s.waiting}>{fill(w.waitingAnswer, { price: rupees(j.change.price_paisa), was: rupees(j.change.from_paisa) })}</Text>
-          {j.change.over_first_limit ? <Text style={s.note}>{w.overFirstLimitWaiting}</Text> : null}
-          {j.change.office_decides ? (
-            <Text style={s.note}>{fill(w.officeDecides, { fee: rupees(j.visit_fee_paisa) })}</Text>
-          ) : (
-            <>
-              <Text style={s.note}>{fill(w.declineFee, { fee: rupees(j.visit_fee_paisa) })}</Text>
-              {/* He cannot stop the job himself: her "no" is hers to give, or the office's after ringing her. */}
-              {j.change.pro_says_no_at ? (
-                <Text style={s.feeLine}>{w.saidNoDone}</Text>
-              ) : (
-                <>
-                  <Button kind="outline" label={w.saidNo} busy={busy} onPress={() => run('pro_reports_no', { p_job: j.id })} />
-                  <Text style={s.note}>{w.saidNoNote}</Text>
-                </>
-              )}
-            </>
-          )}
-          <Button kind="outline" label={w.withdrawChange} busy={busy} onPress={() => run('withdraw_change', { p_job: j.id })} />
-        </View>
-      ) : null}
-
-      {j.stage === 'arrived' && !j.code_locked ? <Text style={s.note}>{w.changeAfterCode}</Text> : null}
-
-      {/* Nobody answers, or the guard says no (nobody_home): Pechkas tells her, then he may report it. */}
-      {j.stage === 'arrived' && j.not_home_from !== undefined ? <CantGetIn j={j} w={w} userId={userId} onChanged={onChanged} /> : null}
-
-      {/* A new price only once the start code is in (visit_fee): the code is the proof he is at her door. */}
-      {j.stage === 'working' && !j.change && !j.code_locked ? (
-        changing ? (
-          <ChangeForm j={j} w={w} userId={userId} commissionBps={commissionBps} firstCap={j.first_job ? firstCap : null} onDone={() => { setChanging(false); onChanged(); }} onBack={() => setChanging(false)} />
-        ) : (
-          <Button kind="outline" label={w.newPrice} onPress={() => setChanging(true)} />
-        )
-      ) : null}
-
-      {j.stage === 'checking' ? (
-        <View style={s.step}>
-          <Text style={s.waiting}>{fill(w.checkingTitle, { name: j.customer_first_name })}</Text>
-          <Text style={s.note}>
-            {fill(j.work_hours ? w.checkingNoteDone : w.checkingNote, {
-              name: j.customer_first_name,
-              time: j.check_due ? new Date(j.check_due).toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Karachi' }) : '',
-            })}
-          </Text>
-          <Text style={s.feeLine}>
-            {j.paid_by_pechkas
-              ? fill(w.checkingPaid, { price: rupees(j.agreed_paisa) })
-              : fill(w.checkingCollect, { price: rupees(j.agreed_paisa), name: j.customer_first_name })}
-          </Text>
-        </View>
-      ) : null}
-
-      {j.stage === 'disputed' ? (
-        <View style={s.saidBox}>
-          <Text style={s.saidTitle}>{w.disputedTitle}</Text>
-          <Text style={s.note}>{fill(w.disputedNote, { name: j.customer_first_name })}</Text>
-          <Button kind="outline" label={w.callOffice} onPress={() => toOffice(j.id)} />
-        </View>
-      ) : null}
-
-      {j.stage === 'working' && !j.change && !changing ? (
-        <View style={s.step}>
-          <Photos label={w.afterPhoto} paths={photos} setPaths={setPhotos} userId={userId} w={w} onProblem={(m) => { setMsg(m); setMsgField(m ? 'photos' : null); }} />
-          {msg && msgField === 'photos' ? <Text style={s.error} accessibilityRole="alert">{msg}</Text> : null}
-          <Text style={s.label}>{w.partsLabel}</Text>
-          <TextInput
-            value={parts}
-            onChangeText={(t) => setParts(t.replace(/[^0-9]/g, '').slice(0, 7))}
-            keyboardType="number-pad"
-            placeholder="0"
-            placeholderTextColor={colour.steel}
-            accessibilityLabel={w.partsLabel}
-            style={s.input}
-          />
-          {msg && msgField === 'parts' ? <Text style={s.error} accessibilityRole="alert">{msg}</Text> : null}
-          {partsPaisa > 0 ? (
-            <Photos label={w.receiptPhoto} paths={receipt} setPaths={setReceipt} userId={userId} w={w} max={1} onProblem={(m) => { setMsg(m); setMsgField(m ? 'receipt' : null); }} />
-          ) : null}
-          {msg && msgField === 'receipt' ? <Text style={s.error} accessibilityRole="alert">{msg}</Text> : null}
-          <Text style={s.note}>{w.partsNote}</Text>
-          <View style={{ gap: 6 }}>
-            <Text style={s.label}>{w.showWorking}</Text>
-            {video ? (
-              <Text style={s.note}>✓ Video added</Text>
-            ) : (
-              <Button kind="outline" icon="video" label={videoBusy ? w.uploading : 'Record a video'} busy={videoBusy} onPress={addVideo} />
-            )}
-            <Text style={s.note}>{w.showWorkingNote}</Text>
-          </View>
-          <View style={{ gap: 6 }}>
-            <Text style={s.label}>{w.adviceLabel}</Text>
-            <TextInput
-              value={advice}
-              onChangeText={setAdvice}
-              maxLength={300}
-              multiline
-              accessibilityLabel={w.adviceLabel}
-              style={[s.input, { minHeight: 72, textAlignVertical: 'top' }]}
-            />
-            {msg && msgField === 'advice' ? <Text style={s.error} accessibilityRole="alert">{msg}</Text> : null}
-            <Text style={s.note}>{w.adviceNote}</Text>
-          </View>
-          {commissionBps !== null && !j.paid_by_pechkas ? (
-            <Text style={s.feeLine}>{fill(w.feeKeep, { fee: rupees(commission(labour, commissionBps)), keep: rupees(j.agreed_paisa - commission(labour, commissionBps)) })}</Text>
-          ) : null}
-          <Button
-            kind="yellow"
-            label={w.finish}
-            busy={busy}
-            onPress={async () => {
-              if (advice.trim()) {
-                setBusy(true);
-                setMsg(null);
-                const r = await ask('pro_set_note', { p_job: j.id, p_note: advice });
-                setBusy(false);
-                if (!r.ok) {
-                  setMsg(proError(w, r.field, r.why));
-                  setMsgField('advice');
-                  return;
-                }
-              }
-              run('finish_work', { p_job: j.id, p_photos: photos, p_parts_paisa: partsPaisa, p_receipt: partsPaisa > 0 ? (receipt[0] ?? null) : null, p_video: video }, reset);
-            }}
-          />
-          <Text style={s.note}>{j.paid_by_pechkas ? w.guaranteeRepairNote : fill(w.finishNote, { price: rupees(j.agreed_paisa) })}</Text>
-        </View>
-      ) : null}
-
-      {msg && !j.code_locked && !['code', 'photos', 'parts', 'receipt', 'report', 'reply', 'advice'].includes(msgField ?? '') ? <Text style={s.error} accessibilityRole="alert">{msg}</Text> : null}
-    </View>
-  );
-}
-
-/** One square button in the row of things to do at the gate: a two-tone icon and a short word. */
-function Action({ icon, label, full, onPress, on = false }: { icon: DuoName; label: string; full: string; onPress: () => void; on?: boolean }) {
-  return (
-    <Press onPress={onPress} accessibilityRole="button" accessibilityLabel={full} accessibilityState={{ expanded: on }} sink={0.96} style={[s.action, on && s.actionOn]}>
-      <DuoIcon name={icon} size={26} />
-      <Text style={s.actionText} numberOfLines={1}>
-        {label}
-      </Text>
-    </Press>
-  );
-}
-
 /** What the location check found at his arrival, and checking again at the door. */
-function ArrivalCheck({ j, w, onChanged }: { j: ActiveJob; w: ProWords; onChanged: () => void }) {
+export function ArrivalCheck({ j, w, onChanged }: { j: ActiveJob; w: ProWords; onChanged: () => void }) {
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
   const a = j.arrival!;
@@ -611,264 +180,46 @@ function ArrivalCheck({ j, w, onChanged }: { j: ActiveJob; w: ProWords; onChange
   );
 }
 
-/**
- * He cannot get in. The database decides every time: when he may ask, how
- * long she has, and when he may report. This only shows what it says, and
- * counts down on Pakistan's clock.
- */
-function CantGetIn({ j, w, userId, onChanged }: { j: ActiveJob; w: ProWords; userId: string; onChanged: () => void }) {
-  const toast = useToast();
-  const [now, setNow] = useState(Date.now());
-  const [photo, setPhoto] = useState<string[]>([]);
-  const [note, setNote] = useState('');
-  const [busy, setBusy] = useState(false);
-  const [msg, setMsg] = useState<string | null>(null);
-  const [noCamera, setNoCamera] = useState(false);
-  useEffect(() => {
-    const t = setInterval(() => setNow(Date.now()), 15000);
-    return () => clearInterval(t);
-  }, []);
-  const name = j.customer_first_name;
-  const nh = j.not_home;
-  const at = (iso: string | null | undefined) => (iso ? new Date(iso).getTime() : Infinity);
-
-  async function go(fn: string, args: Record<string, unknown>, done?: string) {
-    setBusy(true);
-    setMsg(null);
-    // The report carries a fresh reading, judged by the database like his arrival.
-    if (fn === 'pro_report_not_home') args = { ...args, p_loc: await fixNow(), p_no_camera: noCamera && !args.p_photo };
-    const r = await ask(fn, args);
-    setBusy(false);
-    if (!r.ok) {
-      setMsg(proError(w, r.field, r.why));
-      return onChanged();
-    }
-    if (done) toast.show(asDone(done));
-    setPhoto([]);
-    setNote('');
-    onChanged();
-  }
-
-  const waiting = nh && (nh.status === 'asking' || nh.status === 'coming');
-  const canReport = waiting && (nh.can_report || now >= at(nh.deadline));
-  return (
-    <View style={s.nhBox}>
-      <Text style={s.label}>{w.nhTitle}</Text>
-      {!nh ? (
-        <>
-          {now < at(j.guard_from) ? <Text style={s.note}>{w.nhWindowFirst}</Text> : null}
-          {now < at(j.not_home_from) && now >= at(j.guard_from) ? (
-            <Text style={s.note}>{fill(w.nhCallFirst, { name, time: j.not_home_from ? pkClock(j.not_home_from) : '' })}</Text>
-          ) : null}
-          {now >= at(j.not_home_from) ? (
-            <Button kind="outline" label={w.nhNobody} busy={busy} onPress={() => go('pro_cannot_get_in', { p_job: j.id, p_reason: 'nobody_home' })} />
-          ) : null}
-          {now >= at(j.guard_from) ? (
-            <>
-              {now < at(j.not_home_from) ? <Text style={s.note}>{w.nhGuardNow}</Text> : null}
-              <Button kind="outline" label={w.nhGuard} busy={busy} onPress={() => go('pro_cannot_get_in', { p_job: j.id, p_reason: 'guard' })} />
-            </>
-          ) : null}
-        </>
-      ) : null}
-      {waiting && !canReport ? (
-        <Text style={s.waiting}>
-          {fill(nh.status === 'coming' ? w.nhComing : nh.reason === 'guard' ? w.nhAskedGuard : w.nhAsked, { name, time: pkClock(nh.deadline) })}
-        </Text>
-      ) : null}
-      {canReport ? (
-        <View style={{ gap: 8 }}>
-          <Text style={s.note}>{w.nhCanReport}</Text>
-          {noCamera ? <Text style={s.note}>{w.nhNoCameraNote}</Text> : <Photos label={w.nhPhotoIfNeeded} paths={photo} setPaths={setPhoto} userId={userId} w={w} onProblem={setMsg} max={1} />}
-          {!noCamera && photo.length === 0 ? (
-            <Press onPress={() => setNoCamera(true)} accessibilityRole="button" style={s.linkRow}>
-              <Text style={s.linkText}>{w.nhNoCamera}</Text>
-            </Press>
-          ) : null}
-          <TextInput value={note} onChangeText={setNote} maxLength={300} placeholder={w.nhNote} placeholderTextColor={colour.steel} accessibilityLabel={w.nhNote} style={s.input} />
-          <Button
-            kind="yellow"
-            label={nh.reason === 'guard' ? w.nhReportGuard : w.nhReport}
-            busy={busy}
-            onPress={() => go('pro_report_not_home', { p_job: j.id, p_photo: photo[0] ?? null, p_note: note.trim() || null }, w.nhSent)}
-          />
-          <Text style={s.note}>{w.nhReportNote}</Text>
-        </View>
-      ) : null}
-      {msg ? <Text style={s.error} accessibilityRole="alert">{msg}</Text> : null}
-    </View>
-  );
-}
-
-/** "Photo lein": straight from the camera, uploaded at once, so a failed tap later does not lose it. */
-function Photos({ label, paths, setPaths, userId, w, onProblem, max = 4 }: { label: string; paths: string[]; setPaths: (p: string[]) => void; userId: string; w: ProWords; onProblem: (m: string | null) => void; max?: number }) {
-  const [busy, setBusy] = useState(false);
-  const urls = useSignedUrls(paths.map((path) => ({ kind: 'photo', path, seconds: null })));
-
-  async function add() {
-    onProblem(null);
-    setBusy(true);
-    try {
-      const m = await takePhoto(true);
-      if (m) setPaths([...paths, await upload(m, userId)]);
-    } catch (e) {
-      onProblem(e instanceof Error && e.message === 'camera' ? w.errCamera : w.errPhotos);
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  return (
-    <View style={{ gap: 8 }}>
-      <Text style={s.label}>{label}</Text>
-      <View style={s.photos}>
-        {paths.map((p) => (urls[p] ? <Image key={p} source={{ uri: urls[p] }} style={s.photo} /> : <View key={p} style={[s.photo, { backgroundColor: colour.paper2 }]} />))}
-        {paths.length < max ? (
-          <Press onPress={add} disabled={busy} accessibilityRole="button" accessibilityLabel={label} style={s.addPhoto}>
-            <Text style={s.addPhotoText}>{busy ? '…' : '+'}</Text>
-          </Press>
-        ) : null}
-      </View>
-      {busy ? <Text style={s.note}>{w.uploading}</Text> : paths.length === 0 ? <Text style={s.note}>{w.addPhoto}</Text> : null}
-    </View>
-  );
-}
-
-/** A new price: the figure, why, and a photo. Shows what he would keep, worked out the database's way. */
-function ChangeForm({
-  j,
-  w,
-  userId,
-  commissionBps,
-  firstCap,
-  onDone,
-  onBack,
-}: {
-  j: ActiveJob;
-  w: ProWords;
-  userId: string;
-  commissionBps: number | null;
-  firstCap: number | null;
-  onDone: () => void;
-  onBack: () => void;
-}) {
-  const [price, setPrice] = useState('');
-  const [parts, setParts] = useState('');
-  const [reason, setReason] = useState('');
-  const [photo, setPhoto] = useState<string[]>([]);
-  const [errors, setErrors] = useState<Record<string, string>>({});
-  const [busy, setBusy] = useState(false);
-  const rupeesTyped = Number(price.replace(/[^0-9]/g, ''));
-  const paisa = Number.isFinite(rupeesTyped) && rupeesTyped > 0 ? rupeesTyped * 100 : null;
-  // A104: on a first job, the work in the new price (price less parts with a receipt) against the limit.
-  const partsPaisa = Number(parts.replace(/[^0-9]/g, '')) * 100 || 0;
-  const overLimit = firstCap !== null && paisa !== null && paisa - partsPaisa > firstCap;
-
-  async function send() {
-    setErrors({});
-    if (!paisa) return setErrors({ price: w.errNewPrice });
-    setBusy(true);
-    const r = await ask('ask_change', {
-      p_job: j.id,
-      p_price_paisa: paisa,
-      p_reason: reason,
-      p_photo: photo[0] ?? null,
-      ...(firstCap !== null ? { p_parts_paisa: partsPaisa || null } : {}),
-    });
-    setBusy(false);
-    if (!r.ok) {
-      const field = r.field ?? 'form';
-      const words: Record<string, string> = { price: w.errNewPrice, parts: w.errPartsInPrice, reason: w.errReason, photos: w.errPhotos, stage: w.errStage };
-      return setErrors({ [field]: words[field] ?? r.why });
-    }
-    onDone();
-  }
-
-  return (
-    <View style={[s.step, s.form]}>
-      <Text style={s.formTitle}>{w.newPrice}</Text>
-      <Text style={s.note}>{w.newPriceNote}</Text>
-      <Text style={s.label}>{w.newPriceLabel}</Text>
-      <TextInput
-        value={price}
-        onChangeText={(t) => setPrice(t.replace(/[^0-9]/g, '').slice(0, 7))}
-        keyboardType="number-pad"
-        accessibilityLabel={w.newPriceLabel}
-        placeholder={String(j.agreed_paisa / 100)}
-        placeholderTextColor={colour.steel}
-        style={s.input}
-      />
-      {paisa && commissionBps !== null ? (
-        <Text style={s.note}>
-          {w.youKeep}: {rupees(technicianKeeps(paisa - Math.min(partsPaisa, paisa), commissionBps) + Math.min(partsPaisa, paisa))}
-        </Text>
-      ) : null}
-      {errors.price ? <Text style={s.error}>{errors.price}</Text> : null}
-      {firstCap !== null ? (
-        <>
-          <Text style={s.label}>{w.partsInChange}</Text>
-          <TextInput
-            value={parts}
-            onChangeText={(t) => setParts(t.replace(/[^0-9]/g, '').slice(0, 7))}
-            keyboardType="number-pad"
-            accessibilityLabel={w.partsInChange}
-            placeholder="0"
-            placeholderTextColor={colour.steel}
-            style={s.input}
-          />
-          {errors.parts ? <Text style={s.error}>{errors.parts}</Text> : null}
-          {/* Before he sends it: the owner's words. Over the limit is allowed, but the job will not count. */}
-          {overLimit ? <Text style={s.overLimit}>{w.overFirstLimit}</Text> : null}
-        </>
-      ) : null}
-      <Text style={s.label}>{w.reasonLabel}</Text>
-      <TextInput value={reason} onChangeText={setReason} maxLength={300} multiline accessibilityLabel={w.reasonLabel} style={[s.input, { minHeight: 72, paddingTop: 12 }]} />
-      {errors.reason ? <Text style={s.error}>{errors.reason}</Text> : null}
-      <Photos label={w.changePhoto} paths={photo} setPaths={setPhoto} userId={userId} w={w} onProblem={(m) => setErrors(m ? { photos: m } : {})} max={1} />
-      {errors.photos ? <Text style={s.error}>{errors.photos}</Text> : null}
-      <Text style={s.note}>{fill(w.declineFee, { fee: rupees(j.visit_fee_paisa) })}</Text>
-      <Button kind="yellow" label={w.sendChange} busy={busy} onPress={send} />
-      <Button kind="outline" label={w.back} onPress={onBack} />
-      {errors.stage || errors.form ? <Text style={s.error}>{errors.stage ?? errors.form}</Text> : null}
-    </View>
-  );
-}
-
-/** The last day's finished jobs: what to collect, and no address. */
+/** The last day's finished jobs: the job, what to collect, her rating; never her address. */
 export function Finished({ items, w, tradeName, onChanged }: { items: FinishedJob[]; w: ProWords; tradeName: (slug: string) => string; onChanged: () => void }) {
   if (!items.length) return null;
   return (
-    <View style={{ gap: 8 }}>
-      <Text style={s.section}>{w.finishedToday}</Text>
+    <View style={{ gap: 10 }}>
+      <Text style={s.section} accessibilityRole="header">
+        {w.finishedToday}
+      </Text>
       {items.map((f) => (
         <View key={f.id} style={s.done}>
-          <TradeTile trade={f.trade} job={f.title} size={40} />
-          <View style={{ flex: 1, gap: 2 }}>
-            <Text style={s.doneTitle}>
-              {tradeName(f.trade)} · {f.ref} · {f.sector}
-            </Text>
-            <Text style={s.doneSub}>
-              {f.customer_first_name}
-              {f.status === 'stopped' ? ` · ${w.stoppedLine}` : ''}
-            </Text>
+          <View style={s.doneHead}>
+            <TradeTile trade={f.trade} job={f.title} size={48} />
+            <View style={{ flex: 1, gap: 2 }}>
+              <Text style={s.doneTitle}>{f.title}</Text>
+              <Text style={s.doneSub}>
+                {f.customer_first_name} · {tradeName(f.trade)} · {f.ref}
+                {f.status === 'stopped' ? ` · ${w.stoppedLine}` : ''}
+              </Text>
+            </View>
           </View>
-          <Text style={s.doneMoney}>
-            {f.paid_by_pechkas ? `Pechkas pays you ${rupees(f.agreed_paisa ?? null)}` : fill(w.collect, { price: rupees(f.collect_paisa) })}
-          </Text>
-          {f.dispute_note ? <Text style={[s.doneSub, { width: '100%' }]}>Pechkas decided: “{f.dispute_note}”</Text> : null}
+          <View style={s.collectRow}>
+            <Text style={s.collectLabel}>{f.paid_by_pechkas ? w.tripPaidByPechkas : w.collect.replace(': {price}', '')}</Text>
+            <Text style={s.collectBig}>{rupees(f.paid_by_pechkas ? (f.agreed_paisa ?? null) : f.collect_paisa)}</Text>
+          </View>
+          {f.dispute_note ? <Text style={s.doneSub}>Pechkas decided: “{f.dispute_note}”</Text> : null}
           {f.visit_fee ? <FeeState fee={f.visit_fee} w={w} jobId={f.id} onChanged={onChanged} /> : null}
-          {f.confirmed_by === 'clock' ? <Text style={[s.doneSub, { width: '100%' }]}>Counted as finished after 24 hours, unchecked.</Text> : null}
-          {f.status === 'done' && !f.paid_by_pechkas ? (
-            <Press onPress={() => router.push('/pro/money')} accessibilityRole="link" style={s.unpaidLink}>
-              <Text style={s.unpaidLinkText}>{w.unpaidTitle} {w.unpaidReportOn}</Text>
-            </Press>
-          ) : null}
+          {f.confirmed_by === 'clock' ? <Text style={s.doneSub}>Counted as finished after 24 hours, unchecked.</Text> : null}
           {f.can_rate ? <RateCustomer f={f} w={w} onDone={onChanged} /> : null}
           {f.my_rating ? (
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, width: '100%' }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
               <Text style={s.doneSub}>{w.rated}</Text>
               <Stars value={f.my_rating} size={14} />
             </View>
+          ) : null}
+          {f.status === 'done' && !f.paid_by_pechkas ? (
+            <Press onPress={() => router.push('/pro/money')} accessibilityRole="link" style={s.unpaidLink}>
+              <Text style={s.unpaidLinkText}>
+                {w.unpaidTitle} {w.unpaidReportOn}
+              </Text>
+            </Press>
           ) : null}
         </View>
       ))}
@@ -943,8 +294,8 @@ function RateCustomer({ f, w, onDone }: { f: FinishedJob; w: ProWords; onDone: (
 
   return (
     <View style={{ width: '100%', gap: 6 }}>
-      <Text style={s.doneSub}>{fill(w.rateCustomer, { name: f.customer_first_name })}</Text>
-      <Stars value={stars} onPick={setStars} size={26} label={fill(w.rateCustomer, { name: f.customer_first_name })} />
+      <Text style={s.rateTitle}>{fill(w.rateCustomer, { name: f.customer_first_name })}</Text>
+      <Stars value={stars} onPick={setStars} size={32} label={fill(w.rateCustomer, { name: f.customer_first_name })} />
       {stars ? (
         <>
           <TextInput value={words} onChangeText={setWords} maxLength={300} placeholder={w.rateWords} placeholderTextColor={colour.steel} accessibilityLabel={w.rateWords} style={s.input} />
@@ -1024,9 +375,13 @@ const s = StyleSheet.create({
   addPhotoText: { fontFamily: font.display, fontSize: 28, color: colour.ink },
   form: { padding: 12, borderRadius: radius.card, backgroundColor: colour.paper2 },
   formTitle: { fontFamily: font.display, fontSize: 18, color: colour.ink },
-  section: { fontFamily: font.bodySemi, fontSize: 14, color: colour.steel, marginTop: 4 },
-  done: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 10, padding: 12, borderRadius: radius.card, backgroundColor: colour.white },
-  doneTitle: { fontFamily: font.bodySemi, fontSize: 14, color: colour.ink },
-  doneSub: { fontFamily: font.body, fontSize: 13, color: colour.steel },
-  doneMoney: { fontFamily: font.display, fontSize: 15, color: colour.green },
+  section: { fontFamily: font.display, fontSize: 18, color: colour.ink, marginTop: 6, paddingHorizontal: 6 },
+  done: { gap: 12, padding: 14, borderRadius: 22, backgroundColor: colour.white, boxShadow: shadow.card },
+  doneHead: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  doneTitle: { fontFamily: font.displayBold, fontSize: 16, lineHeight: 21, color: colour.ink },
+  doneSub: { fontFamily: font.body, fontSize: 13, lineHeight: 18, color: colour.steel },
+  rateTitle: { fontFamily: font.displayBold, fontSize: 15, color: colour.ink },
+  collectRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 14, paddingVertical: 12, borderRadius: 16, backgroundColor: colour.softYellow },
+  collectLabel: { fontFamily: font.bodySemi, fontSize: 14, color: colour.onYellow },
+  collectBig: { fontFamily: font.display, fontSize: 21, color: colour.ink },
 });

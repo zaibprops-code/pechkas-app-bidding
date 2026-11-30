@@ -77,6 +77,19 @@ const click = async (p, text, exact = true) => {
   await p.waitForTimeout(900);
 };
 
+/** A popup (a Sheet) is drawn outside #root. */
+const tapSheet = async (p, text, wait = 900) => {
+  await p.getByText(text, { exact: true }).last().click();
+  await p.waitForTimeout(wait);
+};
+const close = async (p) => {
+  // A message at the top covers the bar: closed first, as a person would.
+  const msg = p.getByLabel('Close this message', { exact: true });
+  if (await msg.count()) await msg.last().click().catch(() => {});
+  await R(p).getByLabel('Close', { exact: true }).last().click();
+  await p.waitForTimeout(1200);
+};
+
 export default async function run({ start, take, takeLong }) {
   const { b, p } = await start();
   try {
@@ -88,61 +101,64 @@ export default async function run({ start, take, takeLong }) {
     await signIn(p, '3003335555');
     await fresh(p);
 
-    // Chosen: the job card, I am on my way.
-    await long(p, takeLong, '70-onjob-chosen', 'Chosen: I am on my way');
+    // Chosen: the map, one sheet, I am on my way (A154).
+    await long(p, takeLong, '70-onjob-chosen', 'Chosen: the map and one sheet, I am on my way');
 
-    // Running late: the times he can pick, then her being told.
+    // Running late: a quick choice from below, then her being told.
     await click(p, 'I’m running late');
-    await bring(p, 'When will you be there?', 300);
-    await R(p).getByText(/^In 30 min/).last().click();
+    await p.getByText(/^In 30 min/).last().click();
+    await p.waitForTimeout(500);
     await take(p, '70-onjob-running-late', "I'm running late: when he will be there");
-    await click(p, 'Tell Ayesha');
-    await bring(p, 'I am on my way', 420);
+    await tapSheet(p, 'Tell Ayesha', 1500);
     await take(p, '70-onjob-running-late-sent', 'Running late: Ayesha is told the new time', 600);
 
-    // I can't come: a reason picked, before he says yes.
-    await click(p, 'I can’t come');
+    // I can't come: its own page, a reason picked, before he says yes.
+    await click(p, 'I can’t come', true);
+    await p.waitForTimeout(800);
     await click(p, 'My bike or car broke down');
-    await bring(p, 'Why can’t you come?', 130);
     await take(p, '70-onjob-cant-come', "I can't come: why, before he says yes");
-    await click(p, 'Back');
+    await close(p);
 
-    // Report a problem: the box under the row of buttons.
+    // Report a problem: its own page.
     await R(p).getByLabel('Report a problem', { exact: true }).last().click();
-    await p.waitForTimeout(700);
+    await p.waitForTimeout(1200);
     await R(p).getByLabel('What is wrong?', { exact: true }).last().fill('The customer’s lane is closed for roadworks.');
-    await bring(p, 'Emergency', 340);
     await take(p, '70-onjob-report', 'Report a problem to Pechkas Support');
-    await R(p).getByLabel('Report a problem', { exact: true }).last().click();
+    await close(p);
 
     // On the way.
     await advance(p, 'on_way');
     await fresh(p);
     await long(p, takeLong, '71-onjob-on-the-way', 'On the way: I have arrived');
 
-    // Arrived: the start code and the photo before.
+    // Arrived: the sheet, then the start code on its own page.
     await advance(p, 'arrived');
     await fresh(p);
-    await long(p, takeLong, '72-onjob-arrived', 'Arrived: the start code');
+    await long(p, takeLong, '72-onjob-arrived', 'Arrived: Enter the start code');
+    await click(p, 'Enter the start code', 1500);
+    await p.waitForTimeout(1200);
+    await take(p, '72-onjob-door', 'At the door: the start code and the photo before');
 
     // Cannot get in: the guard says no, and Pechkas tells her.
-    await click(p, 'The guard will not let me in');
-    await p.waitForTimeout(1500);
-    await bring(p, 'Cannot get in?', 300);
+    await click(p, 'Cannot get in?');
+    await p.waitForTimeout(800);
+    await R(p).getByLabel('The guard will not let me in', { exact: true }).last().click();
+    await p.waitForTimeout(2000);
     await take(p, '72-onjob-cant-get-in', 'Cannot get in: Pechkas tells Ayesha the guard said no');
+    await click(p, 'Back to the code');
 
     // A wrong code, with the photo taken.
     await addPhoto(p, 'Photo before you start');
     await R(p).getByLabel('Start code', { exact: true }).last().fill('1111');
     await click(p, 'Start the job');
-    await p.waitForTimeout(1200);
-    await bring(p, 'Ask the customer for the 4-digit start code', 200);
-    await take(p, '72-onjob-wrong-code', 'Arrived: a wrong start code');
+    await p.waitForTimeout(1500);
+    await take(p, '72-onjob-wrong-code', 'At the door: a wrong start code');
+    await close(p);
 
     // Working.
     await advance(p, 'working');
     await fresh(p);
-    await long(p, takeLong, '73-onjob-working', 'Working');
+    await long(p, takeLong, '73-onjob-working', 'Working: Work finished, or a new price');
 
     // The chat with her, from his side.
     await advance(p, 'chat');
@@ -151,13 +167,13 @@ export default async function run({ start, take, takeLong }) {
     await take(p, '73-onjob-chat', 'Chat with Ayesha', 2000);
     await fresh(p);
 
-    // A new price: the form, filled in, with its photo.
+    // A new price: its own page, filled in, with its photo.
     await click(p, 'Request a new price');
+    await p.waitForTimeout(1000);
     await R(p).getByLabel('New price (Rs)', { exact: true }).last().fill('3500');
     await R(p).getByLabel('Reason: what did you find?', { exact: true }).last().fill('The drain pipe is cracked and needs replacing.');
     await addPhoto(p, 'Photo of the fault or the receipt');
-    await top(p);
-    await long(p, takeLong, '73-onjob-new-price-form', 'Request a new price');
+    await take(p, '73-onjob-new-price-form', 'Request a new price');
 
     // Sent: waiting for her answer.
     await click(p, 'Send to the customer');
@@ -169,9 +185,11 @@ export default async function run({ start, take, takeLong }) {
     await advance(p, 'approve');
     await fresh(p);
     await click(p, 'Work finished');
-    await p.waitForTimeout(800);
-    await top(p);
-    await long(p, takeLong, '73-onjob-finish-form', 'Work finished pressed without a photo');
+    await p.waitForTimeout(1200);
+    await R(p).getByLabel('Work finished', { exact: true }).last().click();
+    await p.waitForTimeout(900);
+    await take(p, '73-onjob-finish-form', 'Work finished, pressed without a photo');
+    await close(p);
 
     // Finished: waiting for her to check.
     await advance(p, 'finish');
@@ -196,10 +214,13 @@ export default async function run({ start, take, takeLong }) {
     await take(p, '59-tech-record', 'Video camera: asking for the camera and microphone', 2000);
     await phoneBars(p);
 
-    // My account after the job.
+    // My account after the job: the green top and the rows, then When to pay.
     await go(p, '/pro/money');
     await R(p).getByText('Account lines', { exact: true }).waitFor({ timeout: 15000 }).catch(() => {});
     await long(p, takeLong, '76-tech-my-account-after-job', 'My account after the job', 0.1);
+    await click(p, 'When to pay');
+    await p.waitForTimeout(1500);
+    await take(p, '76-tech-account-when', 'My account: When to pay');
     if (p.errs.length) console.log('page errors', p.errs.slice(0, 5));
   } finally {
     await b.close();

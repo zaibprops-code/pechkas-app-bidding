@@ -1201,6 +1201,45 @@ cd apps/mobile && EXPO_OFFLINE=1 npx expo export --platform android
   `guarantee` (2 in 60 days) and `guarantee_review` (3 in 90). Tests:
   `checks.test.mjs`, `guarantee.test.mjs`, `followups.test.mjs`.
 
+### A technician's job in progress, the inDrive way (A154, no migration)
+- **The owner's approved mocks of 30 November 2026 (20 screens, in the
+  gallery's order); compare a change to them.** While he has a job,
+  `Work.tsx` draws `TripView` (`src/pro/Trip.tsx`) instead of the list:
+  the map with her pin (`MapBox other`, her initial), the ☰ menu, the job's
+  number (one chip per job when he has more than one) and Safety on it,
+  and ONE sheet: a status line (green; yellow while he waits for her or
+  said he is late; brick when she says not finished), the job and its
+  picture, her first name, address, landmark, gate and the money, round
+  Call / Chat / Map (until he is there) / Report, then **one big yellow
+  button for the next step** (`tech_step` chosen and on_way, **Enter the
+  start code** at the door, **Work finished** with a grey **Request a new
+  price** above it), what waits on her said in its place (the new price,
+  her check, the dispute), and quiet links (**I’m running late** — a
+  `Sheet`, a quick choice — and **I can’t come**). Then her media, his
+  reports, Emergency as a soft red row, and **Jobs near you**, which sets
+  the list mode; the list shows his job as a card ("Back to your job").
+- **Every form is a page** (`src/pro/JobPages.tsx`, `JobPage`, routes
+  `app/pro/<door | cant-get-in | cant-come | report | new-price |
+  finish>/[id].tsx`), built from `FormPage` (now with a `bar` title) and
+  `BigButton` (now `pale` and `red`): the start code as four boxes over
+  one hidden field (`CodeBoxes`) with the photo before (`ShotRow`), Cannot
+  get in? (the D34 rules as `Option` rows), I can't come (D11 reasons),
+  Report a problem (with `JobReports` and Emergency), Request a new price
+  (− and + by Rs 100 around a typed figure, A104's parts box on a first
+  job) and Work finished. `useProJob(id)` reads `pro_my_jobs()` every 10 s.
+  Each page sends exactly the function the old card did.
+- **My account** (`app/pro/money.tsx`, data in `useMoney()` and each part
+  in `AccountPage`, `src/pro/Account.tsx`, route
+  `app/pro/account/[part].tsx`): the green top (brick when blocked) with
+  what he owes, the next due day and **I have paid** (the Pay Pechkas form
+  opens straight, `startOpen`), the pay-pause card, three numbers and one
+  `RowCard` of rows that have something in them.
+- **"You are approved" only on the phone that showed his application**
+  (`pechkas-applied-here:<id>`), read when the approval arrives.
+- Labels the help, the terms and the tests name stay: **I have arrived**,
+  **Work finished**, **Request a new price**, **The guard will not let me
+  in**, **Report**. Shots: `scripts/shots/parts/onjob.mjs`.
+
 ### A new technician's start, the inDrive way (A153, migration `…_technician_start`)
 - **The owner's design from his inDrive recording; compare a change to the
   video he approved.** "I am a technician" opens `app/pro/start.tsx` (Earn
@@ -1493,7 +1532,7 @@ cd apps/mobile && EXPO_OFFLINE=1 npx expo export --platform android
   `flag_not_home` (3); `not_home_reports` for him — his nobody_home reports
   that are not disputed — at `flag_not_home_reports` (3). A disputed report
   counts for nobody; a guard report never counts. Flags only.
-- Screens: the technician's `CantGetIn` in `pro/OnTheJob.tsx` and his
+- Screens: the technician's `CantGetIn` page in `pro/JobPages.tsx` and his
   reports in `pro/Record.tsx`; the customer's `AtDoorCard` / `NotHomeEnded`
   in `customer/NotHome.tsx`; the office's `apps/admin/src/NotHome.tsx` on
   the Cancellations page. Times are said with `pkClock()` (Pakistan's clock,
@@ -1599,7 +1638,8 @@ cd apps/mobile && EXPO_OFFLINE=1 npx expo export --platform android
   `arrival_view`). Unverified arrivals on assignments that ended still
   count (`admin_flags`, `pro_record`).
 - **No money anywhere**: no `visit_fees`, `collect_paisa`, ledger line or
-  credit. No compensation at launch (A64). Screens: `pro/CantCome.tsx`,
+  credit. No compensation at launch (A64). Screens: the technician's
+  running-late choice in `pro/Trip.tsx` and `CantCome` page in `pro/JobPages.tsx`,
   `customer/Replace.tsx` (`FindAnother`, `RunningLateCard`,
   `ReopenedNote`; `LateCard` offers it first), `apps/admin/src/Reliability.tsx`
   on Cancellations. The app's terms, technician agreement and privacy page
@@ -1822,7 +1862,7 @@ cd apps/mobile && EXPO_OFFLINE=1 npx expo export --platform android
   job number only, never the answer. They read it through `my_reports(job)`
   (their own rows only, never `office_note`, which stays the office's
   record): `JobReports` under the Report box on the job (`UnderWay`,
-  `PastJob`, the technician's `OnTheJob`) and under "Your messages" on
+  `PastJob`, the technician's Trip sheet and Report page) and under "Your messages" on
   Write to the office (`ReportItem`, `src/components/Reports.tsx`). A
   tapped `office_answer` or `office_wrote` notification opens `/office`.
 - **"Pechkas Support", never "the office", in anything a person reads**
@@ -2380,11 +2420,11 @@ cd apps/mobile && EXPO_OFFLINE=1 npx expo export --platform android
   disc, first name, when, how long ago (`created_at`), the price large,
   the job and the sector, tags for "Asked for you", his live offer and the
   media, and a yellow **Make an offer** pill until he has one — with "No
-  new jobs yet" as a card of its own. On a job, **Call, Chat, Map and
-  Report are a row of square two-tone buttons** (`Action` in
-  `OnTheJob.tsx`, the full name for screen readers) and **Emergency stays
-  a full-width red button**, never one tile among four. My account heads
-  each card with a two-tone icon. A tap on a request opens the job on
+  new jobs yet" as a card of its own. **On a job, the map and one sheet
+  fill the screen** (A154, below): Call, Chat, Map and Report are round
+  buttons, one big yellow button is the next step, and **Emergency is a
+  soft red row lower in the sheet**, never one round button among four.
+  My account is a green top and one list of rows (A154). A tap on a request opens the job on
   **its own page** (A143, the owner's yes of 28 November 2026;
   `app/pro/request/[id].tsx`, `RequestPage` in `src/pro/Request.tsx`,
   asking `pro_feed()` every 15 s while in front) with

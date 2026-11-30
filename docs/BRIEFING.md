@@ -538,6 +538,13 @@ The full wording is in `docs/DECISIONS.md`, Part 2.
   technician gets one notification for all the morning's jobs. Guards
   against jobs posted for fun: 2 a night per account and a flag. A
   nameless record of night jobs shows the office what happens to them.
+- **A154, a technician's job in progress, the inDrive way (30 November
+  2026):** while he has a job, a map with one panel over it and one big
+  button for the next step (on my way, arrived, the start code, work
+  finished); running late, can't come, report, a new price and work
+  finished each on a page of their own; My account as a green top with
+  what he owes and I have paid, three numbers and one list. No rule or
+  figure changed.
 - **A153, a new technician's start, the inDrive way (30 November
   2026):** Earn with Pechkas → choose your work → three short parts, as on
   inDrive (personal information with his photo and full name, his work,

@@ -50,7 +50,7 @@ const METHODS = [
 ] as const;
 const methodName = (m: string) => METHODS.find(([k]) => k === m)?.[1] ?? m;
 
-export function PayPechkas({ owed, payTo, claims, w, onSent, correctDays = 30, strikeDays = 90, paused = false }: {
+export function PayPechkas({ owed, payTo, claims, w, onSent, correctDays = 30, strikeDays = 90, paused = false, startOpen = false }: {
   owed: number;
   payTo: string | null;
   claims: Claim[];
@@ -60,6 +60,8 @@ export function PayPechkas({ owed, payTo, claims, w, onSent, correctDays = 30, s
   strikeDays?: number;
   /** Paused by rule: the pause card says it all, so no shortfall card here as well. */
   paused?: boolean;
+  /** Opened from "I have paid" on My account (A154): the form is open from the start. */
+  startOpen?: boolean;
 }) {
   const { session } = useAccount();
   const latest = claims[0] ?? null;
@@ -67,7 +69,7 @@ export function PayPechkas({ owed, payTo, claims, w, onSent, correctDays = 30, s
   // The newest payment the office corrected, for 30 days after it did.
   const short = claims.find((c) => (c.status === 'not_received' || c.status === 'received_less') && c.corrected_at
     && Date.now() - new Date(c.corrected_at).getTime() < 30 * 86400000) ?? null;
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(startOpen);
   const [amount, setAmount] = useState(String(Math.max(0, Math.round(owed / 100))));
   const [method, setMethod] = useState<Claim['method'] | null>(null);
   const [ref, setRef] = useState('');
