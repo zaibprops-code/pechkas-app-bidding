@@ -520,8 +520,10 @@ The full wording is in `docs/DECISIONS.md`, Part 2.
   technicians are viewing your job" (right now) in turn with "9 have seen
   it"; "Still looking?" with 45 seconds left. When an offer comes, a
   sound plays, the search slides away and the offer cards rise over the
-  map; one whose time is up slides off to the left. The sound is a
-  placeholder until the owner chooses one.
+  map; one whose time is up slides off to the left. The sound is
+  Pechkas' own (30 November 2026: the whole two seconds for the first
+  offer, its last two notes for the next ones); the owner still chooses
+  between three.
 - **A148, show only what matters now (29 November 2026):** a new design
   rule, and Post a job's price step rebuilt with it: the price starts at
   the usual price with no label, words appear only when she moves it, the

@@ -628,9 +628,14 @@ cd apps/mobile && EXPO_OFFLINE=1 npx expo export --platform android
   technician?" with **45 seconds left** (**Keep searching** / **Cancel
   this job**) and "No offer yet. You don't have to wait here." at
   `nudge_at`, each once (`Ask`). **When an offer comes** a sound plays
-  (`offerChime()` in `src/sound.ts`, `assets/sounds/offer.mp3`, only for
-  offers that arrive while she is there; a PLACEHOLDER until the owner
-  chooses the sound, and replacing the file is the whole change), the band
+  (`offerChime()` in `src/sound.ts`, only for offers that arrive while she
+  is there: Pechkas' own sound, made by `scripts/offer-sound.py` — the whole
+  two seconds (`assets/sounds/offer.mp3`) for the first offer, only its
+  ending (`offer-short.mp3`) while one played in the last minute, never
+  twice within 3 seconds (`chimeKind()`, `src/chime.ts`, tested in
+  `chime.test.ts`); the silent switch obeyed, her music dipped, never
+  stopped. Sound 1 of three sent to the owner on 30 November 2026; he has
+  not chosen, and replacing the two files is the whole change), the band
   and the sheet slide down off the screen, the map darkens (the dark layer
   snaps) and `OffersOver` brings the cards up over it under "Choose a
   technician": each rises from below the screen into its place, **in the

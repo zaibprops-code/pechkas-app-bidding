@@ -3403,8 +3403,12 @@ phone by itself.
    sound plays (turn the volume up), the search slides down and the offer
    card rises over the map. Tap **No thanks**: the card slides off to the
    left and the search comes back.
-6. The sound is only a placeholder. Tell me when you want to choose the
-   real one.
+6. The sound is Pechkas' own two-second sound (30 November 2026). A
+   second offer within a minute plays only its last two notes, so five
+   offers are not five tunes. With the iPhone's silent switch on it stays
+   quiet; on Android the media volume decides. Three versions were sent
+   to you: tell me "sound 1", "sound 2" or "sound 3" (1 is in the app now),
+   or what to change.
 7. To change how long a technician counts as "viewing" after he leaves the
    job: office panel → **Settings** → "Seconds a technician counts as
    viewing a job after his phone last said so" (20 to 120).
