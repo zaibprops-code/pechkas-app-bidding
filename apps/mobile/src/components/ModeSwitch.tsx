@@ -105,7 +105,7 @@ export function ModeSwitch({ onSwitched, pill = false, menu = false }: { onSwitc
           style={s.pill}
         >
           {m.busy ? (
-            <ScrewSpinner size={24} />
+            <ScrewSpinner size={24} edge />
           ) : (
             <View style={s.pillRow}>
               <View style={[s.pillIcon, narrow && s.pillIconNarrow]}>
@@ -140,7 +140,7 @@ export function ModeSwitch({ onSwitched, pill = false, menu = false }: { onSwitc
         style={s.button}
       >
         <View style={s.icon}>
-          {m.busy ? <ScrewSpinner size={24} /> : <Icon name={m.other === 'pro' ? 'tool' : 'home'} size={20} color={colour.green} strokeWidth={2} />}
+          {m.busy ? <ScrewSpinner size={24} edge /> : <Icon name={m.other === 'pro' ? 'tool' : 'home'} size={20} color={colour.green} strokeWidth={2} />}
         </View>
         <View style={{ flex: 1 }}>
           <Text style={s.label}>{m.label}</Text>

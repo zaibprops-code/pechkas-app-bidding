@@ -187,7 +187,8 @@ function Drawer({ onClose }: { onClose: () => void }) {
             {top.w > 0 ? <Glow width={top.w} height={top.h} id="menu-top" /> : null}
             <View style={s.brand}>
               <View style={s.brandName} accessible accessibilityLabel="Pechkas">
-                <Mark size={28} />
+                {/* On the yellow top: the head carries its ink ring, or it melts away. */}
+                <Mark size={28} edge />
                 <Text style={s.brandText}>Pechkas</Text>
               </View>
               <Press onPress={onClose} accessibilityRole="button" accessibilityLabel="Close the menu" sink={0.9} style={s.close}>

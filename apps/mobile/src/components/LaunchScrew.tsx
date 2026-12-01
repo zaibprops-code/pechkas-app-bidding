@@ -6,17 +6,17 @@ import { colour } from '../theme';
 
 /**
  * What a person sees between tapping the icon and the first screen: the
- * Pechkas screw being driven in, then the green lifting away like a lid.
+ * Pechkas screw being driven in, then the dark cover lifting away like a lid.
  *
  *   1. The phone's own splash (app.json: splash-icon.png at 140 wide on
- *      green) is a still picture and cannot move. This component draws the
- *      SAME picture — same green, same head, same size, same place — and only
+ *      ink, the app icon's colour) is a still picture and cannot move. This component draws the
+ *      SAME picture — same ink, same head, same size, same place — and only
  *      then hides the phone's, so the hand-over is invisible.
  *   2. The slot turns, a full turn at a time, for as long as the app is
  *      still deciding where this person belongs. Loading is never made
  *      longer to show it off: on a fast phone that is one turn.
  *   3. When the gate in app/_layout.tsx has decided, the head seats — a
- *      small press, the screw tightening — and the green panel slides up off
+ *      small press, the screw tightening — and the dark panel slides up off
  *      the screen, uncovering a screen that is already drawn.
  *
  * About a second on a fast phone. Transform only, native driver, no word on
@@ -102,6 +102,6 @@ export function LaunchScrew({ decided, onDone }: { decided: boolean; onDone: () 
 }
 
 const s = StyleSheet.create({
-  cover: { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, zIndex: 100, elevation: 100, backgroundColor: colour.green },
+  cover: { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, zIndex: 100, elevation: 100, backgroundColor: colour.ink },
   centre: { flex: 1, alignItems: 'center', justifyContent: 'center' },
 });

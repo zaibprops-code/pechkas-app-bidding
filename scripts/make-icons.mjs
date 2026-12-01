@@ -26,7 +26,6 @@ const OUT = join(process.cwd(), 'apps', 'mobile', 'assets');
 
 const { MARK_PATHS } = await import('../packages/shared/src/mark-paths.ts');
 
-const GREEN = '#0b5148';
 const YELLOW = '#ffc53d';
 const INK = '#14171a';
 
@@ -57,8 +56,11 @@ async function draw(name, svg) {
 await mkdir(OUT, { recursive: true });
 console.log('Drawing app icons:');
 
-// The store and iPhone icon: no transparency allowed, so the mark sits on green.
-await draw('icon.png', markSvg({ box: 1024, size: 620, background: GREEN }));
+// The store and iPhone icon: no transparency allowed, so the mark sits on ink
+// (the owner, 1 December 2026: dark, like the website's profile picture, so
+// the yellow head is the one colour on it; it was green). app.json gives the
+// adaptive icon and the splash the same ink.
+await draw('icon.png', markSvg({ box: 1024, size: 620, background: INK }));
 
 // Android's adaptive icon. The launcher crops the outer third in any shape it
 // likes, so the mark stays inside the middle 66%.
@@ -70,7 +72,7 @@ await draw('adaptive-icon-monochrome.png', markSvg({ box: 1024, size: 560, mono:
 // largest screen density (96px) with Google's 2dp of air around it.
 await draw('notification-icon.png', markSvg({ box: 96, size: 80, mono: '#ffffff' }));
 
-// Shown on green while the app starts.
+// Shown on ink while the app starts (app.json's splash backgroundColor).
 await draw('splash-icon.png', markSvg({ box: 512, size: 400 }));
 
 // The browser tab, where the machined detail is under a pixel: flat.

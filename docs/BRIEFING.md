@@ -538,6 +538,12 @@ The full wording is in `docs/DECISIONS.md`, Part 2.
   technician gets one notification for all the morning's jobs. Guards
   against jobs posted for fun: 2 a night per account and a flag. A
   nameless record of night jobs shows the office what happens to them.
+- **A159, the logo (1 December 2026):** after several rounds of new logo
+  ideas, the owner kept the machined screw head. The app icon is now the
+  yellow head on dark (it was green), and so are the opening screen and the
+  Play banner. On anything yellow (a helmet, a yellow shirt, the app's
+  yellow screens and buttons) the head has a thin dark edge so it does not
+  melt into the yellow. Needs a new build (version 1.0.2).
 - **A158, the same sound on the notification (1 December 2026):** when
   the app is closed, the "new offer" notification plays Ringing too, and
   only that notification; the buzz stays. Needs a new build (version

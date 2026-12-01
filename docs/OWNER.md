@@ -3481,6 +3481,30 @@ Good to know:
 - To change the notification's sound later needs a new build; the in-app
   sound is still one file and an update.
 
+## The logo: dark app icon, and a dark edge on yellow (A159)
+
+**Nothing to run in Supabase. One new build.**
+
+1. Make a new **preview** build from GitHub (same settings as always) and
+   install it over the old one. **This is version 1.0.2.** The app icon is
+   inside the app itself, so only a new build changes it; your copy keeps
+   its sign-in and its jobs.
+2. **Look at your home screen:** the Pechkas icon is now the yellow screw
+   head on **dark**, not green. If the phone still shows the green one,
+   restart the phone: Android sometimes keeps the old picture until then.
+3. **Open the app:** the opening screen is dark now, with the screw
+   turning, and the dark lifts off like a lid.
+4. **Open ☰ (the menu):** the small screw head on the yellow top has a
+   thin dark edge, so it no longer melts into the yellow. The same edge is
+   on the first welcome page (the yellow one) when you sign out.
+5. On green, dark or white the logo has no edge, as before.
+
+On the website nothing changes for visitors. Two new logo files are there
+for anything yellow you print (a helmet, a yellow shirt, a yellow board):
+`pechkas-mark-on-yellow.svg` and `pechkas-logo-on-yellow.svg`, in the
+website's `public/logo/` folder. Give those to the printer for yellow; the
+usual files for every other colour.
+
 ## Everything built is shown, even before it is switched on (A156)
 
 Nothing to run in Supabase. From now on every button the app has is on the

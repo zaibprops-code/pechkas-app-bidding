@@ -4,7 +4,7 @@
     "slug": "pechkas-app",
     "owner": "fixmindss-team",
     "scheme": "pechkas",
-    "version": "1.0.1",
+    "version": "1.0.2",
     "runtimeVersion": {
       "policy": "appVersion"
     },
@@ -59,7 +59,7 @@
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon-foreground.png",
         "monochromeImage": "./assets/adaptive-icon-monochrome.png",
-        "backgroundColor": "#0b5148"
+        "backgroundColor": "#14171a"
       },
       "predictiveBackGestureEnabled": false,
       "blockedPermissions": [
@@ -87,7 +87,7 @@
         {
           "image": "./assets/splash-icon.png",
           "imageWidth": 140,
-          "backgroundColor": "#0b5148"
+          "backgroundColor": "#14171a"
         }
       ],
       [

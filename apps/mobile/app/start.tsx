@@ -281,7 +281,7 @@ export default function Start() {
       </ScrollView>
 
       <View style={[s.top, { paddingTop: insets.top + (compact ? 12 : 18) }]} pointerEvents="none" accessibilityRole="header" accessibilityLabel="Pechkas">
-        <Mark size={compact ? 26 : 28} turn={screw} />
+        <Mark size={compact ? 26 : 28} turn={screw} edge={PAGES[page].tone === 'yellow'} />
         <Text style={[s.name, { color: on.fg }]}>pechkas</Text>
       </View>
 

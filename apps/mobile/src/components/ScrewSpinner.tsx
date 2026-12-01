@@ -15,9 +15,10 @@ import { Mark } from './Mark';
  * animations" on, it stands still and still says what it means.
  *
  * `colour` gives the flat one-colour head, for a button or a coloured panel.
- * Without it, the full-colour head, machined from 28px up.
+ * Without it, the full-colour head, machined from 28px up. `edge` for a
+ * spinner on yellow (a yellow button, the yellow cover): see Mark.
  */
-export function ScrewSpinner({ size = 24, colour, label = 'Loading' }: { size?: number; colour?: string; label?: string }) {
+export function ScrewSpinner({ size = 24, colour, label = 'Loading', edge = false }: { size?: number; colour?: string; label?: string; edge?: boolean }) {
   const turns = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
@@ -49,7 +50,7 @@ export function ScrewSpinner({ size = 24, colour, label = 'Loading' }: { size?: 
 
   return (
     <View accessible accessibilityRole="progressbar" accessibilityLabel={label}>
-      <Mark size={size} turn={turn} colour={colour} />
+      <Mark size={size} turn={turn} colour={colour} edge={edge} />
     </View>
   );
 }

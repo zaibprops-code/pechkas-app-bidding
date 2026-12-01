@@ -2653,7 +2653,7 @@ cd apps/mobile && EXPO_OFFLINE=1 npx expo export --platform android
 - **The screw is the app's one moving picture**, the owner's request. Three
   places: `LaunchScrew` on opening (it draws the phone's splash again, hides
   the real one, turns the slot until the gate has decided, then the head
-  seats and the green lifts off — loading is never made longer to show it);
+  seats and the dark cover lifts off — loading is never made longer to show it);
   `ScrewSpinner` wherever something is working (every `Button busy`,
   `Loading`, a job waiting for offers) — there is no `ActivityIndicator`
   any more; and the welcome screen's one turn in. Rules: `Mark turn={…}`
@@ -2681,6 +2681,15 @@ cd apps/mobile && EXPO_OFFLINE=1 npx expo export --platform android
   mush — and so are the themed, notification and favicon icons. Never edit
   `apps/mobile/assets/` or `docs/store/graphics/` by hand; run
   `node scripts/make-icons.mjs`, then `node scripts/make-store.mjs`.
+  **The app icon is the head on ink, no longer green** (A159, the owner, 1
+  December 2026, after weighing a new logo and keeping this one): the
+  icon, the adaptive icon's background, the splash and `LaunchScrew`'s cover
+  are `#14171a`, and the Play banner too. **On yellow, and only on yellow,
+  the head carries a thin ink ring** (`Mark edge`, `ScrewSpinner edge`;
+  `MARK_PATHS.edge`, the website's `MARK_EDGE`): the menu's yellow top, the
+  welcome screen's yellow page, the yellow mode-switch button and the yellow
+  send button. Without it the yellow head melts into the yellow and only the
+  slot shows. A new place that puts the head on yellow passes `edge`.
 - No button may do nothing, and nothing says "coming soon": the stores reject
   both. The `/soon` screen was deleted before the first store build; a
   feature that is not built has no button.

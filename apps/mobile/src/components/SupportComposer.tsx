@@ -262,7 +262,7 @@ export function ChatBar({
         />
         {text.trim().length > 0 || a.items.length > 0 || !a.can.voice ? (
           <Press onPress={busy || !ready ? undefined : onSend} accessibilityRole="button" accessibilityLabel="Send" accessibilityState={{ busy, disabled: !ready }} sink={0.9} style={[s.send, !ready && s.sendOff]}>
-            {busy ? <ScrewSpinner size={22} label="Sending" /> : <Icon name="arrowRight" size={22} color={colour.ink} strokeWidth={2.6} />}
+            {busy ? <ScrewSpinner size={22} label="Sending" edge /> : <Icon name="arrowRight" size={22} color={colour.ink} strokeWidth={2.6} />}
           </Press>
         ) : (
           <Press onPress={a.startRecording} accessibilityRole="button" accessibilityLabel="Record a voice note, up to a minute" sink={0.9} style={s.send}>

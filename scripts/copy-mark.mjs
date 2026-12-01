@@ -29,6 +29,9 @@ const out = {
   // does not, for anything small or stitched.
   machinedOne: m.machinedOnePath(32, 32, 64),
   flatOne: m.markOnePath(32, 32, 64),
+  // On yellow only: the ink ring round the head, drawn behind it. `width` is
+  // in the same 64-unit box; the disc it draws is the head's, that much wider.
+  edge: { width: m.MARK_EDGE.width, fill: m.MARK_EDGE.colour, d: m.edgePath(32, 32, 64) },
 };
 await writeFile(
   'packages/shared/src/mark-paths.ts',
