@@ -20,34 +20,49 @@ The accounts are set up as in `SOCIAL-ACCOUNTS.md`.
 3. **No made-up people that look real.** The names on the app screens
    (Ayesha, Asad, Bilal) are the app's test data, which is fine; a
    realistic photo of a person who does not exist is not.
-4. **One look:**
-   - Size 1080 × 1350 (fits Instagram and Facebook).
-   - The app's font, Plus Jakarta Sans.
-   - The black Pechkas strip at the foot of every post, with the logo and
-     "Coming soon on Android" (after launch: "Get it on Google Play").
-   - **Yellow for customer posts, green for technician posts.**
-   - A small green line at the top saying what the post is about.
-   - One of three layouts only: a phone with a real app screen, a photo of
-     a problem, or a plain text card.
+4. **One look, built from the app's own colours:**
+   - Size 1080 × 1350 (fits Instagram and Facebook), the app's font
+     (Plus Jakarta Sans), and the black Pechkas strip at the foot of every
+     post with the logo and "Coming soon on Android" (after launch: "Get it
+     on Google Play").
+   - **Lit backgrounds, never flat grey:** the same soft glows as the app's
+     welcome screens (the colour brightest in the middle, deeper at the
+     edges). **Black with a warm yellow light** for big announcements,
+     **lit yellow** for customer posts, **lit green** for technician and
+     safety posts, and **a bright, real photo** for a problem post (dark
+     only behind the words, so they can be read).
+   - White text on black, green and photos; black text on yellow.
+   - A small line at the top in capitals saying what the post is about.
+   - The screw logo large and glowing only on announcement posts.
 5. Every post is made from `docs/marketing/posts/` and published from the
    phone with Meta Business Suite (Facebook and Instagram together) and
    TikTok.
 
-## 2. The order: 4 weeks before launch, then launch
+## 2. The order: tease first, then show the app
+
+**Why not show the app screens straight away:** before launch nobody can
+download the app, and the screens are still changing. Screens shown too
+early go out of date and look like an app that is not real yet. So the
+first two weeks build curiosity with the promise and real problems, and
+the screens come in weeks 3 and 4 as a "first look", close enough to
+launch that people can download soon after seeing them.
 
 Three posts a week: **Monday, Wednesday and Friday, around 8pm** (when
 people are home; check Insights after two weeks and move it if another
 time does better). Each week builds on the one before.
 
-| Week | Theme | Posts |
-|---|---|---|
-| 1 | Who we are | 1. Pechkas is coming to Islamabad · 2. Something broken? Just say it · 3. How Pechkas works |
-| 2 | You are in control | 4. You name the price · 5. You choose who comes · 6. A new price only with your OK |
-| 3 | Safety | 7. The start code at your door · 8. Tell your family who is coming · 9. The emergency button |
-| 4 | After the job, and technicians | 10. Pay him after the work · 11. The Pechkas guarantee (30 days for repairs, 7 for services) · 12. Technicians: your work, your price |
-| Launch | Technicians first, then customers | Section 3 |
+| Week | Theme | Pictures | Posts |
+|---|---|---|---|
+| 1 | Who we are | No screens | 1. Your price, your choice (announcement) · 2. Something broken at home? (photo) · 3. How Pechkas works in three steps |
+| 2 | The problems we fix | Photos | 4. AC not cooling? · 5. Geyser not heating? · 6. Power keeps tripping? Each with one promise: you name the price, you choose who comes, you pay after the work |
+| 3 | First look at the app | Real screens | 7. Say it in Urdu (the voice note) · 8. You choose who comes (the offers) · 9. A new price only with your OK |
+| 4 | Safety, and technicians | Real screens | 10. The start code at your door · 11. Tell your family who is coming · 12. Technicians: your work, your price |
+| Launch | Technicians first, then customers | Screens and video | Section 3 |
 
-From week 2, one post a week is also a **short video** (20–30 seconds): a
+The 30-day guarantee and the emergency button come in at launch, when
+people can use them.
+
+From week 3, one post a week is also a **short video** (20–30 seconds): a
 recording of the app's screens with **your voice in Urdu** explaining it.
 It goes on Instagram Reels, TikTok and YouTube Shorts.
 
@@ -86,25 +101,25 @@ a photo post.
 ### Post 1 · Friday · `1-coming-to-islamabad.png`
 
 ```
-Pechkas is coming to Islamabad.
+Your price, your choice.
 
-Something broken at home? Soon you will show it in the Pechkas app, name the price you want to pay, and choose the technician who comes.
+Pechkas is a new home repair app for Islamabad. Soon you will show what is broken, name the price you want to pay, and choose the technician who comes.
 
 Follow us to know the day it opens.
 
 #Pechkas #Islamabad #HomeRepair
 ```
 
-### Post 2 · Monday · `2-just-say-it.png`
+### Post 2 · Monday · `2-something-broken.png`
 
 ```
-Something broken? Just say it.
+Something broken at home?
 
-No long forms. In the Pechkas app you record a voice note in Urdu, or add a photo or a short video of the problem. Technicians see it before they offer.
+A dripping tap, an AC that will not cool, a geyser that will not heat. Soon, in the Pechkas app, you show it with a voice note in Urdu or a photo, name your price, and choose who comes.
 
 Coming soon on Android.
 
-#Pechkas #Islamabad #HomeRepair #Plumber #Electrician
+#Pechkas #Islamabad #HomeRepair #Plumber
 ```
 
 ### Post 3 · Wednesday · `3-how-it-works.png`
@@ -112,7 +127,7 @@ Coming soon on Android.
 ```
 How Pechkas works:
 
-1. Show the problem: a voice note, a photo or a short video.
+1. Show the problem: a voice note in Urdu, a photo or a video.
 2. Name your price. The usual Pechkas price is shown as a guide.
 3. Technicians accept your price or offer theirs, and you choose who comes.
 
