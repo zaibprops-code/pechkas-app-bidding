@@ -119,6 +119,22 @@ cd apps/mobile && EXPO_OFFLINE=1 npx expo export --platform android
 ### The database decides
 - Every change is a numbered file in `supabase/migrations/`. Nothing is ever
   typed into the dashboard that is not also in a file.
+- **A fix to what an earlier migration made is a NEW numbered file**, never
+  an edit of the old one: his database has already run the old one, and an
+  edit changes nothing there. An old file is edited only to make it safe to
+  run again, never to change what it does (2 December 2026: 008 and 011
+  stopped with "cannot change return type" when run alone, because 018 had
+  given `admin_jobs()` more columns; they now drop it first and grant it
+  again). **A function that RETURNS TABLE and is redefined needs `DROP
+  FUNCTION IF EXISTS` first, and its GRANT again after**, in every file
+  that defines it. `rerun.test.mjs` runs all the files a second time in
+  order, and each by itself on the finished database, and fails on a
+  function that exists twice (only `make_offer` and `ask_change` keep an
+  older form, a thin hand-on for older copies), a clock job or trigger
+  twice, or two files the same. The owner's check
+  (`supabase/checks/1_which_migrations_ran.sql`) says what each number does
+  and, for an old file with later ones already run, "do not run it alone":
+  never tell him to run an old file by itself.
 - **Migrations are numbered 001, 002, 003 … (A160, the owner, 2 December
   2026: "I should remember them by number").** A file is
   `NNN_what_it_does.sql`; a new one takes the next number; a number is never

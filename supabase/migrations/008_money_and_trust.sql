@@ -1133,6 +1133,12 @@ $$;
 
 -- --- The job list: open problems now say why a job needs you --------------------------------
 
+-- admin_jobs() returns a table, and a table cannot change its columns in place: a later file
+-- (018) gave it more, so this file, run again by itself on a finished database, used to stop with
+-- "cannot change return type of existing function". Dropping it first makes this file safe to run
+-- again, as every migration must be; the grant is given again because the drop takes it away.
+DROP FUNCTION IF EXISTS public.admin_jobs(text);
+
 CREATE OR REPLACE FUNCTION public.admin_jobs(p_status text DEFAULT NULL)
 RETURNS TABLE (
   id uuid, ref text, trade text, title text, description text, offered_paisa bigint,
@@ -1190,6 +1196,8 @@ AS $$
   ORDER BY j.created_at DESC
   LIMIT 200;
 $$;
+
+GRANT EXECUTE ON FUNCTION public.admin_jobs(text) TO authenticated;
 
 /** One job's whole record for the office, now with ratings, problems and its money. */
 CREATE OR REPLACE FUNCTION public.admin_job_detail(p_job uuid)

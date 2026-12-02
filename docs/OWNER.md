@@ -3456,9 +3456,12 @@ them changed, only their names. From now on I will say "run 074".
    into **Supabase → SQL Editor** and press **Run** (it only reads). It shows
    one line per number. The files you ran under their old names show as
    **ran on** their date.
-2. **Run every line that says NOT RUN, lowest number first.** That is
-   probably `072_offer_sound.sql` (the offer notification's sound) if you
-   have not run it yet, and then `073_numbered_migrations.sql`.
+2. **Run every line that says "NOT RUN — run this file", lowest number
+   first.** That is probably `072_offer_sound.sql` (the offer
+   notification's sound) if you have not run it yet, and then
+   `073_numbered_migrations.sql`. **If a line says "NOT RUN, but later
+   numbers have run", do not run that file: tell Claude its number.** An
+   old file run by itself puts old versions back over newer ones.
 3. **073 is the one that matters here.** It renames the records in your
    database to the new numbers, keeping each one's date. It is safe to run
    twice.
@@ -3895,32 +3898,106 @@ everything is the one left in place.
 **To see which numbers you have run:** on GitHub open
 `supabase/checks/1_which_migrations_ran.sql`, press **Raw**, copy it all,
 paste it into the SQL editor and press **Run**. It only reads. You get one
-line per number: **ran on** a date, or **NOT RUN — run this file**. Run the
-NOT RUN ones, lowest number first.
+line per number, with what that file does, and one of three answers:
+
+- **ran on** a date: it has run.
+- **NOT RUN — run this file**: run it. Lowest number first.
+- **NOT RUN, but later numbers have run — do not run it alone**: stop and
+  tell Claude that number. An old file run by itself puts old versions of
+  things back over newer ones, and screens quietly stop working.
+
+**If a file shows a red error:** stop, do not run the next one, and send
+Claude the file's number and the red text (a screenshot is fine). Nothing
+is half-done: each file either runs completely or changes nothing.
+
+**Why several files seem to be about the same thing.** They are not
+copies. Your database has already run the older file, so changing that
+file afterwards would change nothing in your database. A fix or an
+addition is therefore always a new file with the next number, and it
+replaces only the part it changes. The project checks that no two files
+are the same and that nothing in the database exists twice by accident.
 
 The app says the same on your phone: **☰ → Settings**, the "Version …
 details" line at the foot. If the database is behind it says up to which
 number it has been run and which number it needs.
 
-The first files, as an example of what each does:
+What each number does:
 
-| File | What it does | Run it |
+| Number | File | What it does |
 | --- | --- | --- |
-| `001_foundations.sql` | Locks the database so the public key reaches nothing; stores your settings | First |
-| `002_accounts_and_technicians.sql` | Accounts, technician applications, checks, approvals, the office list | Second |
-| `003_posting_a_job.sql` | Jobs, the website prices, the private bucket for voice notes, videos and photos | Third |
-| `004_bidding.sql` | Going online, offers, the customer choosing, the address reaching only the chosen technician | Fourth |
-| `005_notifications.sql` | Phones' notification addresses, and the database telling people when something happens | Fifth — **run it for phase 3b** |
-| `006_who_else_hears.sql` | The notification words in one table; telling a technician who was not chosen; your alert for jobs with no offers | Sixth |
-| `007_doing_the_job.sql` | On my way, arrived, the start code, photos, a new price at the door, the visit fee, chat, done, "something is wrong", each job's history | Seventh |
-| `008_money_and_trust.sql` | Parts, commission, the ledger, the credit limit, payments, ratings, problems, guarantee claims, the emergency button | Eighth — **run it for phase 5** |
-| `009_after_launch.sql` | Asking a technician again, the 7% repeat fee, the demand report, fraud flags | Ninth — **run it for phase 7** |
-| `010_settings_and_blocks.sql` | The settings screen with its safe ranges and record of changes, opening and closing sectors, customers blocking a technician | Tenth — **run it for phase 8** |
-| `011_email_sign_in.sql` | Signing in with an email code: the mobile number an email account types, marked not checked | Eleventh — **run it for email sign-in** |
-| `012_what_has_run.sql` | Lets the app's Me screen say whether the database is up to date | Twelfth |
-| `013_english_only.sql` | Every notification in formal English, for technicians too, even on a phone with an older app | Thirteenth |
-
----
+| 001 | `001_foundations.sql` | Locks the database; stores the settings |
+| 002 | `002_accounts_and_technicians.sql` | Accounts, technician applications, the office list |
+| 003 | `003_posting_a_job.sql` | Posting a job; the private store for voice notes, photos and videos |
+| 004 | `004_bidding.sql` | Offers; the customer chooses a technician |
+| 005 | `005_notifications.sql` | Notifications to phones |
+| 006 | `006_who_else_hears.sql` | The words of every notification; who else is told; the clocks |
+| 007 | `007_doing_the_job.sql` | Doing the job: on my way, the start code, photos, a new price, chat |
+| 008 | `008_money_and_trust.sql` | Commission, the ledger, ratings, problems, emergency |
+| 009 | `009_after_launch.sql` | Ask again, the repeat rate, the demand report, flags |
+| 010 | `010_settings_and_blocks.sql` | Office settings; never send me this technician |
+| 011 | `011_email_sign_in.sql` | Signing in with an email code |
+| 012 | `012_what_has_run.sql` | Lets the app say whether the database is up to date |
+| 013 | `013_english_only.sql` | Every notification in English |
+| 014 | `014_declining_an_offer.sql` | Declining one offer (No thanks) |
+| 015 | `015_two_modes.sql` | One account, customer mode and technician mode |
+| 016 | `016_bigger_videos.sql` | Videos up to 50 MB |
+| 017 | `017_update_and_pause.sql` | The two office switches: please update, paused |
+| 018 | `018_days_profiles_again.sql` | The day of a job, the technician's profile, Book again |
+| 019 | `019_offer_says_when.sql` | The customer picks the day; the technician says when he comes |
+| 020 | `020_pay_pechkas.sql` | A technician says he has paid Pechkas |
+| 021 | `021_when_nobody_offers.sql` | When nobody offers: raise the price, or the job closes by itself |
+| 022 | `022_prices.sql` | What finished jobs really cost: the price ranges |
+| 023 | `023_checks_and_guarantee.sql` | Is it working? before a job counts, and the guarantee |
+| 024 | `024_guarantee_followups.sql` | The guarantee: an appeal before a charge; raising what Pechkas pays |
+| 025 | `025_visit_fee.sql` | The visit fee |
+| 026 | `026_cancellations.sql` | Cancellations, late arrivals and no-shows |
+| 027 | `027_nobody_home.sql` | Nobody home |
+| 028 | `028_arrival_by_location.sql` | Arrival checked by location |
+| 029 | `029_reliability.sql` | A technician who cannot come; running late; find another |
+| 030 | `030_visit_fee_report.sql` | Visit-fee totals for the office |
+| 031 | `031_pay_by_date.sql` | Paying Pechkas by a date |
+| 032 | `032_payment_disputes.sql` | A customer who does not pay the technician |
+| 033 | `033_first_jobs.sql` | A new technician's first jobs: approval by rule |
+| 034 | `034_quiz_questions.sql` | The quiz questions |
+| 035 | `035_payments_count_at_once.sql` | A technician's payment counts at once |
+| 036 | `036_launch_offers.sql` | Launch offers, and bringing a technician |
+| 037 | `037_first_job_labour.sql` | First jobs: the price limit is on the work, not the parts |
+| 038 | `038_repeat_window.sql` | The repeat rate looks back 12 months |
+| 039 | `039_job_history.sql` | My jobs, Past: the list of finished jobs |
+| 040 | `040_history_who_where.sql` | Past: finding a job by who came and where |
+| 041 | `041_job_story.sql` | A finished job's own page: every step |
+| 042 | `042_notifications_inbox.sql` | The notifications inbox |
+| 043 | `043_settings_page.sql` | The numbers on the Settings page |
+| 044 | `044_office_answers.sql` | Pechkas Support answers in the app |
+| 045 | `045_in_the_app.sql` | Message Support: everything with Support is inside the app |
+| 046 | `046_delete_account.sql` | Deleting an account |
+| 047 | `047_fast_posting.sql` | Faster Post a job: anywhere in Islamabad, the lowest price |
+| 048 | `048_jobs_near_him.sql` | Jobs near the technician, the widening search, Choose automatically |
+| 049 | `049_google_minutes.sql` | Minutes from Google Maps, and his route |
+| 050 | `050_late_from_minutes.sql` | Due by, from Google's minutes; jobs run 7am to 10pm |
+| 051 | `051_as_the_mocks.sql` | Waiting, choosing and arriving, as the approved designs |
+| 052 | `052_identity_before_first_job.sql` | The identity check before a technician's first job |
+| 053 | `053_more_jobs.sql` | More jobs; Water tank |
+| 054 | `054_more_jobs_two.sql` | More jobs; Sofa and carpet cleaning |
+| 055 | `055_more_jobs_three.sql` | More plumbing, AC and solar jobs |
+| 056 | `056_more_jobs_four.sql` | More home-appliance jobs |
+| 057 | `057_cleaning_rooms.sql` | Cleaning: bathroom and kitchen |
+| 058 | `058_painting_more.sql` | More painting jobs |
+| 059 | `059_cctv_door.sql` | CCTV and door security jobs |
+| 060 | `060_wifi_device.sql` | One more Wi-Fi job |
+| 061 | `061_computer_more.sql` | More computer jobs |
+| 062 | `062_mason_garden_welding.sql` | Masonry and tiles, Garden, Welding |
+| 063 | `063_helper_jobs.sql` | Helper, booked by the hour |
+| 064 | `064_shorter_job_names.sql` | Shorter names for seven jobs |
+| 065 | `065_pechkas_support.sql` | Says Pechkas Support in every message |
+| 066 | `066_support_chat.sql` | Support as a conversation, with photos and voice notes |
+| 067 | `067_search_seconds.sql` | The search reaches all of Islamabad in 2 minutes 30 seconds |
+| 068 | `068_viewing_now.sql` | How many technicians are viewing her job now |
+| 069 | `069_night_jobs.sql` | Jobs posted at night go out at 7am |
+| 070 | `070_coming_screens.sql` | Him coming: his payment number, and I'm coming to the door |
+| 071 | `071_technician_start.sql` | A new technician's application, without sectors |
+| 072 | `072_offer_sound.sql` | Ringing on the new-offer notification |
+| 073 | `073_numbered_migrations.sql` | Gives the record of these files their numbers |
 
 ## Where everything lives
 
