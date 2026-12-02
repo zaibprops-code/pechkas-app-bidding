@@ -1,6 +1,6 @@
 # Pechkas: a complete briefing for an adviser
 
-_Written 16 November 2026, updated 2 December 2026, from the two repositories as they stand today
+_Written 16 November 2026, updated 3 December 2026, from the two repositories as they stand today
 (app `zaibprops-code/pechkas-app-bidding`, website `zaibprops-code/Pechkas`).
 Every rule below is something the code actually does, not a plan, unless it
 says "open" or "not built"._
@@ -45,8 +45,9 @@ decide there can be built straight away in the repositories.
     count at once), D38 (launch offers) and A104 (the first-job price
     limit on the work, not parts).
   - It is **not open to the public yet**: only test numbers can sign in
-    until Twilio (SMS codes, A107) and Resend (email codes, A108) are
-    connected in Supabase and a real code has been seen to arrive.
+    by phone. The owner's order (A161, 3 December 2026): Google sign-in
+    and WhatsApp codes first, email through Resend (A108) and SMS (A107)
+    later, because an SMS to Pakistan costs about $0.47.
   - The Play Store closed test (12 testers for 14 days) is the next store
     step.
   - The app is on **edition 8**: six database changes (D37's two, A5's,
@@ -538,6 +539,14 @@ The full wording is in `docs/DECISIONS.md`, Part 2.
   technician gets one notification for all the morning's jobs. Guards
   against jobs posted for fun: 2 a night per account and a flag. A
   nameless record of night jobs shows the office what happens to them.
+- **A161, how people sign in until there is revenue (3 December 2026):**
+  Google sign-in (free) and a WhatsApp code (a few cents) first; email
+  through Resend and SMS (about $0.47 a text) later. It changes the order
+  of A107 and postpones A108. Nothing in the app changes until Meta
+  approves Pechkas' WhatsApp sender and code template. Three follow-ups
+  are open: the welcome screen's big button, how a technician who joined
+  with Google gets his number checked without SMS, and what the Email
+  button does for the public until Resend.
 - **A160, numbered database files (2 December 2026):** every database
   change is now a numbered file, 001 to 073, so the owner goes by "the
   last number I ran". One small database step (073) renames the records.
@@ -759,9 +768,11 @@ recorded as "not yet read by a lawyer". D1 is decided (A144, section 6).
    on before the public launch** — the welcome screen says "Verified
    technicians", and without it every technician stays on first-job
    limits for good.
-3. **Real sign-in:** connect Twilio (A107) and Resend (A108) in Supabase,
-   following `docs/OWNER.md`, and see a real code arrive on all four
-   networks and at an outside email address.
+3. **Real sign-in (order changed by A161):** switch on Google in
+   Supabase, then get Meta's approval for WhatsApp codes through Twilio;
+   Resend (A108) and SMS (A107) later, each following `docs/OWNER.md`.
+   Before the public launch, see a real code arrive on a phone of each of
+   the four networks.
 4. **Run the six database changes** (D37's two, then A5's, D38's, A104's
    and A105's) and install the one edition-8 build on the same day.
 5. **Type the decided numbers and the pay account:** the first-job

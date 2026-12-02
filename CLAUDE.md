@@ -256,7 +256,11 @@ cd apps/mobile && EXPO_OFFLINE=1 npx expo export --platform android
   change all three together.
 - **Codes are sent by Supabase, through Twilio (SMS, A107) and Resend
   (email, A108)**, both connected in the Supabase dashboard, never in this
-  repository. Every phone code goes through `sendPhoneCode()` in
+  repository. **The owner's order until there is revenue (A161, 3 December
+  2026): Google sign-in and WhatsApp codes first; Resend and SMS later**,
+  because an SMS to Pakistan costs about $0.47. Nothing is switched in the
+  app until Meta approves the WhatsApp sender and template; do not tell him
+  to connect SMS or Resend before he asks. Every phone code goes through `sendPhoneCode()` in
   `src/supabase.ts`, with `PHONE_CODE_CHANNEL` (`'sms'`): WhatsApp, through
   the same Twilio provider, is switched on there and only once Meta has
   approved Pechkas' sender and template, with "Send by SMS instead"
