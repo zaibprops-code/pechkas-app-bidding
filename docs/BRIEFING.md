@@ -45,9 +45,10 @@ decide there can be built straight away in the repositories.
     count at once), D38 (launch offers) and A104 (the first-job price
     limit on the work, not parts).
   - It is **not open to the public yet**: only test numbers can sign in
-    by phone. The owner's order (A161, 3 December 2026): Google sign-in
-    and WhatsApp codes first, email through Resend (A108) and SMS (A107)
-    later, because an SMS to Pakistan costs about $0.47.
+    by phone. The owner's order (A161 and A162, 3 December 2026): Google
+    sign-in (free) and phone codes by SMS through Twilio now (about $0.47
+    a code), WhatsApp codes once Meta approves, email through Resend
+    (A108) later.
   - The Play Store closed test (12 testers for 14 days) is the next store
     step.
   - The app is on **edition 8**: six database changes (D37's two, A5's,
@@ -539,7 +540,14 @@ The full wording is in `docs/DECISIONS.md`, Part 2.
   technician gets one notification for all the morning's jobs. Guards
   against jobs posted for fun: 2 a night per account and a flag. A
   nameless record of night jobs shows the office what happens to them.
-- **A161, how people sign in until there is revenue (3 December 2026):**
+- **A162, phone codes by SMS now (3 December 2026):** the same day as
+  A161, the owner chose SMS now and WhatsApp later after all, because
+  phone sign-up would otherwise stay closed to the public until Meta
+  approves WhatsApp. About $0.47 (about Rs 130) a code until then. Google
+  stays beside it, free; Resend later. Suggested, to be shown to him
+  first: Google as the welcome screen's big button.
+- **A161, how people sign in until there is revenue (3 December 2026;
+  its phone part replaced by A162):**
   Google sign-in (free) and a WhatsApp code (a few cents) first; email
   through Resend and SMS (about $0.47 a text) later. It changes the order
   of A107 and postpones A108. Nothing in the app changes until Meta
@@ -768,9 +776,10 @@ recorded as "not yet read by a lawyer". D1 is decided (A144, section 6).
    on before the public launch** — the welcome screen says "Verified
    technicians", and without it every technician stays on first-job
    limits for good.
-3. **Real sign-in (order changed by A161):** switch on Google in
-   Supabase, then get Meta's approval for WhatsApp codes through Twilio;
-   Resend (A108) and SMS (A107) later, each following `docs/OWNER.md`.
+3. **Real sign-in (A161, A162):** Google is switched on in Supabase;
+   connect Twilio for SMS codes (A107) now, then get Meta's approval for
+   WhatsApp codes through the same Twilio account; Resend (A108) later,
+   each following `docs/OWNER.md`.
    Before the public launch, see a real code arrive on a phone of each of
    the four networks.
 4. **Run the six database changes** (D37's two, then A5's, D38's, A104's

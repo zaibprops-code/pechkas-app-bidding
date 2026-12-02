@@ -2983,13 +2983,13 @@ screenshot, or look the words up here:
 | Twilio log shows **30003** or **30005** | The phone is off or the number does not exist | Try again later, or another number |
 | The app says *"Too many codes asked for"* | The C8 limit was reached | Wait, or raise C8 a little |
 
-## WhatsApp codes (first, before SMS: A161)
+## WhatsApp codes (after SMS: A162)
 
-Your decision of 3 December 2026 (A161): until there is revenue, people
-sign in with **Google** and with a **WhatsApp code**; email through Resend
-and SMS come later, because one SMS to Pakistan costs about $0.47 and a
-WhatsApp code a few cents. Until Meta approves Pechkas, only your test
-numbers sign in by phone, and that costs nothing.
+Your decisions of 3 December 2026 (A161, then A162): people sign in with
+**Google** (free) and with a phone code sent **by SMS now** (about $0.47,
+about Rs 130, each) and **by WhatsApp once Meta approves Pechkas** (a few
+cents each). Email through Resend comes later. Start this section as soon
+as SMS works: every week sooner saves SMS money.
 
 Meta checks the business before it lets anybody send codes on WhatsApp,
 and it may ask for the business's registration papers (D2). The steps:
