@@ -131,7 +131,7 @@ heading('The owner runs migrations by hand');
 {
   let error = null;
   try {
-    await db.exec(await readFile(join(MIGRATIONS, '20261128000000_settings_page.sql'), 'utf8'));
+    await db.exec(await readFile(join(MIGRATIONS, '043_settings_page.sql'), 'utf8'));
   } catch (e) {
     error = e.message;
   }

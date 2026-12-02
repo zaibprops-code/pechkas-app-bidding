@@ -126,7 +126,7 @@ heading('The owner runs migrations by hand');
   await one('authenticated', OWNER, EDITION, [2]);
   let error = null;
   try {
-    await db.exec(await readFile(join(MIGRATIONS, '20261031000000_update_and_pause.sql'), 'utf8'));
+    await db.exec(await readFile(join(MIGRATIONS, '017_update_and_pause.sql'), 'utf8'));
   } catch (e) {
     error = e.message;
   }

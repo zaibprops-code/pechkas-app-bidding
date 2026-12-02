@@ -103,7 +103,7 @@ heading('Running twice');
 
 {
   const { readFile } = await import('node:fs/promises');
-  await db.exec(await readFile(new URL('../migrations/20261201000000_delete_account.sql', import.meta.url), 'utf8'));
+  await db.exec(await readFile(new URL('../migrations/046_delete_account.sql', import.meta.url), 'utf8'));
   ok('the migration runs a second time', (await summary(SARA)).customer.jobs === 0);
 }
 

@@ -234,7 +234,7 @@ heading('Running twice');
 {
   const before = (await setup(`SELECT count(*)::int AS n FROM public.support_messages`)).rows[0].n;
   const { readFile } = await import('node:fs/promises');
-  await db.exec(await readFile(new URL('../migrations/20261221000000_support_chat.sql', import.meta.url), 'utf8'));
+  await db.exec(await readFile(new URL('../migrations/066_support_chat.sql', import.meta.url), 'utf8'));
   const after = (await setup(`SELECT count(*)::int AS n FROM public.support_messages`)).rows[0].n;
   ok('the migration runs a second time and copies no answer twice', before === after, `${before} → ${after}`);
   const photo = await uploaded(SARA, 'photo');

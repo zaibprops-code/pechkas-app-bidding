@@ -368,7 +368,7 @@ heading('Run a second time');
 {
   let twice = null;
   try {
-    await db.exec(await readFile(join(MIGRATIONS, '20261106000000_checks_and_guarantee.sql'), 'utf8'));
+    await db.exec(await readFile(join(MIGRATIONS, '023_checks_and_guarantee.sql'), 'utf8'));
   } catch (e) {
     twice = e.message;
   }

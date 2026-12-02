@@ -52,7 +52,7 @@ heading('Runs twice');
 {
   let error = null;
   try {
-    await db.exec(await readFile(join(MIGRATIONS, '20261113100000_quiz_questions.sql'), 'utf8'));
+    await db.exec(await readFile(join(MIGRATIONS, '034_quiz_questions.sql'), 'utf8'));
   } catch (e) {
     error = e.message;
   }

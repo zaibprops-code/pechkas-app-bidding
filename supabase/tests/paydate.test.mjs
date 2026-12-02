@@ -516,7 +516,7 @@ heading('Run a second time');
   const before = (await setup(`SELECT count(*)::int AS n FROM public.pay_allocations`)).rows[0].n;
   let twice = null;
   try {
-    await db.exec(await readFile(join(MIGRATIONS, '20261112200000_pay_by_date.sql'), 'utf8'));
+    await db.exec(await readFile(join(MIGRATIONS, '031_pay_by_date.sql'), 'utf8'));
   } catch (e) {
     twice = e.message;
   }

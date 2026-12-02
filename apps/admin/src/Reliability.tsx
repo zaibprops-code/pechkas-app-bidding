@@ -68,7 +68,7 @@ export function ReliabilitySections() {
     if (error) {
       return setProblem(
         /admin_reliability|schema cache|does not exist/i.test(error.message)
-          ? 'Reliability needs the database change 20261112000000_reliability.sql. Run it in Supabase first.'
+          ? 'Reliability needs the database change 029_reliability.sql. Run it in Supabase first.'
           : `Could not load reliability: ${error.message}`,
       );
     }

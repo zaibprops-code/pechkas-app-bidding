@@ -105,7 +105,7 @@ ok('he takes it away', (await call(BILAL, `SELECT public.set_pay_account(NULL, '
 // =============================================================================
 heading('It runs twice');
 try {
-  await db.exec(await readFile(join(MIGRATIONS, '20261225000000_coming_screens.sql'), 'utf8'));
+  await db.exec(await readFile(join(MIGRATIONS, '070_coming_screens.sql'), 'utf8'));
   ok('the migration runs a second time', true);
 } catch (e) {
   ok('the migration runs a second time', false, e.message);

@@ -427,7 +427,7 @@ heading('Seven jobs with shorter names (28 November 2026)');
   ok('a renamed job keeps what it was: the solar inverter is still risky', inv[0]?.risky === true, inv);
   // An older migration run again puts the old names back; running this one again takes them out.
   for (const [t, o] of NAMES) await setup(`INSERT INTO public.job_types (trade, name, sort) VALUES ($1, $2, 99)`, [t, o]);
-  await db.exec(await readFile('supabase/migrations/20261219000000_shorter_job_names.sql', 'utf8'));
+  await db.exec(await readFile('supabase/migrations/064_shorter_job_names.sql', 'utf8'));
   ok('run again after an older migration, it leaves each job once, under its new name', (await count()).every(([o, n]) => o === 0 && n === 1), await count());
   const names = Object.values(WORK_GROUPS).flat().flatMap((g) => g.jobs);
   ok('the work list uses the new names', NAMES.every(([, o, n]) => !names.includes(o)) && names.includes('Storeroom or roof cleared') && names.includes('Window repair'));

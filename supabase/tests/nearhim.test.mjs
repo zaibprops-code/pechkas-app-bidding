@@ -231,7 +231,7 @@ heading('Running twice');
 
 {
   const { readFile } = await import('node:fs/promises');
-  await db.exec(await readFile(new URL('../migrations/20261203000000_jobs_near_him.sql', import.meta.url), 'utf8'));
+  await db.exec(await readFile(new URL('../migrations/048_jobs_near_him.sql', import.meta.url), 'utf8'));
   ok('the migration runs a second time', await sees(j3, BILAL));
   ok('and the office’s numbers were kept', (await setup(`SELECT value FROM public.settings WHERE key = 'search_start_m'`)).rows[0].value == 8000);
 }

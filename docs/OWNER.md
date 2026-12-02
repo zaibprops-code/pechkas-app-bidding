@@ -26,7 +26,7 @@ after it, most changes reach your phone without a new build.
 **Launch offers (D38, decided 17 November 2026).**
 
 1. **Supabase → SQL Editor**: after the payments file, run
-   `supabase/migrations/20261117100000_launch_offers.sql`. It should say
+   `supabase/migrations/036_launch_offers.sql`. It should say
    **Success**, and then show a short table: **approved technicians with
    no first-job record**. None are expected; your test accounts may appear.
    If a real technician appears, tell Claude: he gets no launch rate, and
@@ -71,7 +71,7 @@ What happens then, by itself:
 **A technician's payment counts at once (A5, decided 17 November 2026).**
 
 1. **Supabase → SQL Editor**: after the two first-jobs files below, run
-   `supabase/migrations/20261117000000_payments_count_at_once.sql`. It
+   `supabase/migrations/035_payments_count_at_once.sql`. It
    should say **Success**. Safe to run twice.
 2. Then make the one **preview** build (edition 8) for all three.
 
@@ -122,8 +122,8 @@ the office can no longer press Approve, and only the new app has the screens
 a new technician uses to be approved by rule.
 
 1. **Supabase → SQL Editor**: run
-   `supabase/migrations/20261113000000_first_jobs.sql`, then
-   `supabase/migrations/20261113100000_quiz_questions.sql`. Each should say
+   `supabase/migrations/033_first_jobs.sql`, then
+   `supabase/migrations/034_quiz_questions.sql`. Each should say
    **Success**. Both are safe to run twice.
 2. Make a new **preview** build (the same one as the payments step above —
    one build for all three files). **This is edition 8.** Ask older copies to
@@ -170,7 +170,7 @@ What happens now:
 **Before you switch a quiz on:**
 
 1. Have a native Urdu speaker read every question and answer of that quiz
-   (they are in `supabase/migrations/20261113100000_quiz_questions.sql`, Urdu
+   (they are in `supabase/migrations/034_quiz_questions.sql`, Urdu
    beside English). Send Claude any corrections; Claude changes the file and
    you run it again.
 2. For a **safety** quiz, also have a qualified person check it (an
@@ -196,7 +196,7 @@ What happens now:
 **A customer who does not pay the technician (D35) — ONE database step, then a new build.**
 
 1. **Supabase → SQL Editor**: run
-   `supabase/migrations/20261112300000_payment_disputes.sql` (after the
+   `supabase/migrations/032_payment_disputes.sql` (after the
    pay-by-date step below). It should say **Success**. Safe to run twice.
 2. Make a new **preview** build. **This is edition 7**: only edition 7
    shows the payment question to a customer and the report card to a
@@ -243,7 +243,7 @@ What happens now:
 **Paying Pechkas by a date (D36) — ONE database step, then a new build.**
 
 1. **Supabase → SQL Editor**: run
-   `supabase/migrations/20261112200000_pay_by_date.sql` (after the visit fee
+   `supabase/migrations/031_pay_by_date.sql` (after the visit fee
    totals step below). It should say **Success**. Safe to run twice.
 2. Make a new **preview** build. **This is edition 6**: only edition 6 shows
    a technician the refund appeal. Ask copies older than 6 to update only
@@ -287,8 +287,8 @@ What happens now:
 **Visit fee totals (D13) — ONE database step, nothing else.**
 
 1. **Supabase → SQL Editor**: run
-   `supabase/migrations/20261112100000_visit_fee_report.sql` after
-   `20261112000000_reliability.sql`. It should say **Success**. (Safe to run
+   `supabase/migrations/030_visit_fee_report.sql` after
+   `029_reliability.sql`. It should say **Success**. (Safe to run
    twice.) No new app build is needed: only the admin panel changed, and
    Vercel rebuilds it by itself.
 2. Open the admin panel → **Visit fees**. Under **Needs you** there is now
@@ -305,8 +305,8 @@ build.**
 Deploying, in this order:
 
 1. **Supabase → SQL Editor**: run
-   `supabase/migrations/20261112000000_reliability.sql`. It should say
-   **Success**. (Safe to run twice. `20261111100000_arrival_by_location.sql`
+   `supabase/migrations/029_reliability.sql`. It should say
+   **Success**. (Safe to run twice. `028_arrival_by_location.sql`
    below must have run first.)
 2. Make a new **preview** build and install it. It is still edition 5:
    older copies keep working, they just do not show the new buttons, so do
@@ -359,7 +359,7 @@ build, then a street test before you rely on it.**
 Deploying, in this order:
 
 1. **Supabase → SQL Editor**: run
-   `supabase/migrations/20261111100000_arrival_by_location.sql`. It should
+   `supabase/migrations/028_arrival_by_location.sql`. It should
    say **Success**. (Safe to run twice. The two steps below it in this file
    must have run first.)
 2. Make a new **preview** build and install it. **This is edition 5**: the
@@ -427,7 +427,7 @@ cheap phone if technicians use them. Tell Claude the numbers you saw.
 build).**
 
 1. **Supabase → SQL Editor**: run
-   `supabase/migrations/20261111000000_nobody_home.sql`. It should say
+   `supabase/migrations/027_nobody_home.sql`. It should say
    **Success**. (Safe to run twice.) Run the cancellations step below first
    if you have not yet.
 2. Make a new **preview** build and install it. (Still edition 4.)
@@ -470,7 +470,7 @@ card, wait 10 minutes, then switch back and report it.
 ONE database step, then a new build).**
 
 1. **Supabase → SQL Editor**: run
-   `supabase/migrations/20261110100000_cancellations.sql`. It should say
+   `supabase/migrations/026_cancellations.sql`. It should say
    **Success**. (Safe to run twice.) Run it **before** you open the new
    admin panel: its Jobs page now asks whom you are cancelling for, and
    that needs this step.
@@ -525,7 +525,7 @@ whose time began more than 30 minutes ago.
 build).**
 
 1. **Supabase → SQL Editor**: run
-   `supabase/migrations/20261110000000_visit_fee.sql`. It should say
+   `supabase/migrations/025_visit_fee.sql`. It should say
    **Success**. (Safe to run twice.)
 2. Make a new **preview** build and install it. (Still edition 4.)
 3. Open the admin panel: there is a new **Visit fees** page in the menu.
@@ -573,7 +573,7 @@ switch again and tap Not paid; switch back and try to post a job.
 appeal (new — ONE database step, then a new build).**
 
 1. **Supabase → SQL Editor**: run
-   `supabase/migrations/20261107000000_guarantee_followups.sql`. It should
+   `supabase/migrations/024_guarantee_followups.sql`. It should
    say **Success**. (Safe to run twice.) Run `…_checks_and_guarantee.sql`
    first if you have not yet.
 2. Make a new **preview** build and install it. (Still edition 4.)
@@ -614,7 +614,7 @@ changes for jobs that went well.
 brings somebody back (new — ONE database step, then a new build).**
 
 1. **Supabase → SQL Editor**: run
-   `supabase/migrations/20261106000000_checks_and_guarantee.sql`. It should
+   `supabase/migrations/023_checks_and_guarantee.sql`. It should
    say **Success**. (Safe to run twice.) Run `…_prices.sql` first if you
    have not yet.
 2. Make a new **preview** build and install it.
@@ -667,9 +667,9 @@ Supabase; it comes with the next build.
 database step, then a new build).**
 
 1. **Supabase → SQL Editor**: run
-   `supabase/migrations/20261105000000_prices.sql`. It should say
+   `supabase/migrations/022_prices.sql`. It should say
    **Success**. (Safe to run twice.) If you have not yet run
-   `20261104000000_when_nobody_offers.sql`, run that first.
+   `021_when_nobody_offers.sql`, run that first.
 2. Make a new **preview** build and install it.
 
 What it does:
@@ -709,7 +709,7 @@ happen.
 buzzed about jobs without offers.**
 
 1. **Supabase → SQL Editor**: run
-   `supabase/migrations/20261104000000_when_nobody_offers.sql`. It should
+   `supabase/migrations/021_when_nobody_offers.sql`. It should
    say **Success**. (Safe to run twice.)
 2. Make a new **preview** build and install it.
 
@@ -749,7 +749,7 @@ the app. What is new is that he can tell you so, with proof, and you
 confirm it with one click.
 
 1. **Supabase → SQL Editor**: open
-   `supabase/migrations/20261103000000_pay_pechkas.sql`, copy all of it,
+   `supabase/migrations/020_pay_pechkas.sql`, copy all of it,
    paste, **Run**. It should say **Success**. (Safe to run twice.)
 2. Make a new **preview** build and install it. The admin panel updates by
    itself when Vercel builds it from `main`.
@@ -783,8 +783,8 @@ were already declared; only their descriptions changed.
 customer picked in the last update, and "As soon as possible" is gone.
 
 1. **Supabase → SQL Editor**: if you have not run
-   `20261101000000_days_profiles_again.sql` yet, run it first. Then open
-   `supabase/migrations/20261102000000_offer_says_when.sql`, copy all of it,
+   `018_days_profiles_again.sql` yet, run it first. Then open
+   `supabase/migrations/019_offer_says_when.sql`, copy all of it,
    paste, **Run**. It should say **Success**. Always run them in that order;
    if you ever run the older one again, run this one again after it.
 2. Make a new **preview** build and install it.
@@ -810,7 +810,7 @@ in the Play Store.
 ONE database step, then a new build).**
 
 1. **Supabase → SQL Editor**: open
-   `supabase/migrations/20261101000000_days_profiles_again.sql`, copy all of
+   `supabase/migrations/018_days_profiles_again.sql`, copy all of
    it, paste, **Run**. It should say **Success**. (It is safe to run twice.)
 2. Make a new **preview** build and install it.
 
@@ -1117,7 +1117,7 @@ Every press is kept under **Recent changes** with your name.
 
 To set it up:
 1. **Supabase → SQL Editor:** open
-   `supabase/migrations/20261031000000_update_and_pause.sql` from this
+   `supabase/migrations/017_update_and_pause.sql` from this
    repository, paste it all in, press **Run**. It should say **Success**.
 2. **Vercel** puts the new admin panel online by itself from `main`.
 3. **Expo:** a new **preview** build from `main`, and install it.
@@ -1184,7 +1184,7 @@ when the minute is up. A video records on Pechkas' own camera (above),
 which shows the clock, and the finished video shows *0:14 of 0:20*.
 
 **Voice notes, photos and videos made sturdier (new — one database step).**
-1. **Supabase → SQL Editor:** open `supabase/migrations/20261030000000_bigger_videos.sql`
+1. **Supabase → SQL Editor:** open `supabase/migrations/016_bigger_videos.sql`
    from this repository, paste it all in, press **Run**. It should say
    **Success**. It lets a video be up to **50 MB** (it was 30 MB, which a
    normal phone video is almost always over).
@@ -1381,7 +1381,7 @@ database step).** Like inDrive, one account can be both:
 These were the sensible defaults; say if you want any of them different.
 To switch it on:
 
-1. **Supabase → SQL Editor:** run `20261029000000_two_modes.sql`. It should
+1. **Supabase → SQL Editor:** run `015_two_modes.sql`. It should
    say **Success**.
 2. **Expo:** a new **preview** build from `main`, and install it.
 3. Sign in with a new test number or email: the first screen asks **How
@@ -1437,7 +1437,7 @@ offer's **Choose** button there is now **No thanks**. It asks first, then:
 Those were the sensible defaults; say if you want any of them different. To
 switch it on:
 
-1. **Supabase → SQL Editor:** run `20261028000000_declining_an_offer.sql`.
+1. **Supabase → SQL Editor:** run `014_declining_an_offer.sql`.
    It should say **Success**.
 2. **Expo:** a new **preview** build from `main`, and install it.
 3. Post a job, let two technicians offer, tap **No thanks** on one, then
@@ -1491,7 +1491,7 @@ alike, and the technician side has no language switch any more. "Assalam o
 Alaikum" is now "Welcome", and the gate note talks about the guard. The store
 screenshots were taken again. To get it:
 
-1. **Supabase → SQL Editor:** run `20261027000000_english_only.sql`. It
+1. **Supabase → SQL Editor:** run `013_english_only.sql`. It
    should say **Success**. From then on every notification is in English —
    even on a technician's phone that still has the old app.
 2. **Expo:** a new **preview** build from `main`, and install it.
@@ -1996,8 +1996,8 @@ Claude to refresh it whenever the app changes.
 ## The screens as your approved mocks (25 November 2026)
 
 1. **Supabase → SQL Editor**: run
-   `supabase/migrations/20261206000000_as_the_mocks.sql`, after
-   `20261205000000_late_from_minutes.sql`. It should say **Success**.
+   `supabase/migrations/051_as_the_mocks.sql`, after
+   `050_late_from_minutes.sql`. It should say **Success**.
 2. **Try it** (two phones, or the demo):
    - Post a job. The map fills the screen with soft waves, the technicians
      near you as small briefcase dots, **× Cancel job** at the top, and the
@@ -2018,8 +2018,8 @@ Claude to refresh it whenever the app changes.
 ## When a technician is due, and late (25 November 2026)
 
 1. **Supabase → SQL Editor**: run
-   `supabase/migrations/20261205000000_late_from_minutes.sql`, after
-   `20261204000000_google_minutes.sql`. It should say **Success**.
+   `supabase/migrations/050_late_from_minutes.sql`, after
+   `049_google_minutes.sql`. It should say **Success**.
 2. **Try it** (two phones, or the demo):
    - As a technician, open a job and tap **Make an offer**. There are no
      two-hour times to pick any more, only one line saying Google Maps
@@ -2040,8 +2040,8 @@ Claude to refresh it whenever the app changes.
 ## Minutes from Google Maps, and seeing him come (25 November 2026)
 
 1. **Supabase → SQL Editor**: run
-   `supabase/migrations/20261204000000_google_minutes.sql`, after
-   `20261203000000_jobs_near_him.sql`. It should say **Success**.
+   `supabase/migrations/049_google_minutes.sql`, after
+   `048_jobs_near_him.sql`. It should say **Success**.
 2. **Make a key for Google's Routes service** (the minutes). In
    **console.cloud.google.com**, open the same project as your Maps key:
    - **APIs & Services → Library**, search **Routes API**, tap **Enable**.
@@ -2063,8 +2063,8 @@ Claude to refresh it whenever the app changes.
 ## Jobs near the technician, and the waiting screen (25 November 2026)
 
 1. **Supabase → SQL Editor**: run
-   `supabase/migrations/20261203000000_jobs_near_him.sql`, after
-   `20261202000000_fast_posting.sql`. It should say **Success**. No new
+   `supabase/migrations/048_jobs_near_him.sql`, after
+   `047_fast_posting.sql`. It should say **Success**. No new
    build: the screens come as an update.
 2. **On your test phone, as a technician**: switch to Offline, then **Go
    online**. The first time, a card explains why Pechkas needs your
@@ -2091,7 +2091,7 @@ as possible; anywhere in Islamabad (Bahria Town and DHA too); and a lowest
 price of 60% of the usual price.
 
 1. **Supabase → SQL Editor**: run
-   `supabase/migrations/20261202000000_fast_posting.sql`, after the files
+   `supabase/migrations/047_fast_posting.sql`, after the files
    before it. It should say **Success**. No new build: the screens come as
    an update.
 2. **Try it on your phone**: home → a kind of work → a job.
@@ -2113,7 +2113,7 @@ price of 60% of the usual price.
 ## Deleting an account, redesigned (25 November 2026)
 
 1. **Supabase → SQL Editor**: run
-   `supabase/migrations/20261201000000_delete_account.sql`, after the files
+   `supabase/migrations/046_delete_account.sql`, after the files
    before it. It should say **Success**. No new build: the screen comes as
    an update.
 2. **In the app**: menu → **Settings** → **Delete my account** now opens its
@@ -2140,8 +2140,8 @@ Your rule: no calls and no WhatsApp, either way. People write to the
 office inside the app, and the office answers them there.
 
 1. **Supabase → SQL Editor**: run
-   `supabase/migrations/20261130000000_in_the_app.sql`, after
-   `20261129000000_office_answers.sql`. It should say **Success**. No new
+   `supabase/migrations/045_in_the_app.sql`, after
+   `044_office_answers.sql`. It should say **Success**. No new
    build: the screens come as an update.
 2. **Where people write**: menu → **Help** → **Write to the office** (also
    **Support** in the menu, and **Write to the office** / **Get help with
@@ -2164,7 +2164,7 @@ wrong** on a finished one), the app used to say the office would call them.
 You take no calls, so the office now answers in writing, inside the app.
 
 1. **Supabase → SQL Editor**: run
-   `supabase/migrations/20261129000000_office_answers.sql`, after the files
+   `supabase/migrations/044_office_answers.sql`, after the files
    before it. It should say **Success**. No new build: the screens come as
    an update.
 2. **To answer**: admin panel → **Problems**. Each report now has a box,
@@ -2180,7 +2180,7 @@ You take no calls, so the office now answers in writing, inside the app.
 ## Settings, redesigned (25 November 2026)
 
 1. **Supabase → SQL Editor**: run
-   `supabase/migrations/20261128000000_settings_page.sql`, after the files
+   `supabase/migrations/043_settings_page.sql`, after the files
    before it. It should say **Success**. No new build: the screen comes as
    an update.
 2. **Try it**: menu → **Settings**. Your name on the yellow top (green for
@@ -2195,8 +2195,8 @@ You take no calls, so the office now answers in writing, inside the app.
 ## Notifications: what Pechkas told you (25 November 2026)
 
 1. **Supabase → SQL Editor**: run
-   `supabase/migrations/20261127000000_notifications_inbox.sql`, after the
-   files before it (including `20261126000000_job_story.sql`). It should
+   `supabase/migrations/042_notifications_inbox.sql`, after the
+   files before it (including `041_job_story.sql`). It should
    say **Success**. No new build: the screen comes as an update.
 2. **Try it**: menu → **Notifications** (the row shows how many are
    unread). You see every notification Pechkas sent you in the last 90
@@ -2209,7 +2209,7 @@ You take no calls, so the office now answers in writing, inside the app.
 ## A finished job's own page (25 November 2026)
 
 1. **Supabase → SQL Editor**: run
-   `supabase/migrations/20261126000000_job_story.sql`, after the files
+   `supabase/migrations/041_job_story.sql`, after the files
    before it. It should say **Success**. No new build: the screens come to
    your test phone by themselves as an update.
 2. Until you run it, the app shows **Waiting for a database update**. Run
@@ -2230,8 +2230,8 @@ You take no calls, so the office now answers in writing, inside the app.
 ## My jobs: Now and Past (24 November 2026)
 
 1. **Supabase → SQL Editor**: run
-   `supabase/migrations/20261124000000_job_history.sql`, then
-   `supabase/migrations/20261125000000_history_who_where.sql` (the search
+   `supabase/migrations/039_job_history.sql`, then
+   `supabase/migrations/040_history_who_where.sql` (the search
    reads what you wrote; **Who came** and **Where**), after the files
    before them. Each should say **Success**. If you already ran the first
    one yesterday, run only the second. No new build: the screen comes to
@@ -2248,7 +2248,7 @@ You take no calls, so the office now answers in writing, inside the app.
 ## The repeat rate looks back 12 months (A105, decided 22 November 2026)
 
 1. **Supabase → SQL Editor**: run
-   `supabase/migrations/20261122000000_repeat_window.sql`, after the files
+   `supabase/migrations/038_repeat_window.sql`, after the files
    before it. It should say **Success**. No new build.
 2. What changes: the 7% fee for a returning customer now needs a job
    finished together in the 12 months before she chose him. Older ones pay
@@ -2259,7 +2259,7 @@ You take no calls, so the office now answers in writing, inside the app.
 
 **The first-job limit on the work (A104) is one more database file**, after
 the four edition-8 files: **Supabase → SQL Editor**, run
-`supabase/migrations/20261118000000_first_job_labour.sql`. It should say
+`supabase/migrations/037_first_job_labour.sql`. It should say
 **Success**. No new build: the screens come with the edition-8 build, or by
 themselves as an update if you have already made it.
 
@@ -2282,7 +2282,7 @@ themselves as an update if you have already made it.
 
 | The row says | Type |
 | --- | --- |
-| Highest price on a technician's first jobs | **5000**, but only after running `20261118000000_first_job_labour.sql` (below). It is the limit on his **work**; parts with a receipt are not counted (A104). Until it is set, nobody on first jobs can make an offer. |
+| Highest price on a technician's first jobs | **5000**, but only after running `037_first_job_labour.sql` (below). It is the limit on his **work**; parts with a receipt are not counted (A104). Until it is set, nobody on first jobs can make an offer. |
 | Metres between the homes of customers whose jobs count for one technician | 500 |
 | Pass mark for a quiz | 80 |
 | Days before a failed quiz may be taken again | 3 |
@@ -2404,7 +2404,7 @@ them to Claude.
 
 ## Trying phase 2
 
-1. **Supabase → SQL Editor:** run `20261017000000_posting_a_job.sql`. It
+1. **Supabase → SQL Editor:** run `003_posting_a_job.sql`. It
    should say **Success**. Check **Storage** in the left menu: there is now a
    bucket called **job-media**, marked private.
 2. **Expo:** start a new **preview** build from GitHub (same settings as
@@ -2429,7 +2429,7 @@ You need **two phones** (or one phone and a friend's): one is the customer,
 one is an approved technician. Each needs its own test number in Supabase
 (**Authentication → Phone → Test phone numbers**, see step C above).
 
-1. **Supabase → SQL Editor:** run `20261018000000_bidding.sql`. It should say
+1. **Supabase → SQL Editor:** run `004_bidding.sql`. It should say
    **Success**.
 2. **Expo:** start a new **preview** build from GitHub (same settings as
    always) and install it on **both** phones.
@@ -2512,8 +2512,8 @@ disabled, press the three dots beside it and enable it.
 
 ### D. Run the database changes
 
-**Supabase → SQL Editor:** run `20261019000000_notifications.sql`, then
-`20261020000000_who_else_hears.sql`. Each should say **Success**. If one
+**Supabase → SQL Editor:** run `005_notifications.sql`, then
+`006_who_else_hears.sql`. Each should say **Success**. If one
 instead says something about an **extension** — **pg_net** for the first,
 **pg_cron** for the second: Supabase → **Database** → **Extensions** →
 search that name → switch it on → then run the file again.
@@ -2579,7 +2579,7 @@ Two phones again: one customer, one approved technician.
 
 ## Trying phase 4
 
-**Supabase → SQL Editor:** run `20261021000000_doing_the_job.sql`. It should
+**Supabase → SQL Editor:** run `007_doing_the_job.sql`. It should
 say **Success**. Then start a new **preview** build and install it on both
 phones. Use one customer phone and one approved technician phone.
 
@@ -2614,7 +2614,7 @@ phones. Use one customer phone and one approved technician phone.
 
 ## Trying phase 5
 
-**Supabase → SQL Editor:** run `20261022000000_money_and_trust.sql`. It should
+**Supabase → SQL Editor:** run `008_money_and_trust.sql`. It should
 say **Success**. Then a new **preview** build on both phones.
 
 1. **Admin panel → Money → Where technicians pay:** type your JazzCash (or
@@ -2647,7 +2647,7 @@ say **Success**. Then a new **preview** build on both phones.
 
 ## Trying phase 7
 
-**Supabase → SQL Editor:** run `20261023000000_after_launch.sql`. It should
+**Supabase → SQL Editor:** run `009_after_launch.sql`. It should
 say **Success**. Then a new **preview** build on both phones, and the admin
 panel redeploys by itself on Vercel.
 
@@ -2773,7 +2773,7 @@ they joined.
 
 ## Setting up email sign-in (once)
 
-1. **Supabase → SQL Editor:** run `20261025000000_email_sign_in.sql`. It
+1. **Supabase → SQL Editor:** run `011_email_sign_in.sql`. It
    should say **Success**.
 2. **Authentication → Sign In / Providers → Email:** make sure it is **on**.
    Set **Email OTP Length** to **6** and **Save** — the app shows exactly
@@ -3061,7 +3061,7 @@ added: build again.
 
 ## Trying phase 8
 
-**Supabase → SQL Editor:** run `20261024000000_settings_and_blocks.sql`. It
+**Supabase → SQL Editor:** run `010_settings_and_blocks.sql`. It
 should say **Success**. Then a new **preview** build on your phone; the
 admin panel and the website update by themselves.
 
@@ -3146,7 +3146,7 @@ In the company's dashboard, the "webhook" or "callback" address is:
 
 ### F. Run the database change
 
-Run `supabase/migrations/20261207000000_identity_before_first_job.sql` in
+Run `supabase/migrations/052_identity_before_first_job.sql` in
 the SQL editor (see "Run a database change"), after the earlier ones.
 
 ### G. Try it, then switch it on
@@ -3178,7 +3178,7 @@ appliances, risky like the fridge); and a new kind of work, **Water tank**,
 with one job: overhead water tank cleaning. Underground tanks are left out
 on purpose.
 
-1. Run `supabase/migrations/20261208000000_more_jobs.sql` in the SQL editor
+1. Run `supabase/migrations/053_more_jobs.sql` in the SQL editor
    (see "Run a database change"), after the earlier ones. It is safe to run
    twice.
 2. On your phone, open the app twice so the update arrives. Home now ends
@@ -3204,7 +3204,7 @@ inverter); clothes dryer repair (Home appliances); kitchen cabinet fitting
 (Carpentry); and a new kind of work, **Sofa and carpet cleaning**: sofa,
 carpet or rug, and mattress.
 
-1. Run `supabase/migrations/20261209000000_more_jobs_two.sql` in the SQL
+1. Run `supabase/migrations/054_more_jobs_two.sql` in the SQL
    editor (see "Run a database change"), after `…_more_jobs`. It is safe to
    run twice.
 2. Open the app twice so the update arrives. Home now ends with **Sofa and
@@ -3224,7 +3224,7 @@ a noisy or shaking AC, and for Solar: inverter installation or replacement,
 battery replacement and producing less power (all three risky), each with
 its 3D picture.
 
-1. Run `supabase/migrations/20261210000000_more_jobs_three.sql` in the SQL
+1. Run `supabase/migrations/055_more_jobs_three.sql` in the SQL
    editor, after `…_more_jobs_two`. It is safe to run twice.
 2. Open the app twice. Plumber → Taps, sinks and showers now has low water
    pressure; Plumber → Water motor and tank has the tank installation;
@@ -3238,7 +3238,7 @@ electric stove or hob repair, each with its 3D picture. Home appliances now
 opens as three groups: Washing machines and dryers, Fridges and water
 dispensers, Kitchen.
 
-1. Run `supabase/migrations/20261211000000_more_jobs_four.sql` in the SQL
+1. Run `supabase/migrations/056_more_jobs_four.sql` in the SQL
    editor, after `…_more_jobs_three`. It is safe to run twice.
 2. Open the app twice, then Home appliances: three group tiles.
 3. Prices are blank ("After a look") until you give them.
@@ -3249,7 +3249,7 @@ Sofa and carpet cleaning is now called **Cleaning**, with two new jobs,
 bathroom deep cleaning and kitchen deep cleaning (one room each), each with
 its 3D picture. Its page has two groups: Furniture and carpets, and Rooms.
 
-1. Run `supabase/migrations/20261212000000_cleaning_rooms.sql` in the SQL
+1. Run `supabase/migrations/057_cleaning_rooms.sql` in the SQL
    editor, after `…_more_jobs_four`. It is safe to run twice.
 2. Open the app twice: home now says **Cleaning**.
 
@@ -3258,7 +3258,7 @@ its 3D picture. Its page has two groups: Furniture and carpets, and Rooms.
 Feature wall texture (one wall), door or furniture polish, and gate or
 grill painting, each with its 3D picture.
 
-1. Run `supabase/migrations/20261213000000_painting_more.sql` in the SQL
+1. Run `supabase/migrations/058_painting_more.sql` in the SQL
    editor, after `…_cleaning_rooms`. It is safe to run twice.
 2. Open the app twice, then Painting: seven jobs.
 3. Prices are blank ("After a look") until you give them.
@@ -3270,7 +3270,7 @@ with its 3D picture: CCTV check-up and cleaning, video door phone fitting
 and smart door lock fitting. The smart lock also shows under Carpentry →
 Doors and windows.
 
-1. Run `supabase/migrations/20261214000000_cctv_door.sql` in the SQL
+1. Run `supabase/migrations/059_cctv_door.sql` in the SQL
    editor, after `…_painting_more`. It is safe to run twice.
 2. Open the app twice: home now says **CCTV and door security**.
 3. Prices are blank ("After a look") until you give them.
@@ -3280,7 +3280,7 @@ Doors and windows.
 One new Wi-Fi job with its 3D picture: printer, TV or other device not
 connecting.
 
-1. Run `supabase/migrations/20261215000000_wifi_device.sql` in the SQL
+1. Run `supabase/migrations/060_wifi_device.sql` in the SQL
    editor, after `…_cctv_door`. It is safe to run twice.
 2. Prices are blank ("After a look") until you give them.
 
@@ -3289,7 +3289,7 @@ connecting.
 Laptop or computer overheating, and broken laptop hinge, each with its 3D
 picture.
 
-1. Run `supabase/migrations/20261216000000_computer_more.sql` in the SQL
+1. Run `supabase/migrations/061_computer_more.sql` in the SQL
    editor, after `…_wifi_device`. It is safe to run twice.
 2. Prices are blank ("After a look") until you give them.
 
@@ -3298,7 +3298,7 @@ picture.
 Three new kinds of work, 22 jobs, shown with drawings until their 3D
 pictures are made.
 
-1. Run `supabase/migrations/20261217000000_mason_garden_welding.sql` in
+1. Run `supabase/migrations/062_mason_garden_welding.sql` in
    the SQL editor, after `…_computer_more`. It is safe to run twice.
 2. Open the app twice: home ends with Masonry and tiles, Garden and
    Welding.
@@ -3311,7 +3311,7 @@ chooses 2 hours, half a day or a full day and names her price for that
 time; at the end she is asked "Did he do the work?"; there is no
 guarantee.
 
-1. Run `supabase/migrations/20261218000000_helper_jobs.sql` in the SQL
+1. Run `supabase/migrations/063_helper_jobs.sql` in the SQL
    editor, after `…_mason_garden_welding`. It is safe to run twice.
 2. This changes how a job is posted, so the app's edition is now 10.
    Update your test phone; do not raise the office's "min edition"
@@ -3325,7 +3325,7 @@ Every job card is now the same height, and every description fits two
 lines on any phone. Seven long job names are shorter (for example
 "Storeroom or roof cleared" and "Window repair").
 
-1. Run `supabase/migrations/20261219000000_shorter_job_names.sql` in the
+1. Run `supabase/migrations/064_shorter_job_names.sql` in the
    SQL editor, after `…_helper_jobs`. It is safe to run twice. If you ever
    run an older migration again, run this one again after it.
 2. The app's update reaches your test phone by itself. No new build.
@@ -3337,7 +3337,7 @@ lines on any phone. Seven long job names are shorter (for example
 Everything people read now says **Pechkas Support**, never "the office",
 and Support in the menu opens a new page.
 
-1. Run `supabase/migrations/20261220000000_pechkas_support.sql` in the SQL
+1. Run `supabase/migrations/065_pechkas_support.sql` in the SQL
    editor, after `…_shorter_job_names`. It is safe to run twice. Until you do,
    refusals and notifications that come from the database still say
    "the office".
@@ -3353,7 +3353,7 @@ Messages to Pechkas Support are now a chat: people can write again, and add
 photos, screenshots, a voice note or a short video. You answer in the office
 panel, under **Problems**, where you see the whole conversation and its files.
 
-1. Run `supabase/migrations/20261221000000_support_chat.sql` in the SQL
+1. Run `supabase/migrations/066_support_chat.sql` in the SQL
    editor, after `…_pechkas_support`. It is safe to run twice.
 2. On your phone: ☰ → **Help** → **Message Support**, add a photo with
    **Photo or video** or record with **Voice note**, and send.
@@ -3379,7 +3379,7 @@ phone by itself.
 
 ## The search reaches all of Islamabad in 2 minutes 30 seconds (A146)
 
-1. Run `supabase/migrations/20261222000000_search_seconds.sql` in the SQL
+1. Run `supabase/migrations/067_search_seconds.sql` in the SQL
    editor, after `…_support_chat`. It is safe to run twice. Until you do,
    the search still takes 8 minutes.
 2. The app's update reaches your test phone by itself. No new build.
@@ -3389,7 +3389,7 @@ phone by itself.
 
 ## The waiting screen done the inDrive way (A147)
 
-1. Run `supabase/migrations/20261223000000_viewing_now.sql` in the SQL
+1. Run `supabase/migrations/068_viewing_now.sql` in the SQL
    editor, after `…_search_seconds`. It is safe to run twice. Until you do,
    the waiting screen never says how many technicians are viewing the job.
 2. The app's update reaches your test phone by itself. No new build.
@@ -3444,12 +3444,36 @@ update.
 To change the sound later, tell me: it is one file and an update. When the
 app is closed, the offer notification plays the same sound (A158, next).
 
+## The database files are numbered now (A160)
+
+You asked for plain numbers. Every file in `supabase/migrations/` is now
+`001_…`, `002_…` up to `073_…`, in the same order as before. Nothing inside
+them changed, only their names. From now on I will say "run 074".
+
+**One database step, and you are done:**
+
+1. **See where you are.** Paste `supabase/checks/1_which_migrations_ran.sql`
+   into **Supabase → SQL Editor** and press **Run** (it only reads). It shows
+   one line per number. The files you ran under their old names show as
+   **ran on** their date.
+2. **Run every line that says NOT RUN, lowest number first.** That is
+   probably `072_offer_sound.sql` (the offer notification's sound) if you
+   have not run it yet, and then `073_numbered_migrations.sql`.
+3. **073 is the one that matters here.** It renames the records in your
+   database to the new numbers, keeping each one's date. It is safe to run
+   twice.
+4. Run the check from step 1 again: every line should say **ran on**.
+
+Until 073 has run, the newest copy of the app shows **Waiting for a
+database update**. It opens by itself within half a minute of you running
+it.
+
 ## Ringing on the offer notification, when the app is closed (A158)
 
 **ONE database step, then a new build.** Do them in this order.
 
 1. **Supabase → SQL Editor**: paste the whole file
-   `supabase/migrations/20261227000000_offer_sound.sql` and press **Run**.
+   `supabase/migrations/072_offer_sound.sql` and press **Run**.
    It should say **Success**. It is safe to run twice, and safe to run
    before the new build: a phone on the old build still gets the
    notification, with its normal sound.
@@ -3565,7 +3589,7 @@ as an update by itself (close Pechkas fully and open it again, twice).
 ## A new technician's start, the inDrive way (A153)
 
 1. In Supabase, open the **SQL editor**, paste the whole file
-   `supabase/migrations/20261226000000_technician_start.sql` and press
+   `supabase/migrations/071_technician_start.sql` and press
    **Run**. It is safe to run twice.
 2. On a phone with no Pechkas account yet (or after **Delete my account**
    on a test account): sign in, tap **I am a technician**. You see **Earn
@@ -3585,7 +3609,7 @@ as an update by itself (close Pechkas fully and open it again, twice).
 ## Once you choose a technician: the inDrive way (A151)
 
 1. In Supabase, open the **SQL editor**, paste the whole file
-   `supabase/migrations/20261225000000_coming_screens.sql` and press
+   `supabase/migrations/070_coming_screens.sql` and press
    **Run**. It is safe to run twice.
 2. With your technician account: **My account** → **How customers pay
    you**. Choose **JazzCash** or **Easypaisa**, type the number, **Save**.
@@ -3607,7 +3631,7 @@ as an update by itself (close Pechkas fully and open it again, twice).
 ## Jobs posted at night (A149, A150)
 
 1. In Supabase, open the **SQL editor**, paste the whole file
-   `supabase/migrations/20261224000000_night_jobs.sql` and press **Run**.
+   `supabase/migrations/069_night_jobs.sql` and press **Run**.
    It is safe to run twice.
 2. After 9pm, post a job with your customer account. On **Your price**
    there is no "Tomorrow morning" row: the black button says **Goes out
@@ -3850,37 +3874,51 @@ for Apple credentials it does not have, do step C again from your computer.
 
 ## Run a database change (a "migration")
 
-Each change is a file in `supabase/migrations/`, run **once**, **in order**,
-oldest first. Running one twice does no harm — but if you ever re-run an
-older file, run every later file again after it, in order, so the newest
-version of everything is the one left in place.
+Each change is a file in `supabase/migrations/`, and **each file has a
+number**: `001_foundations.sql`, `002_accounts_and_technicians.sql` … The
+next change is always the next number. Run each **once**, **in order of
+number**. All you need to remember is the last number you ran.
+
+Running one twice does no harm — but if you ever re-run an older file, run
+every later file again after it, in order, so the newest version of
+everything is the one left in place.
 
 1. Open **supabase.com** → project **pechkas-app-bidding** → **SQL Editor**
    → **New query**.
 2. Open the migration file on GitHub
-   (`zaibprops-code/pechkas-app-bidding` → `supabase/migrations/` → the file),
-   press **Raw**, select everything and copy it.
+   (`zaibprops-code/pechkas-app-bidding` → `supabase/migrations/` → the file
+   with the next number), press **Raw**, select everything and copy it.
 3. Paste it into the SQL editor and press **Run**.
 4. It should say **Success. No rows returned.** If it shows an error, stop
    and send the red text to Claude. Do not run the next file.
 
-To see which have been run: **Table Editor** → `applied_migrations`.
+**To see which numbers you have run:** on GitHub open
+`supabase/checks/1_which_migrations_ran.sql`, press **Raw**, copy it all,
+paste it into the SQL editor and press **Run**. It only reads. You get one
+line per number: **ran on** a date, or **NOT RUN — run this file**. Run the
+NOT RUN ones, lowest number first.
+
+The app says the same on your phone: **☰ → Settings**, the "Version …
+details" line at the foot. If the database is behind it says up to which
+number it has been run and which number it needs.
+
+The first files, as an example of what each does:
 
 | File | What it does | Run it |
 | --- | --- | --- |
-| `20261015000000_foundations.sql` | Locks the database so the public key reaches nothing; stores your settings | First |
-| `20261016000000_accounts_and_technicians.sql` | Accounts, technician applications, checks, approvals, the office list | Second |
-| `20261017000000_posting_a_job.sql` | Jobs, the website prices, the private bucket for voice notes, videos and photos | Third |
-| `20261018000000_bidding.sql` | Going online, offers, the customer choosing, the address reaching only the chosen technician | Fourth |
-| `20261019000000_notifications.sql` | Phones' notification addresses, and the database telling people when something happens | Fifth — **run it for phase 3b** |
-| `20261020000000_who_else_hears.sql` | The notification words in one table; telling a technician who was not chosen; your alert for jobs with no offers | Sixth |
-| `20261021000000_doing_the_job.sql` | On my way, arrived, the start code, photos, a new price at the door, the visit fee, chat, done, "something is wrong", each job's history | Seventh |
-| `20261022000000_money_and_trust.sql` | Parts, commission, the ledger, the credit limit, payments, ratings, problems, guarantee claims, the emergency button | Eighth — **run it for phase 5** |
-| `20261023000000_after_launch.sql` | Asking a technician again, the 7% repeat fee, the demand report, fraud flags | Ninth — **run it for phase 7** |
-| `20261024000000_settings_and_blocks.sql` | The settings screen with its safe ranges and record of changes, opening and closing sectors, customers blocking a technician | Tenth — **run it for phase 8** |
-| `20261025000000_email_sign_in.sql` | Signing in with an email code: the mobile number an email account types, marked not checked | Eleventh — **run it for email sign-in** |
-| `20261026000000_what_has_run.sql` | Lets the app's Me screen say whether the database is up to date | Twelfth |
-| `20261027000000_english_only.sql` | Every notification in formal English, for technicians too, even on a phone with an older app | Thirteenth |
+| `001_foundations.sql` | Locks the database so the public key reaches nothing; stores your settings | First |
+| `002_accounts_and_technicians.sql` | Accounts, technician applications, checks, approvals, the office list | Second |
+| `003_posting_a_job.sql` | Jobs, the website prices, the private bucket for voice notes, videos and photos | Third |
+| `004_bidding.sql` | Going online, offers, the customer choosing, the address reaching only the chosen technician | Fourth |
+| `005_notifications.sql` | Phones' notification addresses, and the database telling people when something happens | Fifth — **run it for phase 3b** |
+| `006_who_else_hears.sql` | The notification words in one table; telling a technician who was not chosen; your alert for jobs with no offers | Sixth |
+| `007_doing_the_job.sql` | On my way, arrived, the start code, photos, a new price at the door, the visit fee, chat, done, "something is wrong", each job's history | Seventh |
+| `008_money_and_trust.sql` | Parts, commission, the ledger, the credit limit, payments, ratings, problems, guarantee claims, the emergency button | Eighth — **run it for phase 5** |
+| `009_after_launch.sql` | Asking a technician again, the 7% repeat fee, the demand report, fraud flags | Ninth — **run it for phase 7** |
+| `010_settings_and_blocks.sql` | The settings screen with its safe ranges and record of changes, opening and closing sectors, customers blocking a technician | Tenth — **run it for phase 8** |
+| `011_email_sign_in.sql` | Signing in with an email code: the mobile number an email account types, marked not checked | Eleventh — **run it for email sign-in** |
+| `012_what_has_run.sql` | Lets the app's Me screen say whether the database is up to date | Twelfth |
+| `013_english_only.sql` | Every notification in formal English, for technicians too, even on a phone with an older app | Thirteenth |
 
 ---
 
@@ -3895,7 +3933,7 @@ To see which have been run: **Table Editor** → `applied_migrations`.
 | The admin panel | Vercel → pechkas-app-bidding (Root Directory `apps/admin`) |
 | Words on the technician screens | `apps/mobile/src/words.ts` |
 | Every word on the technician's screens | `apps/mobile/src/words.ts` |
-| Words in the notifications | the `push_words` table, set in `supabase/migrations/20261020000000_who_else_hears.sql` and `…21000000_doing_the_job.sql` |
+| Words in the notifications | the `push_words` table, set in `supabase/migrations/006_who_else_hears.sql` and `…21000000_doing_the_job.sql` |
 | Who owes what, and payments | Admin panel → **Money** (the ledger is the tables `ledger_txns` and `ledger_entries`; they refuse any edit) |
 | Problems, claims, emergencies | Admin panel → **Problems** |
 | The emergency numbers | `apps/mobile/src/emergency.ts` — change only on your say-so |

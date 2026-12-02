@@ -154,7 +154,7 @@ heading('The office’s number, and running twice');
   ok('the office can ask Google less often', (await call(OWNER, `SELECT public.admin_set_setting('route_every_seconds', 300)`))?.ok === true);
   ok('but not more than once a minute', (await call(OWNER, `SELECT public.admin_set_setting('route_every_seconds', 10)`))?.ok === false);
   const { readFile } = await import('node:fs/promises');
-  await db.exec(await readFile(new URL('../migrations/20261204000000_google_minutes.sql', import.meta.url), 'utf8'));
+  await db.exec(await readFile(new URL('../migrations/049_google_minutes.sql', import.meta.url), 'utf8'));
   ok('the migration runs a second time', (await offerOf(j1)).distance_m > 0);
 }
 

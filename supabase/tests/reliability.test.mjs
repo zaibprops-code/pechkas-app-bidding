@@ -470,7 +470,7 @@ heading('Run a second time');
   const before = (await setup(`SELECT count(*)::int AS n FROM public.job_assignments`)).rows[0].n;
   let twice = null;
   try {
-    await db.exec(await readFile(join(MIGRATIONS, '20261112000000_reliability.sql'), 'utf8'));
+    await db.exec(await readFile(join(MIGRATIONS, '029_reliability.sql'), 'utf8'));
   } catch (e) {
     twice = e.message;
   }

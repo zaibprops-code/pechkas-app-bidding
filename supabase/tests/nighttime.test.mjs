@@ -266,7 +266,7 @@ ok('her account deleted: the nameless record stays, without the job', after && a
 // =============================================================================
 heading('It runs twice');
 try {
-  await db.exec(await readFile(join(MIGRATIONS, '20261224000000_night_jobs.sql'), 'utf8'));
+  await db.exec(await readFile(join(MIGRATIONS, '069_night_jobs.sql'), 'utf8'));
   ok('the migration runs a second time', true);
 } catch (e) {
   ok('the migration runs a second time', false, e.message);

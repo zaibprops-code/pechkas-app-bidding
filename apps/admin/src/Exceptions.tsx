@@ -110,7 +110,7 @@ export function Exceptions() {
     if (error) {
       return setProblem(
         /admin_exceptions|schema cache|does not exist/i.test(error.message)
-          ? 'This page needs the database change 20261113000000_first_jobs.sql. Run it in Supabase first.'
+          ? 'This page needs the database change 033_first_jobs.sql. Run it in Supabase first.'
           : `Could not load: ${error.message}`,
       );
     }
@@ -498,7 +498,7 @@ export function FirstJobsSetup() {
   const load = useCallback(async () => {
     if (!supabase) return;
     const { data, error } = await supabase.rpc('admin_first_jobs');
-    if (error) return setProblem(/admin_first_jobs|schema cache|does not exist/i.test(error.message) ? 'This page needs the database change 20261113000000_first_jobs.sql.' : error.message);
+    if (error) return setProblem(/admin_first_jobs|schema cache|does not exist/i.test(error.message) ? 'This page needs the database change 033_first_jobs.sql.' : error.message);
     setProblem(null);
     setD(data as Setup);
   }, []);

@@ -3,10 +3,11 @@ import { Platform, StyleSheet, Text, View } from 'react-native';
 import * as Updates from 'expo-updates';
 import { APP_EDITION } from '@pechkas/shared';
 import { supabase } from '../supabase';
-import { APP_VERSION, BUILT_AT, COMMIT, NEWEST_MIGRATION } from '../version';
+import { dbNumber } from '../dbversion';
+import { APP_VERSION, BUILT_AT, COMMIT, NEWEST_MIGRATION, NEWEST_NUMBER } from '../version';
 import { colour, font, radius, shadow } from '../theme';
 
-type Db = { state: 'checking' } | { state: 'ok' } | { state: 'behind'; newest: string | null } | { state: 'unknown' };
+type Db = { state: 'checking' } | { state: 'ok' } | { state: 'behind'; newest: number | null } | { state: 'unknown' };
 
 /**
  * Which over-the-air update this copy is running, if any: "As built" for
@@ -38,8 +39,9 @@ export function ThisCopy({ dark = false }: { dark?: boolean }) {
         else setDb({ state: 'unknown' });
         return;
       }
-      const newest = (data as { newest?: string } | null)?.newest ?? null;
-      setDb(newest && newest >= NEWEST_MIGRATION ? { state: 'ok' } : { state: 'behind', newest });
+      const has = dbNumber(data);
+      if (has === null) return setDb({ state: 'unknown' });
+      setDb(has >= NEWEST_NUMBER ? { state: 'ok' } : { state: 'behind', newest: has });
     });
   }, []);
 
@@ -66,8 +68,8 @@ export function ThisCopy({ dark = false }: { dark?: boolean }) {
         <View style={[s.warn, { backgroundColor: dark ? '#3a2019' : '#f6e3dc' }]}>
           <Text style={[s.warnText, { color: dark ? '#ffb4a3' : colour.brick }]}>
             The database is missing changes this app needs, so some screens will not work.
-            {db.newest ? ` Its newest change is ${db.newest.slice(0, 14)}.` : ''} In Supabase, SQL Editor, run every file in
-            supabase/migrations after that one, in order, up to {NEWEST_MIGRATION}.
+            {db.newest ? ` It has had the changes up to number ${String(db.newest).padStart(3, '0')}.` : ''} In Supabase, SQL Editor, run every file in
+            supabase/migrations {db.newest ? 'after that number' : 'you have not run yet'}, in order, up to {NEWEST_MIGRATION}.
           </Text>
         </View>
       ) : null}

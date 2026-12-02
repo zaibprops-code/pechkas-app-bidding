@@ -123,7 +123,7 @@ heading('The office, and running twice');
   await setup(`UPDATE public.jobs SET status = 'cancelled' WHERE customer_id = $1`, [SARA]);
   ok('minutes for jobs that closed are forgotten', (await setup(`SELECT public.forget_feed_routes() AS n`)).rows[0].n >= 5);
   const { readFile } = await import('node:fs/promises');
-  await db.exec(await readFile(new URL('../migrations/20261206000000_as_the_mocks.sql', import.meta.url), 'utf8'));
+  await db.exec(await readFile(new URL('../migrations/051_as_the_mocks.sql', import.meta.url), 'utf8'));
   ok('the migration runs a second time', (await call(AYESHA, `SELECT public.job_search($1)`, [job])).near_count === 2);
 }
 

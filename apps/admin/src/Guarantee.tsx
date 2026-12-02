@@ -157,7 +157,7 @@ export function Guarantee() {
     if (error) {
       return setProblem(
         /admin_guarantee|schema cache|does not exist/i.test(error.message)
-          ? 'This page needs the database changes 20261106000000_checks_and_guarantee.sql and 20261107000000_guarantee_followups.sql. Run them in Supabase first.'
+          ? 'This page needs the database changes 023_checks_and_guarantee.sql and 024_guarantee_followups.sql. Run them in Supabase first.'
           : `Could not load: ${error.message}`,
       );
     }

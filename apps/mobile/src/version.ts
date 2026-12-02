@@ -1,16 +1,20 @@
 import Constants from 'expo-constants';
+import { migrationNumber } from './dbversion';
 
 /**
  * Which copy of the app this is, and which database it expects.
  *
  * NEWEST_MIGRATION is the last file in supabase/migrations/ when this copy
  * was built. `npm run check` fails if it is not, so it cannot be forgotten
- * when a migration is added. The Me screen compares it with the database's
- * own record (public.db_version()) and says plainly when the database is
- * behind — the owner runs migrations by hand, and a skipped one makes whole
- * features quietly do nothing.
+ * when a migration is added. The Me screen compares its NUMBER with the
+ * database's own record (public.db_version()) and says plainly when the
+ * database is behind — the owner runs migrations by hand, and a skipped one
+ * makes whole features quietly do nothing. Migrations are numbered 001, 002 …
+ * (073); the next one is the next number.
  */
-export const NEWEST_MIGRATION = '20261227000000_offer_sound';
+export const NEWEST_MIGRATION = '073_numbered_migrations';
+/** Its number: what "is the database up to date?" compares (src/dbversion.ts). */
+export const NEWEST_NUMBER = migrationNumber(NEWEST_MIGRATION);
 
 const extra = (Constants.expoConfig?.extra ?? {}) as { commit?: string | null; builtAt?: string | null };
 

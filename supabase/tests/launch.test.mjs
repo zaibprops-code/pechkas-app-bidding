@@ -294,7 +294,7 @@ heading('The app link, and the office\'s view');
 
 heading('The owner\'s safety list: approved, with no first-job record');
 {
-  const src = await readFile(join(MIGRATIONS, '20261117100000_launch_offers.sql'), 'utf8');
+  const src = await readFile(join(MIGRATIONS, '036_launch_offers.sql'), 'utf8');
   const check = src.slice(src.lastIndexOf('COMMIT;') + 'COMMIT;'.length);
   const rows = (await setup(check)).rows.map((r) => Object.values(r)[0]);
   ok('Tariq, approved with no first job, is listed', rows.includes('Tariq Aziz'), JSON.stringify(rows));
@@ -308,7 +308,7 @@ heading('The ledger, and running twice');
   ok('every line still adds up to nothing', sum === 0);
   let twice = null;
   try {
-    await db.exec(await readFile(join(MIGRATIONS, '20261117100000_launch_offers.sql'), 'utf8'));
+    await db.exec(await readFile(join(MIGRATIONS, '036_launch_offers.sql'), 'utf8'));
   } catch (e) {
     twice = e.message;
   }

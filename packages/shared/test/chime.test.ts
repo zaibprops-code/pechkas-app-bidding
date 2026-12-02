@@ -40,7 +40,7 @@ test('the offer notification rings with the same sound, and the three places agr
   assert.match(phone, /setNotificationChannelAsync\(OFFERS_CHANNEL/);
   // While the app is open the notification stays quiet, so she never hears it twice.
   assert.match(phone, /shouldPlaySound: false/);
-  const sql = readFileSync(new URL('../../../supabase/migrations/20261227000000_offer_sound.sql', import.meta.url), 'utf8');
+  const sql = readFileSync(new URL('../../../supabase/migrations/072_offer_sound.sql', import.meta.url), 'utf8');
   assert.match(sql, /WHEN p_kind = 'offer' THEN 'pechkas_offer\.wav' ELSE 'default'/);
   assert.match(sql, /WHEN p_kind = 'offer' THEN 'offers' ELSE 'jobs'/);
 });

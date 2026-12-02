@@ -583,7 +583,7 @@ heading('It runs twice');
 {
   const before = (await setup(`SELECT count(*) AS n FROM public.payment_cases`)).rows[0].n;
   const ledger = (await setup(`SELECT count(*) AS n FROM public.ledger_txns`)).rows[0].n;
-  await db.exec(await readFile(join(MIGRATIONS, '20261112300000_payment_disputes.sql'), 'utf8'));
+  await db.exec(await readFile(join(MIGRATIONS, '032_payment_disputes.sql'), 'utf8'));
   ok('nothing is lost or posted twice', (await setup(`SELECT count(*) AS n FROM public.payment_cases`)).rows[0].n === before
     && (await setup(`SELECT count(*) AS n FROM public.ledger_txns`)).rows[0].n === ledger);
   ok('and it still works', (await me(BILAL, REPORT, [(await done(BILAL, 300000, HINA)).id, 0])).value?.ok === true);

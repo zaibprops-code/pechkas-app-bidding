@@ -75,7 +75,7 @@ ok('nobody signed out can ask', (await as('anon', null, `SELECT public.identity_
 // =============================================================================
 heading('It runs twice');
 try {
-  await db.exec(await readFile(join(MIGRATIONS, '20261226000000_technician_start.sql'), 'utf8'));
+  await db.exec(await readFile(join(MIGRATIONS, '071_technician_start.sql'), 'utf8'));
   ok('the migration runs a second time', true);
 } catch (e) {
   ok('the migration runs a second time', false, e.message);

@@ -358,7 +358,7 @@ heading('Nothing calls a payment "verified"');
 {
   const words = (await setup(`SELECT key, en FROM public.push_words WHERE key ~ '^(settled|pay_short|pay_paused|pay_pause_lifted|pay_appeal_office|payments_to_check)\\.'`)).rows;
   ok('the payment messages say nothing of the kind', words.length === 12 && words.every((w) => !/verif/i.test(w.en)), JSON.stringify(words));
-  const src = await readFile(join(MIGRATIONS, '20261117000000_payments_count_at_once.sql'), 'utf8');
+  const src = await readFile(join(MIGRATIONS, '035_payments_count_at_once.sql'), 'utf8');
   const said = [...src.matchAll(/refuse\('([^']*)'/g)].map((m) => m[1]);
   ok('nor does any refusal in this change', said.length > 10 && said.every((s) => !/verif/i.test(s)));
 }
@@ -367,9 +367,9 @@ heading('Run a second time');
 {
   let twice = null;
   try {
-    await db.exec(await readFile(join(MIGRATIONS, '20261117000000_payments_count_at_once.sql'), 'utf8'));
-    await db.exec(await readFile(join(MIGRATIONS, '20261103000000_pay_pechkas.sql'), 'utf8'));
-    await db.exec(await readFile(join(MIGRATIONS, '20261117000000_payments_count_at_once.sql'), 'utf8'));
+    await db.exec(await readFile(join(MIGRATIONS, '035_payments_count_at_once.sql'), 'utf8'));
+    await db.exec(await readFile(join(MIGRATIONS, '020_pay_pechkas.sql'), 'utf8'));
+    await db.exec(await readFile(join(MIGRATIONS, '035_payments_count_at_once.sql'), 'utf8'));
   } catch (e) {
     twice = e.message;
   }

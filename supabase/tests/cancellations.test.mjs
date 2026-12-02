@@ -430,7 +430,7 @@ heading('Run a second time');
   const before = (await setup(`SELECT job_id, category FROM public.cancellations ORDER BY job_id`)).rows;
   let twice = null;
   try {
-    await db.exec(await readFile(join(MIGRATIONS, '20261110100000_cancellations.sql'), 'utf8'));
+    await db.exec(await readFile(join(MIGRATIONS, '026_cancellations.sql'), 'utf8'));
   } catch (e) {
     twice = e.message;
   }

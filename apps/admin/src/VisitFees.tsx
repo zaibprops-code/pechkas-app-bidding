@@ -105,7 +105,7 @@ type Sums = {
 };
 type Report = {
   fee_now: number;
-  /** Absent until the database change 20261112100000_visit_fee_report.sql has run. */
+  /** Absent until the database change 030_visit_fee_report.sql has run. */
   report?: { commission_bps: number; total: Sums; months: Sums[] };
   fees: Fee[];
   changes: PendingChange[];
@@ -162,7 +162,7 @@ export function VisitFees() {
     if (error) {
       return setProblem(
         /admin_visit_fees|schema cache|does not exist/i.test(error.message)
-          ? 'This page needs the database change 20261110000000_visit_fee.sql. Run it in Supabase first.'
+          ? 'This page needs the database change 025_visit_fee.sql. Run it in Supabase first.'
           : `Could not load: ${error.message}`,
       );
     }
@@ -213,7 +213,7 @@ export function VisitFees() {
           {r.report ? (
             <Totals rep={r.report} />
           ) : (
-            <p className="card muted">Totals appear once the database change 20261112100000_visit_fee_report.sql has run in Supabase.</p>
+            <p className="card muted">Totals appear once the database change 030_visit_fee_report.sql has run in Supabase.</p>
           )}
 
           <section className="card" aria-labelledby="fees-all">

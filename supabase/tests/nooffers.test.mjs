@@ -165,7 +165,7 @@ ok('the office alert does not', !jobs.includes('pechkas-needs-you'));
 heading('Run a second time');
 let twice = null;
 try {
-  await db.exec(await readFile(join(MIGRATIONS, '20261104000000_when_nobody_offers.sql'), 'utf8'));
+  await db.exec(await readFile(join(MIGRATIONS, '021_when_nobody_offers.sql'), 'utf8'));
 } catch (e) {
   twice = e.message;
 }

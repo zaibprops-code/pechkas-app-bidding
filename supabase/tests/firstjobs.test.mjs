@@ -758,7 +758,7 @@ heading('What reached phones');
 heading('Runs twice');
 
 {
-  const sql = await readFile(join(MIGRATIONS, '20261113000000_first_jobs.sql'), 'utf8');
+  const sql = await readFile(join(MIGRATIONS, '033_first_jobs.sql'), 'utf8');
   let error = null;
   try {
     await db.exec(sql);

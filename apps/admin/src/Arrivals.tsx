@@ -108,7 +108,7 @@ export function ArrivalSections() {
     if (error) {
       return setProblem(
         /admin_arrivals|schema cache|does not exist/i.test(error.message)
-          ? 'Arrival checks need the database change 20261111100000_arrival_by_location.sql. Run it in Supabase first.'
+          ? 'Arrival checks need the database change 028_arrival_by_location.sql. Run it in Supabase first.'
           : `Could not load the arrival checks: ${error.message}`,
       );
     }

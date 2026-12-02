@@ -194,7 +194,7 @@ heading('Run a second time');
   try {
     // Run it again, and every change after it, in order: as the owner would in Supabase.
     const { readdir } = await import('node:fs/promises');
-    for (const file of (await readdir(MIGRATIONS)).filter((f) => f.endsWith('.sql') && f >= '20261112100000').sort()) {
+    for (const file of (await readdir(MIGRATIONS)).filter((f) => f.endsWith('.sql') && f >= '030_').sort()) {
       await db.exec(await readFile(join(MIGRATIONS, file), 'utf8'));
     }
   } catch (e) {

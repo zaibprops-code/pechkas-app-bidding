@@ -214,8 +214,8 @@ heading('An older migration run again never makes the offer ambiguous');
 
 // The owner may run a file twice. An older one puts back its own five-argument make_offer
 // beside the new six-argument one: each call must still reach exactly one of them.
-await db.exec(await readFile(`${MIGRATIONS}/20261117000000_payments_count_at_once.sql`, 'utf8'));
-await db.exec(await readFile(`${MIGRATIONS}/20261118000000_first_job_labour.sql`, 'utf8'));
+await db.exec(await readFile(`${MIGRATIONS}/035_payments_count_at_once.sql`, 'utf8'));
+await db.exec(await readFile(`${MIGRATIONS}/037_first_job_labour.sql`, 'utf8'));
 const j4 = await post(NIDA, 300000);
 const plain = await oldOffer(ASAD, j4, 300000);
 ok('an offer without parts still goes through', plain.value?.ok === true, plain.error ?? JSON.stringify(plain.value));

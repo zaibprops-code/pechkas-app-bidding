@@ -282,7 +282,7 @@ heading('The office\'s numbers, and running twice');
   ok('the 15 minutes is locked: the terms say it', (await call(OWNER, `SELECT public.admin_set_setting('late_grace_minutes', 30)`))?.ok === false);
   ok('the day\'s hours are locked', (await call(OWNER, `SELECT public.admin_set_setting('day_closes_hour', 23)`))?.ok === false);
   const { readFile } = await import('node:fs/promises');
-  await db.exec(await readFile(new URL('../migrations/20261205000000_late_from_minutes.sql', import.meta.url), 'utf8'));
+  await db.exec(await readFile(new URL('../migrations/050_late_from_minutes.sql', import.meta.url), 'utf8'));
   ok('the migration runs a second time', (await setup(`SELECT value FROM public.settings WHERE key = 'no_show_minutes'`)).rows[0].value == 90);
 }
 

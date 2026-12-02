@@ -137,7 +137,7 @@ export function Cancellations() {
     if (error) {
       return setProblem(
         /admin_cancellations|schema cache|does not exist/i.test(error.message)
-          ? 'This page needs the database change 20261110100000_cancellations.sql. Run it in Supabase first.'
+          ? 'This page needs the database change 026_cancellations.sql. Run it in Supabase first.'
           : `Could not load: ${error.message}`,
       );
     }

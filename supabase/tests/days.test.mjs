@@ -158,7 +158,7 @@ if (isStaff) {
 
 // =============================================================================
 heading('Run a second time');
-const file = join(MIGRATIONS, '20261101000000_days_profiles_again.sql');
+const file = join(MIGRATIONS, '018_days_profiles_again.sql');
 let again2 = null;
 try {
   await db.exec(await readFile(file, 'utf8'));

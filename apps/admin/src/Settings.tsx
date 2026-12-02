@@ -387,7 +387,7 @@ function Holidays() {
     if (!supabase) return;
     const { data, error } = await supabase.rpc('admin_holidays');
     if (error) return setMsg(/admin_holidays|schema cache|does not exist/i.test(error.message)
-      ? 'Public holidays need the database change 20261112200000_pay_by_date.sql.' : `Could not load: ${error.message}`);
+      ? 'Public holidays need the database change 031_pay_by_date.sql.' : `Could not load: ${error.message}`);
     setD(data as { days: Holiday[]; log: HolidayLog[] });
   }, []);
 
@@ -474,7 +474,7 @@ function AppSwitches({ onChanged }: { onChanged: () => void }) {
     if (error) {
       setC(null);
       return setMsg(/function|does not exist|schema cache/i.test(error.message)
-        ? 'These switches need the database change 20261031000000_update_and_pause.sql. Run it in Supabase first.'
+        ? 'These switches need the database change 017_update_and_pause.sql. Run it in Supabase first.'
         : `Could not load: ${error.message}`);
     }
     setMsg(null);

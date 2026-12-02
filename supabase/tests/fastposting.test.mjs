@@ -102,7 +102,7 @@ heading('Running twice');
 
 {
   const { readFile } = await import('node:fs/promises');
-  await db.exec(await readFile(new URL('../migrations/20261202000000_fast_posting.sql', import.meta.url), 'utf8'));
+  await db.exec(await readFile(new URL('../migrations/047_fast_posting.sql', import.meta.url), 'utf8'));
   ok('the migration runs a second time', Number((await setup(`SELECT public.price_floor($1) AS f`, [geyser.id])).rows[0].f) === 120000);
   ok('and the office’s setting was not reset', (await setup(`SELECT value FROM public.settings WHERE key = 'min_price_bps'`)).rows[0].value == 6000);
 }

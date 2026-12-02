@@ -138,7 +138,7 @@ ok('and an offer on it is refused', (await offer(ASAD, gone.id, null, 14))?.ok =
 heading('Run a second time');
 let twice = null;
 try {
-  await db.exec(await readFile(join(MIGRATIONS, '20261102000000_offer_says_when.sql'), 'utf8'));
+  await db.exec(await readFile(join(MIGRATIONS, '019_offer_says_when.sql'), 'utf8'));
 } catch (e) {
   twice = e.message;
 }

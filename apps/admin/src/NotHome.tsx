@@ -103,7 +103,7 @@ export function NotHomeSections() {
     if (error) {
       return setProblem(
         /admin_not_home_reports|schema cache|does not exist/i.test(error.message)
-          ? 'The nobody-home reports need the database change 20261111000000_nobody_home.sql. Run it in Supabase first.'
+          ? 'The nobody-home reports need the database change 027_nobody_home.sql. Run it in Supabase first.'
           : `Could not load the nobody-home reports: ${error.message}`,
       );
     }

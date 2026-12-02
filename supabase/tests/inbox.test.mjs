@@ -158,7 +158,7 @@ heading('The owner runs migrations by hand');
 {
   let error = null;
   try {
-    await db.exec(await readFile(join(MIGRATIONS, '20261127000000_notifications_inbox.sql'), 'utf8'));
+    await db.exec(await readFile(join(MIGRATIONS, '042_notifications_inbox.sql'), 'utf8'));
   } catch (e) {
     error = e.message;
   }

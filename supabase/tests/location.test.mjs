@@ -384,7 +384,7 @@ heading('Run a second time');
   const before = (await setup(`SELECT count(*)::int AS n FROM public.location_checks`)).rows[0].n;
   let twice = null;
   try {
-    await db.exec(await readFile(join(MIGRATIONS, '20261111100000_arrival_by_location.sql'), 'utf8'));
+    await db.exec(await readFile(join(MIGRATIONS, '028_arrival_by_location.sql'), 'utf8'));
   } catch (e) {
     twice = e.message;
   }

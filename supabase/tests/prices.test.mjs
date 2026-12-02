@@ -216,7 +216,7 @@ heading('Run a second time');
 const count = (await setup(`SELECT count(*)::int AS n FROM public.price_record`)).rows[0].n;
 let twice = null;
 try {
-  await db.exec(await readFile(join(MIGRATIONS, '20261105000000_prices.sql'), 'utf8'));
+  await db.exec(await readFile(join(MIGRATIONS, '022_prices.sql'), 'utf8'));
 } catch (e) {
   twice = e.message;
 }

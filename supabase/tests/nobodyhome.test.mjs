@@ -373,7 +373,7 @@ heading('Run a second time');
   const before = (await setup(`SELECT id, status FROM public.not_home_reports ORDER BY id`)).rows;
   let twice = null;
   try {
-    await db.exec(await readFile(join(MIGRATIONS, '20261111000000_nobody_home.sql'), 'utf8'));
+    await db.exec(await readFile(join(MIGRATIONS, '027_nobody_home.sql'), 'utf8'));
   } catch (e) {
     twice = e.message;
   }

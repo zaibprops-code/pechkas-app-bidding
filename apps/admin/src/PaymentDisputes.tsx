@@ -96,7 +96,7 @@ export function PaymentDisputes() {
     if (error) {
       return setProblem(
         /admin_payment_cases|schema cache|does not exist/i.test(error.message)
-          ? 'This page needs the database change 20261112300000_payment_disputes.sql. Run it in Supabase first.'
+          ? 'This page needs the database change 032_payment_disputes.sql. Run it in Supabase first.'
           : `Could not load: ${error.message}`,
       );
     }

@@ -70,7 +70,7 @@ heading('A notification already sent');
 {
   await setup(`INSERT INTO public.push_log (kind, user_id, phones, title, body) VALUES ('office_answer', $1, 0, 'The Pechkas office has answered you', 'Open the Pechkas app to read it.')`, [AYESHA]);
   const { readFile } = await import('node:fs/promises');
-  await db.exec(await readFile(new URL('../migrations/20261220000000_pechkas_support.sql', import.meta.url), 'utf8'));
+  await db.exec(await readFile(new URL('../migrations/065_pechkas_support.sql', import.meta.url), 'utf8'));
   const t = (await setup(`SELECT title FROM public.push_log WHERE user_id = $1 AND kind = 'office_answer'`, [AYESHA])).rows[0]?.title;
   ok('reads "Pechkas Support has answered you" in the inbox', t === 'Pechkas Support has answered you', t);
 }
@@ -81,7 +81,7 @@ heading('Running twice');
 {
   const before = await sweep();
   const { readFile } = await import('node:fs/promises');
-  await db.exec(await readFile(new URL('../migrations/20261220000000_pechkas_support.sql', import.meta.url), 'utf8'));
+  await db.exec(await readFile(new URL('../migrations/065_pechkas_support.sql', import.meta.url), 'utf8'));
   const after = await sweep();
   ok('the migration runs a second time and changes nothing', after.fns.length === 0 && after.count === before.count);
   const r = await call(AYESHA, `SELECT public.write_to_office(NULL, 'And one more question, please.')`);

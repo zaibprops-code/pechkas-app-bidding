@@ -186,7 +186,7 @@ heading('The owner runs migrations by hand');
 {
   let error = null;
   try {
-    for (const file of ['20261125000000_history_who_where.sql', '20261124000000_job_history.sql', '20261125000000_history_who_where.sql'])
+    for (const file of ['040_history_who_where.sql', '039_job_history.sql', '040_history_who_where.sql'])
       await db.exec(await readFile(join(MIGRATIONS, file), 'utf8'));
   } catch (e) {
     error = e.message;

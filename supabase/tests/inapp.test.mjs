@@ -127,7 +127,7 @@ heading('Running twice');
 
 {
   const { readFile } = await import('node:fs/promises');
-  await db.exec(await readFile(new URL('../migrations/20261130000000_in_the_app.sql', import.meta.url), 'utf8'));
+  await db.exec(await readFile(new URL('../migrations/045_in_the_app.sql', import.meta.url), 'utf8'));
   ok('the migration runs a second time', (await mine(AYESHA)).length >= 2);
 }
 

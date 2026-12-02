@@ -71,7 +71,8 @@ Apply this to every decision, every design and every review of an old one.
 - **He runs migrations himself**, in the Supabase SQL editor, following
   `docs/OWNER.md`. So every migration must be safe to run twice, wrapped in
   `BEGIN … COMMIT`, and must end by recording itself in
-  `public.applied_migrations`.
+  `public.applied_migrations`. **He goes by the number** (A160): tell him
+  "run 074" and name the file, never a date or a word alone.
 - Each phase: short plan → his yes → build with tests → steps to try it on his
   phone → stop. When something touches safety, money or the law, stop and ask.
 - Keep `docs/OWNER.md` current. **Business decisions live in
@@ -118,6 +119,19 @@ cd apps/mobile && EXPO_OFFLINE=1 npx expo export --platform android
 ### The database decides
 - Every change is a numbered file in `supabase/migrations/`. Nothing is ever
   typed into the dashboard that is not also in a file.
+- **Migrations are numbered 001, 002, 003 … (A160, the owner, 2 December
+  2026: "I should remember them by number").** A file is
+  `NNN_what_it_does.sql`; a new one takes the next number; a number is never
+  reused and a file is never renumbered again (`version:check` fails on a
+  gap, a repeat, a name of another shape, or a file that does not record
+  itself under its own name). Elsewhere this file writes `…_what_it_does`
+  for a migration: that is the file ending in those words, whatever its
+  number. Until `073_numbered_migrations` the files began with a made-up
+  date (`20261015000000_…`); 073 renames the rows of
+  `public.applied_migrations` to match and keeps the old names in ONE
+  place, its own list (the owner's check reads a file as run under either
+  name; `033_first_jobs`'s first-run guard knows both of its names). Tests:
+  `numbering.test.mjs`, which runs 073 on a database like his.
 - **The door is locked by default.** The first migration reverses Postgres's
   defaults: no new table or function in `public` is reachable with the public
   key until a migration grants it on purpose. Never add a policy for `anon`;
@@ -2223,12 +2237,19 @@ cd apps/mobile && EXPO_OFFLINE=1 npx expo export --platform android
 - **`NEWEST_MIGRATION` in `apps/mobile/src/version.ts` names the newest
   migration file**, and `npm run version:check` (part of `npm run check`)
   fails if it does not. Add a migration, change that line in the same
-  commit. The Me screen compares it with `db_version()` and tells the owner
-  in plain words when the database is behind the app — he runs migrations
-  by hand, and a skipped one makes whole features quietly do nothing.
-- `supabase/checks/1_which_migrations_ran.sql` lists every migration by name
-  for the owner to paste into the SQL editor; `version:check` fails if a
-  migration is missing from it, so add the line in the same commit.
+  commit. The app compares its NUMBER (`NEWEST_NUMBER`) with
+  `db_version().number` through `dbNumber()` (`src/dbversion.ts`, tested in
+  `dbversion.test.ts`) and tells the owner in plain words, by number, when
+  the database is behind — he runs migrations by hand, and a skipped one
+  makes whole features quietly do nothing. **Never compare migration names
+  as words**: `'073_…' < '2026…'`. For copies of the app from before the
+  numbering, which do compare words, `db_version().newest` keeps saying the
+  last old name (`20261227000000_offer_sound`) once 72 has run; leave that
+  field as it is.
+- `supabase/checks/1_which_migrations_ran.sql` lists every migration by
+  number for the owner to paste into the SQL editor (number, file, ran or
+  NOT RUN); `version:check` fails if a migration is missing from it, so add
+  the line `(74, '074_…', NULL)` in the same commit.
 - `app.config.js` stamps every EAS build with `EAS_BUILD_GIT_COMMIT_HASH`;
   Me shows it. "Something is missing" starts there, not with guessing.
 

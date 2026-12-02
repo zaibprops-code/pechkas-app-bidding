@@ -2,7 +2,8 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import { AppState } from 'react-native';
 import { APP_EDITION } from '@pechkas/shared';
 import { supabase } from './supabase';
-import { NEWEST_MIGRATION } from './version';
+import { dbNumber } from './dbversion';
+import { NEWEST_NUMBER } from './version';
 
 /**
  * The office's two switches (public.app_status()): ask older copies to
@@ -53,8 +54,9 @@ export function ControlProvider({ children }: { children: ReactNode }) {
       const [control, db] = await Promise.all([supabase.rpc('app_status'), supabase.rpc('db_version')]);
       // No answer, or no such function yet: keep what we last knew.
       if (!control.error && control.data && typeof control.data === 'object') setStatus(control.data as AppStatus);
-      const newest = (db.data as { newest?: unknown } | null)?.newest;
-      if (!db.error && typeof newest === 'string') setDbBehind(newest < NEWEST_MIGRATION);
+      // Migrations are numbered (073): the database is behind when its newest number is lower than this copy's.
+      const has = db.error ? null : dbNumber(db.data);
+      if (has !== null) setDbBehind(has < NEWEST_NUMBER);
     } catch {
       // As above.
     } finally {
