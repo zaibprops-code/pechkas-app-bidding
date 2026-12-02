@@ -2045,8 +2045,11 @@ Claude to refresh it whenever the app changes.
 2. **Make a key for Google's Routes service** (the minutes). In
    **console.cloud.google.com**, open the same project as your Maps key:
    - **APIs & Services → Library**, search **Routes API**, tap **Enable**.
-     Billing must be on for the project; the first 10,000 requests each
-     month are free, then about $5 per 1,000.
+     Billing must be on for the project. The app asks for minutes with
+     live traffic, which Google counts as its "Compute Routes Pro" price:
+     at the time of writing (December 2026) the first 5,000 requests each
+     month are free, then about $10 per 1,000. Google changes its prices;
+     the page is developers.google.com/maps/billing-and-pricing/pricing.
    - **APIs & Services → Credentials → Create credentials → API key**.
      Open the new key, and under **API restrictions** choose **Restrict
      key** and tick only **Routes API**. Save.
@@ -3004,12 +3007,18 @@ step 3, nothing in the app asks for WhatsApp.
 ## Maps: the Google Maps key (once)
 
 Only Android needs this; iPhones use Apple's maps. Without it, Android
-builds still show the map's box on the home screen, with a drawn street
-plan in it instead of Google's map, and everything else works. Once the key
-is in and you make a new build, the real map appears in the same box.
-Until then, **Set the job's address** opens Post a job at the Address card
-with the pin where the phone is, and the Address card's button says **Use
-my location**, because a drawing cannot be moved to pin a house.
+builds show a drawn street plan wherever a map belongs, and everything else
+works; in **Post a job → Where**, the button says **Use my location**,
+because a drawing cannot be moved to pin a house. Once the key is in and
+you make a new build, the real map appears in the same places.
+
+There are two keys, and they do two different things:
+
+- **The map key** (this section): the map you can see and move. It goes
+  into **Expo** and needs a **new build**.
+- **The minutes key** ("Minutes from Google Maps, and seeing him come",
+  above): "9 min away" on an offer and his road while he comes. It goes
+  into **Supabase** and needs no build.
 
 ### A. Make the key in Google Cloud
 
@@ -3041,21 +3050,23 @@ my location**, because a drawing cannot be moved to pin a house.
 
 ### C. Try it
 
-1. A new **preview** build from `main`, and install it.
-2. The home screen opens on a map, the way inDrive's does. Tap the round
-   button at the map's lower right (or the yellow **We could not find you**
-   bar): the phone asks once for your location, then the map moves to you.
-   Tap **Set the job's address ›** above the pin: Post a job opens on the
-   pin, starting where the map was.
-3. **Post a job → Set the address on the map**: move the map until the pin
-   is on your house, **Confirm this spot**; a small map with your pin
-   appears, with your sector read from it.
-4. With a technician chosen, his job card shows the same pin; tapping it
-   opens Google Maps with directions.
+1. A new **preview** build from `main`, and install it. (An update is not
+   enough: the key is put into the app when it is built.)
+2. **As a customer: Post a job → step 2, Where.** A real map fills the
+   screen with the pin in the middle. Move the map: the pin lifts, and when
+   you stop it reads the street and sector. **Confirm this spot.**
+3. **Post the job.** The waiting screen has your real map behind it, with
+   the waves from your home.
+4. **As a technician with that job**, the map with her pin fills his
+   screen; the round **Map** button opens Google Maps with directions.
+5. If you have also done the minutes key: his offer says "9 min away · 2.1
+   km", and after **On my way** she sees him on her map with the road.
 
-If the home screen still shows the drawn streets instead of a real map, the
-build was made before the key was
-added: build again.
+If a screen still shows the drawn streets instead of a real map, the build
+was made before the key was added: build again. If the map's box is
+**blank and beige with only the Google word in the corner**, the key is in
+but Google is refusing it: the SHA-1 or the package name on the key is
+wrong (step A6), or **Maps SDK for Android** is not enabled (step A4).
 
 ---
 
