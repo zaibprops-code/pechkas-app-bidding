@@ -3035,8 +3035,10 @@ There are two keys, and they do two different things:
 6. On the key, press **Edit API key**:
    - **Application restrictions → Android apps → Add an item**:
      package name `net.pechkas.app`, and the **SHA-1** fingerprint from
-     **expo.dev → Pechkas App → Credentials → Android → net.pechkas.app**
-     (the "SHA-1 Fingerprint" line). Add a second item with the same package
+     **expo.dev → Pechkas App → Settings → Credentials → net.pechkas.app**
+     (under **Android upload keystore**, the **SHA-1 fingerprint** column:
+     press the small copy button beside it. The direct address is
+     expo.dev/accounts/fixmindss-team/projects/pechkas-app/credentials). Add a second item with the same package
      name and the SHA-1 from **Play Console → Test and release → Setup → App
      signing → App signing key certificate**, once the app is on Play.
    - **API restrictions → Restrict key → Maps SDK for Android.**
