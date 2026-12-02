@@ -7,7 +7,7 @@
  */
 import { readFile } from 'node:fs/promises';
 import { as, db, denied, heading, migrate, nothing, ok, report, setup } from './harness.mjs';
-import { findJobs, JOB_LINES, JOB_PICTURES, WORK_ALSO, WORK_GROUPS, WORK_SUGGESTIONS, WORK_THINGS } from '../../packages/shared/src/work.ts';
+import { findJobs, JOB_LINES, JOB_PICTURES, JOB_WORDS, searchJobs, TRADE_WORDS, WORK_ALSO, WORK_GROUPS, WORK_SUGGESTIONS, WORK_THINGS } from '../../packages/shared/src/work.ts';
 
 await migrate();
 
@@ -255,6 +255,26 @@ heading('How the app shows the work matches the work there is');
   const tradeName = (slug) => names.find((t) => t.slug === slug)?.name ?? slug;
   const empty = WORK_SUGGESTIONS.filter((w) => findJobs(w, types, tradeName).length === 0);
   ok('every word Search suggests finds a job', empty.length === 0, empty);
+  // A163: Search reads everyday words, near spellings and Urdu words in English letters.
+  const worded = Object.entries(JOB_WORDS).flatMap(([trade, jobs]) => Object.keys(jobs).map((job) => ({ trade, job })));
+  const strayWords = worded.filter((x) => !real.has(`${x.trade}|${x.job}`));
+  ok('every job Search has everyday words for is a real job of its trade', worded.length > 0 && strayWords.length === 0, strayWords);
+  const strayTrade = Object.keys(TRADE_WORDS).filter((slug) => !trades.some((t) => t.slug === slug));
+  ok('every kind of work Search has a name for is a real one', strayTrade.length === 0, strayTrade);
+  const first = (q) => searchJobs(q, types, tradeName).jobs[0]?.name;
+  const FIRST = {
+    'tap dripping': 'Leaking tap repair or replacement',
+    'nalka leak': 'Leaking tap repair or replacement',
+    'pani garam nahi ho raha': 'Geyser repair',
+    'ac thanda nahi kar raha': 'AC not cooling',
+    'pankha kharab': 'Ceiling fan repair',
+    'bijli nahi hai': 'DB or breaker fault',
+    frige: 'Fridge or freezer repair',
+  };
+  const wrong = Object.entries(FIRST).filter(([q, name]) => first(q) !== name).map(([q, name]) => `${q}: ${first(q)}, not ${name}`);
+  ok('on the real list, a problem in her own words puts its job first', wrong.length === 0, wrong);
+  const alone = types.filter((t) => !searchJobs(t.name, types, tradeName).jobs.slice(0, 3).some((j) => j.id === t.id)).map((t) => t.name);
+  ok('every job is in the first three when its own name is typed', alone.length === 0, alone);
 }
 
 heading('More jobs and Water tank (A125): blank prices, the right guarantee, the dispenser risky');

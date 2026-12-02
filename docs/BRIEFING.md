@@ -540,6 +540,13 @@ The full wording is in `docs/DECISIONS.md`, Part 2.
   technician gets one notification for all the morning's jobs. Guards
   against jobs posted for fun: 2 a night per account and a flag. A
   nameless record of night jobs shows the office what happens to them.
+- **A163, a search that understands people (3 December 2026):** the
+  search box finds a job from everyday words ("no hot water", "tap
+  dripping"), forgives spelling mistakes ("gyser"), and understands Urdu
+  words typed in English letters ("nalka leak", "pankha kharab", "pani
+  garam nahi ho raha"). Best match first; when it is not sure it shows
+  the closest jobs, never an empty page. The screens stay English. Free,
+  inside the app, sent to phones as an update.
 - **A162, phone codes by SMS now (3 December 2026):** the same day as
   A161, the owner chose SMS now and WhatsApp later after all, because
   phone sign-up would otherwise stay closed to the public until Meta

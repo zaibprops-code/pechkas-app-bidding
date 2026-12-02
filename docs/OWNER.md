@@ -3550,6 +3550,29 @@ for anything yellow you print (a helmet, a yellow shirt, a yellow board):
 website's `public/logo/` folder. Give those to the printer for yellow; the
 usual files for every other colour.
 
+## Search understands everyday words and Urdu words (A163)
+
+The search box on home now finds the job from the words people really
+type. Nothing else on the screens changed, and the app still speaks
+English. It comes to your phone as an update: no new build, no database
+file.
+
+Try it:
+
+1. Open the app as a customer. On home, tap the search box.
+2. Type **nalka leak**. The first job is "Leaking tap repair or
+   replacement".
+3. Type **pani garam nahi ho raha**. The first job is "Geyser repair".
+4. Type **pankha kharab**. The first job is "Ceiling fan repair".
+5. Type **gyser** (spelt wrong on purpose). The geyser jobs still come.
+6. Type **ac not cooling**. One job: "AC not cooling".
+7. Type **pankha xyz**. It says **Closest jobs** and shows the fan jobs,
+   because "xyz" is not a word it knows.
+
+If you or a customer types a word it does not understand, send me the
+word and what it should find: adding it is one line, and it goes out as
+an update.
+
 ## Everything built is shown, even before it is switched on (A156)
 
 Nothing to run in Supabase. From now on every button the app has is on the

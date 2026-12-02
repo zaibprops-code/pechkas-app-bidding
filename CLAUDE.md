@@ -2426,9 +2426,28 @@ cd apps/mobile && EXPO_OFFLINE=1 npx expo export --platform android
   `WORK_GROUPS` (a job in no group goes under "More jobs", never hidden),
   `WORK_ALSO` (UPS and inverter has no list of its own, so its page offers
   the electrician's "UPS or inverter connection" with its trade's name) and
-  `findJobs()` (a word must start a word of a job's name; only when no name
-  matches does it look at the trade and what it covers; English only, no
-  Roman Urdu words until the owner says so). `jobs.test.mjs` fails if a
+  `searchJobs()` (**A163, the owner, 3 December 2026: "yes build it and
+  yes Urdu words too"**; `findJobs()` is its list). Search reads what
+  people really type: a job is found by its name, by everyday words for it
+  (`JOB_WORDS`: "dripping", "no hot water"), by what its kind of work is
+  called (`TRADE_WORDS`: "electrician" lists all of it), by its short line
+  and its group; a typed word is read as what it means (`SEARCH_MEANS`,
+  which holds the **Urdu words in English letters**: nalka is a tap,
+  pankha a fan); little words are skipped (`SEARCH_SKIP`: my, is, nahi,
+  hai); words that only say how ("kharab", "lagana", and any "not" / "nahi")
+  push the repair or the fitting up without being required
+  (`SEARCH_LEANS`); a word nothing fits is tried as a near spelling
+  ("gyser", "frige"). Best match first; when no job has every word, the
+  closest six with `close: true`, which Search labels **Closest jobs**.
+  Only a word no job fits is looked for in what a kind of work covers, so
+  "geyser" never lists every plumber's job. **The screens stay English**:
+  Roman Urdu is only in what the search box understands, never in a word
+  the app shows (the one place it is printed is Search's own hint, as an
+  example of what to type). A word people use that it does not know is one
+  line in those lists; `work.test.ts` searches the whole list of jobs the
+  way people type and fails if a problem stops finding its job, and
+  `jobs.test.mjs` does the same on the database's own list. All of it is
+  in `work.ts`, with no imports and no outside service. `jobs.test.mjs` fails if a
   group names a job that does not exist, misses one, or a trade has no
   line. The drawings on these screens are `TradeArt.tsx` (the sign-in
   screens' style), **or a picture where one exists (A121)**: `WorkArt.tsx`

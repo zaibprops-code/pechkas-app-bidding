@@ -49,6 +49,12 @@ export default async function run({ start, take, takeLong }) {
     await take(p, '18-find-a', 'Search', 1500);
     await p.locator('input').last().fill('leak');
     await take(p, '18-find-b', 'Search: typing “leak”', 1500);
+    await p.locator('input').last().fill('pani garam nahi ho raha');
+    await take(p, '18-find-c', 'Search: Urdu words in English letters', 1500);
+    await p.locator('input').last().fill('gyser kharab');
+    await take(p, '18-find-d', 'Search: a spelling mistake still finds it', 1500);
+    await p.locator('input').last().fill('pankha xyz');
+    await take(p, '18-find-e', 'Search: the closest jobs when a word is not known', 1500);
 
     const trades = [
       ['plumber', '19-work-plumber', 'A kind of work: Plumber'],

@@ -3,7 +3,7 @@ import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { findJobs, workArt, WORK_SUGGESTIONS, WORK_THINGS } from '@pechkas/shared/src/work';
+import { searchJobs, workArt, WORK_SUGGESTIONS, WORK_THINGS } from '@pechkas/shared/src/work';
 import { Icon } from '../src/components/Icon';
 import { Press } from '../src/components/Press';
 import { Rise, useRises } from '../src/components/Rise';
@@ -23,6 +23,10 @@ import { colour, font } from '../src/theme';
  * drawing, its name, its trade and its usual price in a pill; a tap opens
  * Post a job with it chosen. "Not on the list?" posts the same trade as
  * Something else. Nothing found: the kinds of work, never a dead end.
+ *
+ * What the box understands is `searchJobs()` (A163): everyday words,
+ * spelling mistakes and Urdu words in English letters, best match first;
+ * when no job has every word, the closest ones under "Closest jobs".
  */
 export default function Find() {
   const { pick } = useLocalSearchParams<{ pick?: string }>();
@@ -30,7 +34,7 @@ export default function Find() {
   const lists = useLists();
   const [q, setQ] = useState('');
   const tradeName = (slug: string) => lists?.trades.find((t) => t.slug === slug)?.name ?? slug;
-  const found = useMemo(() => findJobs(q, lists?.job_types ?? [], tradeName), [q, lists]); // eslint-disable-line react-hooks/exhaustive-deps
+  const { jobs: found, close } = useMemo(() => searchJobs(q, lists?.job_types ?? [], tradeName), [q, lists]); // eslint-disable-line react-hooks/exhaustive-deps
   const typed = q.trim().length >= 2;
   const likely = found.length ? found[0].trade : null;
   // From Change on Post a job (`pick`), the job goes back to the form already open.
@@ -84,16 +88,14 @@ export default function Find() {
                 </View>
                 <View style={{ flex: 1 }}>
                   <Text style={s.title}>Not sure what it is called?</Text>
-                  <Text style={s.sub}>Choose the kind of work on home, then send a voice note. Urdu is fine.</Text>
+                  <Text style={s.sub}>Type what you see, in English or Urdu words: “nalka leak”, “pankha kharab”. Or choose the kind of work on home and send a voice note.</Text>
                 </View>
               </View>
             </Rise>
           </>
         ) : found.length ? (
           <>
-            <Text style={s.count}>
-              {found.length} {found.length === 1 ? 'job' : 'jobs'} found
-            </Text>
+            <Text style={s.count}>{close ? 'Closest jobs' : `${found.length} ${found.length === 1 ? 'job' : 'jobs'} found`}</Text>
             {found.map((j, i) => (
               <Rise key={j.id} v={rises[i]}>
                 <Press onPress={() => post(j.trade, j.id)} accessibilityRole="button" accessibilityLabel={`${j.name}. ${tradeName(j.trade)}`} sink={0.98} style={s.card}>
@@ -125,7 +127,7 @@ export default function Find() {
           </>
         ) : (
           <>
-            <Text style={s.none}>No job is called that. Choose the kind of work instead:</Text>
+            <Text style={s.none}>Nothing matches that. Choose the kind of work instead:</Text>
             {(lists?.trades ?? []).map((t, i) => (
               <Rise key={t.slug} v={rises[i]}>
                 <Press onPress={() => openTrade(pick, t.slug)} accessibilityRole="button" sink={0.98} style={s.card}>

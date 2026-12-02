@@ -564,29 +564,482 @@ export function workArt(trade: string, job: string): string {
   return WORK_GROUPS[trade]?.find((g) => g.jobs.includes(job))?.art ?? trade;
 }
 
-/** Words of a search, lower case, without the little ones that match everything. */
-function words(q: string): string[] {
-  return q
+/**
+ * SEARCH (A163, the owner, 3 December 2026: "a person has to search in all
+ * job types and it is time consuming"). People type what they see, in their
+ * own words, with spelling mistakes, and many in Urdu written in English
+ * letters. So a job is found by more than its name: by its short line, by
+ * everyday words for it (JOB_WORDS), by what a typed word means
+ * (SEARCH_MEANS: nalka is a tap), and by a near spelling. Words that say
+ * nothing about which job are skipped (SEARCH_SKIP: my, is, nahi, hai), and
+ * words that only lean one way ("kharab", "problem", "lagana") push the
+ * matching job up without being required (SEARCH_LEANS). The screens stay
+ * English: only what somebody types into Search is read this way.
+ * Everything here is plain lists, so the tests can read every word.
+ */
+
+/** A list written as "meaning meaning < typed typed typed". */
+function table(lines: string[]): Record<string, string[]> {
+  const out: Record<string, string[]> = {};
+  for (const line of lines) {
+    const [to, from] = line.split('<').map((x) => x.trim().split(/\s+/).filter(Boolean));
+    for (const w of from) out[w] = [...new Set([...(out[w] ?? []), ...to])];
+  }
+  return out;
+}
+
+/** What a typed word means, in the words the jobs use. Roman Urdu and everyday English. */
+export const SEARCH_MEANS = table([
+  'tap < nalka nalki nalke nalkay tonti tunti toti faucet',
+  'tap broken < tooti tuti',
+  'water < pani paani',
+  'heat hot < garam garm hot',
+  'cool cold < thanda thandi thandak cold',
+  'geyser < geezer gizer geaser gezar geyzer',
+  'geyser heater < heater',
+  'fan < pankha pankhay pankhe punkha pankhaa',
+  'bijli < bijli bijlee bijle karant electricity',
+  'light < batti bulb tubelight tube lights roshni',
+  'switch < button batan',
+  'socket < plug plugs',
+  'wiring wire < taar taarein wire wires',
+  'tank < tanki tanky tankee tankey',
+  'drain sewerage < gutter gatar gattar nali naali nala sewer sewage',
+  'toilet commode flush < kamod komod latrine wc',
+  'bathroom < washroom ghusalkhana',
+  'shower < fawara fuwara fawwara',
+  'leak drip < leakage leek tapak tapakna tapakta tapakti ris risna',
+  'block drain < choke choked clog clogged jam jammed',
+  'ac < aircon airconditioner conditioner',
+  'fridge < frij frig refrigerator',
+  'washing < kapray kapre kapron dhone dhona dhonay',
+  'stove < chulha choolha chula hob cooker',
+  'battery < batri battry',
+  'panel < plate plates',
+  'wifi internet < net internet',
+  'door < darwaza darwaaza darwaze darwazay darwazah',
+  'window < khirki khidki khirkiyan',
+  'lock < tala taala',
+  'latch lock < kundi kunda chitkani',
+  'cupboard wardrobe < almari almaari almirah',
+  'drawer < daraz',
+  'chair < kursi',
+  'table < mez maiz',
+  'bed < palang charpai',
+  'curtain < parda parday parde',
+  'mirror < sheesha shisha aaina aina',
+  'mesh jaali mosquito < jali machar machhar',
+  'paint repaint < rang rung safedi whitewash distemper colour color',
+  'damp seepage < seelan silan nami',
+  'wall < deewar diwar deewaar dewar',
+  'floor < farsh',
+  'roof ceiling < chhat chatt',
+  'plaster < palastar',
+  'brick < eent eentein',
+  'clean < safai safayi saaf dhulai',
+  'carpet rug < qaleen kaleen qalin dari',
+  'mattress < gadda',
+  'grass lawn < ghaas ghas',
+  'plant < paudha paudhay pauda poday poda',
+  'tree < darakht',
+  'garden < mali maali bagh baghicha',
+  'grill < jangla gril',
+  'weld < welding welder',
+  'helper < mazdoor mazdur labour labor',
+  'furniture things < saman samaan',
+  'noisy noise hum rattle < awaz awaaz shor sound loud',
+  'slow < ahista aahista',
+  'doorbell < bell ghanti',
+  'earthing < shock jhatka earth',
+  'tv < television lcd',
+  'stabiliser < stabilizer',
+  'breaker < trip tripping mcb fuse',
+  'burnt spark < sparking chingari jala jali burning',
+  'motor pump < moter',
+  'service < sarvis servicing',
+  'mason mistri < mistry raj',
+  'overflow < overflowing',
+  'burst < phat phata phati phatna',
+  'carried moved move < uthana uthwana uthani uthwani',
+]);
+
+/** Words that push the matching job up without being required: they say how, not what. */
+export const SEARCH_LEANS = table([
+  'repair fault fix broken < kharab kharaab khraab problem problems issue masla faulty toota tooti damaged',
+  'repair fix < theek thik sahi fix mend marammat',
+  'install fit new < lagana lagwana lagani lagwani lagane lagwane lagao lagwao lagado lagwado naya nayi new',
+  'low weak pressure < kam',
+  'start < chalu chalta chalti chal chalna',
+  'block fault closing < band',
+]);
+
+/** "Not", in the words people type: something has stopped, so the repair comes before the fitting. */
+const SEARCH_NOT = new Set(['not', 'no', 'nahi', 'nahin', 'nai', 'ni', 'doesnt', 'doesn', 'wont', 'won', 'isnt', 'isn', 'stopped', 'dead']);
+const NOT_LEANS = ['repair', 'fault', 'not'];
+
+/** Words that say nothing about which job: left out of a search. */
+export const SEARCH_SKIP = new Set(
+  (
+    'or and the a an my is of to in not no it its this that i we you me have has had with for from at on off some any can do does doesn doesnt dont won wont isn isnt ' +
+    'will would please plz need needs want wants help get getting working work works there here very too also just up are was be been ' +
+    'nahi nahin nai ni na ho raha rahi rahe hai hain he ka ki ke ko se mein par pe wala wali walay karna karwana karni karwani kar karo kardo chahiye chahie ' +
+    'hona hota hoti gaya gayi gya gyi hua hui mera meri mere hamara hamari humara ghar aur ya bhi bohat bahut zyada aa aata aati kaam ek koi kuch yeh ye wo woh tha thi ab abhi jaldi jal jalti jalta lag lagta lagti'
+  ).split(' '),
+);
+
+/**
+ * What a kind of work is called, and its technician. A search for one of
+ * these words lists all of that kind of work ("electrician", "mali"), which
+ * a word that only appears in what it covers does not.
+ */
+export const TRADE_WORDS: Record<string, string> = {
+  plumber: 'plumber plumbing sanitary',
+  ac: 'ac',
+  electrician: 'electrician electric electrical',
+  ups: 'ups',
+  solar: 'solar',
+  appliances: 'appliance',
+  cctv: 'cctv security',
+  wifi: 'wifi internet network',
+  carpentry: 'carpenter carpentry',
+  painting: 'painter painting',
+  computers: 'computer pc',
+  cleaning: 'cleaner cleaning',
+  mason: 'mason masonry mistri',
+  garden: 'garden gardener gardening',
+  welding: 'welder welding weld',
+  helper: 'helper',
+};
+
+/**
+ * Everyday words for a job, beyond its name and its short line: what
+ * somebody sees or says when this is the problem. `jobs.test.mjs` fails if
+ * a job named here is not a real job.
+ */
+export const JOB_WORDS: Record<string, Record<string, string>> = {
+  plumber: {
+    'Leaking tap repair or replacement': 'drip dripping loose wasting water',
+    'Wash basin or kitchen sink fitting': 'washbasin new',
+    'Shower, mixer or bathroom fittings': 'tap handle',
+    'Flush tank repair': 'toilet commode cistern running water',
+    'Flush tank float valve replacement': 'toilet overflow overflowing ball cistern',
+    'Commode or toilet fitting': 'wc seat new',
+    'Geyser installation': 'new heater fit',
+    'Geyser service and descaling': 'clean cleaning',
+    'Geyser repair': 'hot water heat heating cold pilot heater',
+    'Water motor or pump fitting': 'new install',
+    'Water motor repair': 'pump noise no water tank filling',
+    'Blocked drain clearing': 'block choke clog water standing overflow smell sink basin kitchen bathroom toilet',
+    'Main sewerage line blockage': 'gutter sewer manhole block overflow smell drain',
+    'Hidden pipe leak': 'damp wet wall seepage ceiling dripping',
+    'Water purifier (RO) filter change': 'ro',
+    'Silicone sealing (bath, basin or sink)': 'sealant silicon gap',
+    'Bathroom accessory fitting': 'hanger hook',
+    'Burst or leaking pipe repair': 'leak water flooding drip',
+    'New water pipe line': 'connection',
+    'Instant electric geyser fitting': 'heater small',
+    'Water tank installation': 'new roof',
+    'Low water pressure in taps or shower': 'low weak slow flow',
+  },
+  ac: {
+    'General service (both units)': 'ac cleaning clean dirty filter servicing',
+    'Gas top-up': 'ac refill filling cooling less',
+    'Water leaking from indoor unit': 'ac drip dripping leak',
+    'PCB or electrical fault diagnosis': 'ac start turning error code blinking dead remote',
+    'Split AC installation': 'new fit',
+    'Split AC uninstallation': 'remove take down',
+    'Dismantle and refit (shifting house)': 'ac shift move',
+    'Outdoor unit stand or bracket': 'ac',
+    'Stabiliser fitting': 'ac stabilizer voltage',
+    'AC chemical wash': 'deep clean coil',
+    'AC not cooling': 'cool warm hot air',
+    'Noisy or shaking AC': 'noise sound vibration loud',
+  },
+  electrician: {
+    'Ceiling fan installation': 'new hang',
+    'Light or chandelier fitting': 'bulb led',
+    'Switch or socket replacement': 'plug button spark sparking loose',
+    'New socket or light point': 'plug extra',
+    'Doorbell or intercom fitting': 'bell',
+    'DB or breaker fault': 'trip tripping mcb fuse power bijli light gone cut',
+    'Wiring fault tracing': 'power light gone bijli short circuit half',
+    'Rewiring a room or a house': 'wire old new',
+    'Generator or solar changeover switch': 'change over',
+    'Water motor automatic switch': 'float auto',
+    'TV wall mounting': 'led mount hang',
+    'Ceiling fan repair': 'noise slow capacitor regulator dimmer',
+    'Earthing': 'shock current earth',
+  },
+  solar: {
+    'Panel cleaning (up to 5kW)': 'solar wash clean',
+    'Panel cleaning (5kW to 10kW)': 'solar wash clean',
+    'System check and written report': 'solar inspection',
+    'Full maintenance service': 'solar',
+    'Inverter or wiring fault': 'solar error power',
+    'Solar producing less power': 'low output units production',
+  },
+  appliances: {
+    'Washing machine service and clean': 'smell dirty',
+    'Washing machine repair': 'spinning noise leak water stuck',
+    'Fridge or freezer repair': 'cooling warm ice leak noise gas',
+    'Microwave or electric oven repair': 'heating',
+    'Water dispenser repair': 'cooling leak',
+    'Kitchen hood (chimney) cleaning': 'grease exhaust',
+    'Electric stove or hob repair': 'cooker induction',
+  },
+  cctv: {
+    'Fitting a camera': 'cctv new install',
+    'Fitting a set of four, with the recorder': 'cctv dvr nvr',
+    'Moving or re-aiming a camera': 'cctv angle',
+    'Setting it up on your phone': 'cctv camera mobile app online view',
+    'Camera or recorder not working': 'cctv dvr blank offline picture video',
+    'Video door phone fitting': 'intercom doorbell',
+    'Smart door lock fitting': 'fingerprint digital',
+  },
+  wifi: {
+    'Setting up a new router': 'wifi install internet',
+    'Getting the signal to a room it does not reach': 'wifi weak range extender internet',
+    'Running a network cable point': 'lan ethernet internet',
+    'Internet keeps dropping': 'wifi slow disconnect router',
+    'Printer, TV or other device not connecting': 'wifi connect',
+  },
+  painting: {
+    'Single room repaint': 'paint',
+    'Touch-up and patch work': 'paint crack hole',
+    'Damp or seepage patch treatment': 'wall wet peeling',
+    'Full flat or house repaint': 'paint',
+    'Door or furniture polish': 'wood',
+    'Gate or grill painting': 'paint rust',
+  },
+  computers: {
+    'A slow machine, cleaned up': 'hang hanging laptop computer',
+    'Windows reinstall': 'format install',
+    'Will not start, or a hardware fault': 'dead turning display laptop computer',
+    'Screen, keyboard or battery replacement': 'cracked keys',
+    'Laptop or computer overheating': 'hot heat heating shutdown',
+  },
+  carpentry: {
+    'Door lock or handle fitting': 'new change',
+    'Door sticking or not closing': 'stuck jam tight',
+    'Flat-pack furniture assembly': 'assemble',
+    'Furniture repair': 'broken',
+    'Mosquito mesh (jaali) for a window or door': 'net',
+  },
+  tank: {
+    'Overhead water tank cleaning': 'roof dirty wash clean',
+  },
+  ups: {
+    'UPS battery replacement': 'backup low inverter',
+  },
+  garden: {
+    'Grass cutting': 'lawn mow mowing',
+  },
+  welding: {
+    'Gate hinge or latch welded': 'broken weld',
+    'Window grill repaired': 'weld',
+  },
+  helper: {
+    'Furniture moved within the house': 'shift move heavy',
+    'Loading or unloading a vehicle': 'load truck',
+  },
+};
+
+/** A word without its ending, so "leaking", "leaks" and "leak" are one word. */
+function stem(w: string): string {
+  const undouble = (x: string) => (x.length > 3 && x[x.length - 1] === x[x.length - 2] && !'ls'.includes(x[x.length - 1]) ? x.slice(0, -1) : x);
+  if (w.length > 7 && w.endsWith('ation')) return w.slice(0, -5);
+  if (w.length > 5 && w.endsWith('ing')) return undouble(w.slice(0, -3));
+  if (w.length > 4 && w.endsWith('ies')) return w.slice(0, -3) + 'y';
+  if (w.length > 4 && w.endsWith('ed')) return undouble(w.slice(0, -2));
+  if (w.length > 4 && /(s|x|z|ch|sh)es$/.test(w)) return w.slice(0, -2);
+  if (w.length > 3 && w.endsWith('s') && !w.endsWith('ss')) return w.slice(0, -1);
+  return w;
+}
+
+/** The words of a text, lower case: "Wi-Fi" is wifi, and also wi and fi. */
+function tokens(text: string, parts = true): string[] {
+  const out: string[] = [];
+  for (const raw of text.toLowerCase().split(/[^a-z0-9-]+/)) {
+    const joined = raw.replace(/-/g, '');
+    if (joined.length >= 2) out.push(joined);
+    if (parts && raw.includes('-')) for (const part of raw.split('-')) if (part.length >= 2) out.push(part);
+  }
+  return out;
+}
+
+/** A text's words and their stems, once each, for matching against. */
+function wordsOf(text: string): string[] {
+  const set = new Set<string>();
+  for (const t of tokens(text)) {
+    set.add(t);
+    set.add(stem(t));
+  }
+  return [...set];
+}
+
+/** How well a typed word fits a job's word: the same, its start, or a little more than it. */
+function fits(q: string, t: string): number {
+  if (q === t) return 1;
+  if (q.length >= 3 && t.startsWith(q)) return 0.85;
+  if (t.length >= 4 && q.length - t.length <= 3 && q.startsWith(t)) return 0.5;
+  return 0;
+}
+
+/** Letters to change to turn one word into the other (a swap of two neighbours counts as one). */
+function distance(a: string, b: string, max: number): number {
+  if (Math.abs(a.length - b.length) > max) return max + 1;
+  let prev2: number[] = [];
+  let prev = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const row = [i];
+    for (let j = 1; j <= b.length; j++) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      let v = Math.min(prev[j] + 1, row[j - 1] + 1, prev[j - 1] + cost);
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) v = Math.min(v, prev2[j - 2] + 1);
+      row.push(v);
+    }
+    prev2 = prev;
+    prev = row;
+  }
+  return prev[b.length];
+}
+
+/** The nearest of `known` to a misspelt word: same first letter, one letter out (two for a long word). */
+function nearest(w: string, known: Iterable<string>, least: number): string[] {
+  if (w.length < least) return [];
+  const max = w.length >= 8 ? 2 : 1;
+  let best = max + 1;
+  let out: string[] = [];
+  for (const k of known) {
+    if (k[0] !== w[0] || k.length < least) continue;
+    const d = distance(w, k, max);
+    if (d < best) {
+      best = d;
+      out = [k];
+    } else if (d === best && d <= max) out.push(k);
+  }
+  return best <= max ? out : [];
+}
+
+const NAME = 5;
+const EVERYDAY = 4;
+const CALLED = 4;
+const LINE = 2.5;
+const GROUP = 1.5;
+const TRADE = 1;
+/** A job is listed when it scores at least this share of the best one. */
+const NEAR_THE_BEST = 0.7;
+/** How many are shown when no job has every word. */
+const CLOSEST = 6;
+
+type Indexed = { strong: [string[], number][]; first: string[]; called: string[]; trade: string[] };
+const indexes = new WeakMap<object, Indexed[]>();
+
+function indexOf<J extends { trade: string; name: string }>(jobs: J[], tradeName: (slug: string) => string): Indexed[] {
+  const had = indexes.get(jobs);
+  if (had) return had;
+  const made = jobs.map((j) => ({
+    strong: [
+      [wordsOf(j.name), NAME],
+      [wordsOf(JOB_WORDS[j.trade]?.[j.name] ?? ''), EVERYDAY],
+      [wordsOf(JOB_LINES[j.trade]?.[j.name] ?? ''), LINE],
+      [wordsOf(WORK_GROUPS[j.trade]?.find((g) => g.jobs.includes(j.name))?.title ?? ''), GROUP],
+    ] as [string[], number][],
+    first: wordsOf(j.name.split(/[^A-Za-z0-9-]+/).find((w) => w.length >= 2) ?? ''),
+    called: wordsOf(TRADE_WORDS[j.trade] ?? ''),
+    trade: wordsOf(`${tradeName(j.trade)} ${WORK_THINGS[j.trade] ?? ''}`),
+  }));
+  indexes.set(jobs, made);
+  return made;
+}
+
+/** What was typed, as the words to look for: each as itself and its stem, or as what Search knows it means. */
+function asked(query: string): { must: { typed: string; alts: string[] }[]; leans: string[][] } {
+  const q = query
     .toLowerCase()
-    .split(/[^a-z0-9-]+/)
-    .filter((w) => w.length >= 2 && !['or', 'and', 'the', 'a', 'an', 'my', 'is', 'of', 'to', 'in', 'not'].includes(w));
+    .replace(/\ba[./]c\b/g, 'ac')
+    .replace(/\bair[ -]?condition(er|ing)?\b/g, 'ac')
+    .replace(/\bt[./]v\b/g, 'tv')
+    .replace(/\bwi[ -]fi\b/g, 'wifi');
+  const must: { typed: string; alts: string[] }[] = [];
+  const leans: string[][] = [];
+  for (const w of tokens(q, false)) {
+    const s = stem(w);
+    if (SEARCH_NOT.has(w) && !leans.includes(NOT_LEANS)) leans.push(NOT_LEANS);
+    if (SEARCH_NOT.has(w) || SEARCH_SKIP.has(w) || SEARCH_SKIP.has(s)) continue;
+    const lean = SEARCH_LEANS[w] ?? SEARCH_LEANS[s];
+    if (lean && !SEARCH_MEANS[w]) {
+      leans.push(lean);
+      continue;
+    }
+    // A word Search knows is looked for as what it means, never as itself: "rang" is paint, not the start of "range".
+    must.push({ typed: w, alts: SEARCH_MEANS[w] ?? SEARCH_MEANS[s] ?? [...new Set([w, s])] });
+  }
+  return { must, leans };
 }
 
 /**
- * The jobs a search finds. Every word typed must start a word of the job's
- * name — so "gey" finds the geyser jobs and "fan" the fans, while "an" finds
- * nothing. Only when no job's own name matches does it look wider, at the
- * trade's name and the things the trade covers: "plumber" lists the
- * plumber's jobs, and "fridge" would find the appliance jobs if none were
- * called that. Never both: a geyser search must not also list every tap.
+ * The jobs a search finds, best first, and whether they are only the closest
+ * (`close`: no job had every word, so these have the most of them). A job
+ * must fit every word typed that says what the thing is. A word may fit the
+ * job's name (most), its everyday words, what its kind of work is called,
+ * its short line or its group. Only a word that fits no job that way is
+ * looked for in what a kind of work covers: so "geyser" lists the geyser
+ * jobs and not every plumber's job, "plumber" lists the plumber's, and
+ * "microwave" finds the kind of work that covers it. A word nothing fits is
+ * tried as a near spelling ("gyser", "frige", "pankhe"). Nothing typed that
+ * names a thing: no jobs.
  */
+export function searchJobs<J extends { trade: string; name: string }>(query: string, jobs: J[], tradeName: (slug: string) => string): { jobs: J[]; close: boolean } {
+  const { must, leans } = asked(query);
+  if (!must.length || !jobs.length) return { jobs: [], close: false };
+  const index = indexOf(jobs, tradeName);
+  const best = (alts: string[], words: string[]) => {
+    let top = 0;
+    for (const a of alts) for (const t of words) top = Math.max(top, fits(a, t));
+    return top;
+  };
+  const strongOf = (alts: string[], job: Indexed) =>
+    Math.max(alts.some((a) => job.called.includes(a)) ? CALLED : 0, ...job.strong.map(([words, weight]) => weight * best(alts, words)));
+
+  // A word nobody fits is read as a near spelling: of a word Search knows, then of a job's own words.
+  const spelt = must.map(({ typed: w, alts }) => {
+    if (index.some((job) => strongOf(alts, job) > 0 || best(alts, job.trade) > 0)) return alts;
+    const meant = nearest(w, Object.keys(SEARCH_MEANS), 4).flatMap((k) => SEARCH_MEANS[k]);
+    if (meant.length) return [...new Set(meant)];
+    const every = new Set<string>();
+    for (const job of index) for (const words of [...job.strong.map(([x]) => x), job.called, job.trade]) for (const t of words) every.add(t);
+    return nearest(w, every, 5);
+  });
+
+  const strong = spelt.map((alts) => index.map((job) => (alts.length ? strongOf(alts, job) : 0)));
+  const anyStrong = strong.map((per) => per.some((x) => x > 0));
+  const scored = index.map((job, i) => {
+    let score = 0;
+    let have = 0;
+    spelt.forEach((alts, k) => {
+      let x = strong[k][i];
+      if (!x && alts.length && !anyStrong[k]) x = TRADE * best(alts, job.trade);
+      if (x > 0) have++;
+      score += x;
+    });
+    for (const alts of leans) score += 0.5 * strongOf(alts, job);
+    // Among equals, a job that begins with the word comes first: "door" is Door lock before Video door phone.
+    if (spelt.some((alts) => best(alts, job.first) >= 0.85)) score += 0.3;
+    return { i, score, have };
+  });
+  const most = Math.max(...scored.map((x) => x.have));
+  if (most === 0) return { jobs: [], close: false };
+  const kept = scored.filter((x) => x.have === most);
+  const top = Math.max(...kept.map((x) => x.score));
+  const close = most < must.length;
+  const list = kept.filter((x) => x.score >= NEAR_THE_BEST * top).sort((a, b) => b.score - a.score || a.i - b.i);
+  return { jobs: (close ? list.slice(0, CLOSEST) : list).map((x) => jobs[x.i]), close };
+}
+
+/** The jobs a search finds, best first (see searchJobs). */
 export function findJobs<J extends { trade: string; name: string }>(query: string, jobs: J[], tradeName: (slug: string) => string): J[] {
-  const typed = words(query);
-  if (!typed.length) return [];
-  const starts = (text: string, w: string) => text.toLowerCase().split(/[^a-z0-9-]+/).some((t) => t.startsWith(w));
-  const byName = jobs.filter((j) => typed.every((w) => starts(j.name, w)));
-  if (byName.length) return byName;
-  return jobs.filter((j) => typed.every((w) => starts(j.name, w) || starts(tradeName(j.trade), w) || starts(WORK_THINGS[j.trade] ?? '', w)));
+  return searchJobs(query, jobs, tradeName).jobs;
 }
 
 /**
