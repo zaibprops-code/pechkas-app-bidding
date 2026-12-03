@@ -2861,6 +2861,12 @@ cd apps/mobile && EXPO_OFFLINE=1 npx expo export --platform android
   lettering, as BRAND.md has it — and `font.mono` stays IBM Plex Mono for
   details and codes. Every screen takes its font from those names; never
   write a family name in a screen.
+- **Every design must still work with more kinds of work and more jobs**
+  (the owner's rule, 3 December 2026, DESIGN.md section 1). A screen that
+  lists kinds of work, groups or jobs follows a rule by count, never a
+  layout made for today's number or a list written by hand for one kind of
+  work. Before showing him a design, try it with twice as many of each and
+  say where it stops working and what happens then.
 - **Show only what matters now; the app works out the rest** (the
   owner's rule, 29 November 2026, DESIGN.md section 1): a good default
   instead of a label (her price starts at the usual price), words that

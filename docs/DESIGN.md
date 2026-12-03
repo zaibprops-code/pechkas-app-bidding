@@ -48,6 +48,16 @@ change both together (copy this file's text under the skill's header).
     is one small line beside that action, not a box.
   - Every screen is checked for this before it is finished (section 14):
     for each line, would she miss it if it were gone right now?
+- **Every design must still work with more kinds of work and more jobs**
+  (the owner's rule, 3 December 2026: "make sure each time the design you
+  suggest should be scalable to more categories, more jobs"). Pechkas will
+  keep adding both. So a screen that lists kinds of work, groups or jobs is
+  never laid out for today's number: it follows a rule by count (a short
+  list is shown at once, a long one in groups; a group of one is the job
+  itself), never a list written by hand for one kind of work. Before a
+  design is shown to the owner, try it with twice as many kinds of work and
+  twice as many jobs as there are today, and say where it stops working
+  and what happens then.
 
 ## 2. Colours (`packages/shared/src/tokens.ts`)
 
