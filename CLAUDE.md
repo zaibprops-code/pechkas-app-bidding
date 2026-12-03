@@ -2699,6 +2699,18 @@ cd apps/mobile && EXPO_OFFLINE=1 npx expo export --platform android
   on a first job (A104). The switch's colours
   snap. Every rule in the offer is the
   database's, unchanged.
+- **A map box shows `zoom` degrees of latitude from top to bottom, whatever
+  its shape** (`src/components/mapfit.ts`, `fitRegion()`, tests
+  `mapfit.test.ts`). A phone's map shows at least the whole region it is
+  asked for, so a square region on a tall box was fitted to the width and
+  showed about twice the latitude: the waiting screen, which moves the
+  map's middle south by a share of `zoom` to keep her home in the middle of
+  the top part, drew a job posted in E‑11 with its pin in the Margalla
+  Hills (the owner's phone, 3 December 2026; the browser's stand-in and the
+  screenshots were always right, which is why nobody saw it). `RealMap`
+  measures its box and asks for a region of the box's own shape. Never
+  hand `MapView` a square region for a box that is not square, and never
+  work out a position on the screen from `zoom` any other way.
 - **Maps are `src/components/Map.tsx`, and only there.** Android draws
   Google's map, which stops the app the moment it opens without a key, so
   `mapsReady()` is false unless the build has `GOOGLE_MAPS_API_KEY` (read in

@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Icon } from './Icon';
 import { DrawnMarks, HomeDot, TechDot } from './MapMarks';
 import { MapDrawing } from './MapDrawing';
+import { fitRegion } from './mapfit';
 import { Press } from './Press';
 import { Button } from './ui';
 import { colour, font } from '../theme';
@@ -226,16 +227,38 @@ function RealMap({ center, pin, zoom, interactive, showsUser, style, other, path
   home?: Point | null;
 }) {
   const ref = useRef<MapView>(null);
+  // The box shows `zoom` degrees of latitude from top to bottom, whatever its shape (mapfit.ts): the
+  // map is asked for a region of the box's own shape, so it is drawn once the box has been measured.
+  const [size, setSize] = useState<{ w: number; h: number } | null>(null);
+  const w = size?.w ?? 0;
+  const h = size?.h ?? 0;
   useEffect(() => {
-    ref.current?.animateToRegion(near(center, zoom), 400);
-  }, [center.latitude, center.longitude, zoom]);
+    if (w > 0 && h > 0) ref.current?.animateToRegion(fitRegion(center, zoom, w, h), 400);
+  }, [center.latitude, center.longitude, zoom, w, h]);
+  if (!size) {
+    return (
+      <View
+        style={[s.box, style]}
+        onLayout={(e) => {
+          const { width, height } = e.nativeEvent.layout;
+          if (width > 0 && height > 0) setSize({ w: width, h: height });
+        }}
+      />
+    );
+  }
   return (
-    <View style={[s.box, style]}>
+    <View
+      style={[s.box, style]}
+      onLayout={(e) => {
+        const { width, height } = e.nativeEvent.layout;
+        if (width > 0 && height > 0 && (Math.abs(width - w) > 1 || Math.abs(height - h) > 1)) setSize({ w: width, h: height });
+      }}
+    >
       <MapView
         ref={ref}
         style={StyleSheet.absoluteFill}
         provider={Platform.OS === 'android' ? PROVIDER_GOOGLE : undefined}
-        initialRegion={near(center, zoom)}
+        initialRegion={fitRegion(center, zoom, w, h)}
         customMapStyle={QUIET}
         scrollEnabled={interactive}
         zoomEnabled={interactive}
