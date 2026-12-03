@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Defs, RadialGradient, Stop } from 'react-native-svg';
 import { pkClock, rupees } from '@pechkas/shared';
 import { MapBox, type Point } from '../components/Map';
+import { waitingSpan } from '../components/mapfit';
 import { ScrewDot } from '../components/MapMarks';
 import { DuoIcon } from '../components/DuoIcon';
 import { TradeTile } from './bits';
@@ -269,10 +270,11 @@ export function WaitingView({ job, search, trade, tick, onChanged, notify, askNo
   const at: Point | null = typeof job.lat === 'number' && typeof job.lng === 'number' ? { latitude: job.lat, longitude: job.lng } : null;
   const km = Math.max(1, Math.round(search.reach_m / 1000));
   const mapH = Math.round(Math.min(520, Math.max(300, height * 0.44)));
-  // Street level, as the mock: the top part shows about the search's reach from top to bottom. The map
-  // itself fills the screen (under the sheet, and behind the offers), so it is taller in the same
-  // proportion and its middle is moved south: her home stays in the middle of the top part.
-  const zoomTop = Math.min(0.4, Math.max(0.02, ((night ? search.start_m : search.reach_m) * 1.1) / 111000));
+  // Her own street first, as close as a ride app's first view, drawing back evenly until all of
+  // Islamabad shows as the search reaches everyone (waitingSpan). At night it stays on her street.
+  // The map itself fills the screen (under the sheet, and behind the offers), so it is taller in the
+  // same proportion and its middle is moved south: her home stays in the middle of the top part.
+  const zoomTop = waitingSpan(night ? 0 : wide ? 1 : (now - start) / Math.max(1, fullAt - start));
   const zoom = (zoomTop * height) / mapH;
   const home = at ?? { latitude: 33.6844, longitude: 73.0479 };
   const centre = { latitude: home.latitude - (zoom * (height / 2 - mapH / 2)) / height, longitude: home.longitude };
@@ -314,7 +316,7 @@ export function WaitingView({ job, search, trade, tick, onChanged, notify, askNo
     <View style={{ flex: 1, backgroundColor: colour.canvas }}>
       <StatusBar style={over ? 'light' : 'dark'} />
       {/* The map fills the screen behind everything. */}
-      <MapBox center={centre} zoom={zoom} dots={(search.near ?? []).map((n) => ({ latitude: n.lat, longitude: n.lng }))} style={StyleSheet.absoluteFill} />
+      <MapBox center={centre} zoom={zoom} glide={1000} dots={(search.near ?? []).map((n) => ({ latitude: n.lat, longitude: n.lng }))} style={StyleSheet.absoluteFill} />
       <View style={[s.top, { height: mapH }]} pointerEvents="none">
         {night ? null : <Waves />}
         <View style={s.centre}>

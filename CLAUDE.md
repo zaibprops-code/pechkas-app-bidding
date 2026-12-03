@@ -723,7 +723,14 @@ cd apps/mobile && EXPO_OFFLINE=1 npx expo export --platform android
   video). The map fills the whole screen behind everything, its middle
   moved south so her home sits in the middle of the top part (`mapH`),
   waves from her home, "× Cancel job", the chip at the foot of the top
-  part. Under it, on its own light band that runs on under the sheet's
+  part. **The map opens on her own street, as close as inDrive's first
+  view** (the owner, 3 December 2026, with a screenshot of inDrive beside
+  ours: the top part shows about 450 m, `SPAN_STREET`), **and draws back
+  evenly until all of Islamabad shows as the clock ends** (`waitingSpan()`
+  in `components/mapfit.ts`, by the share of the search's time gone, never
+  by the km, which the chip says; tests in `mapfit.test.ts`). A night job
+  stays on her street. The map glides for the whole second between two
+  ticks (`MapBox glide`), so it never jumps. Under it, on its own light band that runs on under the sheet's
   round corners, ONE line that takes turns (`Turn`: the words slide up,
   transform only): "3 technicians are viewing your job" (`viewing`,
   `viewing_letters`: who has the job open now) and, after the first half

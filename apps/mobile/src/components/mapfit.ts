@@ -32,3 +32,16 @@ export function shownLatitude(region: Fit, width: number, height: number): numbe
   const shorter = Math.max(0.2, Math.cos((region.latitude * Math.PI) / 180));
   return Math.max(region.latitudeDelta, (region.longitudeDelta * shorter * height) / width);
 }
+
+/**
+ * How much latitude the top part of the waiting screen shows. It opens on her own street, as close
+ * as a ride app's first view (the owner's reference, 3 December 2026), and draws back evenly, one
+ * map zoom step like the next, until the whole of Islamabad shows as the search reaches everyone.
+ * `share` is how much of the search's time has gone, 0 to 1.
+ */
+export const SPAN_STREET = 0.004; // about 450 m: her street and the two or three beside it
+export const SPAN_CITY = 0.4; // all of Islamabad
+export function waitingSpan(share: number): number {
+  const p = Number.isFinite(share) ? Math.min(1, Math.max(0, share)) : 1;
+  return SPAN_STREET * Math.pow(SPAN_CITY / SPAN_STREET, p);
+}

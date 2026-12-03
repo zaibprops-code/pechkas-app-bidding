@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { fitRegion, shownLatitude } from '../../../apps/mobile/src/components/mapfit.ts';
+import { fitRegion, shownLatitude, waitingSpan, SPAN_STREET, SPAN_CITY } from '../../../apps/mobile/src/components/mapfit.ts';
 
 const E11 = { latitude: 33.699, longitude: 72.975 };
 const close = (a: number, b: number) => Math.abs(a - b) < 1e-9;
@@ -32,4 +32,20 @@ test('a wide box, and a box not measured yet', () => {
   assert.ok(close(shownLatitude(wide, 350, 160), 0.012));
   const unknown = fitRegion(E11, 0.012, 0, 0);
   assert.ok(unknown.longitudeDelta > 0.012 && unknown.longitudeDelta < 0.016);
+});
+
+test('the waiting map opens on her street and draws back evenly to the whole city', () => {
+  assert.equal(waitingSpan(0), SPAN_STREET);
+  assert.ok(close(waitingSpan(1), SPAN_CITY));
+  // Her street at the start: under 500 m from top to bottom of the top part.
+  assert.ok(SPAN_STREET * 111000 < 500);
+  // Still her own streets ten seconds into a 150-second search.
+  assert.ok(waitingSpan(10 / 150) * 111000 < 700);
+  // Evenly: each tenth of the time draws back by the same factor.
+  const step = waitingSpan(0.1) / waitingSpan(0);
+  for (let i = 1; i < 10; i++) assert.ok(Math.abs(waitingSpan((i + 1) / 10) / waitingSpan(i / 10) - step) < 1e-9);
+  // Never outside its ends, whatever the clock says (a night job's start is still ahead).
+  assert.equal(waitingSpan(-3), SPAN_STREET);
+  assert.ok(close(waitingSpan(7), SPAN_CITY));
+  assert.ok(close(waitingSpan(NaN), SPAN_CITY));
 });

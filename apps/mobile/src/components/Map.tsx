@@ -181,7 +181,7 @@ export async function fixNow(): Promise<Fix> {
  * A map to look at: a place with the Pechkas pin on it, or just an area.
  * Not draggable unless `interactive`, so it never steals a scroll.
  */
-export function MapBox({ center, pin, zoom = 0.012, interactive = false, showsUser = false, style, other, path, dots, home }: {
+export function MapBox({ center, pin, zoom = 0.012, interactive = false, showsUser = false, style, other, path, dots, home, glide = 400 }: {
   center: Point;
   pin?: Point | null;
   zoom?: number;
@@ -196,6 +196,8 @@ export function MapBox({ center, pin, zoom = 0.012, interactive = false, showsUs
   dots?: Point[] | null;
   /** Her home as a green dot instead of the pin (him coming, the approved mocks). */
   home?: Point | null;
+  /** How long the map takes to move to a new place or scale, in milliseconds. */
+  glide?: number;
 }) {
   // No key in this build: the drawing, with the pin in the middle, in the same box.
   if (!mapsReady()) {
@@ -211,13 +213,14 @@ export function MapBox({ center, pin, zoom = 0.012, interactive = false, showsUs
       </View>
     );
   }
-  return <RealMap center={center} pin={pin} zoom={zoom} interactive={interactive} showsUser={showsUser} style={style} other={other} path={path} dots={dots} home={home} />;
+  return <RealMap center={center} pin={pin} zoom={zoom} glide={glide} interactive={interactive} showsUser={showsUser} style={style} other={other} path={path} dots={dots} home={home} />;
 }
 
-function RealMap({ center, pin, zoom, interactive, showsUser, style, other, path, dots, home }: {
+function RealMap({ center, pin, zoom, glide, interactive, showsUser, style, other, path, dots, home }: {
   center: Point;
   pin?: Point | null;
   zoom: number;
+  glide: number;
   interactive: boolean;
   showsUser: boolean;
   style?: StyleProp<ViewStyle>;
@@ -233,7 +236,7 @@ function RealMap({ center, pin, zoom, interactive, showsUser, style, other, path
   const w = size?.w ?? 0;
   const h = size?.h ?? 0;
   useEffect(() => {
-    if (w > 0 && h > 0) ref.current?.animateToRegion(fitRegion(center, zoom, w, h), 400);
+    if (w > 0 && h > 0) ref.current?.animateToRegion(fitRegion(center, zoom, w, h), glide);
   }, [center.latitude, center.longitude, zoom, w, h]);
   if (!size) {
     return (
