@@ -1963,6 +1963,15 @@ already: `…_foundations.sql`, then `…_accounts_and_technicians.sql`.
    | `VITE_SUPABASE_ANON_KEY` | the publishable / anon public key |
 
 4. **Deploy**. You get an address like `pechkas-app-bidding.vercel.app`.
+
+   **Always open the office panel at its main address.** An address with a
+   run of random letters in the middle (like
+   `pechkas-app-bidding-1abc2defg-….vercel.app`) is one old copy that never
+   changes, so new cards never appear there (this happened on 4 December
+   2026: the Job hours card was missing). To find the main address:
+   vercel.com → **pechkas-app-bidding** → the **Visit** button at the top.
+   Save that page as a bookmark. A quick check: under **Settings → Ask old
+   copies to update**, the panel says which edition it is.
 5. Optional, later: **Settings → Domains** → add `admin.pechkas.net` and
    follow what Vercel says to add to the DNS.
 
