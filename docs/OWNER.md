@@ -3567,6 +3567,15 @@ On the map step of Post a job, typing a place's name (a restaurant, a
 hospital, a market) now lists the places Google Maps knows, to tap. No new
 build: the app gets it as an update. Three things to do, in this order.
 
+**Done, 3 December 2026.** All three steps are done, the check said "It
+works", and typing a name on your test phone lists places from Google
+Maps. The steps stay here in case they are ever needed again. **One small
+thing is left for another day:** the server key ("Pechkas server" in
+Google Cloud → Keys & Credentials) can use all 32 Maps APIs; open it,
+and under **API restrictions** leave only **Places API (New)** and
+**Routes API** ticked, then **Save**. It works either way; a key that can
+do less is safer.
+
 **1. Run database file 075.** In the Supabase SQL editor, paste and run
 `supabase/migrations/075_place_search.sql`. It should say **Success**. Until
 you do, the app on your test phone shows "Waiting for a database update"
@@ -3738,9 +3747,10 @@ the app goes public:
    tap **Switch on** once the privacy page says search words may be kept
    (A165).
 7. **Address search by name** (office panel, Settings): it must say
-   **Working**. Until Google's Places service is switched on and a key is
-   in Supabase ("The address search finds places by name" above), the
-   search finds streets and sectors only (A166).
+   **Working**. **Done on 3 December 2026** (A166): Google's Places
+   service is switched on, the key is in Supabase, and it works on the
+   test phone. Still to do: narrow that key to two APIs ("The address
+   search finds places by name" above).
 
 ## The last older screens, in the new style (A155)
 

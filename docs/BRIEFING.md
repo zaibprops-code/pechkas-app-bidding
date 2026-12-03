@@ -552,9 +552,10 @@ The full wording is in `docs/DECISIONS.md`, Part 2.
   account, and Pechkas keeps nothing she typed. **It cannot pass Google's
   free amount** (10,000 suggestions and 10,000 place look-ups a month):
   the database stops at 9,000 of each and 80 asks a day per account.
-  Built and tested; it starts working once the owner has run database
+  Built, tested and **switched on the same day**: the owner ran database
   file 075, switched on "Places API (New)" in Google Cloud and put a key
-  in Supabase. No new build.
+  in Supabase, and his test phone lists places from Google Maps. No new
+  build.
 - **A165, Search learns the words people use (3 December 2026):** when
   Search finds no job for what somebody typed, the words are kept with no
   name and no number (letters only, so a phone number can never be kept).
@@ -811,10 +812,11 @@ recorded as "not yet read by a lawyer". D1 is decided (A144, section 6).
    on before the public launch** — the welcome screen says "Verified
    technicians", and without it every technician stays on first-job
    limits for good.
-2a. **Google's name search (A166):** run database file 075, switch on
-   "Places API (New)" in Google Cloud and put a key in Supabase's Vault,
-   following "The address search finds places by name" in `docs/OWNER.md`.
-   The office panel's Settings page must say **Working**.
+2a. **Google's name search (A166): done on 3 December 2026.** Database
+   file 075 is run, "Places API (New)" is on in Google Cloud, the key is in
+   Supabase's Vault, and it works on the owner's test phone. One small
+   thing left: narrow that key to two APIs (`docs/OWNER.md`, "The address
+   search finds places by name").
 3. **Real sign-in (A161, A162):** Google is switched on in Supabase;
    connect Twilio for SMS codes (A107) now, then get Meta's approval for
    WhatsApp codes through the same Twilio account; Resend (A108) later,
