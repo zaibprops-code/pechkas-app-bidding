@@ -38,6 +38,14 @@ export default async function run({ start, take, takeLong }) {
   await p.waitForTimeout(900);
 
   await take(p, '82-new-part1', '1 of 3 · Personal information');
+  // Help from the form, before his account has a mode: the technician's answers, and Support once he has set up.
+  await click(p, 'Help', 1800);
+  await take(p, '82-new-help', 'Help, opened from the application');
+  await R(p).getByText('Message Support', { exact: true }).last().scrollIntoViewIfNeeded();
+  await click(p, 'Message Support', 900);
+  await take(p, '82-new-help-support', 'Help from the application: Support answers once he has set up', 300);
+  await p.goBack();
+  await p.waitForTimeout(1200);
   await click(p, 'Next', 700);
   await take(p, '82-new-part1-missing', '1 of 3 · Personal information, with what is missing in red');
 

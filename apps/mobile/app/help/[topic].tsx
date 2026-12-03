@@ -4,6 +4,7 @@ import { StatusBar } from 'expo-status-bar';
 import { BigTile, HelpTop, OfficeRow, Questions, Section, TopicRow, helpStyles, topInk } from '../../src/components/HelpParts';
 import { SystemBars, useScrollEnd } from '../../src/components/ui';
 import { useAccount } from '../../src/account';
+import { proSide } from '../../src/side';
 import { CUSTOMER_HELP, TECHNICIAN_HELP } from '../../src/help';
 import { colour } from '../../src/theme';
 
@@ -14,7 +15,7 @@ import { colour } from '../../src/theme';
  */
 export default function HelpTopicPage() {
   const { account } = useAccount();
-  const pro = account?.role === 'pro';
+  const pro = proSide(account);
   const topics = pro ? TECHNICIAN_HELP : CUSTOMER_HELP;
   const { topic: key } = useLocalSearchParams<{ topic: string }>();
   const at = topics.findIndex((t) => t.key === key);

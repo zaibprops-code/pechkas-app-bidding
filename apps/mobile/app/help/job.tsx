@@ -10,6 +10,7 @@ import { AnswerText, useTradeSlug } from '../../src/components/SupportParts';
 import { Loading, SystemBars, useScrollEnd } from '../../src/components/ui';
 import { TradeTile } from '../../src/customer/bits';
 import { useAccount } from '../../src/account';
+import { proSide } from '../../src/side';
 import { answerTo, JOB_STATUS, problemsFor, type OfficeJob, type Problem } from '../../src/support';
 import { supabase } from '../../src/supabase';
 import { colour, font, shadow } from '../../src/theme';
@@ -23,7 +24,7 @@ import { colour, font, shadow } from '../../src/theme';
  */
 export default function JobHelp() {
   const { ready, session, account } = useAccount();
-  const pro = account?.role === 'pro';
+  const pro = proSide(account);
   const { id } = useLocalSearchParams<{ id: string }>();
   const end = useScrollEnd(28);
   const ink = topInk(pro);

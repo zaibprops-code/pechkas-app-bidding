@@ -203,7 +203,8 @@ cd apps/mobile && EXPO_OFFLINE=1 npx expo export --platform android
   Supabase must have `pechkas://auth-callback` under Redirect URLs, or the
   link opens the Site URL instead.
 - **Nothing opens until somebody has signed in**, like every big app. The
-  `Gate` in `app/_layout.tsx` is the one rule: signed out → `/start` (the
+  `Gate` in `app/_layout.tsx` asks the one rule, `gateSends()` in
+  `src/gate.ts` (tests: `gate.test.ts`): signed out → `/start` (the
   welcome screen) unless already on `start`, `sign-in`, `verify` or
   `auth-callback`; signed in on `start` or `sign-in` → `routeFor()`; an
   account with no mode yet → `/choose`; an email account with no number →
@@ -213,6 +214,19 @@ cd apps/mobile && EXPO_OFFLINE=1 npx expo export --platform android
   screen that finds nobody signed in redirects to `/start`, never to
   `/sign-in`, so it cannot race the gate. Apple accepts a login-first app
   only because every feature belongs to an account — keep it that way.
+  **Every screen a setting-up screen opens on top of itself must be in
+  `SETTING_UP`** (or be the technician's start and form, `onTheForm()`),
+  or the gate takes the person out of the middle of what they were doing:
+  a new technician tapped his photo tile, Pechkas' camera (`/record`)
+  opened, and the gate threw him back to "How will you use Pechkas?" (the
+  owner's phone, 4 December 2026; a browser uses the file picker, so no
+  screenshot ever showed it). `gate.test.ts` reads what `choose`,
+  `welcome`, `pro/start` and `pro/apply` open and fails on one the gate
+  would send a new account away from. Help opened from the form shows the
+  technician's answers (`proSide()` in `src/side.ts`); **Pechkas Support
+  needs an account with a mode** (the database files a message under
+  customer or technician), so before that Help's and Safety's Support rows
+  are drawn and a tap says "Finish setting up first" (`noModeYet()`).
 - **One account, two modes, like inDrive's passenger and driver.**
   `profiles.role` is the mode in use — which side of the app this phone
   shows — and nothing about a job reads it: every job function works out

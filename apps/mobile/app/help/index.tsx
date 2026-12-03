@@ -8,8 +8,9 @@ import { Icon } from '../../src/components/Icon';
 import { JobRow } from '../../src/components/SupportParts';
 import { Press } from '../../src/components/Press';
 import { useReports } from '../../src/components/Reports';
-import { SystemBars, useScrollEnd } from '../../src/components/ui';
+import { Notice, SystemBars, useScrollEnd } from '../../src/components/ui';
 import { useAccount } from '../../src/account';
+import { proSide, noModeYet, SUPPORT_AFTER_SETUP } from '../../src/side';
 import { CUSTOMER_HELP, searchHelp, TECHNICIAN_HELP } from '../../src/help';
 import { JOB_STATUS, type OfficeJob } from '../../src/support';
 import { supabase } from '../../src/supabase';
@@ -36,13 +37,16 @@ const FIRST_TOPICS = { customer: ['guarantee', 'paying', 'cancelling', 'account'
 
 export default function Help() {
   const { account, session } = useAccount();
-  const pro = account?.role === 'pro';
+  const pro = proSide(account);
   const topics = pro ? TECHNICIAN_HELP : CUSTOMER_HELP;
   const end = useScrollEnd(28);
   const [q, setQ] = useState('');
   const [jobs, setJobs] = useState<OfficeJob[]>([]);
   const [moreJobs, setMoreJobs] = useState(false);
   const [allTopics, setAllTopics] = useState(false);
+  // Support files a message under customer or technician: an account with no mode yet is told what to do first.
+  const [wait, setWait] = useState(0);
+  const support = (go: () => void) => (noModeYet(account) ? setWait((n) => n + 1) : go());
   const reports = useReports(null);
   const typed = q.trim().length >= 2;
   const found = useMemo(() => (typed ? searchHelp(topics, q) : []), [topics, q, typed]);
@@ -65,6 +69,7 @@ export default function Help() {
   return (
     <View style={{ flex: 1, backgroundColor: colour.canvas }}>
       <StatusBar style={pro ? 'light' : 'dark'} />
+      {wait ? <Notice key={wait} text={SUPPORT_AFTER_SETUP} /> : null}
       <ScrollView contentContainerStyle={{ paddingBottom: end }} keyboardShouldPersistTaps="handled">
         <HelpTop pro={pro}>
           <Text style={[ink.title, { marginTop: 10 }]} accessibilityRole="header">
@@ -149,7 +154,7 @@ export default function Help() {
                   icon="chat"
                   label="Support messages"
                   value={reports.length ? 'Your messages and the answers' : 'Nothing sent yet'}
-                  onPress={() => router.push('/office')}
+                  onPress={() => support(() => router.push('/office'))}
                   right={
                     <View style={s.right}>
                       {waiting ? (
@@ -161,7 +166,7 @@ export default function Help() {
                     </View>
                   }
                 />
-                <DuoRow icon="support" label="Message Support" value="About anything that is not one job" onPress={() => router.push('/office/write')} last />
+                <DuoRow icon="support" label="Message Support" value="About anything that is not one job" onPress={() => support(() => router.push('/office/write'))} last />
               </View>
             </>
           )}

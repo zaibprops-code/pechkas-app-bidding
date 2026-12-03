@@ -1,11 +1,13 @@
+import { useState } from 'react';
 import { router } from 'expo-router';
 import { useAccount } from '../src/account';
 import { Linking, StyleSheet, Text, View } from 'react-native';
-import { Screen } from '../src/components/ui';
+import { Notice, Screen } from '../src/components/ui';
 import { DuoIcon, type DuoName } from '../src/components/DuoIcon';
 import { DuoRow, RowCard } from '../src/components/Rows';
 import { EmergencyTiles } from '../src/components/EmergencyTiles';
 import { toOffice } from '../src/office';
+import { noModeYet, SUPPORT_AFTER_SETUP } from '../src/side';
 import { useProWords } from '../src/words';
 import { colour, font, shadow } from '../src/theme';
 
@@ -21,16 +23,18 @@ import { colour, font, shadow } from '../src/theme';
  */
 export default function Safety() {
   const { w } = useProWords();
-  const { session } = useAccount();
+  const { session, account } = useAccount();
+  const [wait, setWait] = useState(0);
   const call = (n: string) => Linking.openURL(`tel:${n}`);
 
   return (
     <Screen hero={{ title: 'Safety', sub: 'If anyone is in danger, call these first.', back: true }}>
+      {wait ? <Notice key={wait} text={SUPPORT_AFTER_SETUP} /> : null}
       <EmergencyTiles label={(k) => w[k]} />
 
       <RowCard>
         {/* Signed out, there is nobody for the office to answer: the row is for an account. */}
-        <DuoRow icon="support" label="Message Support" value="Pechkas Support answers here, in the app" onPress={() => (session ? toOffice() : router.push('/start'))} last />
+        <DuoRow icon="support" label="Message Support" value="Pechkas Support answers here, in the app" onPress={() => (!session ? router.push('/start') : noModeYet(account) ? setWait((n) => n + 1) : toOffice())} last />
       </RowCard>
 
       <Text style={s.h2} accessibilityRole="header">

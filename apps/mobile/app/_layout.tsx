@@ -22,6 +22,7 @@ import { MenuHost } from '../src/components/Menu';
 import { SwitchCoverHost } from '../src/components/SwitchCover';
 import { Trouble } from '../src/components/Trouble';
 import { ControlProvider, useControl } from '../src/control';
+import { gateSends } from '../src/gate';
 
 // Keep the green splash up until the fonts are ready. Then LaunchScrew draws
 // the same picture, hides the phone's, and turns the screw until the gate
@@ -78,61 +79,31 @@ export default function RootLayout() {
   );
 }
 
-/**
- * Screens anybody may see without an account: the welcome screen, the steps
- * of signing in, and the safety page — its emergency numbers are offered on
- * the "paused" and "please update" screens to everybody, signed in or not.
- */
-const OPEN = new Set(['start', 'sign-in', 'verify', 'auth-callback', 'legal', 'safety', 'goodbye']);
-/** Screens a signed-in account may be on before it has a mode and a number. */
-const SETTING_UP = new Set(['choose', 'welcome', 'verify', 'auth-callback', 'legal']);
-
-/**
- * Like every big app: nothing opens until you have signed in. A phone with
- * nobody signed in goes to the welcome screen; a signed-in phone that lands
- * on the welcome or sign-in screen goes to its own home; an account that has
- * not finished setting up goes to finish it: "How will you use Pechkas?"
- * when it has no mode yet, the welcome screen when an email account still
- * has no mobile number. The green cover stays up until this has been
- * decided, so the home screen never flashes before the welcome screen.
- */
+/** Asks `gateSends()` (src/gate.ts) where this person should be, and takes them there. The dark cover stays up until it has decided, so the home screen never flashes before the welcome screen. */
 function Gate({ onDecided }: { onDecided: () => void }) {
   const { ready, session, account, trouble } = useAccount();
   const { checked } = useControl();
   const segments = useSegments() as string[];
-  const first = segments[0] ?? '';
-  // A new technician gives his name in the application itself (A153), so an
-  // account with no mode yet may be on the technician's start and form.
-  const applying = first === 'pro' && (segments[1] === 'start' || segments[1] === 'apply');
+  // The rule needs only the first two parts of the address; as words, so the effect runs when they change.
+  const at = `${segments[0] ?? ''}/${segments[1] ?? ''}`;
 
   useEffect(() => {
     // Wait for the office's switches too (a few seconds at most), so the
     // home screen never flashes up before "paused" or "please update".
     if (!ready || !checked) return;
-    let moved = false;
-    if (trouble) {
-      // We do not know who this is yet: no internet, or Pechkas not
-      // answering. Move nobody — "signed out" would be a guess — and let
-      // the green lift off the trouble screen, which asks again.
-    } else if (!session) {
-      if (!OPEN.has(first)) {
-        router.replace('/start');
-        moved = true;
-      }
-    } else if (first === 'start' || first === 'sign-in') {
-      // Wait for the account: routeFor() needs to know who this is.
-      if (account) {
-        routeFor(account);
-        moved = true;
-      }
-    } else if (account && (!account.role || account.needs_phone) && !SETTING_UP.has(first) && !applying) {
-      router.replace(account.role ? '/welcome' : '/choose');
-      moved = true;
-    }
+    // No answer about who this is (no internet, or Pechkas not answering):
+    // move nobody — "signed out" would be a guess — and let the cover lift
+    // off the trouble screen, which asks again.
+    const to = trouble ? null : gateSends(at.split('/'), Boolean(session), account);
+    if (to === 'start') router.replace('/start');
+    else if (to === 'home' && account) routeFor(account);
+    else if (to === 'choose') router.replace('/choose');
+    else if (to === 'welcome') router.replace('/welcome');
+    const moved = to !== null;
     // Give a redirect a moment to draw before the green lifts off it.
     const t = setTimeout(onDecided, moved ? 150 : 0);
     return () => clearTimeout(t);
-  }, [ready, session, account, trouble, checked, first, applying, onDecided]);
+  }, [ready, session, account, trouble, checked, at, onDecided]);
 
   return null;
 }

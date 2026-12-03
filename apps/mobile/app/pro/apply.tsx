@@ -11,6 +11,7 @@ import { Sheet, SheetOption } from '../../src/components/Sheet';
 import { TradeTile } from '../../src/customer/bits';
 import { BigButton, Examples, FormInput, FormPage, FormSelect, PartNav, PhotoTile, ResultSign, Ticks, formStyles as fs } from '../../src/pro/Form';
 import { useAccount } from '../../src/account';
+import { onTechnicianForm } from '../../src/side';
 import { openIdentityCheck } from '../../src/identity';
 import { notSetUp, type Message } from '../../src/message';
 import { openLegal } from '../../src/legal';
@@ -77,6 +78,8 @@ export default function Apply() {
   const [notice, setNotice] = useState<string | Message | null>(null);
   const [busy, setBusy] = useState(false);
   const awaitingPhone = useRef(false);
+  // Help opened from this form shows the technician's answers, also before the account has a mode.
+  useEffect(onTechnicianForm, []);
 
   useEffect(() => {
     supabase?.rpc('app_lists').then(({ data }) => setLists((data as Lists) ?? null));
