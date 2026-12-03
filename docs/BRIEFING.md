@@ -540,6 +540,19 @@ The full wording is in `docs/DECISIONS.md`, Part 2.
   technician gets one notification for all the morning's jobs. Guards
   against jobs posted for fun: 2 a night per account and a flag. A
   nameless record of night jobs shows the office what happens to them.
+- **A165, Search learns the words people use (3 December 2026):** when
+  Search finds no job for what somebody typed, the words are kept with no
+  name and no number (letters only, so a phone number can never be kept).
+  The office panel's Demand page lists them; the office chooses the job a
+  phrase means and taps Add, and every phone then finds it with no update
+  of the app. "Not a job" sets a phrase aside. Built and tested, but
+  **keeping is switched off** until the privacy page says search words may
+  be kept; the office can already add words by hand. Database file 074.
+- **A164, from Search straight to the price (3 December 2026):** what she
+  types in Search is already her description. She types what is wrong,
+  taps the job and lands on the price, her words shown above her address;
+  Post job is one tap. No saved address: the map first. Too few letters:
+  she is still asked to show the problem. An update, no database file.
 - **A163, a search that understands people (3 December 2026):** the
   search box finds a job from everyday words ("no hot water", "tap
   dripping"), forgives spelling mistakes ("gyser"), and understands Urdu

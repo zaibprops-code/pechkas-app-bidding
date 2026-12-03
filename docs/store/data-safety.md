@@ -109,6 +109,23 @@ deleted. Customers and technicians see ranges from it only once a kind of
 job has 10 finished jobs. One of Pechkas Support's flags reads it too: a
 technician whose price for the work is often well above the range.
 
+### Search words (A165): this form changes on the day it is switched on
+
+**As built, it is off, and every answer on this page stands.** While
+"Words people searched that found nothing" is off in the office panel
+(Demand), nothing typed in Search leaves the phone.
+
+**Before tapping Switch on**, add this row to the form, take "in-app
+search" out of "Not collected" below, and make sure the privacy policy
+says the same:
+
+| Data type | Required or optional | Purposes | What it is in the app |
+| --- | --- | --- | --- |
+| **App activity → In-app search history** | Optional | App functionality, Analytics | Only the words typed in Search when no job was found: letters only (digits are dropped, so no phone number, CNIC or house number), sent with no name and kept with no link to an account, to teach Search the words people use. A phrase nobody types again for 180 days is deleted unless Pechkas Support added it to Search. Beside it, a count per account, for that day only, of how many such searches were sent, so one account cannot fill the list; deleted the next day and with the account. |
+
+Collected: Yes · Shared: No · Processed ephemerally: No. Searches that
+find a job are never sent anywhere: the search runs on the phone.
+
 ### Not collected
 
 Approximate location (the app only ever takes the precise pin of the house,
@@ -116,7 +133,7 @@ and the phone's position only when the person taps to use it), user IDs from oth
 political or sexual information, payment card or bank details, credit score,
 health, contacts, calendar, files and documents, web history, installed
 apps, search history, app interactions and in-app search (there is no
-analytics), diagnostics (there is no crash reporting; the one crash log is
+analytics; in-app search only until "Search words" above is switched on), diagnostics (there is no crash reporting; the one crash log is
 the failed-update message above).
 
 > If crash reporting or analytics are ever added, these answers change

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Head } from './Duo.tsx';
+import { SearchWords } from './SearchWords.tsx';
 import { supabase } from './supabase.ts';
 
 /**
@@ -99,6 +100,7 @@ export function Demand() {
 
       {r ? (
         <div className="stack">
+          <SearchWords />
           <section className="card">
             <h2>Jobs, by sector and trade</h2>
             <p className="muted">

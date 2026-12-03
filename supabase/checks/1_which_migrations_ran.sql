@@ -85,7 +85,8 @@ WITH expected(number, name, old_name, what) AS (VALUES
   (70, '070_coming_screens', '20261225000000_coming_screens', 'Him coming: his payment number, and I''m coming to the door'),
   (71, '071_technician_start', '20261226000000_technician_start', 'A new technician''s application, without sectors'),
   (72, '072_offer_sound', '20261227000000_offer_sound', 'Ringing on the new-offer notification'),
-  (73, '073_numbered_migrations', NULL, 'Gives the record of these files their numbers')
+  (73, '073_numbered_migrations', NULL, 'Gives the record of these files their numbers'),
+  (74, '074_search_words', NULL, 'Search learns words: what found no job, and the words added for a job')
 ),
 seen AS (
   SELECT e.number, e.name, e.what, a.applied_at

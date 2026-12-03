@@ -11,8 +11,9 @@ import { router } from 'expo-router';
  */
 export type Pick = string | undefined;
 
-export function chooseJob(pick: Pick, trade: string, type?: number) {
+export function chooseJob(pick: Pick, trade: string, type?: number, say?: string) {
   const params: Record<string, string> = type ? { trade, type: String(type) } : { trade };
+  if (say) params.say = say;
   if (pick) router.dismissTo({ pathname: '/post', params: { ...params, keep: '1' } });
   else router.push({ pathname: '/post', params });
 }

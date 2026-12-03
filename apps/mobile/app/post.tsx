@@ -23,6 +23,7 @@ import { clearDraft, EMPTY, freshWhen, loadDraft, saveDraft, type Draft } from '
 import { loadPlaces, rememberPlace, type Place, type PlaceLabel } from '../src/post/places';
 import { Where } from '../src/post/Where';
 import { NightCard } from '../src/post/NightCard';
+import { stillSaid, withSaid } from '../src/post/said';
 import { switchedOff, type Message } from '../src/message';
 import { afterSheet, clock, detailOf, LIMITS, recoverLostPick, takePhoto, takeVideo, tooBigWords, upload, type Media } from '../src/post/media';
 import { VoicePlayback, VoiceTile } from '../src/post/VoiceNote';
@@ -82,7 +83,7 @@ function videoTrouble(e: unknown): Message | null {
 }
 
 export default function Post() {
-  const params = useLocalSearchParams<{ trade?: string; type?: string; start?: string; ask?: string; minutes?: string; again?: string; keep?: string }>();
+  const params = useLocalSearchParams<{ trade?: string; type?: string; start?: string; ask?: string; minutes?: string; again?: string; keep?: string; say?: string }>();
   const { ready, session, account } = useAccount();
   const lists = useLists();
   const ranges = usePriceRanges();
@@ -159,7 +160,8 @@ export default function Post() {
       // Arriving with the work chosen — from a kind of work's page or from
       // search: that job, or the trade with Something else when no job is named.
       const type = params.type && Number.isFinite(Number(params.type)) ? Number(params.type) : null;
-      if (params.trade && !params.again && (params.trade !== next.trade || type !== (next.jobType ?? null))) {
+      const changed = Boolean(params.trade) && !params.again && (params.trade !== next.trade || type !== (next.jobType ?? null));
+      if (params.trade && changed) {
         // Back from Change (src/pick.ts, `keep`): the same step, with the job she tapped.
         next = { ...next, trade: params.trade, jobType: type, offer: params.trade === next.trade ? next.offer : null, step: params.keep ? (next.step ?? 1) : 1 };
         // Another trade is another job: he was asked for this one, so the request goes.
@@ -167,9 +169,18 @@ export default function Post() {
           next = { ...next, askFor: null };
           ask('forget_ask_again', {}).catch(() => {});
         }
-        // Kept on the phone at once, so a job chosen before signing in is
-        // still chosen when the form comes back after it.
-        saveDraft(next);
+      }
+      // What she typed in Search is already her description (A164, src/post/said.ts): with
+      // enough words and a job tapped by name she goes straight on, to the price when her
+      // address is known, to the map when it is not.
+      if (params.trade && !params.again) {
+        const said = withSaid(next, params.say, { named: type !== null, changed, keep: Boolean(params.keep) });
+        if (said !== next || changed) {
+          next = said;
+          // Kept on the phone at once, so a job chosen before signing in is
+          // still chosen when the form comes back after it.
+          saveDraft(next);
+        }
       }
       // Arriving from "Ask Bilal again": the database already has the request.
       if (params.ask && params.trade) {
@@ -222,6 +233,12 @@ export default function Post() {
         setSheet(null);
         return true;
       }
+      // Opened from a row on the price step: Back is back to the price.
+      if (d && backToPrice && d.step < 3) {
+        setBackToPrice(false);
+        go(3);
+        return true;
+      }
       if (d && d.step > 1) {
         go((d.step - 1) as 1 | 2);
         return true;
@@ -229,7 +246,7 @@ export default function Post() {
       return false;
     });
     return () => sub.remove();
-  }, [d, sheet, go]);
+  }, [d, sheet, go, backToPrice]);
 
   const types = useMemo(() => (lists && d?.trade ? lists.job_types.filter((t) => t.trade === d.trade) : []), [lists, d?.trade]);
   const chosen = types.find((t) => t.id === d?.jobType) ?? null;
@@ -430,7 +447,16 @@ export default function Post() {
   const tradeName = (slug: string) => lists?.trades.find((t) => t.slug === slug)?.name ?? slug;
   // A helper is bought by time (A135): the price step asks how long first.
   const byTime = !!lists?.trades.find((t) => t.slug === d?.trade)?.by_time;
-  const back = () => (d.step > 1 ? go((d.step - 1) as 1 | 2) : router.canGoBack() ? router.back() : router.replace('/'));
+  const back = () => {
+    // Opened from a row on the price step: Back is back to the price.
+    if (backToPrice && d.step < 3) {
+      setBackToPrice(false);
+      return go(3);
+    }
+    if (d.step > 1) go((d.step - 1) as 1 | 2);
+    else if (router.canGoBack()) router.back();
+    else router.replace('/');
+  };
   const next = (to: 2 | 3) => {
     if (backToPrice) {
       setBackToPrice(false);
@@ -666,6 +692,18 @@ export default function Post() {
               {errors.offer ? <Text style={s.error}>{errors.offer}</Text> : null}
 
               <View style={s.summary}>
+                {/* Her words from Search (A164): she has not seen the first step, so its way in is here. */}
+                {stillSaid(d) && !d.media.length ? (
+                  <SummaryRow
+                    icon="chat"
+                    title={`“${d.description.trim()}”`}
+                    sub="Your words · add a voice note or photo"
+                    onPress={() => {
+                      setBackToPrice(true);
+                      go(1);
+                    }}
+                  />
+                ) : null}
                 <SummaryRow
                   icon="pin"
                   title={saveAs ?? 'Address'}

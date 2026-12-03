@@ -932,24 +932,99 @@ const NEAR_THE_BEST = 0.7;
 /** How many are shown when no job has every word. */
 const CLOSEST = 6;
 
-type Indexed = { strong: [string[], number][]; first: string[]; called: string[]; trade: string[] };
-const indexes = new WeakMap<object, Indexed[]>();
+/**
+ * Words Pechkas Support added for a job (A165): the job's id, as the database
+ * sends it, to the phrases that mean it. They reach every phone from the
+ * database (`search_words()`), so Search learns a word with no new copy of
+ * the app.
+ */
+export type SearchWords = Record<string, string[]>;
 
-function indexOf<J extends { trade: string; name: string }>(jobs: J[], tradeName: (slug: string) => string): Indexed[] {
+/**
+ * Words as the database keeps them (its `search_tidy()` is the same rule):
+ * small letters a to z and single spaces, nothing else. Digits go, so a
+ * phone number or a house number is never kept.
+ */
+export function searchTidy(text: string): string {
+  return text
+    .toLowerCase()
+    .replace(/[^a-z]+/g, ' ')
+    .trim();
+}
+
+/**
+ * What the phone tells the database when Search found no job at all (A165):
+ * the words tidied, and only when they could be a thing somebody looked for.
+ * A sentence is not a search: nothing is sent, never a piece of it. The
+ * database tidies and checks again (`search_missed()`, the same limits),
+ * keeps no name with the words, and keeps nothing until that is switched on.
+ */
+export const MISS_MIN = 2;
+export const MISS_MAX = 40;
+export const MISS_WORDS = 6;
+/** How long she must have stopped typing before her words count as a search that found nothing. */
+export const MISS_AFTER_MS = 2500;
+
+export function missWords(typed: string): string | null {
+  const words = searchTidy(typed);
+  if (words.length < MISS_MIN || words.length > MISS_MAX || words.split(' ').length > MISS_WORDS) return null;
+  return words;
+}
+
+/** The added words, read carefully: anything of another shape is left out, never trusted. */
+export function readSearchWords(data: unknown): SearchWords | null {
+  if (!data || typeof data !== 'object' || Array.isArray(data)) return null;
+  const out: SearchWords = {};
+  for (const [id, phrases] of Object.entries(data as Record<string, unknown>)) {
+    if (!/^\d+$/.test(id) || !Array.isArray(phrases)) continue;
+    const good = phrases.filter((p): p is string => typeof p === 'string' && p.length > 0 && p.length <= 80);
+    if (good.length) out[id] = good;
+  }
+  return out;
+}
+
+/**
+ * What the database's `search_words()` answers: the added words, and whether
+ * words that found nothing are being kept (`keep`). Only a clear true counts:
+ * while it is off, or unknown, nothing typed in Search leaves the phone.
+ */
+export function readSearchAnswer(data: unknown): { keep: boolean; words: SearchWords } | null {
+  if (!data || typeof data !== 'object' || Array.isArray(data)) return null;
+  const words = readSearchWords((data as { words?: unknown }).words);
+  if (!words) return null;
+  return { keep: (data as { keep?: unknown }).keep === true, words };
+}
+
+type Indexed = { strong: [string[], number][]; first: string[]; called: string[]; trade: string[]; phrases: string[] };
+const indexes = new WeakMap<object, { added: SearchWords | undefined; made: Indexed[] }>();
+
+/** An added phrase as words to match: each as Search would look for it when typed. */
+function addedWords(phrases: string[]): string[] {
+  const set = new Set<string>();
+  for (const phrase of phrases) for (const { alts } of asked(phrase).must) for (const a of alts) set.add(a);
+  return [...set];
+}
+
+function indexOf<J extends { trade: string; name: string; id?: number }>(jobs: J[], tradeName: (slug: string) => string, added?: SearchWords): Indexed[] {
   const had = indexes.get(jobs);
-  if (had) return had;
-  const made = jobs.map((j) => ({
-    strong: [
-      [wordsOf(j.name), NAME],
-      [wordsOf(JOB_WORDS[j.trade]?.[j.name] ?? ''), EVERYDAY],
-      [wordsOf(JOB_LINES[j.trade]?.[j.name] ?? ''), LINE],
-      [wordsOf(WORK_GROUPS[j.trade]?.find((g) => g.jobs.includes(j.name))?.title ?? ''), GROUP],
-    ] as [string[], number][],
-    first: wordsOf(j.name.split(/[^A-Za-z0-9-]+/).find((w) => w.length >= 2) ?? ''),
-    called: wordsOf(TRADE_WORDS[j.trade] ?? ''),
-    trade: wordsOf(`${tradeName(j.trade)} ${WORK_THINGS[j.trade] ?? ''}`),
-  }));
-  indexes.set(jobs, made);
+  if (had && had.added === added) return had.made;
+  const made = jobs.map((j) => {
+    const phrases = (j.id != null && added?.[String(j.id)]) || [];
+    return {
+      strong: [
+        [wordsOf(j.name), NAME],
+        [wordsOf(JOB_WORDS[j.trade]?.[j.name] ?? ''), EVERYDAY],
+        [addedWords(phrases), EVERYDAY],
+        [wordsOf(JOB_LINES[j.trade]?.[j.name] ?? ''), LINE],
+        [wordsOf(WORK_GROUPS[j.trade]?.find((g) => g.jobs.includes(j.name))?.title ?? ''), GROUP],
+      ] as [string[], number][],
+      first: wordsOf(j.name.split(/[^A-Za-z0-9-]+/).find((w) => w.length >= 2) ?? ''),
+      called: wordsOf(TRADE_WORDS[j.trade] ?? ''),
+      trade: wordsOf(`${tradeName(j.trade)} ${WORK_THINGS[j.trade] ?? ''}`),
+      phrases: phrases.map(searchTidy),
+    };
+  });
+  indexes.set(jobs, { added, made });
   return made;
 }
 
@@ -989,11 +1064,30 @@ function asked(query: string): { must: { typed: string; alts: string[] }[]; lean
  * "microwave" finds the kind of work that covers it. A word nothing fits is
  * tried as a near spelling ("gyser", "frige", "pankhe"). Nothing typed that
  * names a thing: no jobs.
+ *
+ * `added` is the words Pechkas Support added for a job (A165). They count as
+ * the job's everyday words, and a search that is exactly an added phrase
+ * always finds its job, first.
  */
-export function searchJobs<J extends { trade: string; name: string }>(query: string, jobs: J[], tradeName: (slug: string) => string): { jobs: J[]; close: boolean } {
+export function searchJobs<J extends { trade: string; name: string; id?: number }>(
+  query: string,
+  jobs: J[],
+  tradeName: (slug: string) => string,
+  added?: SearchWords,
+): { jobs: J[]; close: boolean } {
+  if (!jobs.length) return { jobs: [], close: false };
+  const index = indexOf(jobs, tradeName, added);
+  const found = searchIn(query, jobs, index);
+  // Exactly what Pechkas Support added: that job, whatever else the words might fit.
+  const typed = searchTidy(query);
+  const exact = typed ? jobs.filter((_, i) => index[i].phrases.includes(typed)) : [];
+  if (!exact.length) return found;
+  return { jobs: [...exact, ...found.jobs.filter((j) => !exact.includes(j))], close: false };
+}
+
+function searchIn<J>(query: string, jobs: J[], index: Indexed[]): { jobs: J[]; close: boolean } {
   const { must, leans } = asked(query);
-  if (!must.length || !jobs.length) return { jobs: [], close: false };
-  const index = indexOf(jobs, tradeName);
+  if (!must.length) return { jobs: [], close: false };
   const best = (alts: string[], words: string[]) => {
     let top = 0;
     for (const a of alts) for (const t of words) top = Math.max(top, fits(a, t));
@@ -1038,8 +1132,8 @@ export function searchJobs<J extends { trade: string; name: string }>(query: str
 }
 
 /** The jobs a search finds, best first (see searchJobs). */
-export function findJobs<J extends { trade: string; name: string }>(query: string, jobs: J[], tradeName: (slug: string) => string): J[] {
-  return searchJobs(query, jobs, tradeName).jobs;
+export function findJobs<J extends { trade: string; name: string; id?: number }>(query: string, jobs: J[], tradeName: (slug: string) => string, added?: SearchWords): J[] {
+  return searchJobs(query, jobs, tradeName, added).jobs;
 }
 
 /**

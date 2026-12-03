@@ -44,6 +44,7 @@ const GROUPS: { title: string; keys: Record<string, string> }[] = [
       viewing_seconds: 'Seconds a technician counts as viewing a job after his phone last said so',
       max_night_posts: 'Jobs one customer may post between 9pm and 7am (they go out at 7am)',
       night_hold_minutes: 'An offer made at night waits for its technician to go online after 7am for (minutes)',
+      search_keep_words: 'Keep the words that found no job in Search, with no name: 1 for yes, 0 for no (Demand has the switch)',
       nudge_night_minutes: 'A job posted at night is told "no offers yet" after 7am plus (minutes)',
       route_every_seconds: 'While a technician is on his way, ask Google for fresh minutes at most every (seconds)',
       no_show_minutes: 'Minutes after a technician was due before he is a possible no-show',

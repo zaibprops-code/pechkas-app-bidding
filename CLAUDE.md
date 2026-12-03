@@ -375,6 +375,22 @@ cd apps/mobile && EXPO_OFFLINE=1 npx expo export --platform android
      **How paying works** (the rule: said before every post). The voice
      note and photos row is gone (she made them a minute ago). **Post job
      · Rs …**.
+- **What she types in Search is already her description (A164, the owner,
+  3 December 2026: "build both").** Search hands the typed words on with
+  the job she taps (`chooseJob(pick, trade, type, say)` in `src/pick.ts`,
+  the `say` param of `app/post.tsx`), and `withSaid()` in
+  `src/post/said.ts` is the one rule (tests: `said.test.ts`): a job tapped
+  by name with at least 10 letters typed (`SAYS_ENOUGH`, the database's own
+  rule for a description) opens on the **price** when the phone knows her
+  address (house, sector and pin), on the **map** when it does not; fewer
+  letters, or **Not on the list?** (no job named), stays on step 1 with
+  her words in the box. Her own voice note, photo or typed words are never
+  replaced; `Draft.said` remembers that the description is still the
+  search's words, and those go when the job is changed another way. On
+  the price step a row shows them (**“…” · Your words · add a voice note
+  or photo**, only while `stillSaid()` and no media): it opens step 1 and
+  Next or Back returns to the price (`backToPrice`, which the address row
+  uses too). The pages of pictures hand over nothing. No migration.
 - **Every job is as soon as possible; Google's minutes say when he is due** (Part 2c, below)
   (the owner, 25 November 2026: "a fast service app, not a delayed one").
   The app no longer asks for a day: it posts today while a window can
@@ -2126,6 +2142,40 @@ cd apps/mobile && EXPO_OFFLINE=1 npx expo export --platform android
   commission; `commission_at()` is the same rounding as `commission()` in
   `packages/shared`. The screens take the per-job `commission_bps`, never
   the standard one, for "you keep".
+- **Search learns the words people use (A165, the owner, 3 December 2026;
+  migration `074_search_words`, tests `searchwords.test.mjs`,
+  `searchmiss.test.ts`, `work.test.ts`).** When Search finds NO job (never
+  for "Closest jobs"), and only once she has stopped typing for
+  `MISS_AFTER_MS` or taps a kind of work instead, the phone tells the
+  database (`tellMissed()` in `src/searchwords.ts` → `search_missed()`).
+  **The record has no person**: `search_misses` is the words, how many
+  times, the first and last day, and a status (open / added / not_a_job).
+  The words are tidied on both sides by the same rule (`search_tidy()` and
+  `searchTidy()`: small letters a to z and spaces, so **digits never
+  survive**: no phone number, CNIC or house number), 2 to 40 letters, six
+  words at most, or nothing is sent or kept (`missWords()`,
+  `search_keepable()`). `search_miss_counts` is a count per account per
+  day (never the words; 20 a day, `search_miss_per_day`, locked), deleted
+  the next day and with the account. An open phrase not typed again for
+  `search_words_days` (180, locked) is deleted. **It is switched off as
+  built** (`search_keep_words` 0, office 0–1): `search_words()` tells
+  every phone `keep`, and while it is false **nothing typed in Search
+  leaves the phone** and `search_missed()` keeps nothing. It may be
+  switched on (Admin → Demand, **Switch on**) only once the privacy page
+  says search words may be kept; then `docs/store/data-safety.md` and
+  `app-store.md` gain "In-app search history" (both say how). **The
+  office teaches Search** on Demand's first card (`SearchWords.tsx`,
+  `admin_search_misses()`): **Add** a phrase for a job
+  (`admin_search_add()`, from the list or typed by hand; one phrase means
+  one job), **Not a job** / **Put back** (`admin_search_set_aside()`),
+  **Remove** (`admin_search_remove()`). The added words (`search_added`)
+  reach every phone in `search_words().words` and are kept on the phone
+  (`pechkas.searchwords`); `searchJobs()` counts them as the job's
+  everyday words, read the way a typed word is (so its Urdu words and
+  spellings still work), and **a search that is exactly an added phrase
+  always finds its job, first**. No update of the app is needed for a new
+  word. A function added later must not say who typed a phrase: the whole
+  point is that nobody can.
 - **The demand report counts rows, nothing else.** "No offer" means no
   offer ever AND (placed by hand, or waited `escalate_minutes`): a job
   cancelled a minute after posting says nothing about supply.
@@ -2447,7 +2497,9 @@ cd apps/mobile && EXPO_OFFLINE=1 npx expo export --platform android
   line in those lists; `work.test.ts` searches the whole list of jobs the
   way people type and fails if a problem stops finding its job, and
   `jobs.test.mjs` does the same on the database's own list. All of it is
-  in `work.ts`, with no imports and no outside service. `jobs.test.mjs` fails if a
+  in `work.ts`, with no imports and no outside service. **Search also
+  learns (A165, below under "After launch")**: `searchJobs(…, added)` takes
+  the words Pechkas Support added for a job, from the database. `jobs.test.mjs` fails if a
   group names a job that does not exist, misses one, or a trade has no
   line. The drawings on these screens are `TradeArt.tsx` (the sign-in
   screens' style), **or a picture where one exists (A121)**: `WorkArt.tsx`

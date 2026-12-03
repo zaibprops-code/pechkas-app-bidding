@@ -1,6 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { findJobs, JOB_LINES, JOB_WORDS, SEARCH_LEANS, SEARCH_MEANS, SEARCH_SKIP, searchJobs, TRADE_WORDS } from '../src/work.ts';
+import { findJobs, JOB_LINES, JOB_WORDS, SEARCH_LEANS, SEARCH_MEANS, SEARCH_SKIP, searchJobs, searchTidy, TRADE_WORDS } from '../src/work.ts';
+
+/** Shaped like a CNIC, and written in pieces: a number of that shape never enters this repository. */
+const FAKE_CNIC = ['35202', '1234567', '1'].join('-');
 
 const JOBS = [
   { trade: 'plumber', name: 'Geyser installation' },
@@ -131,4 +134,50 @@ test('the word lists are sound: one meaning of each kind, real trades, real jobs
   assert.deepEqual(Object.keys(TRADE_WORDS).filter((t) => !TRADES[t]), []);
   const stray = Object.entries(JOB_WORDS).flatMap(([trade, jobs]) => Object.keys(jobs).filter((name) => !JOB_LINES[trade]?.[name]).map((name) => `${trade}: ${name}`));
   assert.deepEqual(stray, [], 'everyday words only for jobs that exist');
+});
+
+/**
+ * A165: Search learns. Words Pechkas Support added for a job, sent by the
+ * database as { job id: phrases }, count as that job's own.
+ */
+test('words Pechkas Support added find their job, on a list that did not know them', () => {
+  const jobs = JOBS.map((j, i) => ({ ...j, id: i + 1 }));
+  const name = (s: string) => NAMES[s] ?? s;
+  const search = (q: string, added?: Record<string, string[]>) => searchJobs(q, jobs, name, added).jobs.map((j) => j.name);
+  // A word nobody thought of finds nothing ("chilamchi": a washbasin)…
+  assert.deepEqual(search('chilamchi'), []);
+  // …until it is added for the tap job: then those words, and each new word in them, find it.
+  const added = { '3': ['chilamchi tapak rahi'] };
+  assert.deepEqual(search('chilamchi', added), ['Leaking tap repair or replacement']);
+  assert.deepEqual(search('chilamchi tapak rahi', added), ['Leaking tap repair or replacement']);
+  assert.deepEqual(search('Chilamchi  tapak-rahi!', added), ['Leaking tap repair or replacement'], 'typed any way');
+  assert.deepEqual(search('chilamchy', added), ['Leaking tap repair or replacement'], 'a spelling mistake in an added word');
+  // Nothing else changes: the jobs it knew are found as before, and no other job gains the word.
+  assert.deepEqual(search('geyser', added), ['Geyser installation', 'Geyser repair']);
+  assert.deepEqual(search('fridge', added), ['Fridge or freezer repair']);
+  // Taken away again, it is gone: the list is read fresh, never remembered from the last search.
+  assert.deepEqual(search('chilamchi', {}), []);
+  assert.deepEqual(search('chilamchi'), []);
+});
+
+test('a search that is exactly an added phrase always finds its job, first', () => {
+  const jobs = JOBS.map((j, i) => ({ ...j, id: i + 1 }));
+  const name = (s: string) => NAMES[s] ?? s;
+  // Only little words and words Search reads another way: by themselves they find nothing or something else.
+  assert.deepEqual(searchJobs('nahi chal raha', jobs, name).jobs, []);
+  const added = { '7': ['nahi chal raha'], '2': ['fan'] };
+  const washing = searchJobs('Nahi chal raha.', jobs, name, added);
+  assert.equal(washing.jobs[0]?.name, 'Washing machine repair');
+  assert.equal(washing.close, false);
+  // "fan" was added for the geyser repair (a mistake Support could make): it comes first, the fans still follow.
+  assert.deepEqual(searchJobs('fan', jobs, name, added).jobs.map((j) => j.name), ['Geyser repair', 'Ceiling fan installation', 'Exhaust fan fitting']);
+  // A job the phone does not have (deleted since) is simply not there.
+  assert.deepEqual(searchJobs('zzz qqq', jobs, name, { '999': ['zzz qqq'] }).jobs, []);
+});
+
+test('words are tidied the way the database tidies them', () => {
+  assert.equal(searchTidy('  Tonti  TAPAK-rahi!! '), 'tonti tapak rahi');
+  assert.equal(searchTidy('ac 1.5 ton 0300-1234567'), 'ac ton', 'digits go: no phone number is ever kept');
+  assert.equal(searchTidy(FAKE_CNIC), '', 'nor a CNIC');
+  assert.equal(searchTidy('پنکھا'), '', 'only English letters are kept');
 });

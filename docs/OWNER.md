@@ -3550,6 +3550,56 @@ for anything yellow you print (a helmet, a yellow shirt, a yellow board):
 website's `public/logo/` folder. Give those to the printer for yellow; the
 usual files for every other colour.
 
+## From Search straight to the price, and Search learns words (A164, A165)
+
+**First: run database file 074.** In the Supabase SQL editor, paste and run
+`supabase/migrations/074_search_words.sql`. Until you do, the app on your
+test phone shows "Waiting for a database update" (it asks for 74).
+
+**A164. Try it on your phone** (customer side; you need one finished post
+or a saved address so the phone knows your home):
+
+1. On home, tap the search box.
+2. Type **kitchen tap leaking badly**.
+3. Tap **Leaking tap repair or replacement**.
+4. You are on the price straight away. Under the price is a row with your
+   words in quotes: **Your words · add a voice note or photo**. Your
+   address is under it. **Post job** is one tap.
+5. Tap the **Your words** row: it opens "Show us the problem" with your
+   words in the box, to add a voice note or photo. **Next** (or Back)
+   returns to the price.
+6. Now type only **tap** and tap the job: this time it asks you to show
+   the problem first, because three letters do not describe anything.
+
+On a phone with no saved address, step 4 opens the map first.
+
+**A165. Search learns words: the office panel**
+
+1. Open the office panel, then **Demand**. The first card is **Words
+   people searched that found nothing**.
+2. It says **Not switched on yet**. Leave it off for now: nothing a
+   customer types is kept until you tap **Switch on**, and that must wait
+   until the privacy page says search words may be kept (see below).
+3. You can already teach Search a word yourself. Under **Add a word
+   yourself**, type **chilamchi**, choose **Leaking tap repair or
+   replacement** (under Plumber), tap **Add**.
+4. On your phone, close Search and open it again, then type
+   **chilamchi**. The tap job comes. No update was needed.
+5. Back in the panel, open **Words you have added** and tap **Remove**
+   beside it if you do not want it.
+
+**Before you tap Switch on:** the privacy page (on the website) needs one
+new line saying that words typed in Search which find no job may be kept,
+without a name or number, to improve Search. I could not write it this
+time because this session was not allowed to open the website's files.
+Tell me when you want it done and I will ask for the website again; once
+the line is on the website and copied into the app, tap **Switch on**.
+
+Once it is on, the list fills by itself: what people typed, how many
+times, when last. For each line choose **the job it means** and tap
+**Add**, or tap **Not a job**. A word for work Pechkas does not offer yet
+(say, "room cooler") tells you what people are asking for.
+
 ## Search understands everyday words and Urdu words (A163)
 
 The search box on home now finds the job from the words people really
@@ -3590,6 +3640,9 @@ the app goes public:
 4. **Tell a technician** (Bring a technician): set the Play Store link in the
    office panel's Settings once the app is in the store.
 5. **Hear it** in the quiz depends on the phone: it needs an Urdu voice.
+6. **Words people searched that found nothing** (office panel, Demand):
+   tap **Switch on** once the privacy page says search words may be kept
+   (A165).
 
 ## The last older screens, in the new style (A155)
 

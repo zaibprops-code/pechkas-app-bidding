@@ -1,9 +1,9 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { searchJobs, workArt, WORK_SUGGESTIONS, WORK_THINGS } from '@pechkas/shared/src/work';
+import { MISS_AFTER_MS, searchJobs, workArt, WORK_SUGGESTIONS, WORK_THINGS } from '@pechkas/shared/src/work';
 import { Icon } from '../src/components/Icon';
 import { Press } from '../src/components/Press';
 import { Rise, useRises } from '../src/components/Rise';
@@ -12,6 +12,7 @@ import { SystemBars } from '../src/components/ui';
 import { PricePill, YellowTop } from '../src/components/YellowTop';
 import { useLists } from '../src/lists';
 import { chooseJob, openTrade } from '../src/pick';
+import { tellMissed, useSearchWords } from '../src/searchwords';
 import { colour, font } from '../src/theme';
 
 /**
@@ -27,6 +28,11 @@ import { colour, font } from '../src/theme';
  * What the box understands is `searchJobs()` (A163): everyday words,
  * spelling mistakes and Urdu words in English letters, best match first;
  * when no job has every word, the closest ones under "Closest jobs".
+ *
+ * What she typed goes on with the job she taps (A164, src/post/said.ts): it
+ * is already her description. And Search learns (A165): words Pechkas
+ * Support added for a job are read from the database, and words that found
+ * no job are told to it with no name.
  */
 export default function Find() {
   const { pick } = useLocalSearchParams<{ pick?: string }>();
@@ -34,11 +40,21 @@ export default function Find() {
   const lists = useLists();
   const [q, setQ] = useState('');
   const tradeName = (slug: string) => lists?.trades.find((t) => t.slug === slug)?.name ?? slug;
-  const { jobs: found, close } = useMemo(() => searchJobs(q, lists?.job_types ?? [], tradeName), [q, lists]); // eslint-disable-line react-hooks/exhaustive-deps
+  // The words Pechkas Support added for a job (A165) count as that job's own.
+  const added = useSearchWords();
+  const { jobs: found, close } = useMemo(() => searchJobs(q, lists?.job_types ?? [], tradeName, added), [q, lists, added]); // eslint-disable-line react-hooks/exhaustive-deps
   const typed = q.trim().length >= 2;
+  // Words that found no job at all are told to the database once she stops typing, with no
+  // name, so Search can be taught them (src/searchwords.ts). Never before the jobs are loaded.
+  const nothing = typed && found.length === 0 && Boolean(lists?.job_types.length);
+  useEffect(() => {
+    if (!nothing) return;
+    const t = setTimeout(() => tellMissed(q), MISS_AFTER_MS);
+    return () => clearTimeout(t);
+  }, [nothing, q]);
   const likely = found.length ? found[0].trade : null;
   // From Change on Post a job (`pick`), the job goes back to the form already open.
-  const post = (trade: string, type?: number) => chooseJob(pick, trade, type);
+  const post = (trade: string, type?: number) => chooseJob(pick, trade, type, q.trim());
   const rows = !typed ? WORK_SUGGESTIONS.length + 1 : found.length ? found.length + 1 : (lists?.trades.length ?? 0) + 1;
   const rises = useRises(rows, !typed ? 'words' : found.length ? `found:${found.map((j) => j.id).join(',')}` : 'none', 35);
 
@@ -130,7 +146,16 @@ export default function Find() {
             <Text style={s.none}>Nothing matches that. Choose the kind of work instead:</Text>
             {(lists?.trades ?? []).map((t, i) => (
               <Rise key={t.slug} v={rises[i]}>
-                <Press onPress={() => openTrade(pick, t.slug)} accessibilityRole="button" sink={0.98} style={s.card}>
+                <Press
+                  onPress={() => {
+                    // She gave up on the words: that is a search that found nothing.
+                    if (nothing) tellMissed(q);
+                    openTrade(pick, t.slug);
+                  }}
+                  accessibilityRole="button"
+                  sink={0.98}
+                  style={s.card}
+                >
                   <View style={s.art}>
                     <WorkArt art={t.slug} size={36} picture={44} />
                   </View>

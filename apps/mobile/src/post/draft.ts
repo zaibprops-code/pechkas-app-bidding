@@ -11,6 +11,8 @@ export type Draft = {
   trade: string | null;
   jobType: number | null;
   description: string;
+  /** The words that came from Search (A164), while the description is still exactly them: src/post/said.ts. */
+  said?: string | null;
   media: Media[];
   sector: string | null;
   /** True when the sector was read from the pin, so the card can say so. */

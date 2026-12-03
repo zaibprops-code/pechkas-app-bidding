@@ -75,6 +75,16 @@ kept with no name, number, address, account or technician, so it is not
 linked to anybody and is not a type on this label. The privacy policy says
 it exists and that it outlives a deleted account.
 
+**Search words (A165): this label changes on the day it is switched on.**
+As built it is off, nothing typed in Search leaves the phone, and the label
+above stands. Before tapping **Switch on** in the office panel (Demand,
+"Words people searched that found nothing"), add **Search History →
+Search History**, purposes **App Functionality** and **Analytics**, **not
+linked to the user**, not used for tracking: only the words typed in Search
+when no job was found, letters only, kept with no name or account, and
+deleted after 180 days unless added to Search. Take "search history" out of
+"Not collected" below in the same edit, and check the privacy policy says it.
+
 **Not collected:** health, payment cards or bank details,
 contacts, browsing or search history, purchases, coarse location, product
 interaction or other usage data (there is no analytics), performance

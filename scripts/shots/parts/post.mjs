@@ -120,4 +120,35 @@ export default async function run({ start, take }) {
     await take(p, '27-job-night', 'Posted at night: the job goes out at 7am', 2500);
     await b.close();
   }
+  // From Search (A164): what she typed is already her description, so the job she taps opens on the price.
+  {
+    const { b, p } = await start();
+    const r = R(p);
+    await signIn(p, '3001112222');
+    await p.evaluate(([home, place]) => { localStorage.setItem('pechkas.places', JSON.stringify([home])); localStorage.removeItem('pechkas.draft.job'); window.__pechkasPlace = place; }, [HOME, PLACE]);
+    await go(p, '/find');
+    await p.locator('input').last().fill('kitchen tap leaking badly');
+    await take(p, '28-from-search-a', 'From Search: she types what is wrong and taps the job', 1500);
+    await r.getByText('Leaking tap repair or replacement', { exact: true }).first().click();
+    await p.waitForTimeout(3500);
+    await take(p, '28-from-search-b', 'From Search: straight to the price, her words already the description', 1500);
+    await r.getByText('Your words', { exact: false }).last().click();
+    await p.waitForTimeout(1500);
+    await take(p, '28-from-search-c', 'From Search: her words row opens step 1, to add a voice note or photo', 1500);
+    await b.close();
+  }
+  // The same with no address saved on the phone: the map comes first.
+  {
+    const { b, p } = await start();
+    const r = R(p);
+    await signIn(p, '3001113333');
+    await p.evaluate((place) => { localStorage.removeItem('pechkas.places'); localStorage.removeItem('pechkas.draft.job'); window.__pechkasPlace = place; }, PLACE);
+    await go(p, '/find');
+    await p.locator('input').last().fill('kitchen tap leaking badly');
+    await p.waitForTimeout(1200);
+    await r.getByText('Leaking tap repair or replacement', { exact: true }).first().click();
+    await p.waitForTimeout(4000);
+    await take(p, '28-from-search-d', 'From Search with no saved address: the map comes first', 1500);
+    await b.close();
+  }
 }
