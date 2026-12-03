@@ -65,14 +65,22 @@ export default async function run({ start, take }) {
     await take(p, '24-post-2-saved', 'Step 2: her last address', 2500);
     await p.getByLabel('Search a street or place', { exact: true }).last().click();
     await take(p, '25-post-2-search', 'Step 2: the search, saved places first', 1500);
-    // Typed words are looked up as she types: the place found is a row to tap.
-    await p.evaluate(() => { window.__pechkasFind = { latitude: 33.6837, longitude: 72.9876 }; });
+    // A166: typed words are asked of Google Maps through the database, and the places it knows by name are rows to tap.
+    await p.getByLabel('Search a street or place', { exact: true }).last().fill('mall');
+    await take(p, '25-post-2-search-b', 'Step 2: typing a name lists places from Google Maps', 2500);
+    await p.evaluate(() => { window.__pechkasPlace = { texts: ['Jinnah Avenue', 'F-8', 'Islamabad'], street: 'Jinnah Avenue' }; });
+    await r.getByText('The Centaurus Mall').last().click();
+    await take(p, '25-post-2-search-c', 'Step 2: the map goes to the place she tapped', 3500);
+    // Words Google does not know as a place go to the phone's own map service: a street and a sector, one row to tap.
+    await p.getByLabel('Search a street or place', { exact: true }).last().click();
+    await p.evaluate(([place]) => { window.__pechkasPlace = place; window.__pechkasFind = { latitude: 33.6837, longitude: 72.9876 }; }, [PLACE]);
     await p.getByLabel('Search a street or place', { exact: true }).last().fill('street 34 f-11');
-    await take(p, '25-post-2-search-b', 'Step 2: typing a place finds it, to tap', 2500);
-    // A phone that has not allowed location: Android looks a place up only when it has.
-    await p.evaluate(() => { window.__pechkasFind = 'refused'; });
+    await take(p, '25-post-2-search-d', 'Step 2: a street Google does not list, found by the phone', 2500);
+    // Google cannot be asked (no key yet, or the month's free amount is used) on a phone that has not allowed location:
+    // Android looks a place up for an app only when it has.
+    await p.evaluate(() => { window.__pechkasNamesOff = true; window.__pechkasFind = 'refused'; });
     await p.getByLabel('Search a street or place', { exact: true }).last().fill('street 34 f-11 markaz');
-    await take(p, '25-post-2-search-c', 'Step 2: the search on a phone that has not allowed location', 2500);
+    await take(p, '25-post-2-search-e', 'Step 2: without Google, on a phone that has not allowed location', 2500);
     await b.close();
   }
   // A customer who has had a job done (Ayesha): how Pechkas works is no longer said, the visit fee is

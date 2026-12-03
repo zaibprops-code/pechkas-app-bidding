@@ -341,23 +341,28 @@ cd apps/mobile && EXPO_OFFLINE=1 npx expo export --platform android
      typing), Street (filled, correctable), the sector as chips only when
      the map could not read it, **Save as** Home / Office / Other, landmark
      and gate note behind a link. Her last address opens under the pin with
-     **Edit** and **Next**. The search box shows her saved places first;
-     typed words go to the phone's own map service as she types
-     (`findPlace()` in Map.tsx, after a pause of `LOOK_AFTER_MS`), and the
-     place it finds is a row to tap; the keyboard's search key goes
-     straight there — no paid search. **Android looks a place up for an
-     app only when location is allowed** (and reads a pin only then, too),
-     so a phone that has not allowed it is shown **Allow location to search
-     by name** with the phone's own question (`allowLocation()`), never a
+     **Edit** and **Next**. The search box shows her saved places first
+     (while she types, only those that fit: `savedMatches()`). **Typed
+     words find places by name, through Google (A166, below)**: after a
+     pause of `LOOK_AFTER_MS` the database is asked (`suggestPlaces()`),
+     and the places Google knows are rows to tap under "Places from Google
+     Maps"; a tap asks where the place is (`placePoint()`) and the map goes
+     there; the keyboard's search key opens the first. **Whenever Google
+     cannot be asked or knows nothing, the phone's own map service is
+     asked instead** (`findPlace()` in Map.tsx: streets and sectors, one
+     row to tap). **Android looks a place up for an app only when location
+     is allowed** (and reads a pin only then, too), so on that path a
+     phone that has not allowed it is shown **Allow location to search by
+     name** with the phone's own question (`allowLocation()`), never a
      search that silently does nothing (the owner's first install, 3
-     December 2026). Words the service does not know come back as the
+     December 2026). Words that service does not know come back as the
      middle of the city, which is shown as "No place found", not as her
      place. A build without the Google key cannot move a map: it
      finds her with **Use my location**. Saved addresses and the last one
      live **on the phone only** (`src/post/places.ts`, four at most);
      **signing out forgets them** and the draft (`account.tsx`). The privacy
      page says the pin, and any words typed in the search, go to the
-     phone's map service.
+     phone's map service (Google's on Android) and are not kept.
   3. **Your price** (A148, the owner's design of 29 November 2026, under
      DESIGN.md's "show only what matters now"): the job large on the
      yellow top (its picture in a white circle, sized to the room the sheet
@@ -487,6 +492,59 @@ cd apps/mobile && EXPO_OFFLINE=1 npx expo export --platform android
 - Permissions: microphone, camera, photos and location **while using**.
   Background location and background audio are switched off in `app.json`;
   Google Play asks questions about both.
+
+### The address search finds places by name (A166, migration `075_place_search`)
+- **The owner's yes (3 December 2026), after typing "Riwaq" on his phone
+  and finding nothing: "yes build it", knowing Google's prices.** The
+  phone's own map service knows streets and sectors, not a restaurant or a
+  hospital by its name; Google's Places service does.
+- **The phone asks the database; the database asks Google.**
+  `place_suggest(words, token)` and `place_point(place, token)` (signed in
+  only) are the two doors; `google_places()` is the one place Google is
+  asked, with the key from Supabase Vault (`places_key()`: the secret
+  `google_places_key`, else the minutes' `google_routes_key`) in the
+  request's header and nowhere else. **The app never has a key for this,
+  so it needed no new build.** Google is sent the typed words, a one-search
+  token (`searchToken()`, new for each search and after each tapped place)
+  and a rectangle round Islamabad and Rawalpindi; **never who is asking**.
+  Words shaped like a CNIC or a phone number are not sent. **Nothing typed
+  is kept**: the three tables are counts by month, a count per account per
+  day (deleted the next day and with the account) and one line saying how
+  it stands. Tests read every request (`placesearch.test.mjs`).
+- **It waits for Google's answer inside the request, which needs the
+  `http` extension** (pg_net cannot wait). The file asks for it and runs
+  either way; `http_schema()` finds it wherever it lives. A later function
+  that asks an outside service and needs the answer at once goes the same
+  way; one that can wait a minute uses pg_net, as the minutes do.
+- **It can never pass Google's free amount.** Google gives 10,000
+  suggestion asks and 10,000 place look-ups free each month;
+  `place_month_count()` stops at `place_suggest_month` and
+  `place_detail_month` (9,000 each), by Google's own month
+  (`google_month()`, Pacific time), and one account may cause
+  `place_search_per_day` (80) asks a day. All three are locked: paying for
+  more is the owner's decision, by migration. The place look-up asks for
+  `location` only (Google's cheapest look-up); a new field there can change
+  the price, so never add one without him.
+- **"on": false is never an error.** No key, no extension, the switch off
+  (`place_search`, Pechkas Support, 0 or 1), a limit reached, Google
+  refusing or not answering: both functions answer `{ ok: true, on: false }`
+  and the phone's own search stands in, with no Google asked again for
+  `NAMES_OFF_MS`. Nothing here can stop a job being posted.
+- **Google's places only on Google's map**: its terms do not allow them on
+  another map, so the iPhone (Apple's map) keeps the phone's own search
+  (`Platform.OS !== 'ios'` in `Where.tsx`). The line "Places from Google
+  Maps" stays under the list.
+- **How it stands**: `place_search_status()` and `place_search_try()`
+  (granted to nobody; the owner pastes `SELECT public.place_search_try();`
+  in the SQL editor) and the panel's card (Settings, **Address search by
+  name**: `PlaceSearch.tsx`, `admin_place_search()`, **Try it now**, the
+  switch, this month's counts). The last thing Google refused is written
+  down in Google's own words, never with the key.
+- The demo and the screenshots answer Google's asks themselves from a short
+  list of well-known places (`demoPlaces()` in `scripts/demo/server.mjs`);
+  `window.__pechkasNamesOff` shows the search without Google. The app's
+  parts with no phone in them are `src/post/placewords.ts`
+  (`placewords.test.ts`).
 
 ### Jobs near him, the waiting screen, the automatic choice (Part 2a, migration `…_jobs_near_him`)
 - **The owner's decisions A114–A115 (25 November 2026).** A technician

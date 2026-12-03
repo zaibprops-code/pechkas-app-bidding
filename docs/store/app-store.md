@@ -85,6 +85,14 @@ when no job was found, letters only, kept with no name or account, and
 deleted after 180 days unless added to Search. Take "search history" out of
 "Not collected" below in the same edit, and check the privacy policy says it.
 
+**Words typed in the address search (A166): not collected.** On the map
+step of Post a job the typed words go to a map service to find the place
+and are not kept. On the iPhone that is Apple's own map service, asked by
+the phone. (On Android they go through Pechkas' server to Google's Places
+service, with no name, number or account; Google's terms do not allow its
+places on Apple's map, so the iPhone does not use it.) Pechkas keeps only a
+count per account for the day, deleted the next day.
+
 **Not collected:** health, payment cards or bank details,
 contacts, browsing or search history, purchases, coarse location, product
 interaction or other usage data (there is no analytics), performance

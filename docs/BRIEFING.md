@@ -216,6 +216,7 @@ The following follow from the same principles:
 | **Launch rate (D38, 17 November 2026)** | 5% of the labour instead of 10% (or 7%), on his jobs in a trade **after his first 3 good jobs** there. It lasts until 90 days after that trade is approved, and never more than 12 months after his 3rd good job; it ends at midnight in Islamabad. The rate is fixed when the customer chooses him and is shown, with its end date, before he offers. **Only for technicians who apply by a cut-off date, which is not set yet, so the offer is off** (D38.1). |
 | **Referral credit (D38)** | Rs 1,000 for each technician he brings in with his code, at most 5. Earned when the newcomer's 3rd first job counts as good **and** the 30-day "Not received" window has passed on the payments for all 3; shown as "Pending" until then, and kept afterwards. It only lowers what he owes Pechkas: never cash, never a payout, and it never counts as his own payment for his first jobs. "Tell a technician" sends an Urdu and English WhatsApp message that says plainly he gets a small credit; the button appears only once the office has saved the app's store link. A flag shows unusual referral patterns. |
 | **Guarantee reserve** | 20% of every commission. When it runs out, Pechkas pays from its own money. On a 5% launch job that is 1% of the labour. |
+| **Google's name search (A166, 3 December 2026)** | The address search asks Google's Places service. Free up to 10,000 suggestions and 10,000 place look-ups a month; the app stops at 9,000 of each, so it costs nothing. Past that it would be about $2.83 per 1,000 suggestions and $5 per 1,000 look-ups (price guides, December 2026; to be confirmed on the Google Cloud billing page). Raising the limit is a new decision. |
 | **Visit fee** | A flat Rs 300, set in Settings. Owed only after a real visit at which she declined a new price. The technician keeps all of it. |
 | **Ledger** | Double-entry and written once. A mistake is corrected with a reversal, never an edit. No balance is stored: it is always worked out from the ledger lines. |
 | **Customer discounts** | None. A64 says there is no compensation, wallet, credit or discount at launch, and D38 kept it that way. |
@@ -540,6 +541,20 @@ The full wording is in `docs/DECISIONS.md`, Part 2.
   technician gets one notification for all the morning's jobs. Guards
   against jobs posted for fun: 2 a night per account and a flag. A
   nameless record of night jobs shows the office what happens to them.
+- **A166, the address search finds places by name (3 December 2026):** on
+  the map step of Post a job, typing a place's name (a restaurant, a
+  hospital, a market) lists the places Google Maps knows, to tap; the map
+  goes there and she confirms the spot. The phone's own search, used
+  before, knows streets and sectors only, and still stands in whenever
+  Google cannot be asked. The app holds no key: the phone asks the
+  database, which asks Google's Places service with a key kept in
+  Supabase, so Google gets the typed words and never her name, number or
+  account, and Pechkas keeps nothing she typed. **It cannot pass Google's
+  free amount** (10,000 suggestions and 10,000 place look-ups a month):
+  the database stops at 9,000 of each and 80 asks a day per account.
+  Built and tested; it starts working once the owner has run database
+  file 075, switched on "Places API (New)" in Google Cloud and put a key
+  in Supabase. No new build.
 - **A165, Search learns the words people use (3 December 2026):** when
   Search finds no job for what somebody typed, the words are kept with no
   name and no number (letters only, so a phone number can never be kept).
@@ -796,6 +811,10 @@ recorded as "not yet read by a lawyer". D1 is decided (A144, section 6).
    on before the public launch** — the welcome screen says "Verified
    technicians", and without it every technician stays on first-job
    limits for good.
+2a. **Google's name search (A166):** run database file 075, switch on
+   "Places API (New)" in Google Cloud and put a key in Supabase's Vault,
+   following "The address search finds places by name" in `docs/OWNER.md`.
+   The office panel's Settings page must say **Working**.
 3. **Real sign-in (A161, A162):** Google is switched on in Supabase;
    connect Twilio for SMS codes (A107) now, then get Meta's approval for
    WhatsApp codes through the same Twilio account; Resend (A108) later,

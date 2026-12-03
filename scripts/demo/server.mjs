@@ -127,6 +127,64 @@ async function answerRoutes() {
   } catch {}
 }
 
+// ------------------------------------------------- Google's places, as the demo's own
+// The real app's address search asks Google's Places service through the database
+// (place_search). The page cannot, so the database's stand-in for the http extension is
+// given a short list of places everybody in Islamabad knows, and answers as Google would:
+// suggestions for the typed words, and where a tapped place is. The demo's help panel says
+// the places are the demo's own list. Never in the app itself.
+const DEMO_PLACES = [
+  ['Faisal Mosque', 'Shah Faisal Avenue, E-8, Islamabad', 33.7295, 73.0372],
+  ['The Centaurus Mall', 'Jinnah Avenue, F-8, Islamabad', 33.7077, 73.0501],
+  ['Giga Mall', 'DHA Phase 2, Islamabad', 33.5218, 73.157],
+  ['Safa Gold Mall', 'F-7 Markaz, Islamabad', 33.7203, 73.0552],
+  ['F-10 Markaz', 'F-10, Islamabad', 33.6953, 73.013],
+  ['F-11 Markaz', 'F-11, Islamabad', 33.6842, 72.9886],
+  ['Jinnah Super Market', 'F-7 Markaz, Islamabad', 33.7215, 73.0573],
+  ['PIMS Hospital', 'G-8/3, Islamabad', 33.703, 73.0556],
+  ['Shifa International Hospital', 'H-8/4, Islamabad', 33.6772, 73.0669],
+  ['Pakistan Monument', 'Shakarparian, Islamabad', 33.6931, 73.0689],
+  ['Lake View Park', 'Murree Road, Islamabad', 33.717, 73.132],
+  ['Daman-e-Koh', 'Margalla Hills, Islamabad', 33.7385, 73.0586],
+  ['Blue Area', 'Jinnah Avenue, Islamabad', 33.717, 73.07],
+];
+async function demoPlaces() {
+  await asOwner(`CREATE TABLE IF NOT EXISTS extensions.demo_places (id text PRIMARY KEY, name text, place text, lat double precision, lng double precision, ord integer)`);
+  for (const [i, [name, place, lat, lng]] of DEMO_PLACES.entries()) {
+    await asOwner(`INSERT INTO extensions.demo_places (id, name, place, lat, lng, ord) VALUES ($1, $2, $3, $4, $5, $6) ON CONFLICT (id) DO NOTHING`,
+      [`ChIJdemoplace${String(i + 1).padStart(8, '0')}`, name, place, lat, lng, i]);
+  }
+  await asOwner(`
+    CREATE OR REPLACE FUNCTION extensions.http(request extensions.http_request)
+    RETURNS extensions.http_response
+    LANGUAGE plpgsql
+    AS $fn$
+    DECLARE
+      v_words text[];
+      v_out   jsonb;
+    BEGIN
+      IF request.uri LIKE '%places:autocomplete' THEN
+        v_words := regexp_split_to_array(btrim(regexp_replace(lower((request.content::jsonb)->>'input'), '[^a-z0-9]+', ' ', 'g')), ' ');
+        SELECT coalesce(jsonb_agg(jsonb_build_object('placePrediction', jsonb_build_object(
+                 'placeId', x.id, 'text', jsonb_build_object('text', x.name || ', ' || x.place || ', Pakistan'),
+                 'structuredFormat', jsonb_build_object('mainText', jsonb_build_object('text', x.name),
+                                                        'secondaryText', jsonb_build_object('text', x.place || ', Pakistan')))) ORDER BY x.ord), '[]'::jsonb)
+        INTO v_out
+        FROM (SELECT * FROM extensions.demo_places d
+              WHERE NOT EXISTS (SELECT 1 FROM unnest(v_words) w WHERE regexp_replace(lower(d.name || ' ' || d.place), '[^a-z0-9]+', ' ', 'g') NOT LIKE '%' || w || '%')
+              ORDER BY d.ord LIMIT 5) x;
+        RETURN ROW(200, 'application/json', NULL, jsonb_build_object('suggestions', v_out)::text)::extensions.http_response;
+      END IF;
+      SELECT jsonb_build_object('location', jsonb_build_object('latitude', d.lat, 'longitude', d.lng)) INTO v_out
+      FROM extensions.demo_places d WHERE request.uri LIKE '%/v1/places/' || d.id || '?%';
+      IF v_out IS NULL THEN
+        RETURN ROW(404, 'application/json', NULL, '{"error":{"message":"Not a place in the demo."}}')::extensions.http_response;
+      END IF;
+      RETURN ROW(200, 'application/json', NULL, v_out::text)::extensions.http_response;
+    END;
+    $fn$`);
+}
+
 // ---------------------------------------------------------------- example jobs
 const id = (n) => `de${String(n).repeat(6)}-${String(n).repeat(4)}-4${String(n).repeat(3)}-8${String(n).repeat(3)}-${String(n).repeat(12)}`;
 const AYESHA = id(1), SARA = id(2), HINA = id(3), BILAL = id(4), ASAD = id(5);
@@ -148,6 +206,8 @@ async function seed() {
   await asOwner(`UPDATE public.settings SET value = 0 WHERE key = 'night_hold'`);
   // A stand-in key, so the database asks for minutes; answerRoutes() answers (see above).
   await asOwner(`INSERT INTO vault.decrypted_secrets (name, decrypted_secret) VALUES ('google_routes_key', 'demo-not-a-key') ON CONFLICT (name) DO NOTHING`);
+  // The address search by name (A166): the same stand-in key, and the demo's own list of places (see above).
+  await demoPlaces();
   const day = async (n) => (await asOwner(`SELECT ((now() AT TIME ZONE 'Asia/Karachi')::date + $1::int)::text AS d`, [n])).rows[0].d;
   const type = async (t, like) => (await asOwner(`SELECT id FROM public.job_types WHERE trade = $1 AND name ILIKE $2 ORDER BY id LIMIT 1`, [t, like])).rows[0]?.id ?? null;
   const tomorrow = await day(1);
@@ -325,6 +385,8 @@ async function route(req) {
     const keys = Object.keys(args).filter((k) => /^[a-z_0-9]+$/.test(k));
     const call = `SELECT * FROM public.${fn}(${keys.map((k, i) => `${k} => $${i + 1}`).join(', ')})`;
     const seven = `public.day_open_at((now() AT TIME ZONE 'Asia/Karachi')::date + CASE WHEN extract(hour FROM now() AT TIME ZONE 'Asia/Karachi') >= 7 THEN 1 ELSE 0 END)`;
+    // The screenshots show the address search without Google too (the phone's own map service stands in).
+    if (fn === 'place_suggest' && globalThis.__pechkasNamesOff) return reply(200, { ok: true, on: false });
     if (fn === 'goes_out_at' && globalThis.__pechkasNight) return reply(200, (await asOwner(`SELECT ${seven} AS t`)).rows[0].t);
     try {
       const r = await asRole(subFrom(req.headers), call, keys.map((k) => asArg(args[k])));

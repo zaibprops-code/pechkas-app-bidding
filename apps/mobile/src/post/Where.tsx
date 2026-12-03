@@ -9,6 +9,8 @@ import { Press } from '../components/Press';
 import { Field } from '../components/ui';
 import { ScrewSpinner } from '../components/ScrewSpinner';
 import { placeLine, type Place, type PlaceLabel } from './places';
+import { placePoint, suggestPlaces } from './placesearch';
+import { NAMES_OFF_MS, savedMatches, searchToken, type Suggestion } from './placewords';
 import type { Draft } from './draft';
 import { colour, font, shadow, TAP } from '../theme';
 
@@ -26,13 +28,22 @@ import { colour, font, shadow, TAP } from '../theme';
  *           pin), the sector if the map could not read it, Save as, and the
  *           landmark and gate note behind a link. Then Next.
  *
- * The search box shows her saved places first; typed words go to the
- * phone's own map service (`findPlace()`) as she types, and the place it
- * finds is a row to tap (the keyboard's search key goes straight there) — no
- * paid search service. Android looks a place up for an app only when location
- * is allowed, so a phone that has not allowed it is offered **Allow
- * location** there, never a search that silently does nothing. A build without the Google Maps key cannot move a
- * map: it finds her with "Use my location" instead, and goes on the same way.
+ * The search box shows her saved places first. As she types, the words go
+ * to Google's Places service through the database (A166: `suggestPlaces()`,
+ * the key stays in Supabase and Google is never told who is asking), and the
+ * places it knows by name — a restaurant, a hospital, a street — are rows to
+ * tap; the tap asks where the place is (`placePoint()`) and the map goes
+ * there. The keyboard's search key opens the first one. Whenever Google
+ * cannot be asked (no key yet, switched off, the month's free amount used,
+ * no answer) or knows nothing, the phone's own map service is asked instead
+ * (`findPlace()`), as before: it knows streets and sectors. Android looks a
+ * place up for an app only when location is allowed, so on that path a phone
+ * that has not allowed it is offered **Allow location**, never a search that
+ * silently does nothing. Google's places are shown only where the map is
+ * Google's (Android): its terms do not allow them on another map, so the
+ * iPhone, whose map is Apple's, keeps the phone's own search. A build
+ * without the Google Maps key cannot move a map: it finds her with "Use my
+ * location" instead, and goes on the same way.
  * Nothing here is final: post_job() checks the sector, the street and the
  * house again, and refuses a place outside Islamabad.
  */
@@ -43,6 +54,9 @@ type Read = { state: 'idle' } | { state: 'reading' } | { state: 'read'; sector: 
 type Look =
   | { state: 'idle' }
   | { state: 'looking'; q: string }
+  | { state: 'places'; q: string; list: Suggestion[] }
+  | { state: 'opening'; q: string }
+  | { state: 'lost'; q: string }
   | { state: 'found'; q: string; at: Point; line: string }
   | { state: 'none'; q: string }
   | { state: 'refused' }
@@ -50,7 +64,7 @@ type Look =
   | { state: 'broken' };
 
 /** She has stopped typing for this long: look the words up. */
-const LOOK_AFTER_MS = 600;
+const LOOK_AFTER_MS = 450;
 /** Fewer letters than this find nothing worth showing. */
 const LOOK_MIN = 3;
 
@@ -95,8 +109,16 @@ export function Where({
   const [query, setQuery] = useState('');
   const [finding, setFinding] = useState(false);
   const [look, setLook] = useState<Look>({ state: 'idle' });
+  const [looking, setLooking] = useState(false);
   const lookSeq = useRef(0);
   const city = useRef<Point | 'none' | null>(null);
+  /** One token for one search at Google, from the first letter to the place she taps. */
+  const token = useRef(searchToken());
+  /** Google could not be asked: until this time, only the phone's own search. */
+  const namesOff = useRef(0);
+  /** The page's height, which shrinks while the keyboard is up, and the keyboard's own height where it does not. */
+  const [pageH, setPageH] = useState(0);
+  const [keys, setKeys] = useState(0);
   const [note, setNote] = useState<string | null>(null);
   const [asked, setAsked] = useState<string | null>(null);
   const [asking, setAsking] = useState(false);
@@ -187,19 +209,62 @@ export function Where({
   }
 
   /**
-   * Typed words: the phone's own map service, inside Islamabad. Asked as she
-   * types (after a short pause) and shown as a row to tap; `go` is the
-   * keyboard's search key, which goes straight there.
+   * She tapped a place Google suggested: where it is, then the map goes
+   * there. That ends the search at Google, so the next one has a new token.
+   * If the spot cannot be asked for, the phone's own map service is tried
+   * with the place's name and where it is.
+   */
+  async function openPlace(p: Suggestion) {
+    const mine = ++lookSeq.current;
+    setLooking(false);
+    setLook({ state: 'opening', q: p.name });
+    Keyboard.dismiss();
+    let at: Point | null = await placePoint(p.id, token.current);
+    token.current = searchToken();
+    if (mine !== lookSeq.current) return;
+    if (!at) {
+      const found = await findPlace([p.name, p.where].filter(Boolean).join(', '));
+      if (mine !== lookSeq.current) return;
+      at = typeof found === 'string' ? null : found;
+    }
+    if (!at) return setLook({ state: 'lost', q: p.name });
+    setQuery('');
+    goThere(at);
+  }
+
+  /**
+   * Typed words, asked as she types (after a short pause): first Google's
+   * places by name, through the database, shown as rows to tap; when Google
+   * cannot be asked or knows nothing, the phone's own map service, inside
+   * Islamabad, shown as one row. `go` is the keyboard's search key, which
+   * goes straight to the first place.
    */
   async function lookUp(go: boolean) {
     const q = query.trim();
     if (q.length < LOOK_MIN) return;
     const mine = ++lookSeq.current;
-    setLook({ state: 'looking', q });
+    setLooking(true);
+    await lookFor(q, go, mine);
+    if (mine === lookSeq.current) setLooking(false);
+  }
+
+  async function lookFor(q: string, go: boolean, mine: number) {
+    // The places already listed stay while the next ones are asked for, as she types on.
+    setLook((l) => (l.state === 'places' ? l : { state: 'looking', q }));
+    // Google's places only on Google's map (its terms), and not again for a minute after it could not be asked.
+    let asked = false;
+    if (Platform.OS !== 'ios' && Date.now() >= namesOff.current) {
+      const got = await suggestPlaces(q, token.current);
+      if (mine !== lookSeq.current) return;
+      if (got === 'off') namesOff.current = Date.now() + NAMES_OFF_MS;
+      else if (got.length) return go ? void openPlace(got[0]) : setLook({ state: 'places', q, list: got });
+      else asked = true;
+    }
     const named = /islamabad|rawalpindi/i.test(q);
     const at = await findPlace(named ? q : `${q}, Islamabad`);
     if (mine !== lookSeq.current) return;
-    if (typeof at === 'string') return setLook(at === 'none' ? { state: 'none', q } : { state: at });
+    // Google was asked and knew nothing: the phone's own search not being allowed is beside the point.
+    if (typeof at === 'string') return setLook(at === 'none' || asked ? { state: 'none', q } : { state: at });
     // Words it does not know come back as the middle of the city itself: that is not her place.
     if (!named) {
       if (city.current === null) {
@@ -217,9 +282,20 @@ export function Where({
     setLook({ state: 'found', q, at, line: line(sector, streetIn(place?.street, sector)) });
   }
 
+  // The keyboard's height, for phones whose page does not shrink while it is up.
+  useEffect(() => {
+    const up = Keyboard.addListener('keyboardDidShow', (e) => setKeys(e.endCoordinates?.height ?? 0));
+    const down = Keyboard.addListener('keyboardDidHide', () => setKeys(0));
+    return () => {
+      up.remove();
+      down.remove();
+    };
+  }, []);
+
   // As she types: wait until she pauses, then look. Fewer letters, or the box closed, shows nothing.
   useEffect(() => {
     lookSeq.current += 1;
+    setLooking(false);
     if (!searching || query.trim().length < LOOK_MIN) {
       setLook((l) => (l.state === 'refused' || l.state === 'blocked' ? l : { state: 'idle' }));
       return;
@@ -263,10 +339,15 @@ export function Where({
   }
 
   const err = { ...local, ...errors };
+  // While she types, only the saved places that fit; and the list never runs under the keyboard.
+  const shown = places.filter((p) => savedMatches(query, p));
+  const tallest = useRef(0);
+  if (pageH > tallest.current) tallest.current = pageH;
+  const room = Math.max(170, Math.min(pageH, tallest.current - keys) - (insets.top + (withMap ? 140 : 70)));
   const line = (sector: string | null, street: string) => [street, sector ? `Sector ${sector.replace(/-/g, '‑')}` : null].filter(Boolean).join(', ') || 'Islamabad';
 
   return (
-    <View style={s.page}>
+    <View style={s.page} onLayout={(e) => setPageH(e.nativeEvent.layout.height)}>
       {start ? <MapStage ref={stage} start={start} pinOffset={withMap ? 120 : 140} onMove={moved} onIdle={settle} /> : null}
 
       {/* The top: back, the steps, and the search. */}
@@ -283,7 +364,10 @@ export function Where({
             <TextInput
               value={query}
               onChangeText={setQuery}
-              onFocus={() => setSearching(true)}
+              onFocus={() => {
+                if (!searching) token.current = searchToken();
+                setSearching(true);
+              }}
               onSubmitEditing={() => void lookUp(true)}
               returnKeyType="search"
               placeholder="Search a street or place"
@@ -291,13 +375,14 @@ export function Where({
               accessibilityLabel="Search a street or place"
               style={s.searchInput}
             />
-            {finding || look.state === 'looking' ? <ScrewSpinner size={20} /> : null}
+            {finding || looking || look.state === 'opening' ? <ScrewSpinner size={20} /> : null}
           </View>
         ) : null}
         {searching ? (
-          <View style={s.results}>
-            {places.length ? <Text style={s.small}>Your places</Text> : null}
-            {places.map((p) => (
+          <View style={[s.results, { maxHeight: room }]}>
+          <ScrollView contentContainerStyle={s.resultsIn} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+            {shown.length ? <Text style={s.small}>Your places</Text> : null}
+            {shown.map((p) => (
               <Press key={`${p.label}-${p.lat}-${p.lng}`} onPress={() => choose(p)} accessibilityRole="button" sink={0.98} style={s.result}>
                 <View style={s.tile}>
                   <DuoIcon name={p.label === 'Office' ? 'briefcase' : p.label === 'Home' ? 'home' : 'pin'} size={22} />
@@ -310,7 +395,28 @@ export function Where({
                 </View>
               </Press>
             ))}
-            {look.state === 'found' ? (
+            {look.state === 'places' ? (
+              <>
+                {look.list.map((p) => (
+                  <Press key={p.id} onPress={() => void openPlace(p)} accessibilityRole="button" accessibilityLabel={`Go to ${p.name}${p.where ? `, ${p.where}` : ''}`} sink={0.98} style={s.result}>
+                    <View style={s.tile}>
+                      <DuoIcon name="pin" size={22} />
+                    </View>
+                    <View style={{ flex: 1 }}>
+                      <Text style={s.resultTitle} numberOfLines={1}>
+                        {p.name}
+                      </Text>
+                      {p.where ? (
+                        <Text style={s.small} numberOfLines={1}>
+                          {p.where}
+                        </Text>
+                      ) : null}
+                    </View>
+                  </Press>
+                ))}
+                <Text style={s.from}>Places from Google Maps</Text>
+              </>
+            ) : look.state === 'found' ? (
               <Press onPress={() => goThere(look.at)} accessibilityRole="button" accessibilityLabel={`Go to ${look.q}, ${look.line}`} sink={0.98} style={s.result}>
                 <View style={s.tile}>
                   <DuoIcon name="pin" size={22} />
@@ -342,19 +448,24 @@ export function Where({
                 </Press>
               </View>
             ) : (
-              <Text style={[s.small, { paddingVertical: 10 }, (look.state === 'none' || look.state === 'broken') && s.error]}>
+              <Text style={[s.small, { paddingVertical: 10 }, (look.state === 'none' || look.state === 'broken' || look.state === 'lost') && s.error]}>
                 {look.state === 'looking'
                   ? `Looking for “${look.q}”…`
-                  : look.state === 'none'
-                    ? `No place found for “${look.q}”. Try the street or the sector, or move the map by hand.`
-                    : look.state === 'broken'
-                      ? 'Search is not working on this phone just now. Move the map by hand.'
-                      : places.length
-                        ? 'Or type a street, a sector or a place.'
-                        : 'Type a street, a sector or a place.'}
+                  : look.state === 'opening'
+                    ? `Going to ${look.q}…`
+                    : look.state === 'lost'
+                      ? `${look.q} could not be opened just now. Try again, or move the map by hand.`
+                      : look.state === 'none'
+                        ? `No place found for “${look.q}”. Try another name, the street or the sector, or move the map by hand.`
+                        : look.state === 'broken'
+                          ? 'Search is not working on this phone just now. Move the map by hand.'
+                          : shown.length
+                            ? 'Or type a place, a street or a sector.'
+                            : 'Type a place, a street or a sector.'}
               </Text>
             )}
             {note ? <Text style={s.error}>{note}</Text> : null}
+          </ScrollView>
           </View>
         ) : null}
       </View>
@@ -535,8 +646,10 @@ const s = StyleSheet.create({
   search: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 52, paddingHorizontal: 14, borderRadius: 18, backgroundColor: colour.white, boxShadow: '0px 3px 12px rgba(20, 23, 26, 0.16)', borderWidth: 2, borderColor: colour.white },
   searchOn: { borderColor: colour.ink },
   searchInput: { flex: 1, minHeight: 48, fontFamily: font.bodySemi, fontSize: 15, color: colour.ink, outlineWidth: 0 },
-  results: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 20, backgroundColor: colour.white, boxShadow: shadow.card },
-  result: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 60 },
+  results: { borderRadius: 20, backgroundColor: colour.white, boxShadow: shadow.card, overflow: 'hidden' },
+  resultsIn: { paddingHorizontal: 14, paddingVertical: 8 },
+  result: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 58 },
+  from: { fontFamily: font.body, fontSize: 11.5, lineHeight: 16, color: colour.steel, textAlign: 'right', paddingTop: 2, paddingBottom: 4 },
   resultTitle: { fontFamily: font.display, fontSize: 15.5, color: colour.ink },
   tile: { width: 42, height: 42, borderRadius: 14, backgroundColor: colour.softYellow, alignItems: 'center', justifyContent: 'center' },
   allow: { gap: 8, marginVertical: 8, padding: 14, borderRadius: 16, backgroundColor: colour.softYellow },

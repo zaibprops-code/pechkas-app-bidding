@@ -103,16 +103,32 @@ export function MapBox({ center, zoom = 0.012, pin, style, other, path, dots, ho
 
 export type StageApi = { goTo: (p: Point) => void };
 
-/** The browser's Where map: the drawing with the pin; it cannot be moved, so it reports the start once. */
-export const MapStage = forwardRef<StageApi, { start: Point; pinOffset?: number; onMove?: () => void; onIdle: (p: Point) => void }>(function MapStage({ pinOffset = 0, onIdle, start }, ref) {
-  useImperativeHandle(ref, () => ({ goTo: (p: Point) => onIdle(p) }), [onIdle]);
+/**
+ * The browser's Where map: the drawing with the pin. It cannot be moved by hand, so it reports the start
+ * once; sent to a place (the search, a saved place) it says it moved and then where it stopped, as the
+ * phone's map does, and the street map under the pin goes there too.
+ */
+export const MapStage = forwardRef<StageApi, { start: Point; pinOffset?: number; onMove?: () => void; onIdle: (p: Point) => void }>(function MapStage({ pinOffset = 0, onMove, onIdle, start }, ref) {
+  const [centre, setCentre] = useState(start);
+  useImperativeHandle(
+    ref,
+    () => ({
+      goTo: (p: Point) => {
+        const far = Math.abs(p.latitude - centre.latitude) > 1e-5 || Math.abs(p.longitude - centre.longitude) > 1e-5;
+        if (far) onMove?.();
+        setCentre(p);
+        onIdle(p);
+      },
+    }),
+    [onIdle, onMove, centre],
+  );
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => {
     onIdle(start);
   }, []);
   return (
     <View style={StyleSheet.absoluteFill}>
-      {realMapWanted() ? <TileMap center={start} zoom={0.012} /> : <MapDrawing />}
+      {realMapWanted() ? <TileMap center={centre} zoom={0.012} /> : <MapDrawing />}
       <View style={[s.centre, { paddingBottom: 46 + pinOffset * 2 }]} pointerEvents="none">
         <Pin />
       </View>

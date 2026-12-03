@@ -175,3 +175,65 @@ AS $$
   ON CONFLICT (jobname) DO UPDATE SET schedule = EXCLUDED.schedule, command = EXCLUDED.command;
   SELECT 1::bigint;
 $$;
+
+-- The http extension (pgsql-http), as far as the migrations use it
+-- (place_search): its own types and the one function, with the real one's
+-- shapes. Instead of asking anybody it writes the request down
+-- (`extensions.http_sent`: the tests read every word that would have gone to
+-- Google) and gives the newest answer a test wrote for an address like it
+-- (`extensions.http_answers`), or a 404. `extensions.http_fail` makes it
+-- throw, as a network that cannot be reached does.
+DO $$
+BEGIN
+  IF to_regtype('extensions.http_request') IS NULL THEN
+    CREATE DOMAIN extensions.http_method AS text;
+    CREATE TYPE extensions.http_header AS (field varchar, value varchar);
+    CREATE TYPE extensions.http_response AS (status integer, content_type varchar, headers extensions.http_header[], content varchar);
+    CREATE TYPE extensions.http_request AS (method extensions.http_method, uri varchar, headers extensions.http_header[], content_type varchar, content varchar);
+  END IF;
+END;
+$$;
+CREATE TABLE IF NOT EXISTS extensions.http_sent (
+  id      bigserial PRIMARY KEY,
+  method  text,
+  uri     text,
+  headers jsonb,
+  content text
+);
+CREATE TABLE IF NOT EXISTS extensions.http_answers (
+  id       bigserial PRIMARY KEY,
+  uri_like text NOT NULL,
+  status   integer NOT NULL DEFAULT 200,
+  content  text
+);
+CREATE TABLE IF NOT EXISTS extensions.http_fail (on_purpose boolean);
+
+CREATE OR REPLACE FUNCTION extensions.http_header(field varchar, value varchar)
+RETURNS extensions.http_header
+LANGUAGE sql
+IMMUTABLE
+AS $$
+  SELECT ROW(field, value)::extensions.http_header;
+$$;
+
+CREATE OR REPLACE FUNCTION extensions.http(request extensions.http_request)
+RETURNS extensions.http_response
+LANGUAGE plpgsql
+AS $$
+DECLARE
+  a extensions.http_answers;
+BEGIN
+  INSERT INTO extensions.http_sent (method, uri, headers, content)
+  VALUES (request.method, request.uri,
+          (SELECT coalesce(jsonb_object_agg(h.field, h.value), '{}'::jsonb) FROM unnest(request.headers) h),
+          request.content);
+  IF EXISTS (SELECT 1 FROM extensions.http_fail) THEN
+    RAISE EXCEPTION 'Could not resolve host (on purpose)';
+  END IF;
+  SELECT * INTO a FROM extensions.http_answers x WHERE request.uri LIKE x.uri_like ORDER BY x.id DESC LIMIT 1;
+  IF a.id IS NULL THEN
+    RETURN ROW(404, 'application/json', NULL, '{}')::extensions.http_response;
+  END IF;
+  RETURN ROW(a.status, 'application/json', NULL, a.content)::extensions.http_response;
+END;
+$$;

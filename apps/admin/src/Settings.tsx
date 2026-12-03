@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Head } from './Duo.tsx';
 import { APP_EDITION, rupees } from '@pechkas/shared';
 import { ask, supabase } from './supabase.ts';
+import { PlaceSearch } from './PlaceSearch.tsx';
 
 /**
  * The numbers the app runs on, from public.admin_settings(). Each one can be
@@ -44,6 +45,7 @@ const GROUPS: { title: string; keys: Record<string, string> }[] = [
       viewing_seconds: 'Seconds a technician counts as viewing a job after his phone last said so',
       max_night_posts: 'Jobs one customer may post between 9pm and 7am (they go out at 7am)',
       night_hold_minutes: 'An offer made at night waits for its technician to go online after 7am for (minutes)',
+      place_search: 'The address search finds places by name through Google: 1 for yes, 0 for no (the card below has the switch)',
       search_keep_words: 'Keep the words that found no job in Search, with no name: 1 for yes, 0 for no (Demand has the switch)',
       nudge_night_minutes: 'A job posted at night is told "no offers yet" after 7am plus (minutes)',
       route_every_seconds: 'While a technician is on his way, ask Google for fresh minutes at most every (seconds)',
@@ -203,6 +205,7 @@ export function Settings() {
       {r ? (
         <div className="stack">
           <AppSwitches onChanged={load} />
+          <PlaceSearch />
           <Sectors sectors={r.sectors} onChanged={load} />
           <Holidays />
           {GROUPS.map((g) => (

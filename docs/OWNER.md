@@ -3561,6 +3561,89 @@ for anything yellow you print (a helmet, a yellow shirt, a yellow board):
 website's `public/logo/` folder. Give those to the printer for yellow; the
 usual files for every other colour.
 
+## The address search finds places by name (A166, 3 December 2026)
+
+On the map step of Post a job, typing a place's name (a restaurant, a
+hospital, a market) now lists the places Google Maps knows, to tap. No new
+build: the app gets it as an update. Three things to do, in this order.
+
+**1. Run database file 075.** In the Supabase SQL editor, paste and run
+`supabase/migrations/075_place_search.sql`. It should say **Success**. Until
+you do, the app on your test phone shows "Waiting for a database update"
+(it asks for 75).
+
+**2. Switch on Google's name search for your Google project.**
+
+1. Open **console.cloud.google.com** and choose the same project as your
+   Maps key (its name is at the top of the page).
+2. Open the menu (three lines, top left) → **APIs & Services** →
+   **Library**.
+3. In the search box type **Places API (New)**. Open the one called
+   exactly **Places API (New)**, and tap **Enable**. (There is an older
+   one called only "Places API": not that one.)
+4. Billing must be on for the project, as for the map. Google gives the
+   first 10,000 suggestions and the first 10,000 place look-ups free every
+   month. Pechkas stops asking at 9,000 of each, so it cannot go past the
+   free amount.
+
+**3. Give Supabase a key for it. Never paste a key into the chat.**
+
+- **If you already made the key for the minutes** (the Vault secret
+  `google_routes_key`): in Google Cloud open **APIs & Services** →
+  **Credentials**, open that key, and under **API restrictions** tick
+  **Places API (New)** as well as Routes API. **Save**. Nothing to do in
+  Supabase: the same key is used.
+- **If you have not made that key yet:** in **Credentials** tap **Create
+  credentials** → **API key**. Open the new key; under **Application
+  restrictions** leave **None** (it is used by Supabase's server, not by
+  the phone); under **API restrictions** choose **Restrict key** and tick
+  **Places API (New)** (and **Routes API**, so the same key can give the
+  minutes later). **Save**, and copy the key. Then in Supabase → your
+  project → **Project Settings** → **Vault** → **Add new secret**: name
+  `google_places_key`, secret: paste the key. **Save**.
+
+**Check it works.** In the Supabase SQL editor, paste this one line and tap
+**Run**:
+
+```sql
+SELECT public.place_search_try();
+```
+
+- **"It works. Google answered with … places"**: done.
+- **"There is no Google key in Supabase Vault yet"**: step 3 is not done.
+- **"The http extension is not on"**: in Supabase open **Database** →
+  **Extensions**, find **http**, switch it on, and run the line again.
+- **"Google did not accept the ask …"**: the words after it are Google's
+  own. "has not been used in project … or it is disabled" means step 2;
+  "API key not valid" or "are blocked" means the key's restrictions in
+  step 3. A change at Google can take five minutes to work.
+
+The same answer, with this month's counts and a switch, is in the office
+panel: **Settings** → **Address search by name** → **Try it now**.
+
+**Try it on your phone** (after the update has arrived: close Pechkas fully
+and open it again, twice):
+
+1. Post a job and go to the map step.
+2. Tap the search box and type a place's name, slowly: **centaurus**.
+3. A list appears with **Places from Google Maps** under it. Tap one: the
+   map goes there. Move the pin onto the house and tap **Confirm this
+   spot**.
+
+**Before steps 2 and 3 are done nothing is broken**: the search works as it
+did, with streets and sectors only.
+
+**What it costs.** Nothing inside the free amount, and the app cannot go
+past it. If one day you want more than 9,000 searches a month, tell Claude:
+it is a small database step, and from then Google charges (about $2.83 per
+1,000 suggestions and $5 per 1,000 place look-ups at the time of writing;
+check the figures on your Google Cloud billing page first).
+
+**The privacy page.** It already says that words typed in the map's search
+go to the map service (Google's on Android) and are not kept, which is
+still true. The next time the website is edited, add "through Pechkas,
+without your name or number" to that sentence.
+
 ## From Search straight to the price, and Search learns words (A164, A165)
 
 **First: run database file 074.** In the Supabase SQL editor, paste and run
@@ -3654,6 +3737,10 @@ the app goes public:
 6. **Words people searched that found nothing** (office panel, Demand):
    tap **Switch on** once the privacy page says search words may be kept
    (A165).
+7. **Address search by name** (office panel, Settings): it must say
+   **Working**. Until Google's Places service is switched on and a key is
+   in Supabase ("The address search finds places by name" above), the
+   search finds streets and sectors only (A166).
 
 ## The last older screens, in the new style (A155)
 

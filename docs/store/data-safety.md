@@ -126,6 +126,21 @@ says the same:
 Collected: Yes · Shared: No · Processed ephemerally: No. Searches that
 find a job are never sent anywhere: the search runs on the phone.
 
+### Words typed in the address search (A166): not collected
+
+On the map step of Post a job, the words typed in the search box are sent
+to Google's Places service to find the place: from the phone to Pechkas'
+server, and from there to Google with the typed words only, never a name,
+number, account or device. Pechkas keeps none of the words; it keeps a
+count per account for that day only (so one account cannot use the whole
+month's free amount), deleted the next day and with the account, and a
+count per month with no account at all. Google answers with place names
+and, for the one tapped, where it is. This is processed only to answer the
+search and is not kept, so it is not a type on this form; the privacy
+policy says words typed in the map's search go to the map service and are
+not kept. When Google cannot be asked, the phone's own map service is asked
+instead, as before.
+
 ### Not collected
 
 Approximate location (the app only ever takes the precise pin of the house,
