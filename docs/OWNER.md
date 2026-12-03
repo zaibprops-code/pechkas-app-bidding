@@ -3561,6 +3561,34 @@ for anything yellow you print (a helmet, a yellow shirt, a yellow board):
 website's `public/logo/` folder. Give those to the printer for yellow; the
 usual files for every other colour.
 
+## Finding the job: home and the kinds of work (A167, 3 December 2026)
+
+What changed, and how to see it on your phone. No database file to run and
+no new build: it arrives as an update.
+
+1. Open the app as a customer. On **home**, scroll to **More work**: the
+   kinds of work are three in a row, each a large picture and its name.
+   Home is two screens long.
+2. Tap **Helper**. Its four jobs are there at once; there is no group to
+   choose first. The same for **Cleaning** and **Welding**.
+3. Go back and tap **Electrician**. The cards no longer say "4 jobs" or
+   "8 jobs". The card **TV wall mounting** is the job itself: tap it and
+   Post a job opens.
+4. Tap **Plumber**. It still has its groups, because it has many jobs.
+
+**Your rule: every design must still work with more kinds of work and
+more jobs.** These screens now go by count, so nothing has to be
+redesigned when you add work:
+
+- A kind of work with 6 jobs or fewer shows its jobs at once. Add a
+  seventh and its groups appear by themselves.
+- A group with one job is that job's card. Add a second job and it is a
+  group again.
+- No list may pass 10 jobs: the tests stop us and the list is split into
+  two groups.
+- Home shows 24 kinds of work at most. After that it shows the first ones
+  and one card, **All kinds of work**, which opens the full list.
+
 ## The address search finds places by name (A166, 3 December 2026)
 
 On the map step of Post a job, typing a place's name (a restaurant, a

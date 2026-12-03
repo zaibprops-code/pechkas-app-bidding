@@ -5,7 +5,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Defs, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { rupees } from '@pechkas/shared';
-import { WORK_THINGS } from '@pechkas/shared/src/work';
+import { homeKinds, WORK_THINGS } from '@pechkas/shared/src/work';
 import { Icon } from '../src/components/Icon';
 import { MenuButton } from '../src/components/Menu';
 import { Press } from '../src/components/Press';
@@ -28,11 +28,16 @@ import { colour, font, glow, GLOW_STOPS, shadow } from '../src/theme';
  *    in the work tiles carry the look), and the search box — a tap opens
  *    Search (app/find.tsx).
  *  - Any job still happening, on top until it is over: a tap opens it.
- *  - Every kind of work, with the things it covers under its name, so
- *    somebody who does not know the trade still finds the geyser under
- *    Plumber. A tap opens that kind of work's page (app/work/[trade].tsx).
- *    The first three in the trades' own order are big; that is the list's
- *    order, never a claim about what is popular.
+ *  - Every kind of work. A tap opens that kind of work's page
+ *    (app/work/[trade].tsx). The first three in the trades' own order are
+ *    big, with the things each covers under its name; that is the list's
+ *    order, never a claim about what is popular. The rest are three in a
+ *    row, a large picture and the name (the owner's yes, 3 December 2026:
+ *    the small cards had the smallest pictures in the app and the most
+ *    words, the wrong way round for people who cannot read). Past
+ *    HOME_KINDS kinds of work the last card is "All kinds of work"
+ *    (homeKinds() in packages/shared/src/work.ts), so home never grows
+ *    with the list.
  *  - For somebody whose first job is not finished yet, how Pechkas works,
  *    in three lines. Then one line saying where the rest is: the menu.
  *
@@ -91,17 +96,19 @@ export default function Home() {
   );
 
   const trades = lists?.trades ?? [];
-  const rises = useRises(trades.length);
+  const rises = useRises(trades.length + 1);
 
   if (account?.role === 'pro') return <Redirect href="/pro" />;
 
   const hour = new Date().getHours();
   const greeting = hour < 5 ? 'Good evening' : hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
   const narrow = width < 360;
-  // Two cards across, whatever the phone: the page's sides and the gap come off first.
-  const cell = Math.floor((width - 32 - 10) / 2);
+  // Three cards across, whatever the phone: the page's sides and the two gaps come off first.
+  const cell = Math.floor((width - 32 - 20) / 3);
   const open = (slug: string) => router.push({ pathname: '/work/[trade]', params: { trade: slug } });
-  const [first, second, third, ...rest] = trades;
+  // Home never grows past HOME_KINDS: the rest are behind "All kinds of work".
+  const home = homeKinds(trades);
+  const [first, second, third, ...rest] = home.shown;
 
   return (
     <View style={s.screen}>
@@ -175,6 +182,16 @@ export default function Home() {
                     <Tile trade={t} onPress={() => open(t.slug)} narrow={narrow} />
                   </Rise>
                 ))}
+                {home.more ? (
+                  <Rise v={rises[rest.length + 3]} style={{ width: cell }}>
+                    <Press onPress={() => router.push('/work')} accessibilityRole="button" accessibilityLabel="All kinds of work" sink={0.97} style={s.tile}>
+                      <View style={[s.all, narrow && s.allNarrow]}>
+                        <Icon name="arrowRight" size={narrow ? 24 : 28} color={colour.ink} strokeWidth={2.2} />
+                      </View>
+                      <Text style={[s.tileName, narrow && s.tileNameNarrow]}>All kinds of work</Text>
+                    </Press>
+                  </Rise>
+                ) : null}
               </View>
             </>
           )}
@@ -243,16 +260,19 @@ function TileGlow() {
   );
 }
 
-/** Every other kind of work: a white card, its drawing on a yellow disc, its name and what it covers. */
+/**
+ * Every other kind of work, three in a row (the owner's yes, 3 December
+ * 2026): its picture large and its name, nothing else. Half the people
+ * Pechkas serves cannot read, so the picture does the work; what a kind of
+ * work covers is on its own page and in Search. A row's cards are one
+ * height, whichever name runs to more lines.
+ */
 function Tile({ trade, onPress, narrow }: { trade: Trade; onPress: () => void; narrow: boolean }) {
   const things = WORK_THINGS[trade.slug];
   return (
-    <Press onPress={onPress} accessibilityRole="button" accessibilityLabel={`${trade.name}. ${things ?? ''}`} sink={0.97} style={[s.tile, s.tileNarrow]}>
-      <WorkArt art={trade.slug} size={narrow ? 30 : 36} picture={narrow ? 56 : 62} />
-      <View>
-        <Text style={[s.tileName, narrow && { fontSize: 14 }]}>{trade.name}</Text>
-        {things ? <Text style={s.tileThings}>{things}</Text> : null}
-      </View>
+    <Press onPress={onPress} accessibilityRole="button" accessibilityLabel={`${trade.name}. ${things ?? ''}`} sink={0.97} style={s.tile}>
+      <WorkArt art={trade.slug} size={narrow ? 40 : 48} picture={narrow ? 66 : 84} />
+      <Text style={[s.tileName, narrow && s.tileNameNarrow]}>{trade.name}</Text>
     </Press>
   );
 }
@@ -365,13 +385,13 @@ const s = StyleSheet.create({
   things: { fontFamily: font.body, fontSize: 12.5, lineHeight: 17, color: colour.steel, marginTop: 2 },
   thingsTall: { color: colour.onYellow },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
-  tile: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 84, borderRadius: 22, backgroundColor: colour.white, padding: 12, boxShadow: shadow.card },
-  // A small phone's card is about 140 points wide: the picture goes above the words, which keep every letter.
-  tileNarrow: { flexDirection: 'column', alignItems: 'flex-start', padding: 12, gap: 8 },
-  tileArt: { width: 54, height: 54, borderRadius: 27, backgroundColor: colour.yellow, alignItems: 'center', justifyContent: 'center' },
-  tileArtNarrow: { width: 44, height: 44, borderRadius: 22 },
-  tileName: { fontFamily: font.display, fontSize: 15, lineHeight: 19, color: colour.ink },
-  tileThings: { fontFamily: font.body, fontSize: 12, lineHeight: 16, color: colour.steel, marginTop: 2 },
+  // Grows to its row's height; room for the picture and a two-line name at least.
+  tile: { flexGrow: 1, alignItems: 'center', gap: 6, minHeight: 126, borderRadius: 20, backgroundColor: colour.white, paddingHorizontal: 6, paddingTop: 12, paddingBottom: 10, boxShadow: shadow.card },
+  tileName: { fontFamily: font.display, fontSize: 13.5, lineHeight: 17, color: colour.ink, textAlign: 'center' },
+  tileNameNarrow: { fontSize: 12.5, lineHeight: 16 },
+  // "All kinds of work": a disc the size of the pictures beside it.
+  all: { width: 84, height: 84, borderRadius: 42, backgroundColor: colour.softYellow, alignItems: 'center', justifyContent: 'center' },
+  allNarrow: { width: 66, height: 66, borderRadius: 33 },
 
   live: { borderRadius: 20, backgroundColor: colour.white, borderWidth: 2, borderColor: colour.ink, padding: 14, gap: 12 },
   liveHead: { flexDirection: 'row', alignItems: 'center', gap: 12 },

@@ -7,7 +7,7 @@
  */
 import { readFile } from 'node:fs/promises';
 import { as, db, denied, heading, migrate, nothing, ok, report, setup } from './harness.mjs';
-import { findJobs, JOB_LINES, JOB_PICTURES, JOB_WORDS, searchJobs, TRADE_WORDS, WORK_ALSO, WORK_GROUPS, WORK_SUGGESTIONS, WORK_THINGS } from '../../packages/shared/src/work.ts';
+import { findJobs, GROUP_JOBS_MAX, JOB_LINES, JOB_PICTURES, JOB_WORDS, searchJobs, TRADE_WORDS, WORK_ALSO, WORK_GROUPS, WORK_SUGGESTIONS, WORK_THINGS } from '../../packages/shared/src/work.ts';
 
 await migrate();
 
@@ -239,6 +239,12 @@ heading('How the app shows the work matches the work there is');
   ok('every job of a grouped trade is in one of its groups', loose.length === 0, loose);
   const twice = named.filter((x, i) => named.findIndex((y) => y.trade === x.trade && y.job === x.job) !== i);
   ok('no job is in two groups', twice.length === 0, twice);
+  // The owner's rule (3 December 2026): every design must still work with more jobs. A kind
+  // of work with no groups lists every job on one page, so it may hold GROUP_JOBS_MAX at
+  // most; one more and it needs groups in work.ts, not a longer page.
+  const perTrade = trades.map((t) => ({ trade: t.slug, jobs: types.filter((x) => x.trade === t.slug).length }));
+  const long = perTrade.filter((t) => !WORK_GROUPS[t.trade] && t.jobs > GROUP_JOBS_MAX);
+  ok(`a kind of work with more than ${GROUP_JOBS_MAX} jobs is in groups`, long.length === 0, long);
   const pictured = Object.entries(JOB_PICTURES).flatMap(([trade, jobs]) => Object.keys(jobs).map((job) => ({ trade, job })));
   const lost = pictured.filter((x) => !real.has(`${x.trade}|${x.job}`));
   ok('every job with a picture is a real job of its trade', pictured.length > 0 && lost.length === 0, lost);

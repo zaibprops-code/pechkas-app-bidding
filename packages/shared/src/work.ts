@@ -49,6 +49,32 @@ export type WorkGroup = { title: string; art?: string; jobs: string[]; also?: { 
  * The groups on a long list. A trade with five jobs or fewer needs none: its
  * page is one short list. The order is the order on the page.
  */
+/**
+ * How many there may be before a list changes shape (the owner's rule, 3
+ * December 2026: every design must still work with more kinds of work and
+ * more jobs, so these screens go by count, never by a layout made for one
+ * kind of work):
+ *  - a kind of work with `SHORT_WORK_JOBS` jobs or fewer shows them at once,
+ *    with no groups to choose first; one more job and its groups appear;
+ *  - a group with one job is that job's own card; a second job makes it a
+ *    group again;
+ *  - a group, or a kind of work with no groups, holds `GROUP_JOBS_MAX` jobs
+ *    at most: `work.test.ts` and `jobs.test.mjs` fail on one more, and the
+ *    answer is another group, not a longer page;
+ *  - home shows `HOME_KINDS` kinds of work at most (`homeKinds()`); past
+ *    that, the first ones in the trades' own order and "All kinds of work".
+ */
+export const SHORT_WORK_JOBS = 6;
+export const GROUP_JOBS_MAX = 10;
+export const HOME_KINDS = 24;
+
+/** The kinds of work home draws, and whether the rest are behind "All kinds of work". */
+export function homeKinds<T>(kinds: T[]): { shown: T[]; more: boolean } {
+  if (kinds.length <= HOME_KINDS) return { shown: kinds, more: false };
+  // One place is the "All kinds of work" card, so the last row is still full.
+  return { shown: kinds.slice(0, HOME_KINDS - 1), more: true };
+}
+
 export const WORK_GROUPS: Record<string, WorkGroup[]> = {
   ac: [
     { title: 'Service and repair', art: 'ac-service', jobs: ['AC not cooling', 'Noisy or shaking AC', 'General service (both units)', 'Gas top-up', 'Water leaking from indoor unit', 'PCB or electrical fault diagnosis', 'AC chemical wash', 'Window AC service'] },

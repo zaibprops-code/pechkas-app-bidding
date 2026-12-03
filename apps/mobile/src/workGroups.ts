@@ -1,4 +1,4 @@
-import { WORK_GROUPS } from '@pechkas/shared/src/work';
+import { SHORT_WORK_JOBS, WORK_GROUPS } from '@pechkas/shared/src/work';
 import type { Lists } from './lists';
 
 export type Job = Lists['job_types'][number];
@@ -31,3 +31,16 @@ export function sections(jobs: Job[], trade: string, all: Job[] = jobs): Group[]
   return out;
 }
 
+
+/**
+ * What a kind of work's page shows (the owner's yes, 3 December 2026): its
+ * groups as tiles when it has more than SHORT_WORK_JOBS jobs in them, else
+ * every job at once, in the groups' order. Decided by count, so a kind of
+ * work that grows gets its groups the day the job is added.
+ */
+export function pageOf(jobs: Job[], trade: string, all: Job[] = jobs): { groups: Group[] | null; jobs: Job[] } {
+  if (!WORK_GROUPS[trade]) return { groups: null, jobs };
+  const groups = sections(jobs, trade, all);
+  const inside = groups.flatMap((g) => g.jobs);
+  return inside.length > SHORT_WORK_JOBS ? { groups, jobs: inside } : { groups: null, jobs: inside };
+}

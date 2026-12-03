@@ -541,6 +541,18 @@ The full wording is in `docs/DECISIONS.md`, Part 2.
   technician gets one notification for all the morning's jobs. Guards
   against jobs posted for fun: 2 a night per account and a flag. A
   nameless record of night jobs shows the office what happens to them.
+- **A167, finding the job takes fewer taps and less reading (3 December
+  2026):** on home, the kinds of work under "More work" are three in a
+  row, a large picture and the name (home is two screens long, not three);
+  a kind of work with 6 jobs or fewer (Helper, Cleaning, Welding) shows
+  its jobs at once, with no group to choose first; a group with one job is
+  that job's own card; and the "8 jobs" line under each group is gone.
+  **The owner's standing rule, the same day: every design must still work
+  with more kinds of work and more jobs.** So these screens go by count: a
+  seventh job brings a kind of work its groups by itself, home shows 24
+  kinds of work at most and then one card, **All kinds of work**, and the
+  tests fail on a list of more than 10 jobs, so it is split rather than
+  left to grow. No database file and no new build.
 - **A166, the address search finds places by name (3 December 2026):** on
   the map step of Post a job, typing a place's name (a restaurant, a
   hospital, a market) lists the places Google Maps knows, to tap; the map

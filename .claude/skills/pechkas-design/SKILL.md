@@ -63,6 +63,13 @@ change both together (copy this file's text under the skill's header).
   design is shown to the owner, try it with twice as many kinds of work and
   twice as many jobs as there are today, and say where it stops working
   and what happens then.
+  The numbers are in `packages/shared/src/work.ts` (A167): a kind of work
+  with `SHORT_WORK_JOBS` (6) jobs or fewer shows them at once, more than
+  that in groups; a group of one job is that job's own tile; a group, or a
+  kind of work with no groups, holds `GROUP_JOBS_MAX` (10) at most, which
+  the tests check; home shows `HOME_KINDS` (24) kinds of work, then the
+  first ones and "All kinds of work". A tile never says how many jobs are
+  inside it.
 
 ## 2. Colours (`packages/shared/src/tokens.ts`)
 
@@ -156,7 +163,8 @@ a screen; use the token.
   every job in it has its own — the same picture four times says nothing.
   Every trade and every job has one now, and home (its tiles, and the
   job card on top) and search use them too; on home a "More work" tile
-  puts the picture above the name at every width. A picture is
+  is the picture, large, above the name and nothing else, three in a row
+  (A167). A picture is
   drawn larger than a line drawing, and every new one is checked by eye.
   Every picture is cut out of its Figma background with
   `scripts/cutout.py`, never at a fixed colour level: that left a green or

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { findJobs, JOB_LINES, JOB_WORDS, SEARCH_LEANS, SEARCH_MEANS, SEARCH_SKIP, searchJobs, searchTidy, TRADE_WORDS } from '../src/work.ts';
+import { findJobs, GROUP_JOBS_MAX, HOME_KINDS, homeKinds, JOB_LINES, JOB_WORDS, SEARCH_LEANS, SEARCH_MEANS, SEARCH_SKIP, searchJobs, searchTidy, TRADE_WORDS, WORK_GROUPS } from '../src/work.ts';
 
 /** Shaped like a CNIC, and written in pieces: a number of that shape never enters this repository. */
 const FAKE_CNIC = ['35202', '1234567', '1'].join('-');
@@ -180,4 +180,24 @@ test('words are tidied the way the database tidies them', () => {
   assert.equal(searchTidy('ac 1.5 ton 0300-1234567'), 'ac ton', 'digits go: no phone number is ever kept');
   assert.equal(searchTidy(FAKE_CNIC), '', 'nor a CNIC');
   assert.equal(searchTidy('پنکھا'), '', 'only English letters are kept');
+});
+
+// The owner's rule (3 December 2026): every design must still work with more kinds of work
+// and more jobs. These screens go by count; the counts are checked here.
+test('no group holds more jobs than one page should', () => {
+  const long = Object.entries(WORK_GROUPS).flatMap(([trade, groups]) =>
+    groups.filter((g) => g.jobs.length + (g.also?.length ?? 0) > GROUP_JOBS_MAX).map((g) => `${trade}: ${g.title}`),
+  );
+  assert.deepEqual(long, [], `split these into two groups: a group's page is one list, ${GROUP_JOBS_MAX} jobs at most`);
+});
+
+test('home shows every kind of work until there are too many, then the first ones and one way to the rest', () => {
+  const kinds = (n: number) => Array.from({ length: n }, (_, i) => `kind-${i}`);
+  assert.deepEqual(homeKinds(kinds(17)), { shown: kinds(17), more: false });
+  assert.deepEqual(homeKinds(kinds(HOME_KINDS)), { shown: kinds(HOME_KINDS), more: false });
+  const many = homeKinds(kinds(HOME_KINDS * 2));
+  assert.equal(many.more, true);
+  assert.deepEqual(many.shown, kinds(HOME_KINDS - 1), 'the trades\' own order, and one place kept for "All kinds of work"');
+  // Three big cards, then three in a row: with the extra card the last row is full.
+  assert.equal((many.shown.length - 3 + 1) % 3, 0);
 });

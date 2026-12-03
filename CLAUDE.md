@@ -2515,10 +2515,23 @@ cd apps/mobile && EXPO_OFFLINE=1 npx expo export --platform android
   the search box,
   which opens **Search** (`app/find.tsx`); any job still happening, on top
   until it is over, its yellow bar saying what she has to do; then **every
-  kind of work** with the things it covers under its name ("Plumber — Taps,
-  toilet, geyser, motor"), the first three in the trades' own order big (AC
-  tall and yellow), the rest two by two — a tap opens that kind of work's
-  page (`app/work/[trade].tsx`). **These screens share the new look** (the
+  kind of work**, the first three in the trades' own order big (AC tall and
+  yellow) with the things each covers under its name ("Plumber — Taps,
+  toilet, geyser, motor"), **the rest three in a row, a large picture and
+  the name and nothing else (A167, the owner's yes, 3 December 2026)** — a
+  tap opens that kind of work's page (`app/work/[trade].tsx`). **These
+  lists go by count, never by hand (A167, his rule that every design must
+  still work with more kinds of work and more jobs)**; the numbers are in
+  `packages/shared/src/work.ts`: a kind of work with `SHORT_WORK_JOBS` (6)
+  jobs or fewer shows its jobs at once, with no groups (`pageOf()` in
+  `src/workGroups.ts`: Helper, Cleaning and Welding today), and one more
+  job brings its groups back by itself; a group of one job is that job's
+  own tile (its picture, name and price; a tap opens Post a job); a tile
+  never says how many jobs are inside; a group, or a kind of work with no
+  groups, holds `GROUP_JOBS_MAX` (10) at most (`work.test.ts`,
+  `jobs.test.mjs`: split it, never a longer page); and past `HOME_KINDS`
+  (24) kinds of work home shows the first ones and **All kinds of work**
+  (`homeKinds()`, opening `app/work/index.tsx`). **These screens share the new look** (the
   owner's choice, 24 November 2026): the yellow top (`YellowTop.tsx`, the
   sign-in pictures' glow), big drawings, black buttons, prices in pills
   (`PricePill`), and lists that rise in once (`Rise.tsx`). A kind of work's

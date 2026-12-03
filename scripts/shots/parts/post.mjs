@@ -123,7 +123,7 @@ export default async function run({ start, take }) {
     const r = R(p);
     await signIn(p, '3001113333');
     await p.evaluate(([home, place]) => { localStorage.setItem('pechkas.places', JSON.stringify([home])); window.__pechkasPlace = place; }, [HOME, PLACE]);
-    await openJob(p, 'helper', 0, 'Furniture moved within the house');
+    await openJob(p, 'helper', null, 'Furniture moved within the house');
     await r.getByText('Rather type it?').last().click();
     await p.getByLabel('What is wrong, in words', { exact: true }).last().fill('Move a sofa and two beds to the upstairs rooms.');
     await nextButton(p).click();
