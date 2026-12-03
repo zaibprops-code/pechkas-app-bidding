@@ -54,6 +54,11 @@ function startAt(centre: Point, zoom: number, region: Region) {
     : { initialRegion: region };
 }
 
+/** A map is shown this long after it says it is ready, even if its streets are not all drawn yet. */
+const MAP_DRAWN_BY_MS = 1200;
+/** And this long after its box appears, whatever the map has or has not said. */
+const MAP_SHOWN_BY_MS = 3500;
+
 /** A quieter Google map: no shop and restaurant labels competing with the pin. */
 const QUIET = [
   { featureType: 'poi.business', stylers: [{ visibility: 'off' }] },
@@ -247,17 +252,50 @@ function RealMap({ center, pin, zoom, glide, interactive, showsUser, style, othe
   const [size, setSize] = useState<{ w: number; h: number } | null>(null);
   const w = size?.w ?? 0;
   const h = size?.h ?? 0;
-  // The map is made already showing the right place (startAt), so nothing is moved as it opens:
-  // a glide then would be a fly-in from wherever the map happened to be. Only later changes glide.
-  const opened = useRef(false);
+  // What the map should show now, for the callbacks below (they are made once and must not go stale).
+  const want = useRef({ center, zoom, w, h });
+  want.current = { center, zoom, w, h };
+  /** Puts the map where it should be, at once: no glide. */
+  const place = () => {
+    const { center: c, zoom: z, w: wide, h: tall } = want.current;
+    if (!ref.current || !(tall > 0)) return;
+    if (Platform.OS === 'android') ref.current.setCamera({ center: c, zoom: cameraZoom(z, tall, c.latitude), heading: 0, pitch: 0 });
+    else ref.current.animateToRegion(fitRegion(c, z, wide, tall), 0);
+  };
+  // The map is shown only once it is standing on the right street with its streets drawn. Until
+  // then the box is its own plain colour: whatever the phone's map does in its first moment (a
+  // view of the whole world, the city, a fly-in from there) is never seen. The owner's phone, 4
+  // December 2026: made at the right camera (startAt) it still "started from very far away".
+  // A ride app's map simply appears on the street; so does this one.
+  const [shown, setShown] = useState(false);
+  const ready = useRef(false);
+  const live = useRef(true);
+  const show = () => {
+    if (!live.current) return;
+    place();
+    // One frame later, so the camera has moved before the cover goes.
+    requestAnimationFrame(() => {
+      if (live.current) setShown(true);
+    });
+  };
+  useEffect(() => {
+    live.current = true;
+    // A map that never says it is ready, or never finishes drawing (no signal), is shown anyway.
+    const t = setTimeout(show, MAP_SHOWN_BY_MS);
+    return () => {
+      live.current = false;
+      clearTimeout(t);
+    };
+  }, []);
+  // Changes glide only on a map the person can see; before that the map is simply put there.
   useEffect(() => {
     if (!(w > 0 && h > 0)) return;
-    if (!opened.current) {
-      opened.current = true;
+    if (!shown) {
+      if (ready.current) place();
       return;
     }
     ref.current?.animateToRegion(fitRegion(center, zoom, w, h), glide);
-  }, [center.latitude, center.longitude, zoom, w, h]);
+  }, [center.latitude, center.longitude, zoom, w, h, shown]);
   if (!size) {
     return (
       <View
@@ -291,6 +329,13 @@ function RealMap({ center, pin, zoom, glide, interactive, showsUser, style, othe
         showsUserLocation={showsUser}
         showsMyLocationButton={false}
         showsPointsOfInterests={false}
+        onMapReady={() => {
+          ready.current = true;
+          place();
+          // Drawn streets are worth a short wait; a slow network is not worth a long one.
+          setTimeout(show, MAP_DRAWN_BY_MS);
+        }}
+        onMapLoaded={show}
       >
         {path && path.length > 1 ? <Polyline coordinates={path} strokeColor={colour.ink} strokeWidth={5} /> : null}
         {home ? (
@@ -316,6 +361,7 @@ function RealMap({ center, pin, zoom, glide, interactive, showsUser, style, othe
           </Marker>
         ) : null}
       </MapView>
+      {shown ? null : <View style={[StyleSheet.absoluteFill, s.cover]} pointerEvents="none" />}
     </View>
   );
 }
@@ -435,6 +481,7 @@ export function PinPicker({ start, onConfirm, onCancel }: { start: Point; onConf
 
 const s = StyleSheet.create({
   box: { overflow: 'hidden', backgroundColor: colour.tile },
+  cover: { backgroundColor: colour.tile },
   pin: { alignItems: 'center' },
   pinHead: { width: 34, height: 34, borderRadius: 17, backgroundColor: colour.yellow, borderWidth: 3, borderColor: colour.ink, alignItems: 'center', justifyContent: 'center' },
   pinSlot: { width: 16, height: 5, borderRadius: 3, backgroundColor: colour.ink, transform: [{ rotate: '-30deg' }] },

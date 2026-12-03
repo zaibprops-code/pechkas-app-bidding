@@ -2801,9 +2801,16 @@ cd apps/mobile && EXPO_OFFLINE=1 npx expo export --platform android
   showing the whole world, the library guesses the whole city when it
   cannot fit the region yet, and a glide as it opened flew in from there:
   the waiting screen "started from very high" on the owner's phone (3
-  December 2026), where a ride app's map simply opens on the street. So
-  `RealMap` moves nothing on its first run, and only later changes glide.
-  The iPhone keeps `initialRegion`. The browser's stand-in cannot show any
+  December 2026), where a ride app's map simply opens on the street.
+  **And the map is kept under the box's own plain colour until it is
+  standing there** (4 December 2026: made at the right camera, it still
+  "started from very far away" on his phone): `RealMap` puts the camera
+  in place when the map says it is ready (`place()`, no glide) and lifts
+  the cover when the streets are drawn (`onMapLoaded`), or
+  `MAP_DRAWN_BY_MS` after ready, or `MAP_SHOWN_BY_MS` after the box
+  appeared, whichever is first; only a map that is shown glides. Never
+  show a map before it has been placed, and never glide one into its
+  first view. The iPhone keeps `initialRegion`. The browser's stand-in cannot show any
   of this: only a real phone proves a map's first second.
 - **Maps are `src/components/Map.tsx`, and only there.** Android draws
   Google's map, which stops the app the moment it opens without a key, so
