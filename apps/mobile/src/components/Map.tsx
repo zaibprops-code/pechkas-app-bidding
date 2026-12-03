@@ -92,6 +92,44 @@ export async function readPlace(p: Point): Promise<{ texts: string[]; street: st
   }
 }
 
+/**
+ * Words she typed, looked up by the phone's own map service: where it puts
+ * them, `none` when it knows no such place, `refused` when the phone has not
+ * allowed location (Android looks a place up for an app only when it has:
+ * the caller offers `allowLocation()`), `broken` when the service did not
+ * answer. One place at most: Android gives one. Never asks for anything.
+ */
+export async function findPlace(words: string): Promise<Point | 'none' | 'refused' | 'broken'> {
+  try {
+    if (Platform.OS === 'android') {
+      const perm = await Location.getForegroundPermissionsAsync();
+      if (!perm.granted) return 'refused';
+    }
+    const [a] = await Location.geocodeAsync(words);
+    return a ? { latitude: a.latitude, longitude: a.longitude } : 'none';
+  } catch {
+    try {
+      const perm = await Location.getForegroundPermissionsAsync();
+      if (!perm.granted) return 'refused';
+    } catch {}
+    return 'broken';
+  }
+}
+
+/**
+ * The phone's own question about location, with no position taken. Only ever
+ * from a button the person pressed. `blocked` means the phone will not ask
+ * again: the caller offers the phone's settings instead.
+ */
+export async function allowLocation(): Promise<'granted' | 'refused' | 'blocked'> {
+  try {
+    const perm = await Location.requestForegroundPermissionsAsync();
+    return perm.granted ? 'granted' : perm.canAskAgain ? 'refused' : 'blocked';
+  } catch {
+    return 'refused';
+  }
+}
+
 /** Where the phone is, asking first. Only ever from a button the person pressed. */
 export async function askPosition(): Promise<Point | 'refused' | null> {
   try {

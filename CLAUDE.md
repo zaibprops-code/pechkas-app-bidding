@@ -342,8 +342,17 @@ cd apps/mobile && EXPO_OFFLINE=1 npx expo export --platform android
      the map could not read it, **Save as** Home / Office / Other, landmark
      and gate note behind a link. Her last address opens under the pin with
      **Edit** and **Next**. The search box shows her saved places first;
-     typed words go to the phone's own map service (`geocodeAsync`) — no
-     paid search. A build without the Google key cannot move a map: it
+     typed words go to the phone's own map service as she types
+     (`findPlace()` in Map.tsx, after a pause of `LOOK_AFTER_MS`), and the
+     place it finds is a row to tap; the keyboard's search key goes
+     straight there — no paid search. **Android looks a place up for an
+     app only when location is allowed** (and reads a pin only then, too),
+     so a phone that has not allowed it is shown **Allow location to search
+     by name** with the phone's own question (`allowLocation()`), never a
+     search that silently does nothing (the owner's first install, 3
+     December 2026). Words the service does not know come back as the
+     middle of the city, which is shown as "No place found", not as her
+     place. A build without the Google key cannot move a map: it
      finds her with **Use my location**. Saved addresses and the last one
      live **on the phone only** (`src/post/places.ts`, four at most);
      **signing out forgets them** and the draft (`account.tsx`). The privacy

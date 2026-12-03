@@ -65,6 +65,14 @@ export default async function run({ start, take }) {
     await take(p, '24-post-2-saved', 'Step 2: her last address', 2500);
     await p.getByLabel('Search a street or place', { exact: true }).last().click();
     await take(p, '25-post-2-search', 'Step 2: the search, saved places first', 1500);
+    // Typed words are looked up as she types: the place found is a row to tap.
+    await p.evaluate(() => { window.__pechkasFind = { latitude: 33.6837, longitude: 72.9876 }; });
+    await p.getByLabel('Search a street or place', { exact: true }).last().fill('street 34 f-11');
+    await take(p, '25-post-2-search-b', 'Step 2: typing a place finds it, to tap', 2500);
+    // A phone that has not allowed location: Android looks a place up only when it has.
+    await p.evaluate(() => { window.__pechkasFind = 'refused'; });
+    await p.getByLabel('Search a street or place', { exact: true }).last().fill('street 34 f-11 markaz');
+    await take(p, '25-post-2-search-c', 'Step 2: the search on a phone that has not allowed location', 2500);
     await b.close();
   }
   // A customer who has had a job done (Ayesha): how Pechkas works is no longer said, the visit fee is

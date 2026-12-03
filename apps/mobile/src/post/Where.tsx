@@ -1,9 +1,8 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
-import * as Location from 'expo-location';
+import { Keyboard, KeyboardAvoidingView, Linking, Platform, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { sectorIn, streetIn } from '@pechkas/shared';
-import { askPosition, ISLAMABAD, knownPosition, MapStage, mapsReady, readPlace, type Point, type StageApi } from '../components/Map';
+import { allowLocation, askPosition, findPlace, ISLAMABAD, knownPosition, MapStage, mapsReady, readPlace, type Point, type StageApi } from '../components/Map';
 import { DuoIcon } from '../components/DuoIcon';
 import { Icon } from '../components/Icon';
 import { Press } from '../components/Press';
@@ -28,14 +27,32 @@ import { colour, font, shadow, TAP } from '../theme';
  *           landmark and gate note behind a link. Then Next.
  *
  * The search box shows her saved places first; typed words go to the
- * phone's own map service (`geocodeAsync`), which moves the map there — no
- * paid search service. A build without the Google Maps key cannot move a
+ * phone's own map service (`findPlace()`) as she types, and the place it
+ * finds is a row to tap (the keyboard's search key goes straight there) — no
+ * paid search service. Android looks a place up for an app only when location
+ * is allowed, so a phone that has not allowed it is offered **Allow
+ * location** there, never a search that silently does nothing. A build without the Google Maps key cannot move a
  * map: it finds her with "Use my location" instead, and goes on the same way.
  * Nothing here is final: post_job() checks the sector, the street and the
  * house again, and refuses a place outside Islamabad.
  */
 
 type Read = { state: 'idle' } | { state: 'reading' } | { state: 'read'; sector: string | null; street: string; outside: string | null };
+
+/** What the search has to say about the words in the box. */
+type Look =
+  | { state: 'idle' }
+  | { state: 'looking'; q: string }
+  | { state: 'found'; q: string; at: Point; line: string }
+  | { state: 'none'; q: string }
+  | { state: 'refused' }
+  | { state: 'blocked' }
+  | { state: 'broken' };
+
+/** She has stopped typing for this long: look the words up. */
+const LOOK_AFTER_MS = 600;
+/** Fewer letters than this find nothing worth showing. */
+const LOOK_MIN = 3;
 
 export function Where({
   d,
@@ -77,6 +94,9 @@ export function Where({
   const [searching, setSearching] = useState(false);
   const [query, setQuery] = useState('');
   const [finding, setFinding] = useState(false);
+  const [look, setLook] = useState<Look>({ state: 'idle' });
+  const lookSeq = useRef(0);
+  const city = useRef<Point | 'none' | null>(null);
   const [note, setNote] = useState<string | null>(null);
   const [asked, setAsked] = useState<string | null>(null);
   const [asking, setAsking] = useState(false);
@@ -157,24 +177,65 @@ export function Where({
     stage.current?.goTo(at);
   }
 
-  /** Typed words: the phone's own map service, inside Islamabad. */
-  async function search() {
+  /** The map goes to a place the search found. */
+  function goThere(at: Point) {
+    lookSeq.current += 1;
+    setSearching(false);
+    setLook({ state: 'idle' });
+    Keyboard.dismiss();
+    stage.current?.goTo(at);
+  }
+
+  /**
+   * Typed words: the phone's own map service, inside Islamabad. Asked as she
+   * types (after a short pause) and shown as a row to tap; `go` is the
+   * keyboard's search key, which goes straight there.
+   */
+  async function lookUp(go: boolean) {
     const q = query.trim();
-    if (q.length < 2) return;
-    setFinding(true);
-    setNote(null);
-    try {
-      const found = await Location.geocodeAsync(/islamabad|rawalpindi/i.test(q) ? q : `${q}, Islamabad`);
-      if (!found.length) setNote('That place could not be found. Move the map by hand.');
-      else {
-        setSearching(false);
-        stage.current?.goTo({ latitude: found[0].latitude, longitude: found[0].longitude });
+    if (q.length < LOOK_MIN) return;
+    const mine = ++lookSeq.current;
+    setLook({ state: 'looking', q });
+    const named = /islamabad|rawalpindi/i.test(q);
+    const at = await findPlace(named ? q : `${q}, Islamabad`);
+    if (mine !== lookSeq.current) return;
+    if (typeof at === 'string') return setLook(at === 'none' ? { state: 'none', q } : { state: at });
+    // Words it does not know come back as the middle of the city itself: that is not her place.
+    if (!named) {
+      if (city.current === null) {
+        const c = await findPlace('Islamabad');
+        if (mine !== lookSeq.current) return;
+        city.current = typeof c === 'string' ? 'none' : c;
       }
-    } catch {
-      setNote('Search is not working on this phone. Move the map by hand.');
-    } finally {
-      setFinding(false);
+      const c = city.current;
+      if (c !== 'none' && Math.abs(c.latitude - at.latitude) < 0.0005 && Math.abs(c.longitude - at.longitude) < 0.0005) return setLook({ state: 'none', q });
     }
+    if (go) return goThere(at);
+    const place = await readPlace(at);
+    if (mine !== lookSeq.current) return;
+    const sector = sectorIn(place?.texts ?? [], sectors);
+    setLook({ state: 'found', q, at, line: line(sector, streetIn(place?.street, sector)) });
+  }
+
+  // As she types: wait until she pauses, then look. Fewer letters, or the box closed, shows nothing.
+  useEffect(() => {
+    lookSeq.current += 1;
+    if (!searching || query.trim().length < LOOK_MIN) {
+      setLook((l) => (l.state === 'refused' || l.state === 'blocked' ? l : { state: 'idle' }));
+      return;
+    }
+    const t = setTimeout(() => void lookUp(false), LOOK_AFTER_MS);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [query, searching]);
+
+  /** Allow location: the phone's own question, then the search she was making and the pin's own reading. */
+  async function allow() {
+    const answer = await allowLocation();
+    if (answer !== 'granted') return setLook({ state: answer });
+    setLook({ state: 'idle' });
+    if (here && mode === 'browse') void settle(here);
+    void lookUp(false);
   }
 
   /** The round button: where the phone is now, asking first. */
@@ -223,14 +284,14 @@ export function Where({
               value={query}
               onChangeText={setQuery}
               onFocus={() => setSearching(true)}
-              onSubmitEditing={search}
+              onSubmitEditing={() => void lookUp(true)}
               returnKeyType="search"
               placeholder="Search a street or place"
               placeholderTextColor="#7a838a"
               accessibilityLabel="Search a street or place"
               style={s.searchInput}
             />
-            {finding ? <ScrewSpinner size={20} /> : null}
+            {finding || look.state === 'looking' ? <ScrewSpinner size={20} /> : null}
           </View>
         ) : null}
         {searching ? (
@@ -249,7 +310,50 @@ export function Where({
                 </View>
               </Press>
             ))}
-            <Text style={[s.small, { paddingVertical: 10 }]}>{query.trim().length > 1 ? 'Press search on the keyboard to go there.' : 'Or type a street, a sector or a place.'}</Text>
+            {look.state === 'found' ? (
+              <Press onPress={() => goThere(look.at)} accessibilityRole="button" accessibilityLabel={`Go to ${look.q}, ${look.line}`} sink={0.98} style={s.result}>
+                <View style={s.tile}>
+                  <DuoIcon name="pin" size={22} />
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Text style={s.resultTitle} numberOfLines={1}>
+                    {look.q}
+                  </Text>
+                  <Text style={s.small} numberOfLines={1}>
+                    {look.line} · Tap to go there
+                  </Text>
+                </View>
+              </Press>
+            ) : look.state === 'refused' || look.state === 'blocked' ? (
+              <View style={s.allow}>
+                <Text style={s.resultTitle}>Allow location to search by name</Text>
+                <Text style={s.small}>
+                  {look.state === 'blocked'
+                    ? 'Location is off for Pechkas. Turn it on in your phone’s settings, then search again. Or move the map by hand.'
+                    : 'Your phone looks a place up for Pechkas only when location is allowed. Or move the map by hand.'}
+                </Text>
+                <Press
+                  onPress={look.state === 'blocked' ? () => void Linking.openSettings().catch(() => {}) : () => void allow()}
+                  accessibilityRole="button"
+                  sink={0.97}
+                  style={s.allowButton}
+                >
+                  <Text style={s.allowText}>{look.state === 'blocked' ? 'Open settings' : 'Allow location'}</Text>
+                </Press>
+              </View>
+            ) : (
+              <Text style={[s.small, { paddingVertical: 10 }, (look.state === 'none' || look.state === 'broken') && s.error]}>
+                {look.state === 'looking'
+                  ? `Looking for “${look.q}”…`
+                  : look.state === 'none'
+                    ? `No place found for “${look.q}”. Try the street or the sector, or move the map by hand.`
+                    : look.state === 'broken'
+                      ? 'Search is not working on this phone just now. Move the map by hand.'
+                      : places.length
+                        ? 'Or type a street, a sector or a place.'
+                        : 'Type a street, a sector or a place.'}
+              </Text>
+            )}
             {note ? <Text style={s.error}>{note}</Text> : null}
           </View>
         ) : null}
@@ -435,6 +539,9 @@ const s = StyleSheet.create({
   result: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 60 },
   resultTitle: { fontFamily: font.display, fontSize: 15.5, color: colour.ink },
   tile: { width: 42, height: 42, borderRadius: 14, backgroundColor: colour.softYellow, alignItems: 'center', justifyContent: 'center' },
+  allow: { gap: 8, marginVertical: 8, padding: 14, borderRadius: 16, backgroundColor: colour.softYellow },
+  allowButton: { alignSelf: 'flex-start', minHeight: TAP, paddingHorizontal: 18, borderRadius: TAP / 2, backgroundColor: colour.ink, alignItems: 'center', justifyContent: 'center' },
+  allowText: { fontFamily: font.display, fontSize: 14.5, color: colour.white },
   me: { position: 'absolute', right: 14, width: 52, height: 52, borderRadius: 26, backgroundColor: colour.white, alignItems: 'center', justifyContent: 'center', boxShadow: '0px 3px 12px rgba(20, 23, 26, 0.2)' },
   foot: { position: 'absolute', left: 0, right: 0, bottom: 0 },
   card: { gap: 12, paddingHorizontal: 18, paddingTop: 10, borderTopLeftRadius: 28, borderTopRightRadius: 28, backgroundColor: colour.white, boxShadow: '0px -8px 30px rgba(0, 0, 0, 0.14)' },

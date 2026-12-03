@@ -24,9 +24,11 @@ export const ISLAMABAD: Point = { latitude: 33.6844, longitude: 73.0479 };
  * Click-throughs can play the two other cases a phone meets, from the
  * browser: `window.__pechkasNoMap` (a build without the Google key) and
  * `window.__pechkasPlace` (what the phone's map service would say about a
- * pin). Only this browser stand-in reads them; it is never shipped.
+ * pin), and `window.__pechkasFind` (what it would say about typed words: a
+ * point, or `refused` for a phone that has not allowed location). Only this
+ * browser stand-in reads them; it is never shipped.
  */
-type Pretend = { __pechkasNoMap?: boolean; __pechkasPlace?: { texts: string[]; street: string | null } };
+type Pretend = { __pechkasNoMap?: boolean; __pechkasPlace?: { texts: string[]; street: string | null }; __pechkasFind?: Point | 'refused' };
 const pretend = globalThis as Pretend;
 
 export function mapsReady(): boolean {
@@ -61,6 +63,16 @@ export async function fixNow(): Promise<Fix> {
 /** The browser has no geocoder: the customer taps the sector, unless a click-through pretends otherwise. */
 export async function readPlace(_p: Point): Promise<{ texts: string[]; street: string | null } | null> {
   return pretend.__pechkasPlace ?? null;
+}
+
+/** The browser has no place search: the box is not drawn there. */
+export async function findPlace(words: string): Promise<Point | 'none' | 'refused' | 'broken'> {
+  // The city's own name is asked only to tell "not known" from a real place: the stand-in knows no city.
+  return words === 'Islamabad' ? 'none' : (pretend.__pechkasFind ?? 'none');
+}
+
+export async function allowLocation(): Promise<'granted' | 'refused' | 'blocked'> {
+  return 'refused';
 }
 
 export function Pin() {
