@@ -3561,6 +3561,40 @@ for anything yellow you print (a helmet, a yellow shirt, a yellow board):
 website's `public/logo/` folder. Give those to the printer for yellow; the
 usual files for every other colour.
 
+## Changing the hours jobs run (A168, 3 December 2026)
+
+Jobs run from 7am to 10pm. You can now change both times yourself.
+
+**First, once:** run database file **076** (`076_job_hours.sql`) in the
+Supabase SQL editor, the usual way. Until you do, the card below shows the
+two times as "Locked".
+
+**To change a time:**
+
+1. Open the office panel and tap **Settings** in the menu.
+2. Find the card **Job hours**, near the top.
+3. Beside **Jobs start at**, tap the list and choose a time (5am to 10am).
+4. Beside **Jobs end at**, tap the list and choose a time (8pm to 11pm).
+5. A question appears saying what will change. Tap **OK**.
+
+**What each time does:**
+
+- **Jobs start at**: a job posted in the night goes out at this time, and
+  technicians are told then.
+- **Jobs end at**: a job nobody took closes at this time.
+- One hour before the end, new jobs start being for the next morning. This
+  follows the end time by itself: end at 11pm, and it is 10pm.
+
+**Good to know:**
+
+- Phones follow within a few minutes. Nobody needs a new copy of the app.
+- A job already waiting for the morning keeps the time it was given.
+- Every change is kept with your name, under **Recent changes** at the foot
+  of Settings.
+- **Before you choose other hours:** the terms page on the website says
+  "7am to 10pm". Tell Claude first, so that page is changed to match.
+  (Claude could not open the website's files in this session.)
+
 ## Finding the job: home and the kinds of work (A167, 3 December 2026)
 
 What changed, and how to see it on your phone. No database file to run and

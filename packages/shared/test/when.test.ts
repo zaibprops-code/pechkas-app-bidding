@@ -39,3 +39,35 @@ test("a moment on Pakistan's clock, for \"from 3:45pm\" lines", () => {
   assert.equal(pkClock('2026-11-11T19:05:00Z'), '12:05am');
   assert.equal(pkClock('2026-11-11T02:00:00Z'), '7:00am');
 });
+
+// A168: the hours jobs run are the office's to change, so the screens ask the database.
+test('an hour is said the way the database says it', async () => {
+  const { hourText } = await import('../src/index.ts');
+  // Must match public.hour_text() in 076_job_hours.sql.
+  assert.deepEqual([5, 7, 10, 12, 20, 22, 23, 0].map(hourText), ['5am', '7am', '10am', '12pm', '8pm', '10pm', '11pm', '12am']);
+});
+
+test('the hours as built are 7am to 10pm, and a job is for tomorrow from 9pm', async () => {
+  const { DAY_HOURS, asapDay } = await import('../src/index.ts');
+  assert.deepEqual(DAY_HOURS, { opens: 7, closes: 22, last_post: 21 });
+  assert.equal(asapDay({ date: '2026-12-03', hour: 20 }), '2026-12-03');
+  assert.equal(asapDay({ date: '2026-12-03', hour: 21 }), '2026-12-04');
+});
+
+test('the day a job is for follows the hour the database gives', async () => {
+  const { asapDay } = await import('../src/index.ts');
+  // Jobs end at 11pm: 9pm is still today. Jobs end at 8pm: 7pm is already tomorrow.
+  assert.equal(asapDay({ date: '2026-12-03', hour: 21 }, 22), '2026-12-03');
+  assert.equal(asapDay({ date: '2026-12-03', hour: 22 }, 22), '2026-12-04');
+  assert.equal(asapDay({ date: '2026-12-03', hour: 19 }, 19), '2026-12-04');
+});
+
+test('only an answer that makes sense changes what a screen says', async () => {
+  const { readDayHours } = await import('../src/index.ts');
+  assert.deepEqual(readDayHours({ opens: 8, closes: 23, last_post: 22 }), { opens: 8, closes: 23, last_post: 22 });
+  for (const bad of [null, undefined, 'x', {}, { opens: 7, closes: 22 }, { opens: '7', closes: 22, last_post: 21 },
+    { opens: 7.5, closes: 22, last_post: 21 }, { opens: 7, closes: 24, last_post: 23 }, { opens: 22, closes: 7, last_post: 6 },
+    { opens: 7, closes: 22, last_post: 23 }]) {
+    assert.equal(readDayHours(bad), null, JSON.stringify(bad));
+  }
+});

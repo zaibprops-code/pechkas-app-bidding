@@ -40,8 +40,11 @@ INSERT INTO public.setting_limits (key, lo, hi) VALUES
   ('no_show_minutes', 30, 180),
   ('due_fallback_minutes', 30, 180)
 ON CONFLICT (key) DO UPDATE SET lo = excluded.lo, hi = excluded.hi;
--- The promise and the day's hours are locked.
-DELETE FROM public.setting_limits WHERE key IN ('late_grace_minutes', 'day_opens_hour', 'day_closes_hour');
+-- The promise and the day's hours are locked. (The hours only until 076_job_hours, which
+-- gives them a range, A168: run again after it, this file leaves that range alone.)
+DELETE FROM public.setting_limits WHERE key = 'late_grace_minutes';
+DELETE FROM public.setting_limits WHERE key IN ('day_opens_hour', 'day_closes_hour')
+  AND NOT EXISTS (SELECT 1 FROM public.applied_migrations m WHERE m.name = '076_job_hours');
 
 ALTER TABLE public.jobs ADD COLUMN IF NOT EXISTS due_at timestamptz;
 

@@ -8,6 +8,7 @@ import { Icon } from '../components/Icon';
 import { Press } from '../components/Press';
 import { Sheet } from '../components/Sheet';
 import { Notice } from '../components/ui';
+import { useHours } from '../hours';
 import { ask } from '../supabase';
 import { colour, font, shadow } from '../theme';
 
@@ -135,6 +136,7 @@ export function SearchMap({ at, search }: { at: Point | null; search: JobSearch 
 
 /** The card under the map: what is happening, the countdown, who has looked, and the automatic choice. */
 export function SearchCard({ job, search, offers, onChanged }: { job: string; search: JobSearch | null; offers: number; onChanged: () => void }) {
+  const hours = useHours();
   const [now, setNow] = useState(Date.now());
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
@@ -208,7 +210,7 @@ export function SearchCard({ job, search, offers, onChanged }: { job: string; se
       {full && !offers ? (
         <View style={s.quiet}>
           <DuoIcon name="bell" size={22} />
-          <Text style={s.quietText}>You don’t have to wait here. Your phone tells you the moment a technician offers. Your job stays open until 10pm.</Text>
+          <Text style={s.quietText}>You don’t have to wait here. Your phone tells you the moment a technician offers. Your job stays open until {hours.closesText}.</Text>
         </View>
       ) : null}
 

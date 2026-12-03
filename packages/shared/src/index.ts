@@ -20,7 +20,7 @@
  *
  * Copies built before editions existed never ask, so they are never stopped.
  */
-export const APP_EDITION = 11;
+export const APP_EDITION = 12;
 
 /** What a screen shows when nobody has agreed a price. Never "Rs 0". */
 export const NO_PRICE = 'no price yet';
@@ -283,19 +283,48 @@ export const WINDOWS = [8, 10, 12, 14, 16, 18, 20] as const;
 export const DAYS_AHEAD = 6;
 
 /**
- * Jobs run 7am to 10pm, Pakistan time (A116; the database's day_opens_hour and
- * day_closes_hour, both locked). A job is for today until 9pm — an hour before
- * the day closes — and after that for tomorrow; before 7am it is for today,
- * from 7am. A chosen technician counts as late LATE_GRACE_MINUTES after he was
- * due (Google's minutes when she chose him), also locked: the terms say it.
+ * Jobs run 7am to 10pm, Pakistan time, as built (A116). **The office may change
+ * both hours (A168)**: the database's day_opens_hour (5 to 10) and
+ * day_closes_hour (20 to 23), which a phone reads with `day_hours()`. These
+ * three numbers are only what a screen says until it has asked. A job is for
+ * today until an hour before the day closes, and after that for tomorrow;
+ * before the day opens it is for today, from the opening. A chosen technician
+ * counts as late LATE_GRACE_MINUTES after he was due (Google's minutes when
+ * she chose him), which is locked: the terms say it.
  */
 export const DAY_OPENS_HOUR = 7;
-export const LAST_POST_HOUR = 21;
+export const DAY_CLOSES_HOUR = 22;
+export const LAST_POST_HOUR = DAY_CLOSES_HOUR - 1;
 export const LATE_GRACE_MINUTES = 15;
 
-/** The day an as-soon-as-possible job is for, posted at `now`. */
-export function asapDay(now: { date: string; hour: number } = pkNow()): string {
-  return now.hour < LAST_POST_HOUR ? now.date : addDays(now.date, 1);
+/** The hours jobs run: hours of Pakistan's clock, 0 to 23. */
+export type DayHours = { opens: number; closes: number; last_post: number };
+export const DAY_HOURS: DayHours = { opens: DAY_OPENS_HOUR, closes: DAY_CLOSES_HOUR, last_post: LAST_POST_HOUR };
+
+/**
+ * What `day_hours()` answered, or null when it is not three whole hours in
+ * order: an answer the app cannot trust changes nothing on a screen.
+ */
+export function readDayHours(data: unknown): DayHours | null {
+  if (!data || typeof data !== 'object') return null;
+  const d = data as Record<string, unknown>;
+  const hour = (v: unknown) => (typeof v === 'number' && Number.isInteger(v) && v >= 0 && v <= 23 ? v : null);
+  const opens = hour(d.opens);
+  const closes = hour(d.closes);
+  const last = hour(d.last_post);
+  if (opens === null || closes === null || last === null) return null;
+  return opens < last && last <= closes ? { opens, closes, last_post: last } : null;
+}
+
+/** An hour of the day as the screens say it: 7 is "7am", 22 is "10pm". The database's hour_text() says the same. */
+export function hourText(hour: number): string {
+  const h = ((Math.trunc(hour) % 24) + 24) % 24;
+  return `${h % 12 === 0 ? 12 : h % 12}${h < 12 ? 'am' : 'pm'}`;
+}
+
+/** The day an as-soon-as-possible job is for, posted at `now`: today until `lastPost`, the database's hour. */
+export function asapDay(now: { date: string; hour: number } = pkNow(), lastPost: number = LAST_POST_HOUR): string {
+  return now.hour < lastPost ? now.date : addDays(now.date, 1);
 }
 
 /**

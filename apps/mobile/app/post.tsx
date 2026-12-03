@@ -5,6 +5,7 @@ import { BackHandler, Image, Platform, ScrollView, StyleSheet, Text, TextInput, 
 import { StatusBar } from 'expo-status-bar';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
+import { askHours } from '../src/hours';
 import { openTrade } from '../src/pick';
 import { asapDay, pkClock, pkNow, PRICE_STEP_PAISA, rupees } from '@pechkas/shared';
 import { Icon } from '../src/components/Icon';
@@ -112,11 +113,14 @@ export default function Post() {
   // The price step is the job large on top and one sheet at the foot; on a short phone the top folds into a row.
   const [sheetH, setSheetH] = useState(0);
   const [footH, setFootH] = useState(0);
-  // Posted from 9pm to 7am, a job goes out at 7am (A149). The database says when, so the
-  // screen and what really happens can never disagree; asked each time the price step opens.
+  // Posted in the night, a job goes out when jobs start in the morning (A149). The database says
+  // when, so the screen and what really happens can never disagree; asked each time the price
+  // step opens. The hours themselves are the office's (A168): asked afresh there too, because
+  // the day this job is posted for depends on them.
   const [goesOut, setGoesOut] = useState<string | null>(null);
   useEffect(() => {
     if (d?.step !== 3 || !supabase) return;
+    askHours(true);
     supabase.rpc('goes_out_at').then(({ data, error }) => setGoesOut(!error && typeof data === 'string' ? data : null));
   }, [d?.step]);
 
@@ -385,8 +389,9 @@ export default function Post() {
     if (timed && !d.hours) early.hours = 'Choose how long you need him for.';
     if (Object.keys(early).length) return refuse(early, 'Something is missing. It is marked in red.');
 
-    // As soon as possible: today until 9pm, tomorrow after that (jobs run 7am to 10pm, A116).
-    const day = asapDay(pkNow());
+    // As soon as possible: today until an hour before jobs end, tomorrow after that (A116). The
+    // hour is the database's (A168), which refuses a job for today once it has passed.
+    const day = asapDay(pkNow(), (await askHours()).last_post);
 
     setBusy(true);
     let media = d.media;
@@ -729,7 +734,7 @@ export default function Post() {
                 />
               </View>
 
-              {/* Every job is as soon as possible: no time to choose. At night it goes out at 7am, said on
+              {/* Every job is as soon as possible: no time to choose. At night it goes out in the morning, said on
                   the button; what to do now if water or power cannot wait is shown in pictures. */}
               {outAt ? <NightCard /> : null}
 

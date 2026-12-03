@@ -280,10 +280,15 @@ heading('The office\'s numbers, and running twice');
   ok('but not below 30 minutes', (await call(OWNER, `SELECT public.admin_set_setting('no_show_minutes', 10)`))?.ok === false);
   ok('and the fallback', (await call(OWNER, `SELECT public.admin_set_setting('due_fallback_minutes', 45)`))?.ok === true);
   ok('the 15 minutes is locked: the terms say it', (await call(OWNER, `SELECT public.admin_set_setting('late_grace_minutes', 30)`))?.ok === false);
-  ok('the day\'s hours are locked', (await call(OWNER, `SELECT public.admin_set_setting('day_closes_hour', 23)`))?.ok === false);
+  // A168: the day's hours are the office's, within a range (076_job_hours; jobhours.test.mjs).
+  ok('the day\'s hours can be changed, within their range', (await call(OWNER, `SELECT public.admin_set_setting('day_closes_hour', 23)`))?.ok === true);
+  ok('never past 11pm', (await call(OWNER, `SELECT public.admin_set_setting('day_closes_hour', 24)`))?.ok === false);
   const { readFile } = await import('node:fs/promises');
   await db.exec(await readFile(new URL('../migrations/050_late_from_minutes.sql', import.meta.url), 'utf8'));
   ok('the migration runs a second time', (await setup(`SELECT value FROM public.settings WHERE key = 'no_show_minutes'`)).rows[0].value == 90);
+  ok('and leaves the hours the office chose, and their range',
+    (await setup(`SELECT value FROM public.settings WHERE key = 'day_closes_hour'`)).rows[0].value == 23
+    && (await setup(`SELECT count(*)::int AS n FROM public.setting_limits WHERE key IN ('day_opens_hour', 'day_closes_hour')`)).rows[0].n === 2);
 }
 
 report();

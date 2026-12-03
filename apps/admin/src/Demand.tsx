@@ -147,7 +147,7 @@ export function Demand() {
             <section className="card">
               <h2>Jobs posted at night</h2>
               <p className="muted">
-                Posted from 9pm to 7am; each goes out at 7am. “Cancelled before 7am” means she could not wait: if it grows, it is the
+                Posted in the night; each goes out when jobs start in the morning (Settings, Job hours). “Cancelled before it went out” means she could not wait: if it grows, it is the
                 proof that night jobs are needed. Counts only, from a record that names nobody.
               </p>
               {night.posted === 0 ? (
@@ -156,8 +156,8 @@ export function Demand() {
                 <>
                   <ul className="extras">
                     <li><strong>{night.posted}</strong> posted · <strong>{night.offered_by_9}</strong> had an offer by 9am · <strong>{night.chosen}</strong> had a technician chosen · <strong>{night.done}</strong> done</li>
-                    <li><strong>{night.cancelled_before_out}</strong> cancelled before 7am · <strong>{night.cancelled}</strong> cancelled later · <strong>{night.closed}</strong> closed with nobody</li>
-                    <li><strong>{night.night_offers}</strong> offers made at night by technicians · <strong>{night.night_offers_live}</strong> of them went live at 7am</li>
+                    <li><strong>{night.cancelled_before_out}</strong> cancelled before it went out · <strong>{night.cancelled}</strong> cancelled later · <strong>{night.closed}</strong> closed with nobody</li>
+                    <li><strong>{night.night_offers}</strong> offers made at night by technicians · <strong>{night.night_offers_live}</strong> of them went live in the morning</li>
                     <li>By hour: {night.by_hour.map((h) => `${hourText(h.hour)} ${h.posted}`).join(' · ')}</li>
                     <li>By sector: {night.by_sector.map((x) => `${x.sector} ${x.posted}`).join(' · ')}</li>
                   </ul>
@@ -168,7 +168,7 @@ export function Demand() {
                           <th>Trade</th>
                           <th className="num">Posted</th>
                           <th className="num">Done</th>
-                          <th className="num">Cancelled before 7am</th>
+                          <th className="num">Cancelled before it went out</th>
                         </tr>
                       </thead>
                       <tbody>

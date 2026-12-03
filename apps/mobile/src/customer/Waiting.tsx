@@ -16,6 +16,7 @@ import { Sheet } from '../components/Sheet';
 import { Button, Notice, SystemBars, useScrollEnd } from '../components/ui';
 import { useToast } from '../components/Toast';
 import { done } from '../message';
+import { useHours } from '../hours';
 import { offerChime } from '../sound';
 import { ask, supabase } from '../supabase';
 import { colour, font, shadow } from '../theme';
@@ -191,7 +192,9 @@ export function WaitingView({ job, search, trade, tick, onChanged, notify, askNo
     return () => clearInterval(t);
   }, []);
 
-  // Posted at night, it goes out at 7am (A149): until then the screen says so and nothing searches.
+  // Posted at night, it goes out when jobs start in the morning (A149): until then the screen says
+  // so and nothing searches. The hours are the office's (A168), read from the database.
+  const hours = useHours();
   const outAt = search.goes_out_at ? new Date(search.goes_out_at).getTime() : 0;
   const night = outAt > now;
   const outText = search.goes_out_at ? pkClock(search.goes_out_at).replace(':00', '') : '';
@@ -373,7 +376,7 @@ export function WaitingView({ job, search, trade, tick, onChanged, notify, askNo
                   </View>
                   <View style={{ flex: 1 }}>
                     <Text style={s.title} numberOfLines={1} adjustsFontSizeToFit>{`Your job goes out at ${outText}`}</Text>
-                    <Text style={s.sub} numberOfLines={1}>Technicians work 7am to 10pm</Text>
+                    <Text style={s.sub} numberOfLines={1}>{`Technicians work ${hours.opensText} to ${hours.closesText}`}</Text>
                   </View>
                 </View>
                 <Text style={s.nightNote}>You don't have to wait here. We tell you the moment the first offer comes.</Text>
@@ -506,7 +509,7 @@ export function WaitingView({ job, search, trade, tick, onChanged, notify, askNo
           <Ask
             icon="bell"
             title="No offer yet. You don’t have to wait here."
-            text="Your job stays open until 10pm. Close the app if you like — we tell you the moment a technician offers."
+            text={`Your job stays open until ${hours.closesText}. Close the app if you like — we tell you the moment a technician offers.`}
             main="OK, tell me when one offers"
             mainInk
             onMain={() => {

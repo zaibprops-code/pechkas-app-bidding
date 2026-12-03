@@ -650,18 +650,59 @@ cd apps/mobile && EXPO_OFFLINE=1 npx expo export --platform android
   `no_show_clock`, `record_late_arrival`, `pro_running_late`,
   `pro_cannot_get_in`. `withdraw_kind()` and `not_home_from()` needed no
   change: with no window they already go by the step.
-- **Jobs run 7am to 10pm** (`day_opens_hour`, `day_closes_hour`, locked;
-  `DAY_OPENS_HOUR`, `LAST_POST_HOUR`, `asapDay()` in `packages/shared`). A
-  job is for today until 9pm (`last_post_hour()`), then tomorrow; a job
-  nobody took closes at 10pm; `reopen_job()` moves to tomorrow from 9pm.
+- **Jobs run 7am to 10pm as built, and the office may change both hours
+  (A168, below)**: `day_opens_hour`, `day_closes_hour`. A job is for today
+  until an hour before the day closes (`last_post_hour()`, 9pm as built),
+  then tomorrow; a job nobody took closes when the day closes;
+  `reopen_job()` moves to tomorrow from that last hour.
 - Screens: her job card says "Due by 3:40pm, from Google Maps" (`dueText`),
   `LateCard` names his due time; his job says `dueBy` / `dueByRule`. The
   terms, technician agreement, privacy page and Help say the same; change
   them together. Tests: `latefrom.test.mjs`.
 
+### The hours jobs run are the office's to set (A168, migration `076_job_hours`)
+- **The owner (3 December 2026): "I want a setting in the admin so I can
+  change the time I want."** `day_opens_hour` (7 as built, range 5–10) and
+  `day_closes_hour` (22, range 20–23) are in `setting_limits`; the range is
+  the guard, so no technician is sent to a door after 11pm. The third time
+  ("posted after this, it is for the next morning") is always one hour
+  before the end (`last_post_hour()`), never a setting of its own.
+- **Every rule already read the two settings** (`out_at()`,
+  `night_began()`, `day_open_at()`, `close_unclaimed()`, `post_job()`,
+  `reopen_job()`), so 076 changes no rule: it gives the range,
+  `day_hours()` (signed in only: `opens`, `closes`, `last_post`),
+  `hour_text()` ("7am", the same words as `hourText()` in
+  `packages/shared`) and the one refusal that named 7am
+  (`night_cap_why()`). A job already waiting for the morning keeps the time
+  it was given (`jobs.held_until`). **050 was edited only to be safe to run
+  again**: it no longer takes the range away once 076 has run.
+- **No screen types "7am", "9pm" or "10pm".** A screen that says an hour
+  asks `useHours()` (`apps/mobile/src/hours.ts`: the database's answer,
+  kept on the phone, asked again every 5 minutes; before any answer, the
+  hours the app was built with, `DAY_HOURS`). Post a job asks afresh on the
+  price step and posts for `asapDay(pkNow(), last_post)`. "Goes out at …"
+  was always the database's own time (`goes_out_at()`). Help names no hour
+  (its rule: a number that can vary is never written there), and the
+  database's sentences that name one ask `hour_text()`. A new line that
+  says when jobs start or end follows the same rule.
+- **The office's card is Settings → Job hours** (`JobHours` in
+  `apps/admin/src/Settings.tsx`): two lists of times to choose from, never
+  a number to type, each change confirmed first, through
+  `admin_set_setting()` (so every change is in `setting_changes`).
+- **The website's terms still say 7am to 10pm** (and the copy of them in
+  the app, `legal-docs.ts`). They are changed in the website's repository,
+  which this session could not reach: until that page says "the hours
+  shown in the app", the owner must not choose other hours without having
+  it changed too. The card says so.
+- `APP_EDITION` is 12: an older copy decides the day of a job with 9pm
+  typed in, so it posts for the wrong day once the hours differ. Tests:
+  `jobhours.test.mjs`, `latefrom.test.mjs`, `when.test.ts`.
+
 ### Jobs posted at night (A149, A150, migration `…_night_jobs`)
 - **Jobs still run 7am to 10pm. A job posted from 9pm to 7am goes out at
-  7am** (the owner, 29–30 November 2026). `out_at(at)` is the one rule;
+  7am** (the owner, 29–30 November 2026; **the hours are the office's
+  since A168, above, and everywhere below "7am", "9pm" and "10pm" mean
+  the hours as built**). `out_at(at)` is the one rule;
   the `jobs_out_at` trigger moves every announcement made at night
   (`post_job()`, `raise_price()`, `reopen_job()` through
   `announce_again()`, alike) to 7am and sets `held_until`; `night_post`
@@ -710,7 +751,7 @@ cd apps/mobile && EXPO_OFFLINE=1 npx expo export --platform android
   7am to 10pm", no clock, no waves, the price and Choose automatically
   stay), the technician's list (a "Goes out at 7am" tag, "Your offer for
   7am: Rs …") and request page ("Offer for 7am · Rs …", then "Offer saved
-  for 7am" with when it is dropped). `APP_EDITION` is 11. Tests:
+  for 7am" with when it is dropped). `APP_EDITION` was 11 for this. Tests:
   `nighttime.test.mjs`.
 
 ### The screens exactly as the approved mocks (A117, migration `…_as_the_mocks`)

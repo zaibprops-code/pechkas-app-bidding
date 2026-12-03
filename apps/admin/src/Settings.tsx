@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Head } from './Duo.tsx';
-import { APP_EDITION, rupees } from '@pechkas/shared';
+import { APP_EDITION, hourText, rupees } from '@pechkas/shared';
 import { ask, supabase } from './supabase.ts';
 import { PlaceSearch } from './PlaceSearch.tsx';
 
@@ -43,11 +43,11 @@ const GROUPS: { title: string; keys: Record<string, string> }[] = [
       search_full_m: 'Distance that counts as all of Islamabad (metres)',
       search_full_seconds: 'Seconds for the search to grow to all of Islamabad',
       viewing_seconds: 'Seconds a technician counts as viewing a job after his phone last said so',
-      max_night_posts: 'Jobs one customer may post between 9pm and 7am (they go out at 7am)',
-      night_hold_minutes: 'An offer made at night waits for its technician to go online after 7am for (minutes)',
+      max_night_posts: 'Jobs one customer may post in one night (they go out when jobs start in the morning)',
+      night_hold_minutes: 'An offer made at night waits for its technician to go online, after jobs start in the morning, for (minutes)',
       place_search: 'The address search finds places by name through Google: 1 for yes, 0 for no (the card below has the switch)',
       search_keep_words: 'Keep the words that found no job in Search, with no name: 1 for yes, 0 for no (Demand has the switch)',
-      nudge_night_minutes: 'A job posted at night is told "no offers yet" after 7am plus (minutes)',
+      nudge_night_minutes: 'A job posted at night is told "no offers yet" this long after jobs start in the morning (minutes)',
       route_every_seconds: 'While a technician is on his way, ask Google for fresh minutes at most every (seconds)',
       no_show_minutes: 'Minutes after a technician was due before he is a possible no-show',
       due_fallback_minutes: 'When Google gave no minutes, a chosen technician is due after (minutes)',
@@ -189,7 +189,8 @@ export function Settings() {
   }, [load]);
 
   const byKey = new Map(r?.settings.map((s) => [s.key, s]) ?? []);
-  const named = new Set(GROUPS.flatMap((g) => Object.keys(g.keys)));
+  // The two hours have their own card (JobHours), so they are not listed again under "Other".
+  const named = new Set([...GROUPS.flatMap((g) => Object.keys(g.keys)), ...Object.keys(HOURS)]);
   const other = r?.settings.filter((s) => !named.has(s.key)) ?? [];
   const label = (key: string) => GROUPS.find((g) => key in g.keys)?.keys[key] ?? key;
 
@@ -205,6 +206,7 @@ export function Settings() {
       {r ? (
         <div className="stack">
           <AppSwitches onChanged={load} />
+          <JobHours opens={byKey.get('day_opens_hour')} closes={byKey.get('day_closes_hour')} onChanged={load} />
           <PlaceSearch />
           <Sectors sectors={r.sectors} onChanged={load} />
           <Holidays />
@@ -242,6 +244,13 @@ export function Settings() {
                     </li>
                   );
                 }
+                if (c.key in HOURS) {
+                  return (
+                    <li key={i}>
+                      {time(c.at)} · {c.by ?? 'unknown'}: {HOURS[c.key]} {c.old !== null ? hourText(c.old) : '—'} → {hourText(c.new)}
+                    </li>
+                  );
+                }
                 return (
                   <li key={i}>
                     {time(c.at)} · {c.by ?? 'unknown'}:{' '}
@@ -256,6 +265,96 @@ export function Settings() {
         </div>
       ) : null}
     </>
+  );
+}
+
+/** The two hours jobs run between, by their plain names. */
+const HOURS: Record<string, string> = { day_opens_hour: 'Jobs start at', day_closes_hour: 'Jobs end at' };
+
+/**
+ * The hours jobs run (A168, the owner: "a setting so I can change the time I
+ * want"). Two lists of times to choose from, never a number to type: the
+ * database keeps an hour as 7 or 22, and nobody should have to know that.
+ * Each list offers only what the database allows (its range), and a change is
+ * confirmed first, in words that say what will happen on every phone.
+ */
+function JobHours({ opens, closes, onChanged }: { opens?: Setting; closes?: Setting; onChanged: () => void }) {
+  const [msg, setMsg] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  if (!opens || !closes) return null;
+  const ready = opens.editable && closes.editable;
+
+  async function change(s: Setting, hour: number) {
+    if (hour === s.value) return;
+    const start = s.key === 'day_opens_hour';
+    const question = start
+      ? `Start jobs at ${hourText(hour)} instead of ${hourText(s.value)}? A job posted in the night will go out at ${hourText(hour)}. Jobs already waiting for the morning keep the time they were given.`
+      : `End jobs at ${hourText(hour)} instead of ${hourText(s.value)}? A job nobody took will close at ${hourText(hour)}, and a job posted after ${hourText(hour - 1)} will be for the next morning.`;
+    if (!window.confirm(question)) return;
+    setBusy(true);
+    setMsg(null);
+    const r = await ask('admin_set_setting', { p_key: s.key, p_value: hour });
+    setBusy(false);
+    if (!r.ok) return setMsg(r.why ?? 'The database refused.');
+    onChanged();
+  }
+
+  const pick = (s: Setting) => {
+    const lo = s.lo ?? s.value;
+    const hi = s.hi ?? s.value;
+    const choices = Array.from({ length: hi - lo + 1 }, (_, i) => lo + i);
+    return (
+      <div className="setting" key={s.key}>
+        <div className="setting-text">
+          <strong>{HOURS[s.key]}</strong>
+          <span className="muted">
+            {s.key === 'day_opens_hour'
+              ? 'A job posted in the night goes out at this time, and technicians are told then.'
+              : `A job nobody took closes at this time. A job posted after ${hourText(s.value - 1)}, one hour before it, is for the next morning.`}
+          </span>
+          {s.changed_at ? <span className="muted">Last changed {time(s.changed_at)}{s.changed_by ? ` by ${s.changed_by}` : ''}.</span> : null}
+        </div>
+        <div className="setting-edit">
+          {ready ? (
+            <>
+              <label>
+                <span className="sr">{HOURS[s.key]}</span>
+                <select value={s.value} disabled={busy} onChange={(e) => change(s, Number(e.target.value))}>
+                  {choices.map((h) => (
+                    <option key={h} value={h}>{hourText(h)}</option>
+                  ))}
+                </select>
+              </label>
+              <span className="muted small">{hourText(lo)} to {hourText(hi)}</span>
+            </>
+          ) : (
+            <>
+              <strong>{hourText(s.value)}</strong>
+              <span className="muted small">Locked</span>
+            </>
+          )}
+        </div>
+      </div>
+    );
+  };
+
+  return (
+    <section className="card">
+      <h2>Job hours</h2>
+      <p className="muted small">
+        Jobs run from {hourText(opens.value)} to {hourText(closes.value)} now, on Pakistan's clock. Choose another time and every phone follows
+        within a few minutes; nobody needs a new copy of the app.
+      </p>
+      {ready ? null : (
+        <p className="muted small">To change these here, run the database change 076_job_hours.sql.</p>
+      )}
+      {pick(opens)}
+      {pick(closes)}
+      <p className="muted small">
+        The terms on pechkas.net say 7am to 10pm. If you choose other hours, tell Claude, so that page is changed to match.
+      </p>
+      {msg ? <p className="error" role="alert">{msg}</p> : null}
+    </section>
   );
 }
 

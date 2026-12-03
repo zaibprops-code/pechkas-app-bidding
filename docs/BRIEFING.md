@@ -154,7 +154,8 @@ The following follow from the same principles:
      - raise her price by Rs 200, 500 or 1,000, up to 3 times;
      - keep waiting.
    - **A job nobody took closes at 10pm on its day.** Jobs run 7am to
-     10pm; a job posted after 9pm is for the next morning (A116).
+     10pm; a job posted after 9pm is for the next morning (A116). The
+     owner can change both hours in the office panel (A168).
 5. **She chooses one offer.**
    - The job is locked to that technician.
    - **He is due** at her choice plus his Google minutes (or 60 minutes
@@ -541,6 +542,18 @@ The full wording is in `docs/DECISIONS.md`, Part 2.
   technician gets one notification for all the morning's jobs. Guards
   against jobs posted for fun: 2 a night per account and a flag. A
   nameless record of night jobs shows the office what happens to them.
+- **A168, the hours jobs run can be changed in the office panel (3
+  December 2026):** the owner asked for "a setting in the admin so I can
+  change the time I want". Jobs run 7am to 10pm as before; under
+  **Settings → Job hours** he now chooses **Jobs start at** (5am to 10am)
+  and **Jobs end at** (8pm to 11pm). The time after which a new job is for
+  the next morning stays one hour before the end, by itself. Every screen
+  and message reads the hours from the database, so they are right the
+  moment he changes them, with no new copy of the app. A job already
+  waiting for the morning keeps the time it was given. **Still to do: the
+  terms on the website say "7am to 10pm"; that page must be changed before
+  he chooses other hours** (the website's repository could not be reached
+  from this work). Database file 076.
 - **A167, finding the job takes fewer taps and less reading (3 December
   2026):** on home, the kinds of work under "More work" are three in a
   row, a large picture and the name (home is two screens long, not three);

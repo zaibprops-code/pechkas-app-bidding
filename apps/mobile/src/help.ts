@@ -35,7 +35,7 @@ export const CUSTOMER_HELP: HelpTopic[] = [
       },
       {
         q: 'When will somebody come?',
-        a: 'As soon as possible: there is no day or time to pick. Each offer shows how far away the technician is, in minutes from Google Maps where it can, and you choose. Pechkas visits run from 7am to 10pm: a job posted after 9pm is for tomorrow morning.',
+        a: 'As soon as possible: there is no day or time to pick. Each offer shows how far away the technician is, in minutes from Google Maps where it can, and you choose. Technicians do not work through the night: a job posted late in the evening goes out the next morning, and the button that posts it says at what time.',
       },
       {
         q: 'Why must I set a pin on the map?',
@@ -47,7 +47,7 @@ export const CUSTOMER_HELP: HelpTopic[] = [
       },
       {
         q: 'Nobody has offered. What can I do?',
-        a: 'If nobody offers for a while, you are told, and your job offers two choices: raise your price by Rs 200, 500 or 1,000 (up to three times), or **Keep waiting**. A job nobody took closes at 10pm on its day; open it and tap **Book again** to post it again.',
+        a: 'If nobody offers for a while, you are told, and your job offers two choices: raise your price by Rs 200, 500 or 1,000 (up to three times), or **Keep waiting**. A job nobody took closes by itself at the end of its day; open it and tap **Book again** to post it again.',
       },
     ],
   },

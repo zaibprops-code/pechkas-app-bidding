@@ -61,7 +61,7 @@ const CUSTOMER = [
   'Your job is open to others again because the check it needed could not be arranged',
   'A kind of job you asked about is now available in your sector',
   'Pechkas Support answers what you wrote, or writes to you first',
-  'A job you posted at night has gone out at 7am',
+  'A job you posted at night has gone out in the morning',
 ];
 
 const TECHNICIAN = [
@@ -91,7 +91,7 @@ const TECHNICIAN = [
   'Your identity check is verified or not',
   'You are asked to check a job, your checker is coming, your checked job passed or not, and your checker\u2019s fee',
   'Pechkas Support answers what you wrote, or writes to you first',
-  'At 7am, how many jobs posted in the night are waiting near you',
+  'In the morning, how many jobs posted in the night are waiting near you',
   'The customer is coming to the door',
 ];
 

@@ -6,6 +6,7 @@ import { DuoIcon } from '../components/DuoIcon';
 import { DuoRow, RowCard } from '../components/Rows';
 import { Press } from '../components/Press';
 import { Sheet, SheetOption } from '../components/Sheet';
+import { useHours } from '../hours';
 import { ask } from '../supabase';
 import { colour, font, radius, shadow } from '../theme';
 
@@ -40,6 +41,7 @@ export type NoOffersJob = {
 };
 
 export function NoOffers({ job, onChanged }: { job: NoOffersJob; onChanged: () => void }) {
+  const hours = useHours();
   const [step, setStep] = useState<number | null>(null);
   const [days, setDays] = useState(false);
   const [waiting, setWaiting] = useState(false);
@@ -159,8 +161,8 @@ export function NoOffers({ job, onChanged }: { job: NoOffersJob; onChanged: () =
       </RowCard>
       <Text style={s.foot}>
         {job.paid_by_pechkas
-          ? 'If nobody takes it, it closes by itself at 10pm on its day, and you choose another day on your guarantee claim.'
-          : 'If nobody takes it, it closes by itself at 10pm on its day. You can post it again in one tap.'}
+          ? `If nobody takes it, it closes by itself at ${hours.closesText} on its day, and you choose another day on your guarantee claim.`
+          : `If nobody takes it, it closes by itself at ${hours.closesText} on its day. You can post it again in one tap.`}
       </Text>
       <Notice text={msg} />
 
