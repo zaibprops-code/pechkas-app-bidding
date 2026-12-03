@@ -1575,8 +1575,11 @@ cd apps/mobile && EXPO_OFFLINE=1 npx expo export --platform android
   `admin_identity_service()` (owner). `identity_ok()` is the one rule;
   `identity_line()` is what may be said, and **nothing says "identity
   checked" unless kind is `verified`**. **A119 (the owner, 26 November
-  2026): the check is CNIC against NADRA's records plus a live face match,
-  by an outside company, and comes before the first job** — once the
+  2026): the check is by an outside company and comes before the first
+  job; A170 (4 December 2026) made it the inDrive way, by Didit: his CNIC
+  card checked and a live photo of his face matched to it. It is NOT a
+  NADRA check** (NADRA's own is for banks and other regulated
+  organisations), **and nothing a person reads may say "NADRA"** — once the
   service is on, `trade_level()` gives `none` to anybody whose
   `identity_ok()` is false (`identity_needed()`); off, nothing changes.
   Opening the check is `identity_start()`, three times a day at most
@@ -1591,10 +1594,28 @@ cd apps/mobile && EXPO_OFFLINE=1 npx expo export --platform android
   the company's reference to `identity_result()` (or finds the check
   through `identity_check_of()`). It never logs. The company's key and
   signing secret are Supabase secrets (`IDENTITY_PROVIDER`,
-  `IDENTITY_API_KEY`, `IDENTITY_WEBHOOK_SECRET`). Each company is one entry
-  in `PROVIDERS`, written from its own documentation once the owner has
-  chosen it (D37.2); `example` exists only for `identity.test.ts`
-  (`npm run test:functions`).
+  `IDENTITY_API_KEY`, `IDENTITY_WEBHOOK_SECRET`, and for Didit
+  `IDENTITY_WORKFLOW_ID`). Each company is one entry in `PROVIDERS`,
+  written from its own documentation; `example` exists only for
+  `identity.test.ts` (`npm run test:functions`). **`didit` (A170)**: a
+  session is made at `DIDIT_SESSIONS` with our check's id as `vendor_data`
+  and nothing about him; its answer counts only with a time within five
+  minutes and a good signature (over the whole answer in Didit's own
+  order, `canonical()`, or the exact bytes; the old secret too for a day
+  after it is changed); `Approved` is verified, `Declined` failed, every
+  other status (In Review, Abandoned, Expired…) and the console's "Try
+  Webhook" change nothing. **Didit's test mode approves anybody**, so an
+  answer from it counts only while the secret `IDENTITY_SANDBOX` is `yes`
+  and its reference starts with `test-`: that secret must be gone before
+  the public. **Didit keeps the card and the selfie, for the time the
+  owner set in its console; Pechkas keeps only Didit's session id**
+  (`identity_checks.reference`), which the office reads on the
+  technician's First jobs record (`IdentityReference` in
+  `Exceptions.tsx`, from `admin_pro_trades().identity_checks`) to look the
+  card up at Didit when there is an issue. It is deleted with his account,
+  like everything else; keeping it longer is the owner's and a lawyer's
+  question (D37.2). The legal pages on the website still say "NADRA" and
+  must be changed before the check is on for the public.
 - **A trial job counts only through `trial_review()`**: all four answers
   yes, before and after photos, no claim, no payment case, its
   `commission:<job>` posting paid by final money (`fee_paid_final()`, A5:

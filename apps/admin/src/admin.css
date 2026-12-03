@@ -129,6 +129,10 @@ button:focus-visible, .call:focus-visible, .nav-row:focus-visible, input:focus-v
 /* Boxes inside a card: grey, rounded, no border. */
 .checks { background: var(--green-soft); border-radius: 18px; padding: 14px 16px; }
 .checks ul { margin: 0 0 8px; padding-left: 18px; }
+/* The identity company's reference for a technician's card: it must copy whole and never push the card wide. */
+.id-ref { margin: 8px 0; }
+.id-ref p { margin: 0 0 6px; }
+.id-ref code { user-select: all; overflow-wrap: anywhere; font-weight: 600; }
 .assign { background: var(--canvas); border-radius: 18px; padding: 14px 16px; }
 .why { margin: 0; padding: 10px 14px; border-radius: 16px; background: var(--soft-brick); color: var(--brick); }
 /* Guarantee and disputes: each piece of evidence in its own grey box; open claims one line each. */

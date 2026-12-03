@@ -144,9 +144,10 @@ What happens now:
 - **His first 3 jobs in each trade are his trial**: basic jobs only, one at a
   time, up to your price limit, and customers see "New on Pechkas". Each
   customer answers four questions. Three good jobs **and verified identity**
-  approve the trade, so **until you have an identity service, everybody
-  stays on first-job limits**. That is the most urgent thing outside the app
-  (D37.2).
+  approve the trade, so **until the identity service is switched on,
+  everybody stays on first-job limits**. The company is chosen (Didit,
+  A170) and its connection is built; what is left is your steps in "The
+  identity check" below.
 - **At the door** the customer checks his photo before giving the start code.
   A "no" stops the job, pauses all his work and appears under **Exceptions**.
 - **Risky work** (wiring, gas geysers, AC gas, solar faults, fridges, UPS)
@@ -3124,85 +3125,142 @@ admin panel and the website update by themselves.
 
 ## The identity check (before a technician's first job)
 
-**What is built (26 November 2026, A119).** Once you switch it on, no
-technician can take any job until an identity company has checked his
-CNIC against NADRA's records and matched a live photo of his face to his
-card. He does it from the app: **Your first jobs → Verify my identity**.
-The company's own page opens on his phone; the picture of his card and his
-face go to that company, never to Pechkas. Pechkas is told only "verified"
-or "failed" and the company's reference. Until you switch it on, nothing
-changes. The welcome screen already says "Verified technicians", so
-**switching it on is a step before the app goes to the public.**
+**What is built (A119, then A170 of 4 December 2026).** Once you switch it
+on, no technician can take any job until the identity company **Didit** has
+checked his CNIC card and matched a live photo of his face to it, the way
+inDrive checks its drivers. He does it from the app: part 3 of his
+application, or **Your first jobs → Verify my identity**. Didit's own page
+opens on his phone; he photographs his card and takes a selfie there.
 
-### A. Choose the company (you, by email)
+- **Didit keeps the card and the selfie. Pechkas never has them.** Pechkas
+  is told only "verified" or "failed", and keeps **Didit's reference** for
+  that check.
+- **When there is an issue** (a theft, a police report, a dispute): office
+  panel → **Technicians** → the technician → **First jobs**. The reference
+  is there. Sign in to Didit, open **User verifications**, search for that
+  reference, and his card, selfie and the details read from the card are
+  there to see or download.
+- **How long Didit keeps a card is your setting**: from 1 month to 10
+  years (Didit → **App Settings → Data retention**). A new free account
+  starts at **1 year**. After that time the card is deleted and nobody can
+  get it back, so choose it on purpose (step C4).
+- **It is not a NADRA check.** NADRA's own check is for banks, telecom
+  companies and other regulated organisations. Didit checks that the card
+  is a real card and that the face matches it. Nothing in the app says
+  "NADRA".
+- The welcome screen already says "Verified technicians", so **switching
+  it on is a step before the app goes to the public.**
 
-Ask each company you are considering, in writing:
-1. Can you check a Pakistani CNIC against **NADRA's records** (not only
-   that the card looks genuine)? Through which NADRA service?
-2. Do you take a **live photo of the face** and match it to the card?
-3. Can the check run on **your own web page**, opened by a link from our
-   app (so we need no app library)?
-4. Do you send the result to **our web address** when it is decided, with
-   a **signature** we can check?
-5. Will you confirm in writing that **you keep the card picture and the
-   photo, and send Pechkas only the result and your reference** — never
-   the CNIC number or a copy of the card?
-6. Your **price per check**, any monthly fee, and where the data is kept.
-7. What you need from us: a registered business (NTN or SECP), a contract.
+**What it costs.** About US$0.33 for each finished check. An account opened
+with a work email gets US$10 of checks free every month (about 30). After
+that you add money in Didit yourself (a "top-up", US$50 or more, good for
+12 months).
 
-### B. Tell Claude the company
+**Never paste a key into a chat.** Every key below goes from Didit's
+website straight into Supabase.
 
-Say its name and send the link to its developer documentation. Claude
-writes the one small part that speaks to that company (in
-`supabase/functions/identity/index.ts`) and its tests. Nothing else in the
-app changes.
+### A. Open your Didit account
 
-### C. Put the server function in Supabase (once)
+1. Go to **business.didit.me** and sign up. Use a work email if you have
+   one (for the free US$10 a month).
+2. Create your organisation ("Pechkas") when it asks.
+
+### B. Make the check (Didit calls it a "workflow")
+
+1. Didit → **Workflows** → **Create Workflow** → choose the **KYC**
+   template.
+2. Make sure these are on: **ID Verification**, **Liveness Detection**,
+   **Face Matching**. Leave the others off (each extra one costs money).
+3. Open the **ID Verification** step → **Countries** → keep **Pakistan**
+   only, with the national identity card.
+4. **Publish** it, and copy its **Workflow ID** (you paste it in step E).
+5. If a setting asks what to do with a warning, choose **Decline**, not
+   **Review**. "Review" means the check waits until *you* open Didit and
+   decide; "Decline" lets the technician simply try again (three times a
+   day at most).
+
+### C. Didit's settings
+
+1. Didit → **Settings → API & Webhooks**. Leave this page open: the
+   **API Key** is here.
+2. On the same page press **Add destination** (a "webhook" is where Didit
+   sends its answers):
+   - URL: `https://YOUR-PROJECT.supabase.co/functions/v1/identity/result`
+     (your project's address is in Supabase → Project Settings → API);
+   - version **v3**; event **status.updated**.
+3. Didit shows that destination's **secret** once it is made. Leave it on
+   screen for step E.
+4. Didit → **App Settings → Data retention**: choose how long cards are
+   kept, and **Save**.
+
+### D. Put the server function in Supabase (once)
 
 1. Supabase → your project → **Edge Functions** → **Deploy a new function**
    → **Via Editor**.
 2. Name it exactly `identity`. Delete the example code, paste the whole of
    `supabase/functions/identity/index.ts` from the repository, and press
-   **Deploy**.
+   **Deploy**. (If you made it before, open it and paste the new file over
+   the old one.)
 3. Open the function's **Details** (or Settings) and switch **Verify JWT**
-   (sometimes "Enforce JWT verification") **off**. The company's answer
-   carries no Pechkas sign-in; the function checks the technician's sign-in
-   itself, through the database.
+   (sometimes "Enforce JWT verification") **off**. Didit's answer carries
+   no Pechkas sign-in; the function checks the technician's sign-in itself,
+   through the database, and checks Didit's signature on every answer.
 
-### D. The company's keys (never in this chat)
+### E. The keys (never in this chat)
 
-Supabase → **Edge Functions** → **Secrets** → add three:
-- `IDENTITY_PROVIDER` — the short name Claude gives you in step B.
-- `IDENTITY_API_KEY` — the key from the company's dashboard.
-- `IDENTITY_WEBHOOK_SECRET` — the secret the company signs its answers with.
-
-### E. Tell the company where to send answers
-
-In the company's dashboard, the "webhook" or "callback" address is:
-`https://YOUR-PROJECT.supabase.co/functions/v1/identity/result`
-(your project's address is in Supabase → Project Settings → API).
+Supabase → **Edge Functions** → **Secrets** → add four:
+- `IDENTITY_PROVIDER` — type exactly `didit`
+- `IDENTITY_API_KEY` — the API Key from step C1
+- `IDENTITY_WEBHOOK_SECRET` — the destination's secret from step C3
+- `IDENTITY_WORKFLOW_ID` — the Workflow ID from step B4
 
 ### F. Run the database change
 
-Run `supabase/migrations/052_identity_before_first_job.sql` in
-the SQL editor (see "Run a database change"), after the earlier ones.
+`052_identity_before_first_job.sql` must have run (the check
+`supabase/checks/1_which_migrations_ran.sql` says). Nothing new to run for
+Didit.
 
 ### G. Try it, then switch it on
 
-1. Office panel → **First jobs** → **Identity service**: type the company's
-   name, press **Switch it on**. From this moment every technician who is
-   not verified can take no job — before launch that is only test accounts.
-2. On your phone, as a test technician: ☰ → My account → **Your first
-   jobs** → **Verify my identity**. Finish the company's page with your own
-   CNIC. Within a few minutes the step should say "Verified on …" and the
-   app tells you.
-3. If it does not: switch it off again in the same place and tell Claude
-   what the screen said.
+**First in Didit's test mode** (free, and it approves anybody, whatever
+the pictures show):
+1. In Didit switch **Test mode** on, and do steps B and C again there
+   (test mode has its own workflow, API key and destination).
+2. In Supabase's secrets put the test mode's three values instead, and add
+   a fifth secret: `IDENTITY_SANDBOX` = `yes`.
+3. Office panel → **First jobs** → **Identity service**: type `Didit`,
+   press **Switch it on**.
+4. On your phone, as a test technician: ☰ → My account → **Your first
+   jobs** → **Verify my identity**. Finish Didit's page. Within a minute
+   the step should say "Verified on …". In the office panel his reference
+   starts with `test-`.
+
+**Then for real:**
+5. Put the real values from steps B, C and E back into Supabase's secrets,
+   and **delete `IDENTITY_SANDBOX`**. While it is there, anybody would be
+   approved by test mode; without it, test mode's answers are ignored.
+6. Try once more with a new test technician and your own CNIC. This one
+   costs a real check.
+7. If something does not work: switch the service off in the same place
+   and tell Claude what the screen said.
 
 ### H. Before the public
 
-- Write the company's name where the privacy page and the technician
-  agreement say **[NAME OF THE IDENTITY COMPANY]**.
+- **The legal pages still say "NADRA".** The privacy page and the
+  technician agreement (on the website, and their copy in the app) say the
+  company checks the CNIC "against NADRA's records". With Didit that is not
+  true. They must say: the company (Didit) checks the card and matches a
+  live photo of the face to it, keeps both for the time you chose, in the
+  European Union (Ireland), and tells Pechkas only the result and its
+  reference. Write Didit's name where they say **[NAME OF THE IDENTITY
+  COMPANY]**. Those pages live in the website's repository; tell Claude
+  when it can reach it. **Do not switch the check on for the public before
+  this is done.**
+- `IDENTITY_SANDBOX` must not be among Supabase's secrets (step G5).
+- **Tell Claude the day you switch it on.** Help's answer about a
+  technician's first jobs says the identity service "is not available
+  yet"; that sentence must change the same day.
+- Delete the test technicians whose reference starts with `test-`.
 - The lawyer's questions in D37.6 (checking identity through NADRA via
   another company, consent, what the company keeps and where).
 - **Job hours:** while testing, any hours can be chosen (A169, file 077).
@@ -3825,7 +3883,8 @@ the app goes public:
 1. **Google** on the welcome screen: switch Google on in Supabase
    ("Continue with Google (once)" below).
 2. **Identity check** (a technician's part 3, his application page, Your
-   first jobs): choose the identity company (D37.2), then switch it on.
+   first jobs): the company is Didit (A170); follow "The identity check"
+   above, then switch it on.
 3. **Rules quiz** on a technician's application: switch it on in the office
    panel once its questions are checked.
 4. **Tell a technician** (Bring a technician): set the Play Store link in the

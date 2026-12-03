@@ -629,8 +629,41 @@ export function FirstJobsSetup() {
 
 // --- One technician's first-jobs record, on his application card. ---
 
+/**
+ * The identity company keeps his ID card and the photo of his face; Pechkas keeps only the
+ * company's reference (A170). This is where the office reads it, to find his card at the company
+ * when there is an issue. Select-all, so it copies whole.
+ */
+function IdentityReference({ checks }: { checks: NonNullable<ProTrades['identity_checks']> }) {
+  const done = checks.filter((c) => c.status !== 'pending' && c.reference);
+  if (!done.length) return null;
+  const good = done.find((c) => c.status === 'verified');
+  return (
+    <div className="id-ref">
+      <p>
+        <strong>His ID card is kept by {good?.service ?? done[0].service}, not by Pechkas.</strong> To see it, sign in to that company's website, open its list of verifications
+        and search for this reference:
+      </p>
+      <ul>
+        {done.map((c) => (
+          <li key={c.reference}>
+            <code>{c.reference}</code>{' '}
+            <span className="muted">
+              {c.status === 'verified' ? 'verified' : 'not verified'}
+              {c.decided_at ? ` on ${when(c.decided_at)}` : ''}
+              {c.reference?.startsWith('test-') ? ' · made in the company\'s test mode: no real card behind it' : ''}
+            </span>
+          </li>
+        ))}
+      </ul>
+      <p className="muted">The company keeps a card only for the time chosen in its settings (Data retention). After that, or if this technician deletes his account, it can no longer be found.</p>
+    </div>
+  );
+}
+
 type ProTrades = {
   identity: { kind: string; on?: string };
+  identity_checks?: { service: string; status: 'pending' | 'verified' | 'failed'; reference: string | null; started_at: string; decided_at: string | null }[];
   face: { path: string; set_at: string; locked_at: string | null } | null;
   missing: 'phone' | 'face' | 'rules' | null;
   approved_how: 'rule' | 'hand' | null;
@@ -660,6 +693,7 @@ export function FirstJobsRecord({ pro }: { pro: string }) {
         Identity: {d.identity.kind === 'verified' ? `verified ${d.identity.on}` : d.identity.kind === 'staff' ? `seen by staff on ${d.identity.on}` : 'not verified'} · Photo:{' '}
         {d.face ? (d.face.locked_at ? 'locked since his first job' : 'taken') : 'not taken'}
       </p>
+      <IdentityReference checks={d.identity_checks ?? []} />
       {d.face ? <Evidence title="His photo" paths={[d.face.path]} bare /> : null}
       <ul>
         {d.trades.map((t) => (

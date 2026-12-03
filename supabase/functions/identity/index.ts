@@ -19,9 +19,13 @@
  *       them, and the database refuses a reference shaped like a CNIC.
  *
  * Secrets, set in Supabase (Edge Functions → Secrets), never in this file:
- *   IDENTITY_PROVIDER        which company: 'none' until one is chosen
+ *   IDENTITY_PROVIDER        which company: 'didit' (A170); 'none' refuses
  *   IDENTITY_API_KEY         the company's key
  *   IDENTITY_WEBHOOK_SECRET  the secret the company signs its answers with
+ *   IDENTITY_WORKFLOW_ID     Didit: which of its workflows a check runs
+ *   IDENTITY_SANDBOX         Didit: 'yes' only while trying it in Didit's test
+ *                            mode. Without it an answer from test mode is
+ *                            ignored, because test mode approves anybody.
  * SUPABASE_URL, SUPABASE_ANON_KEY and SUPABASE_SERVICE_ROLE_KEY are given to
  * every function by Supabase itself.
  *
@@ -45,11 +49,75 @@ export type Provider = {
 export const BACK = 'pechkas://identity-done';
 
 // --- The companies -------------------------------------------------------------------------------
-// One entry per company. The real one is written from that company's own
-// documentation once the owner has chosen it (D37.2); until then 'none'
-// refuses, and 'example' exists only so the tests can run the whole path.
+// One entry per company, written from that company's own documentation.
+// 'none' refuses, and 'example' exists only so the tests can run the whole path.
+
+/** Where Didit makes a session (docs.didit.me, "API Full Flow"). */
+export const DIDIT_SESSIONS = 'https://verification.didit.me/v3/session/';
+/** Didit says to refuse an answer whose time is more than five minutes from now: an old one sent again. */
+const DIDIT_FRESH_SECONDS = 300;
+
+/** Didit signs the answer written with its keys in order and no spaces; this writes it the same way. */
+export function canonical(v: unknown): string {
+  const sort = (x: unknown): unknown =>
+    Array.isArray(x)
+      ? x.map(sort)
+      : x !== null && typeof x === 'object'
+        ? Object.fromEntries(Object.keys(x as object).sort().map((k) => [k, sort((x as Record<string, unknown>)[k])]))
+        : x;
+  return JSON.stringify(sort(v));
+}
 
 const PROVIDERS: Record<string, Provider> = {
+  /**
+   * Didit (A170, the owner, 3 December 2026): it reads his CNIC card, checks
+   * it is a real card, and matches a live photo of his face to it, on its own
+   * page. It keeps the card and the photo for as long as the owner chose in
+   * its console; Pechkas is told Approved or Declined and keeps Didit's
+   * session id, which is the reference the owner looks a card up by.
+   */
+  didit: {
+    async start(check, back, env, f) {
+      if (!env.IDENTITY_API_KEY || !env.IDENTITY_WORKFLOW_ID) throw new Error('not set up');
+      const r = await f(DIDIT_SESSIONS, {
+        method: 'POST',
+        headers: { 'x-api-key': env.IDENTITY_API_KEY, 'content-type': 'application/json' },
+        // Didit is told our own number for this check and nothing about him: no name, no phone.
+        // His national ID card only: the promise is "ID card and face checked".
+        body: JSON.stringify({ workflow_id: env.IDENTITY_WORKFLOW_ID, callback: back, vendor_data: check, expected_details: { expected_document_types: ['ID'] } }),
+      });
+      if (r.status !== 201 && r.status !== 200) throw new Error('refused');
+      const b = (await r.json()) as { url?: unknown; session_id?: unknown };
+      if (typeof b.url !== 'string' || !b.url.startsWith('https://') || typeof b.session_id !== 'string' || !b.session_id) throw new Error('no session');
+      return { url: b.url, session: b.session_id };
+    },
+    async answer(raw, headers, env) {
+      const secret = env.IDENTITY_WEBHOOK_SECRET;
+      const at = Number(headers.get('x-timestamp'));
+      if (!Number.isFinite(at) || Math.abs(Date.now() / 1000 - at) > DIDIT_FRESH_SECONDS) return null;
+      const b = JSON.parse(raw) as { webhook_type?: string; environment?: string; status?: string; vendor_data?: unknown; session_id?: unknown };
+      // The whole answer in Didit's own order (its recommended signature), or the bytes exactly as sent.
+      // For a day after its secret is changed, Didit also signs with the old one ("-Previous").
+      const signed =
+        (await signedBy(canonical(b), headers.get('x-signature-v2'), secret)) ||
+        (await signedBy(canonical(b), headers.get('x-signature-v2-previous'), secret)) ||
+        (await signedBy(raw, headers.get('x-signature'), secret)) ||
+        (await signedBy(raw, headers.get('x-signature-previous'), secret));
+      if (!signed) return null;
+      const session = typeof b.session_id === 'string' ? b.session_id : '';
+      const check = typeof b.vendor_data === 'string' ? b.vendor_data : undefined;
+      const nothing: Answer = { check, session, status: 'waiting', reference: session };
+      // "Try Webhook" in Didit's console sends made-up people, signed like a real answer.
+      if (headers.get('x-didit-test-webhook') === 'true') return nothing;
+      if (b.webhook_type !== 'status.updated' || !session) return nothing;
+      // Didit's test mode approves anybody, whatever the pictures show: it counts only while trying it.
+      const test = b.environment !== 'live';
+      if (test && env.IDENTITY_SANDBOX !== 'yes') return nothing;
+      // In Review (somebody must look, in Didit's console), Abandoned, Expired and the rest decide nothing yet.
+      const status = b.status === 'Approved' ? 'verified' : b.status === 'Declined' ? 'failed' : 'waiting';
+      return { check, session, status, reference: test ? `test-${session}` : session };
+    },
+  },
   example: {
     async start(check) {
       return { url: `https://id.example.invalid/verify?ref=${encodeURIComponent(check)}`, session: `ex-${check.slice(0, 8)}` };

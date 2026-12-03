@@ -258,14 +258,16 @@ office no longer presses Approve.**
      number, a home far enough from the other trial customers, and not
      counted before.
 5. **Three good jobs plus verified identity approve the trade.**
-   - **Verified identity** means a CNIC check against NADRA's records,
-     done by an outside service.
+   - **Verified identity** means his CNIC card checked and a live photo
+     of his face matched to it, by the identity company Didit, the way
+     inDrive checks drivers (A170, 4 December 2026). It is not a NADRA
+     check: NADRA's own check is for banks and other regulated
+     organisations.
    - **The owner decided (A119, 26 November 2026) that it comes before
      the first job**: once the service is switched on, nobody takes any
-     job until verified. Pechkas' side is built (the database rule, the
-     server function, his screen, the legal pages); **the company is not
-     chosen yet** (D37.2), so the service is off and today nobody can
-     leave first-job limits.
+     job until verified. Everything is built, the connection to Didit
+     included; **the owner has not yet opened the Didit account and
+     switched it on**, so today nobody can leave first-job limits.
 6. **Pauses happen by rule:**
    - one safety report pauses the trade at once;
    - so does a second "It works: no".
@@ -409,10 +411,9 @@ The full wording is in `docs/DECISIONS.md`, Part 2.
   done.*; phone first, then "or continue with" Google and Email. Built.
   "Verified" is true only once the identity check (A119) is switched on,
   which is a step before the public launch.
-- **A119, the identity check (26 November 2026):** CNIC against NADRA's
-  records plus a live face match, by an outside company, before a
-  technician's first job; Pechkas keeps only the result and the company's
-  reference. Built on Pechkas' side; the company is still to be chosen.
+- **A119, the identity check (26 November 2026):** by an outside
+  company, before a technician's first job; Pechkas keeps only the result
+  and the company's reference. The kind of check was changed by A170.
 - **A120, drawn people in pictures (26 November 2026):** the welcome pages
   show drawn people acting out each headline, in Pechkas colours on the
   yellow screw-head circle; never a photo or a real person. Built.
@@ -553,6 +554,14 @@ The full wording is in `docs/DECISIONS.md`, Part 2.
   made-up accounts: before the public launch the lists go back to 5am to
   10am and 8pm to 11pm, so no technician is sent to a door late at night**
   (a step before launch; the owner decides then). Database file 077.
+- **A170, the identity check the inDrive way, by Didit (4 December
+  2026):** the technician photographs his CNIC card and takes a selfie on
+  Didit's page; Didit checks the card and matches his live face to it;
+  Pechkas is told verified or failed and keeps Didit's reference, shown in
+  the office panel so the owner can look the card up at Didit when there
+  is an issue. Didit keeps the card for the time the owner sets (1 month
+  to 10 years). Not a NADRA check: NADRA's is for regulated organisations.
+  About US$0.33 a check. Built; the owner's set-up steps remain.
 - **A168, the hours jobs run can be changed in the office panel (3
   December 2026):** the owner asked for "a setting in the admin so I can
   change the time I want". Jobs run 7am to 10pm as before; under
@@ -729,7 +738,8 @@ recorded as "not yet read by a lawyer". D1 is decided (A144, section 6).
     a record of debts, chasing the money, and the guarantee on an unpaid
     job.
   - D36.4: notice before offers stop for an overdue fee.
-  - D37.6: keeping his photo, checking his identity through NADRA, and
+  - D37.6: keeping his photo, checking his identity through another
+    company (Didit, which keeps his card in the European Union), and
     decisions made by rule.
 - **D14, paying technicians what Pechkas owes them:** how often, how, and
   the smallest amount worth sending.
@@ -756,13 +766,16 @@ recorded as "not yet read by a lawyer". D1 is decided (A144, section 6).
   should be where the first technicians live and work.
 - **D22:** Sign in with Apple before the iPhone version, or phone and email
   only on iPhone?
-- **D37.2, which identity company.** The kind of check is decided (A119)
-  and built. Still to choose: a company authorised to check CNICs against
-  NADRA, with a liveness photo and face match, a written price, and terms
-  saying Pechkas receives only "matched or not". **It is the most urgent
-  thing outside the app: nobody leaves first-job limits without it, and
-  the welcome screen's "Verified technicians" needs it switched on before
-  the public launch.** Steps: "The identity check" in `docs/OWNER.md`.
+- **D37.2, the identity company: decided, Didit (A170).** Left for the
+  owner: open the Didit account and follow "The identity check" in
+  `docs/OWNER.md`; choose how long Didit keeps a card (1 month to 10
+  years); have the privacy page and technician agreement changed (they
+  still say "NADRA"); and decide, with a lawyer, whether Pechkas keeps
+  Didit's reference for a time after a technician deletes his account
+  (today it is deleted with him). **It is the most urgent thing outside
+  the app: nobody leaves first-job limits without it, and the welcome
+  screen's "Verified technicians" needs it switched on before the public
+  launch.**
 - **D37.3, the Urdu quiz text:** a native speaker must check it before the
   rules quiz is switched on.
 - **D37.4, the safety quizzes:** a qualified electrician, gas fitter or AC
@@ -842,7 +855,7 @@ recorded as "not yet read by a lawyer". D1 is decided (A144, section 6).
      public launch; otherwise launch with the safest wording.
 
    **Every legal choice is visibly marked `[DECIDE WITH A LAWYER]`.**
-2. **The identity service (D37.2, A119).** Choose the company, then follow
+2. **The identity service (A119, A170: Didit).** Open the Didit account, then follow
    "The identity check" in `docs/OWNER.md`: the server function, its
    secrets, the database change, a test on your own phone, and **switch it
    on before the public launch** — the welcome screen says "Verified
