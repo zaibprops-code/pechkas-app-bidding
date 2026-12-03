@@ -44,7 +44,7 @@ test("a moment on Pakistan's clock, for \"from 3:45pm\" lines", () => {
 test('an hour is said the way the database says it', async () => {
   const { hourText } = await import('../src/index.ts');
   // Must match public.hour_text() in 076_job_hours.sql.
-  assert.deepEqual([5, 7, 10, 12, 20, 22, 23, 0].map(hourText), ['5am', '7am', '10am', '12pm', '8pm', '10pm', '11pm', '12am']);
+  assert.deepEqual([5, 7, 10, 12, 20, 22, 23, 0, 24].map(hourText), ['5am', '7am', '10am', '12pm', '8pm', '10pm', '11pm', '12am', '12am']);
 });
 
 test('the hours as built are 7am to 10pm, and a job is for tomorrow from 9pm', async () => {
@@ -65,8 +65,11 @@ test('the day a job is for follows the hour the database gives', async () => {
 test('only an answer that makes sense changes what a screen says', async () => {
   const { readDayHours } = await import('../src/index.ts');
   assert.deepEqual(readDayHours({ opens: 8, closes: 23, last_post: 22 }), { opens: 8, closes: 23, last_post: 22 });
+  // While testing the office may choose any hours (A169): midnight to midnight is all day and all night.
+  assert.deepEqual(readDayHours({ opens: 0, closes: 24, last_post: 23 }), { opens: 0, closes: 24, last_post: 23 });
+  assert.deepEqual(readDayHours({ opens: 11, closes: 13, last_post: 12 }), { opens: 11, closes: 13, last_post: 12 });
   for (const bad of [null, undefined, 'x', {}, { opens: 7, closes: 22 }, { opens: '7', closes: 22, last_post: 21 },
-    { opens: 7.5, closes: 22, last_post: 21 }, { opens: 7, closes: 24, last_post: 23 }, { opens: 22, closes: 7, last_post: 6 },
+    { opens: 7.5, closes: 22, last_post: 21 }, { opens: 7, closes: 25, last_post: 24 }, { opens: 0, closes: 24, last_post: 24 }, { opens: 22, closes: 7, last_post: 6 },
     { opens: 7, closes: 22, last_post: 23 }]) {
     assert.equal(readDayHours(bad), null, JSON.stringify(bad));
   }

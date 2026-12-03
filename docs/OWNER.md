@@ -3205,6 +3205,9 @@ the SQL editor (see "Run a database change"), after the earlier ones.
   agreement say **[NAME OF THE IDENTITY COMPANY]**.
 - The lawyer's questions in D37.6 (checking identity through NADRA via
   another company, consent, what the company keeps and where).
+- **Job hours:** while testing, any hours can be chosen (A169, file 077).
+  Before the public, tell Claude to put the limits back (start 5am to 10am,
+  end 8pm to 11pm) and set the hours you want inside them.
 
 ## More jobs, and Water tank (A125)
 
@@ -3577,6 +3580,20 @@ Jobs run from 7am to 10pm. You can now change both times yourself.
 **First, once:** run database file **076** (`076_job_hours.sql`) in the
 Supabase SQL editor, the usual way. Until you do, the card below shows the
 two times as "Locked".
+
+**While you are testing: any hours (A169, 4 December 2026).** Run database
+file **077** (`077_any_job_hours.sql`) the same way. After it:
+
+- **Jobs start at** offers every hour from 12am (midnight) to 11am.
+- **Jobs end at** offers every hour from 1pm to 12am (midnight).
+- **For all day and all night:** choose **12am (midnight)** in both lists.
+  A job then goes out at once, whenever you post it.
+- **To see the night screens by day** ("Goes out at …"): in the afternoon,
+  choose an end time that has already passed; in the morning, choose a
+  start time that is still to come.
+- This wide choice is for testing only. Before the app goes to the public,
+  tell Claude to put the safe limits back (start 5am to 10am, end 8pm to
+  11pm), so no technician is sent to a door late at night.
 
 **To change a time:**
 
@@ -4271,6 +4288,10 @@ What each number does:
 | 071 | `071_technician_start.sql` | A new technician's application, without sectors |
 | 072 | `072_offer_sound.sql` | Ringing on the new-offer notification |
 | 073 | `073_numbered_migrations.sql` | Gives the record of these files their numbers |
+| 074 | `074_search_words.sql` | Search learns the words people use (switched off as built) |
+| 075 | `075_place_search.sql` | The address search finds places by name, through Google |
+| 076 | `076_job_hours.sql` | The hours jobs run can be changed in Settings |
+| 077 | `077_any_job_hours.sql` | While testing: any job hours, also all day and all night |
 
 ## Where everything lives
 

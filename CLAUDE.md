@@ -697,6 +697,24 @@ cd apps/mobile && EXPO_OFFLINE=1 npx expo export --platform android
 - `APP_EDITION` is 12: an older copy decides the day of a job with 9pm
   typed in, so it posts for the wrong day once the hours differ. Tests:
   `jobhours.test.mjs`, `latefrom.test.mjs`, `when.test.ts`.
+- **While the app is being tested, any hours may be chosen (A169, the
+  owner, 4 December 2026: "since I am testing the app for now, I should be
+  able to check and set any time within 24 hours"; migration
+  `077_any_job_hours`).** The range is now start 0–11 (12am to 11am) and
+  end 13–24 (1pm to midnight): the two cannot cross, so the day is never
+  inside out and nothing else has to check it. **Start 0 and end 24 is all
+  day and all night** (`all_hours()`): `out_at()` holds nothing, and
+  `fix_due()` counts from her choice, never from a midnight still ahead; a
+  job posted in the last hour before midnight is still FOR the next day
+  (`last_post_hour()` stays 23), so it is not closed at midnight minutes
+  later. `closes` may be 24 in `day_hours()` (`readDayHours()` accepts it);
+  a screen says "midnight" for 0 and 24 (`say()` in `hours.ts`), the
+  database's `hour_text()` "12am". 076 was edited only to be safe to run
+  again: it leaves the range alone once 077 has run. **The wide range is
+  for testing with made-up accounts. Before the app goes to the public it
+  goes back to 5–10 and 20–23 by a new migration (no technician sent to a
+  door late at night), unless the owner decides otherwise: ask him then**
+  (docs/OWNER.md, "Before the public"). The card says so.
 
 ### Jobs posted at night (A149, A150, migration `…_night_jobs`)
 - **Jobs still run 7am to 10pm. A job posted from 9pm to 7am goes out at

@@ -1,8 +1,11 @@
 /**
- * The hours jobs run are the office's to set (A168, migration 076_job_hours).
+ * The hours jobs run are the office's to set (A168, migration 076_job_hours), and while
+ * the app is being tested they may be any hours (A169, migration 077_any_job_hours).
  *
  * What must hold: the two hours start at 7am and 10pm; the office may move the start
- * between 5am and 10am and the end between 8pm and 11pm, and no further; nobody else may;
+ * between 12am and 11am and the end between 1pm and midnight, and no further, so the day
+ * can never be turned inside out; midnight to midnight is all day and all night, when
+ * nothing waits for a morning; nobody else may change them;
  * every change is written down; a moved hour moves every rule that reads it — when a
  * night job goes out, when the night began, the hour from which a new job is for the
  * next morning, the sentence that refuses a third night job; a job already waiting for
@@ -57,10 +60,14 @@ heading('As built: 7am to 10pm');
 heading('The office may change them, within a range');
 {
   ok('a customer cannot', (await call(AYESHA, `SELECT public.admin_set_setting('day_opens_hour', 8)`))?.ok === false);
-  ok('the start cannot be before 5am', (await set('day_opens_hour', 4))?.ok === false);
-  ok('nor after 10am', (await set('day_opens_hour', 11))?.ok === false);
-  ok('the end cannot be before 8pm', (await set('day_closes_hour', 19))?.ok === false);
-  ok('nor after 11pm', (await set('day_closes_hour', 24))?.ok === false);
+  ok('the start cannot be before midnight', (await set('day_opens_hour', -1))?.ok === false);
+  ok('nor after 11am', (await set('day_opens_hour', 12))?.ok === false);
+  ok('the end cannot be before 1pm', (await set('day_closes_hour', 12))?.ok === false);
+  ok('nor after midnight', (await set('day_closes_hour', 25))?.ok === false);
+  const { rows: limits } = await setup(`SELECT key, lo, hi FROM public.setting_limits
+    WHERE key IN ('day_opens_hour', 'day_closes_hour') ORDER BY key`);
+  ok('the latest start is before the earliest end, with an hour to post in between',
+    limits.length === 2 && Number(limits[1].hi) < Number(limits[0].lo) - 1, JSON.stringify(limits));
   ok('nothing moved on a refusal', JSON.stringify(await hours()) === JSON.stringify({ opens: 7, closes: 22, last_post: 21 }));
 
   const r1 = await set('day_opens_hour', 8);
@@ -95,6 +102,54 @@ heading('Every rule follows the new hours (8am to 11pm)');
   const why = (await setup(`SELECT public.night_cap_why($1, $2) AS w`, [AYESHA, await pk('2026-12-02 03:00')])).rows[0].w;
   ok('the night refusal says the new hour', /go out at 8am/.test(why ?? '') && !/7am/.test(why ?? ''), why);
   await setup(`UPDATE public.settings SET value = 2 WHERE key = 'max_night_posts'`);
+}
+
+// =============================================================================
+heading('Any hours, while testing (A169)');
+{
+  // The afternoon as "night": jobs end at 2pm, so from 1pm a new job waits for the morning.
+  await set('day_opens_hour', 11);
+  await set('day_closes_hour', 14);
+  const h = await hours();
+  ok('11am to 2pm is allowed', h?.opens === 11 && h?.closes === 14 && h?.last_post === 13, JSON.stringify(h));
+  ok('posted at 12:30pm, it goes out at once', (await outOf('2026-12-01 12:30')) === '2026-12-01 12:30');
+  ok('posted at 1:30pm, it waits for 11am the next day', (await outOf('2026-12-01 13:30')) === '2026-12-02 11:00');
+  ok('posted at 9am, it waits for 11am', (await outOf('2026-12-01 09:00')) === '2026-12-01 11:00');
+
+  // Midnight to midnight: all day and all night.
+  await set('day_opens_hour', 0);
+  await set('day_closes_hour', 24);
+  const all = await hours();
+  ok('midnight to midnight is allowed', all?.opens === 0 && all?.closes === 24 && all?.last_post === 23, JSON.stringify(all));
+  ok('that is "all hours"', (await setup(`SELECT public.all_hours() AS a`)).rows[0].a === true);
+  for (const at of ['00:24', '03:00', '06:59', '12:00', '22:30', '23:00', '23:59']) {
+    ok(`posted at ${at}, it goes out at once`, (await outOf(`2026-12-01 ${at}`)) === `2026-12-01 ${at}`);
+  }
+  ok('no hour is night', (await beganOf('2026-12-02 03:00')) === null && (await beganOf('2026-12-01 23:30')) === null);
+  ok('a job nobody took is never closed by the hour, only when its day has gone',
+    (await setup(`SELECT public.day_closes_hour() AS h`)).rows[0].h === 24);
+
+  // He is due from her choice, never from a midnight still ahead: a job posted at 11:30pm is
+  // for the next day, and chosen at 11:40pm he must not be given until after midnight.
+  const due = async () => {
+    await setup(`UPDATE public.settings SET value = 0 WHERE key = 'night_hold'`);
+    const day = (await setup(`SELECT ((now() AT TIME ZONE 'Asia/Karachi')::date + 1)::text AS d`)).rows[0].d;
+    const posted = await call(AYESHA, `SELECT public.post_job(p_trade => 'ac', p_job_type => NULL, p_description => 'AC is leaking water inside',
+      p_offer_paisa => 150000, p_when_kind => 'tomorrow', p_when_part => NULL, p_sector => 'F-11', p_street => 'Street 34', p_house => 'House 12',
+      p_lat => 33.68, p_lng => 72.99, p_media => '[]'::jsonb, p_when_date => $1::date, p_when_from => NULL)`, [day]);
+    await setup(`UPDATE public.settings SET value = 1 WHERE key = 'night_hold'`);
+    const row = (await setup(`UPDATE public.jobs SET status = 'assigned', pro_id = $2, assigned_at = now(), agreed_paisa = 150000,
+      chosen_eta_seconds = 600 WHERE id = $1 RETURNING (due_at - assigned_at) = interval '10 minutes' AS at_once,
+      due_at >= public.day_open_at(when_date) AS after_opening`, [posted?.id, BILAL])).rows[0];
+    await setup(`UPDATE public.jobs SET status = 'cancelled', cancelled_by = 'office' WHERE id = $1`, [posted?.id]);
+    return row;
+  };
+  const allDay = await due();
+  ok('all day and night: chosen for a job that is for tomorrow, he is due 10 minutes from her choice', allDay?.at_once === true, JSON.stringify(allDay));
+  await set('day_opens_hour', 8);
+  await set('day_closes_hour', 23);
+  const byDay = await due();
+  ok('with a morning to wait for, he is due from the opening of the job\'s day', byDay?.at_once === false && byDay?.after_opening === true, JSON.stringify(byDay));
 }
 
 // =============================================================================
@@ -142,6 +197,11 @@ heading('Running twice');
   ok('the file runs again and leaves the hours the office chose', h?.opens === 9 && h?.closes === 23, JSON.stringify(h));
   await db.exec(await readFile(join(MIGRATIONS, '050_late_from_minutes.sql'), 'utf8'));
   ok('and the older file no longer locks them again', (await set('day_opens_hour', 7))?.ok === true && (await set('day_closes_hour', 22))?.ok === true);
+  // 076 run again after 077 must not narrow the range 077 gave.
+  ok('076 run again leaves the wider range', (await set('day_opens_hour', 0))?.ok === true && (await set('day_closes_hour', 24))?.ok === true);
+  await db.exec(await readFile(join(MIGRATIONS, '077_any_job_hours.sql'), 'utf8'));
+  const again = await hours();
+  ok('077 runs again and leaves the hours the office chose', again?.opens === 0 && again?.closes === 24, JSON.stringify(again));
 }
 
 report();

@@ -1,6 +1,6 @@
 # Pechkas: a complete briefing for an adviser
 
-_Written 16 November 2026, updated 3 December 2026, from the two repositories as they stand today
+_Written 16 November 2026, updated 4 December 2026, from the two repositories as they stand today
 (app `zaibprops-code/pechkas-app-bidding`, website `zaibprops-code/Pechkas`).
 Every rule below is something the code actually does, not a plan, unless it
 says "open" or "not built"._
@@ -155,7 +155,8 @@ The following follow from the same principles:
      - keep waiting.
    - **A job nobody took closes at 10pm on its day.** Jobs run 7am to
      10pm; a job posted after 9pm is for the next morning (A116). The
-     owner can change both hours in the office panel (A168).
+     owner can change both hours in the office panel (A168); while he
+     is testing, to any hours, also all day and all night (A169).
 5. **She chooses one offer.**
    - The job is locked to that technician.
    - **He is due** at her choice plus his Google minutes (or 60 minutes
@@ -542,6 +543,16 @@ The full wording is in `docs/DECISIONS.md`, Part 2.
   technician gets one notification for all the morning's jobs. Guards
   against jobs posted for fun: 2 a night per account and a flag. A
   nameless record of night jobs shows the office what happens to them.
+- **A169, while testing, the hours can be any hours (4 December 2026):**
+  the owner, testing at night, found the two lists too narrow: "since I am
+  testing the app for now, I should be able to check and set any time
+  within 24 hours". **Jobs start at** now offers 12am to 11am and **Jobs
+  end at** 1pm to midnight; midnight in both is all day and all night, when
+  a job goes out at once whenever it is posted. The two lists cannot cross,
+  so the day can never be turned inside out. **This is for testing with
+  made-up accounts: before the public launch the lists go back to 5am to
+  10am and 8pm to 11pm, so no technician is sent to a door late at night**
+  (a step before launch; the owner decides then). Database file 077.
 - **A168, the hours jobs run can be changed in the office panel (3
   December 2026):** the owner asked for "a setting in the admin so I can
   change the time I want". Jobs run 7am to 10pm as before; under

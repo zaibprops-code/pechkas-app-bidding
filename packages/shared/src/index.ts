@@ -297,7 +297,7 @@ export const DAY_CLOSES_HOUR = 22;
 export const LAST_POST_HOUR = DAY_CLOSES_HOUR - 1;
 export const LATE_GRACE_MINUTES = 15;
 
-/** The hours jobs run: hours of Pakistan's clock, 0 to 23. */
+/** The hours jobs run: hours of Pakistan's clock. `closes` may be 24, midnight at the end of the day. */
 export type DayHours = { opens: number; closes: number; last_post: number };
 export const DAY_HOURS: DayHours = { opens: DAY_OPENS_HOUR, closes: DAY_CLOSES_HOUR, last_post: LAST_POST_HOUR };
 
@@ -308,9 +308,9 @@ export const DAY_HOURS: DayHours = { opens: DAY_OPENS_HOUR, closes: DAY_CLOSES_H
 export function readDayHours(data: unknown): DayHours | null {
   if (!data || typeof data !== 'object') return null;
   const d = data as Record<string, unknown>;
-  const hour = (v: unknown) => (typeof v === 'number' && Number.isInteger(v) && v >= 0 && v <= 23 ? v : null);
+  const hour = (v: unknown, most = 23) => (typeof v === 'number' && Number.isInteger(v) && v >= 0 && v <= most ? v : null);
   const opens = hour(d.opens);
-  const closes = hour(d.closes);
+  const closes = hour(d.closes, 24);
   const last = hour(d.last_post);
   if (opens === null || closes === null || last === null) return null;
   return opens < last && last <= closes ? { opens, closes, last_post: last } : null;
@@ -318,6 +318,7 @@ export function readDayHours(data: unknown): DayHours | null {
 
 /** An hour of the day as the screens say it: 7 is "7am", 22 is "10pm". The database's hour_text() says the same. */
 export function hourText(hour: number): string {
+  // 24 is midnight at the end of the day: "12am", as 0 is.
   const h = ((Math.trunc(hour) % 24) + 24) % 24;
   return `${h % 12 === 0 ? 12 : h % 12}${h < 12 ? 'am' : 'pm'}`;
 }

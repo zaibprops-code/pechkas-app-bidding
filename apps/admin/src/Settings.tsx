@@ -283,13 +283,22 @@ function JobHours({ opens, closes, onChanged }: { opens?: Setting; closes?: Sett
   const [busy, setBusy] = useState(false);
   if (!opens || !closes) return null;
   const ready = opens.editable && closes.editable;
+  /** Midnight to midnight: jobs run all day and all night (A169, for testing). */
+  const allHours = opens.value === 0 && closes.value === 24;
+  /** Any hours may be chosen only once 077 has run. */
+  const anyHours = ready && (closes.hi ?? 0) >= 24;
+  /** In a list, midnight says which it is: "12am" alone could be either end of the day. */
+  const inList = (h: number) => (h === 0 || h === 24 ? '12am (midnight)' : hourText(h));
 
   async function change(s: Setting, hour: number) {
     if (hour === s.value) return;
     const start = s.key === 'day_opens_hour';
-    const question = start
-      ? `Start jobs at ${hourText(hour)} instead of ${hourText(s.value)}? A job posted in the night will go out at ${hourText(hour)}. Jobs already waiting for the morning keep the time they were given.`
-      : `End jobs at ${hourText(hour)} instead of ${hourText(s.value)}? A job nobody took will close at ${hourText(hour)}, and a job posted after ${hourText(hour - 1)} will be for the next morning.`;
+    const all = start ? hour === 0 && closes!.value === 24 : hour === 24 && opens!.value === 0;
+    const question = all
+      ? 'Run jobs all day and all night? A job will go out at once, whenever it is posted. Jobs already waiting for the morning keep the time they were given.'
+      : start
+        ? `Start jobs at ${hourText(hour)} instead of ${hourText(s.value)}? A job posted in the night will go out at ${hourText(hour)}. Jobs already waiting for the morning keep the time they were given.`
+        : `End jobs at ${hourText(hour)} instead of ${hourText(s.value)}? A job nobody took will close at ${hourText(hour)}, and a job posted after ${hourText(hour - 1)} will wait for the next morning.`;
     if (!window.confirm(question)) return;
     setBusy(true);
     setMsg(null);
@@ -308,9 +317,11 @@ function JobHours({ opens, closes, onChanged }: { opens?: Setting; closes?: Sett
         <div className="setting-text">
           <strong>{HOURS[s.key]}</strong>
           <span className="muted">
-            {s.key === 'day_opens_hour'
-              ? 'A job posted in the night goes out at this time, and technicians are told then.'
-              : `A job nobody took closes at this time. A job posted after ${hourText(s.value - 1)}, one hour before it, is for the next morning.`}
+            {allHours
+              ? 'Midnight to midnight: a job goes out at once, whenever it is posted.'
+              : s.key === 'day_opens_hour'
+                ? 'A job posted in the night goes out at this time, and technicians are told then.'
+                : `A job nobody took closes at this time. A job posted after ${hourText(s.value - 1)}, one hour before it, waits for the next morning.`}
           </span>
           {s.changed_at ? <span className="muted">Last changed {time(s.changed_at)}{s.changed_by ? ` by ${s.changed_by}` : ''}.</span> : null}
         </div>
@@ -321,7 +332,7 @@ function JobHours({ opens, closes, onChanged }: { opens?: Setting; closes?: Sett
                 <span className="sr">{HOURS[s.key]}</span>
                 <select value={s.value} disabled={busy} onChange={(e) => change(s, Number(e.target.value))}>
                   {choices.map((h) => (
-                    <option key={h} value={h}>{hourText(h)}</option>
+                    <option key={h} value={h}>{inList(h)}</option>
                   ))}
                 </select>
               </label>
@@ -342,12 +353,22 @@ function JobHours({ opens, closes, onChanged }: { opens?: Setting; closes?: Sett
     <section className="card">
       <h2>Job hours</h2>
       <p className="muted small">
-        Jobs run from {hourText(opens.value)} to {hourText(closes.value)} now, on Pakistan's clock. Choose another time and every phone follows
-        within a few minutes; nobody needs a new copy of the app.
+        {allHours ? 'Jobs run all day and all night now.' : `Jobs run from ${hourText(opens.value)} to ${hourText(closes.value)} now, on Pakistan's clock.`}{' '}
+        Choose another time and every phone follows within a few minutes; nobody needs a new copy of the app.
       </p>
       {ready ? null : (
         <p className="muted small">To change these here, run the database change 076_job_hours.sql.</p>
       )}
+      {ready && !anyHours ? (
+        <p className="muted small">To choose any hours while testing, also all day and all night, run the database change 077_any_job_hours.sql.</p>
+      ) : null}
+      {anyHours ? (
+        <p className="muted small">
+          While you are testing, any hours can be chosen. For all day and all night, choose 12am (midnight) in both lists. To see the night
+          screens by day: in the afternoon, end jobs at an hour that has passed; in the morning, start them at an hour still to come. Before
+          the app goes to the public, tell Claude to put the safe limits back.
+        </p>
+      ) : null}
       {pick(opens)}
       {pick(closes)}
       <p className="muted small">

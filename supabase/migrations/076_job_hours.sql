@@ -34,12 +34,16 @@ BEGIN;
 INSERT INTO public.setting_limits (key, lo, hi) VALUES
   ('day_opens_hour', 5, 10),
   ('day_closes_hour', 20, 23)
-ON CONFLICT (key) DO UPDATE SET lo = excluded.lo, hi = excluded.hi;
+ON CONFLICT (key) DO UPDATE SET lo = excluded.lo, hi = excluded.hi
+  -- Run again after 077 has given a wider range, this file leaves that range alone.
+  WHERE NOT EXISTS (SELECT 1 FROM public.applied_migrations m WHERE m.name = '077_any_job_hours');
 
 UPDATE public.settings SET meaning = 'Jobs run from this hour, Pakistan time (5 to 10). A job posted in the night goes out then.'
-WHERE key = 'day_opens_hour';
+WHERE key = 'day_opens_hour'
+  AND NOT EXISTS (SELECT 1 FROM public.applied_migrations m WHERE m.name = '077_any_job_hours');
 UPDATE public.settings SET meaning = 'Jobs run until this hour, Pakistan time (20 to 23, which is 8pm to 11pm). A job nobody took closes then; from an hour before it, a new job is for the next morning.'
-WHERE key = 'day_closes_hour';
+WHERE key = 'day_closes_hour'
+  AND NOT EXISTS (SELECT 1 FROM public.applied_migrations m WHERE m.name = '077_any_job_hours');
 UPDATE public.settings SET meaning = '1: a job posted in the night goes out when jobs start in the morning. Locked; the tests switch it off.'
 WHERE key = 'night_hold';
 UPDATE public.settings SET meaning = 'How long after jobs start in the morning an offer made at night waits for its technician to go online before it is dropped.'

@@ -54,6 +54,9 @@ export function askHours(now = false): Promise<DayHours> {
   );
 }
 
+/** An hour in a sentence: midnight by its name, since "12am" could be either end of the day. */
+const say = (hour: number) => (hour % 24 === 0 ? 'midnight' : hourText(hour));
+
 /** The hours, for a screen: it draws again when the database says they have changed. */
 export function useHours(): DayHours & { opensText: string; closesText: string } {
   const [hours, setHours] = useState<DayHours>(memory);
@@ -65,5 +68,5 @@ export function useHours(): DayHours & { opensText: string; closesText: string }
       watching.delete(setHours);
     };
   }, []);
-  return { ...hours, opensText: hourText(hours.opens), closesText: hourText(hours.closes) };
+  return { ...hours, opensText: say(hours.opens), closesText: say(hours.closes) };
 }
