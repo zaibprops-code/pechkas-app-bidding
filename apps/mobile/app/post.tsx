@@ -262,6 +262,13 @@ export default function Post() {
   useEffect(refreshClosed, [refreshClosed]);
   const isClosed = (trade: string | null | undefined, type: number | null) => closed.find((c) => c.trade === trade && c.job_type_id === type) ?? null;
   const closedNow = d?.trade ? isClosed(d.trade, d.jobType ?? null) : null;
+  // Said as soon as it is known, never only after she has set her price and pressed Post: the
+  // price step is not reached with a closed kind of job, and step 1 says it once, in its card.
+  const shut = !!closedNow && !!d?.sector;
+  const onPrice = d?.step === 3;
+  useEffect(() => {
+    if (shut && onPrice) go(1);
+  }, [shut, onPrice, go]);
   async function tellMe() {
     if (!d?.trade || !d.sector) return;
     setTelling(true);
@@ -426,7 +433,9 @@ export default function Post() {
     setProgress(null);
     if (!r.ok) {
       // A refusal about a box on the form is shown beside it, on its step; any other is shown in full.
-      if (r.field && STEP_OF[r.field]) refuse({ [r.field]: r.why }, r.field === 'offer' || r.field === 'when' ? undefined : r.why);
+      // A closed kind of job is said once, by its own card on step 1 (asked for again, in case it closed just now).
+      if (r.field === 'job_type') refreshClosed();
+      if (r.field && STEP_OF[r.field]) refuse({ [r.field]: r.why }, r.field === 'offer' || r.field === 'when' || r.field === 'job_type' ? undefined : r.why);
       else setNotice(r.why);
       return;
     }
@@ -458,6 +467,11 @@ export default function Post() {
     else router.replace('/');
   };
   const next = (to: 2 | 3) => {
+    // A closed kind of job never reaches the price: step 1 says so.
+    if (shut && (to === 3 || backToPrice)) {
+      setBackToPrice(false);
+      return go(1);
+    }
     if (backToPrice) {
       setBackToPrice(false);
       return go(3);
@@ -753,7 +767,7 @@ export default function Post() {
       <Screen
         key="step1"
         top={top}
-        footer={<Button kind="ink" label="Next" icon="arrowRight" disabled={!shown || !d.trade} onPress={() => next(2)} />}
+        footer={<Button kind="ink" label="Next" icon="arrowRight" disabled={!shown || !d.trade || shut} onPress={() => next(2)} />}
       >
         {d.askFor ? (
           <View style={s.askFor}>
@@ -780,10 +794,11 @@ export default function Post() {
             <Icon name="chevronDown" size={20} color={colour.ink} strokeWidth={2.2} />
           </Press>
         ) : null}
-        {errors.trade || errors.job_type ? <Text style={s.error}>{errors.trade || errors.job_type}</Text> : null}
+        {errors.trade || (errors.job_type && !shut) ? <Text style={s.error}>{errors.trade || errors.job_type}</Text> : null}
         {closedNow && d.sector ? (
           <View style={s.closed}>
             <Text style={s.closedTitle}>This kind of job is not available on Pechkas yet.</Text>
+            <Text style={s.hint}>Tap Change at the top to choose another job.</Text>
             {closedNow.asked ? (
               <Text style={s.hint}>You will be told when it opens in Sector {d.sector.replace(/-/g, '‑')}.</Text>
             ) : (

@@ -387,6 +387,8 @@ async function route(req) {
     const seven = `public.day_open_at((now() AT TIME ZONE 'Asia/Karachi')::date + CASE WHEN extract(hour FROM now() AT TIME ZONE 'Asia/Karachi') >= 7 THEN 1 ELSE 0 END)`;
     // The screenshots show the address search without Google too (the phone's own map service stands in).
     if (fn === 'place_suggest' && globalThis.__pechkasNamesOff) return reply(200, { ok: true, on: false });
+    // The screenshots show a kind of job nobody can take yet (D37): every risky kind, as on a database with no such technician.
+    if (fn === 'job_types_closed' && globalThis.__pechkasClosed) return reply(200, (await asOwner(`SELECT trade, id AS job_type_id, false AS asked FROM public.job_types WHERE risky`)).rows);
     if (fn === 'goes_out_at' && globalThis.__pechkasNight) return reply(200, (await asOwner(`SELECT ${seven} AS t`)).rows[0].t);
     try {
       const r = await asRole(subFrom(req.headers), call, keys.map((k) => asArg(args[k])));

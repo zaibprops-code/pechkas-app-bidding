@@ -1525,6 +1525,15 @@ cd apps/mobile && EXPO_OFFLINE=1 npx expo export --platform android
   ledger kind `checker_fee` on account `checks`, a credit in `pay_items`.
   Strikes come from the clock. `type_open()` closes a risky kind in a
   sector where nobody can do it; `post_job` refuses with `field: 'job_type'`.
+  **Post a job says it once and early** (the owner met it on his phone, 3
+  December 2026, said three times and only after pressing Post): as soon
+  as the sector is known (`job_types_closed()`, `shut` in `app/post.tsx`)
+  step 1 shows its one soft-brick card ("Tap Change at the top to choose
+  another job", **Tell me when it is**), Next is pale and the price step is
+  never reached; a `job_type` refusal draws no banner and no red line
+  beside that card. The shots show it with `window.__pechkasClosed`. With
+  no technician yet able to do risky work, every risky kind (31 of 146 on
+  3 December 2026, and "Something else" in six trades) is closed.
 - **The price limit is on his WORK (A104, migration `…_first_job_labour`).**
   `trial_cap_why(pro, trade, labour)` is always given price less parts: his
   offer on a first job may carry `p_parts_paisa` (`offers.parts_paisa`,

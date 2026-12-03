@@ -83,6 +83,23 @@ export default async function run({ start, take }) {
     await take(p, '25-post-2-search-e', 'Step 2: without Google, on a phone that has not allowed location', 2500);
     await b.close();
   }
+  // A kind of job nobody on Pechkas can take yet (D37, risky work): said once, on step 1, as soon as her
+  // sector is known, and the price step is never reached. The demo is shown that way by __pechkasClosed.
+  {
+    const { b, p } = await start();
+    const r = R(p);
+    await signIn(p, '3001112222');
+    await p.evaluate(([home, place]) => { localStorage.setItem('pechkas.places', JSON.stringify([home])); window.__pechkasPlace = place; window.__pechkasClosed = true; }, [HOME, PLACE]);
+    await openJob(p, 'ac', 0, 'AC not cooling');
+    await r.getByText('Rather type it?').last().click();
+    await p.getByLabel('What is wrong, in words', { exact: true }).last().fill('The AC runs but the room stays warm.');
+    await nextButton(p).click().catch(() => {});
+    await p.waitForTimeout(4000);
+    await nextButton(p).click().catch(() => {});
+    await r.getByText('This kind of job is not available on Pechkas yet.').first().waitFor({ timeout: 15000 }).catch(() => console.log('  (no closed card)'));
+    await take(p, '26-post-closed', 'A kind of job nobody can take yet: said once, before the price', 1500);
+    await b.close();
+  }
   // A customer who has had a job done (Ayesha): how Pechkas works is no longer said, the visit fee is
   // one quiet line by the button, and the job's picture fills the top (A148).
   {
