@@ -2324,8 +2324,12 @@ permission or library) needs a new build, and Claude will say so.
    before it cannot update themselves.
 2. **expo.dev/accounts/fixmindss-team/projects/pechkas-app/github** (the
    project's GitHub page on expo.dev): check it is
-   connected to `zaibprops-code/pechkas-app-bidding` with base directory
-   `apps/mobile`. It should be already, because you build from GitHub.
+   connected to `zaibprops-code/pechkas-app-bidding`, and that the
+   **Base directory** box says `apps/mobile`. **Building from GitHub does
+   not fill this box**: the build form has its own. While it was empty
+   (until 3 December 2026) Expo found no update files and sent nothing:
+   **Workflows** showed no runs, and **Run workflow** said "No workflow
+   files found". Done on 3 December 2026.
 3. That is all. Every change Claude pushes now goes to your **test phone**
    by itself: **expo.dev → Pechkas App → Workflows** shows a run called
    **Update the test phone** for each one.
@@ -2337,6 +2341,13 @@ permission or library) needs a new build, and Claude will say so.
    version is on screen.
 3. To check: **☰ → Settings**, at the foot, **This copy of the app** says
    **Update of** a date and time, and `preview`.
+4. If it still says **Update: none yet, running as built**, look at
+   **expo.dev → Pechkas App → Workflows**: there should be a run called
+   **Update the test phone** for the change, with a green tick. No run at
+   all means Expo was not started (check step 2 of "Set it up"); to send
+   the newest code by hand, **Run workflow** → `main` → **Load** →
+   **Update the test phone** → **Confirm**. Never choose **Update store
+   users** there unless you mean to send it to the store.
 
 ### "Waiting for a database update"
 
