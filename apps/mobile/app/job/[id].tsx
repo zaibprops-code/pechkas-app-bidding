@@ -68,7 +68,8 @@ export default function LiveJob() {
     setTick((n) => n + 1);
     if (found?.status === 'open') {
       const r = await supabase.rpc('job_search', { p_job: id });
-      setSearch(r.error ? null : ((r.data as JobSearch) ?? null));
+      // got_at: the waiting screen reads the database's time from the answer (searchclock.ts).
+      setSearch(r.error || !r.data ? null : { ...(r.data as JobSearch), got_at: Date.now() });
     } else setSearch(null);
   }, [id]);
 

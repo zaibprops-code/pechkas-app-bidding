@@ -1,5 +1,5 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react';
-import { Modal, Platform, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import { Modal, Platform, StyleSheet, Text, useWindowDimensions, View, type StyleProp, type ViewStyle } from 'react-native';
 import MapView, { Marker, Polyline, PROVIDER_GOOGLE, type Region } from 'react-native-maps';
 import Constants from 'expo-constants';
 import * as Location from 'expo-location';
@@ -7,7 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Icon } from './Icon';
 import { DrawnMarks, HomeDot, TechDot } from './MapMarks';
 import { MapDrawing } from './MapDrawing';
-import { fitRegion } from './mapfit';
+import { cameraZoom, cameraZoomAcross, fitRegion } from './mapfit';
 import { Press } from './Press';
 import { Button } from './ui';
 import { colour, font } from '../theme';
@@ -41,6 +41,18 @@ export function mapsReady(): boolean {
 }
 
 const near = (p: Point, delta = 0.012): Region => ({ ...p, latitudeDelta: delta, longitudeDelta: delta });
+
+/**
+ * Where a map starts. Android's map is MADE at a camera (`initialCamera`), so it is born showing
+ * the right street; made with a region instead, it is born showing the whole world, or the map
+ * library's own guess of the whole city, and only then moved (mapfit.ts, cameraZoom). The iPhone's
+ * map takes the region and has no such first view.
+ */
+function startAt(centre: Point, zoom: number, region: Region) {
+  return Platform.OS === 'android'
+    ? { initialCamera: { center: { latitude: centre.latitude, longitude: centre.longitude }, zoom, heading: 0, pitch: 0 } }
+    : { initialRegion: region };
+}
 
 /** A quieter Google map: no shop and restaurant labels competing with the pin. */
 const QUIET = [
@@ -235,8 +247,16 @@ function RealMap({ center, pin, zoom, glide, interactive, showsUser, style, othe
   const [size, setSize] = useState<{ w: number; h: number } | null>(null);
   const w = size?.w ?? 0;
   const h = size?.h ?? 0;
+  // The map is made already showing the right place (startAt), so nothing is moved as it opens:
+  // a glide then would be a fly-in from wherever the map happened to be. Only later changes glide.
+  const opened = useRef(false);
   useEffect(() => {
-    if (w > 0 && h > 0) ref.current?.animateToRegion(fitRegion(center, zoom, w, h), glide);
+    if (!(w > 0 && h > 0)) return;
+    if (!opened.current) {
+      opened.current = true;
+      return;
+    }
+    ref.current?.animateToRegion(fitRegion(center, zoom, w, h), glide);
   }, [center.latitude, center.longitude, zoom, w, h]);
   if (!size) {
     return (
@@ -261,7 +281,7 @@ function RealMap({ center, pin, zoom, glide, interactive, showsUser, style, othe
         ref={ref}
         style={StyleSheet.absoluteFill}
         provider={Platform.OS === 'android' ? PROVIDER_GOOGLE : undefined}
-        initialRegion={fitRegion(center, zoom, w, h)}
+        {...startAt(center, cameraZoom(zoom, h, center.latitude), fitRegion(center, zoom, w, h))}
         customMapStyle={QUIET}
         scrollEnabled={interactive}
         zoomEnabled={interactive}
@@ -314,6 +334,7 @@ export type StageApi = { goTo: (p: Point) => void };
 export const MapStage = forwardRef<StageApi, { start: Point; pinOffset?: number; onMove?: () => void; onIdle: (p: Point) => void }>(function MapStage({ start, pinOffset = 0, onMove, onIdle }, ref) {
   const map = useRef<MapView>(null);
   const [moving, setMoving] = useState(false);
+  const { width: wide } = useWindowDimensions();
   useImperativeHandle(ref, () => ({ goTo: (p: Point) => map.current?.animateToRegion(near(p, 0.004), 500) }), []);
   return (
     <View style={StyleSheet.absoluteFill}>
@@ -321,7 +342,7 @@ export const MapStage = forwardRef<StageApi, { start: Point; pinOffset?: number;
         ref={map}
         style={StyleSheet.absoluteFill}
         provider={Platform.OS === 'android' ? PROVIDER_GOOGLE : undefined}
-        initialRegion={near(start, 0.005)}
+        {...startAt(start, cameraZoomAcross(0.005, wide), near(start, 0.005))}
         customMapStyle={QUIET}
         rotateEnabled={false}
         pitchEnabled={false}
@@ -361,6 +382,7 @@ export function PinPicker({ start, onConfirm, onCancel }: { start: Point; onConf
   const insets = useSafeAreaInsets();
   const ref = useRef<MapView>(null);
   const [here, setHere] = useState<Point>(start);
+  const { width: wide } = useWindowDimensions();
   const [note, setNote] = useState<string | null>(null);
   const [finding, setFinding] = useState(false);
 
@@ -382,7 +404,7 @@ export function PinPicker({ start, onConfirm, onCancel }: { start: Point; onConf
           ref={ref}
           style={StyleSheet.absoluteFill}
           provider={Platform.OS === 'android' ? PROVIDER_GOOGLE : undefined}
-          initialRegion={near(start, 0.006)}
+          {...startAt(start, cameraZoomAcross(0.006, wide), near(start, 0.006))}
           customMapStyle={QUIET}
           rotateEnabled={false}
           pitchEnabled={false}

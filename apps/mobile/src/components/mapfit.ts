@@ -45,3 +45,25 @@ export function waitingSpan(share: number): number {
   const p = Number.isFinite(share) ? Math.min(1, Math.max(0, share)) : 1;
   return SPAN_STREET * Math.pow(SPAN_CITY / SPAN_STREET, p);
 }
+
+/**
+ * Google's zoom number for a box `height` points tall that shows `span` degrees of latitude, top
+ * to bottom, at this latitude. At zoom z Google draws the whole world 256 × 2^z points wide.
+ *
+ * An Android map is MADE with this (Map.tsx, `initialCamera`): it is born showing her street. A
+ * map given a region instead is born showing the whole world and moved a moment later, and the
+ * map library's own first guess when it cannot fit the region yet is the whole city: on the
+ * waiting screen that read as "the map starts from very high" and then came down (the owner's
+ * phone, 3 December 2026). A ride app's map simply opens on the street.
+ */
+export function cameraZoom(span: number, height: number, latitude: number): number {
+  const shorter = Math.max(0.2, Math.cos((latitude * Math.PI) / 180));
+  const z = Math.log2((360 * shorter * Math.max(1, height)) / (256 * Math.max(1e-6, span)));
+  return Math.min(20, Math.max(2, z));
+}
+
+/** The same for a box `width` points wide that must show `span` degrees of longitude across. */
+export function cameraZoomAcross(span: number, width: number): number {
+  const z = Math.log2((360 * Math.max(1, width)) / (256 * Math.max(1e-6, span)));
+  return Math.min(20, Math.max(2, z));
+}

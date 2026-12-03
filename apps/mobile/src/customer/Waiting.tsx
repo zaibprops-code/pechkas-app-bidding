@@ -6,6 +6,7 @@ import Svg, { Circle, Defs, RadialGradient, Stop } from 'react-native-svg';
 import { pkClock, rupees } from '@pechkas/shared';
 import { MapBox, type Point } from '../components/Map';
 import { waitingSpan } from '../components/mapfit';
+import { leastLead } from './searchclock';
 import { ScrewDot } from '../components/MapMarks';
 import { DuoIcon } from '../components/DuoIcon';
 import { TradeTile } from './bits';
@@ -171,7 +172,12 @@ export function WaitingView({ job, search, trade, tick, onChanged, notify, askNo
   const { height } = useWindowDimensions();
   const toast = useToast();
   const still = useStillness();
-  const [now, setNow] = useState(Date.now());
+  // The phone's clock, and how far it is ahead of the database's (searchclock.ts): every time on
+  // this screen is the database's, so a phone whose clock is wrong still opens at 2:30 on her street.
+  const [clock, setClock] = useState(Date.now());
+  const lead = useRef<number | null>(null);
+  lead.current = leastLead(lead.current, search);
+  const now = clock - (lead.current ?? 0);
   const [step, setStep] = useState(0); // 0: no raise; 1–3: +200, +500, +1,000
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
@@ -181,7 +187,7 @@ export function WaitingView({ job, search, trade, tick, onChanged, notify, askNo
   const { arrived, far, setOffers, ready } = useOffers(job, tick);
 
   useEffect(() => {
-    const t = setInterval(() => setNow(Date.now()), 1000);
+    const t = setInterval(() => setClock(Date.now()), 1000);
     return () => clearInterval(t);
   }, []);
 

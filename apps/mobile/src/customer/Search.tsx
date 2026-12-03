@@ -40,6 +40,8 @@ export type JobSearch = {
   auto_choose: boolean;
   price_paisa: number;
   has_pin: boolean;
+  /** When this phone received the answer, by its own clock (searchclock.ts). Set by the job's screen. */
+  got_at?: number;
 };
 
 const H = 300;

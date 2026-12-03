@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { fitRegion, shownLatitude, waitingSpan, SPAN_STREET, SPAN_CITY } from '../../../apps/mobile/src/components/mapfit.ts';
+import { cameraZoom, cameraZoomAcross, fitRegion, shownLatitude, waitingSpan, SPAN_STREET, SPAN_CITY } from '../../../apps/mobile/src/components/mapfit.ts';
 
 const E11 = { latitude: 33.699, longitude: 72.975 };
 const close = (a: number, b: number) => Math.abs(a - b) < 1e-9;
@@ -48,4 +48,25 @@ test('the waiting map opens on her street and draws back evenly to the whole cit
   assert.equal(waitingSpan(-3), SPAN_STREET);
   assert.ok(close(waitingSpan(7), SPAN_CITY));
   assert.ok(close(waitingSpan(NaN), SPAN_CITY));
+});
+
+test("the camera an Android map is made with shows the same place as the region", () => {
+  // At zoom z Google draws the world 256 × 2^z points wide: the points one degree of latitude takes.
+  const pointsPerDegree = (z: number, lat: number) => (256 * 2 ** z) / (360 * Math.cos((lat * Math.PI) / 180));
+  for (const [span, h] of [[0.0091, 844], [0.9, 844], [0.012, 180], [0.03, 640]] as const) {
+    const z = cameraZoom(span, h, E11.latitude);
+    assert.ok(Math.abs(pointsPerDegree(z, E11.latitude) * span - h) < 1e-6, `${span}° in ${h} points`);
+  }
+  // Her street on the waiting screen is a street-level zoom, nowhere near the city's 10.
+  const street = cameraZoom((SPAN_STREET * 844) / 371, 844, E11.latitude);
+  assert.ok(street > 16.5 && street < 17, String(street));
+  // Half the span is one zoom step closer; twice the box is one step closer too.
+  assert.ok(close(cameraZoom(0.01, 800, 33.7) - cameraZoom(0.02, 800, 33.7), 1));
+  assert.ok(close(cameraZoom(0.02, 1600, 33.7) - cameraZoom(0.02, 800, 33.7), 1));
+  // A box of the region's own shape gets the same zoom from its width as from its height.
+  const r = fitRegion(E11, 0.02, 390, 844);
+  assert.ok(Math.abs(cameraZoomAcross(r.longitudeDelta, 390) - cameraZoom(0.02, 844, E11.latitude)) < 1e-9);
+  // Never a number Google refuses.
+  assert.equal(cameraZoom(0, 844, 33.7), 20);
+  assert.equal(cameraZoom(5000, 1, 33.7), 2);
 });

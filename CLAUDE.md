@@ -730,7 +730,12 @@ cd apps/mobile && EXPO_OFFLINE=1 npx expo export --platform android
   in `components/mapfit.ts`, by the share of the search's time gone, never
   by the km, which the chip says; tests in `mapfit.test.ts`). A night job
   stays on her street. The map glides for the whole second between two
-  ticks (`MapBox glide`), so it never jumps. Under it, on its own light band that runs on under the sheet's
+  ticks (`MapBox glide`), so it never jumps. **Every time on this screen
+  is the database's, never the phone's**: the search's answer says how far
+  it had reached, so it says the database's time (`leastLead()` in
+  `src/customer/searchclock.ts`, from `got_at`, which the job's screen sets
+  as each answer arrives; tests in `searchclock.test.ts`). A phone whose
+  clock is seconds wrong still opens at 2:30, on her street. Under it, on its own light band that runs on under the sheet's
   round corners, ONE line that takes turns (`Turn`: the words slide up,
   transform only): "3 technicians are viewing your job" (`viewing`,
   `viewing_letters`: who has the job open now) and, after the first half
@@ -2718,6 +2723,16 @@ cd apps/mobile && EXPO_OFFLINE=1 npx expo export --platform android
   measures its box and asks for a region of the box's own shape. Never
   hand `MapView` a square region for a box that is not square, and never
   work out a position on the screen from `zoom` any other way.
+  **An Android map is made at a camera, never moved there** (`startAt()` in
+  Map.tsx: `initialCamera`, its zoom from `cameraZoom()` /
+  `cameraZoomAcross()` in mapfit.ts). Made with `initialRegion` it is born
+  showing the whole world, the library guesses the whole city when it
+  cannot fit the region yet, and a glide as it opened flew in from there:
+  the waiting screen "started from very high" on the owner's phone (3
+  December 2026), where a ride app's map simply opens on the street. So
+  `RealMap` moves nothing on its first run, and only later changes glide.
+  The iPhone keeps `initialRegion`. The browser's stand-in cannot show any
+  of this: only a real phone proves a map's first second.
 - **Maps are `src/components/Map.tsx`, and only there.** Android draws
   Google's map, which stops the app the moment it opens without a key, so
   `mapsReady()` is false unless the build has `GOOGLE_MAPS_API_KEY` (read in
