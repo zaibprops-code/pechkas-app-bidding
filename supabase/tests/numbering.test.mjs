@@ -9,6 +9,8 @@ await migrate();
 
 const files = (await readdir(MIGRATIONS)).filter((f) => f.endsWith('.sql')).sort();
 const names = files.map((f) => f.replace(/\.sql$/, ''));
+// His database on the day he ran 073: the first 73 files. Later ones (074 …) he has not run yet in this story.
+const then = names.slice(0, 73);
 const sql073 = await readFile(join(MIGRATIONS, '073_numbered_migrations.sql'), 'utf8');
 // The old name of every file, read from 073's own list: the one place the old names are kept.
 const pairs = [...sql073.matchAll(/\('(\d{14}_[a-z0-9_]+)', '(\d{3}_[a-z0-9_]+)'\)/g)].map((m) => ({ old: m[1], now: m[2] }));
@@ -54,17 +56,19 @@ await setup(`DELETE FROM public.applied_migrations WHERE name = '012_what_has_ru
 const checkSql = (await readFile(join(MIGRATIONS, '..', 'checks', '1_which_migrations_ran.sql'), 'utf8'));
 {
   const c = (await setup(checkSql)).rows;
-  ok('his check lists one line per number, 001 to 073', c.length === 73 && c.every((x, i) => x.number === String(i + 1).padStart(3, '0') && x.file === `${names[i]}.sql`), JSON.stringify(c.slice(0, 2)));
-  ok('before 073 it shows the 72 he ran under their old names as run, and only 073 as NOT RUN',
-    c.slice(0, 72).every((x) => /^ran on /.test(x.status)) && /^NOT RUN/.test(c[72].status), JSON.stringify(c.filter((x) => /NOT RUN/.test(x.status)).map((x) => x.number)));
+  ok('his check lists one line per number, 001 to the newest', c.length === names.length && c.every((x, i) => x.number === String(i + 1).padStart(3, '0') && x.file === `${names[i]}.sql`), JSON.stringify(c.slice(0, 2)));
+  ok('before 073 it shows the 72 he ran under their old names as run, and 073 and every later one as NOT RUN',
+    c.slice(0, 72).every((x) => /^ran on /.test(x.status)) && c.slice(72).every((x) => /^NOT RUN/.test(x.status)), JSON.stringify(c.filter((x) => /NOT RUN/.test(x.status)).map((x) => x.number)));
 }
 
 await db.exec(sql073);
 {
   const c = (await setup(checkSql)).rows;
-  ok('after 073 his check shows all 73 as run', c.length === 73 && c.every((x) => /^ran on /.test(x.status)), JSON.stringify(c.filter((x) => /NOT RUN/.test(x.status)).map((x) => x.number)));
+  ok('after 073 his check shows the first 73 as run, and only the later ones as NOT RUN',
+    c.length === names.length && c.slice(0, 73).every((x) => /^ran on /.test(x.status)) && c.slice(73).every((x) => /^NOT RUN/.test(x.status)),
+    JSON.stringify(c.slice(0, 73).filter((x) => /NOT RUN/.test(x.status)).map((x) => x.number)));
   const r = await rows();
-  ok('after 073 every row has its number', JSON.stringify(r.map((x) => x.name)) === JSON.stringify(names), JSON.stringify(r.map((x) => x.name)));
+  ok('after 073 every row has its number', JSON.stringify(r.map((x) => x.name)) === JSON.stringify(then), JSON.stringify(r.map((x) => x.name)));
   ok('no row was lost and none was added, but 073 itself', r.length === 73);
   ok('each kept the date it was really run', pairs.every((p, i) => new Date(r.find((x) => x.name === p.now)?.applied_at).toISOString() === when(i)));
   const v = await version();
@@ -73,7 +77,7 @@ await db.exec(sql073);
 }
 
 await db.exec(sql073);
-ok('running 073 again changes nothing', JSON.stringify((await rows()).map((x) => x.name)) === JSON.stringify(names) && (await version())?.number === 73);
+ok('running 073 again changes nothing', JSON.stringify((await rows()).map((x) => x.name)) === JSON.stringify(then) && (await version())?.number === 73);
 
 // =============================================================================
 heading('A file run under both names');
@@ -87,7 +91,7 @@ await db.exec(sql073);
   const r = await rows();
   const m = r.filter((x) => /offer_sound/.test(x.name));
   ok('073 leaves one row for it, with the earlier date', m.length === 1 && m[0].name === '072_offer_sound' && new Date(m[0].applied_at).toISOString() === '2026-12-01T09:00:00.000Z', JSON.stringify(m));
-  ok('and the record is whole again', JSON.stringify(r.map((x) => x.name)) === JSON.stringify(names));
+  ok('and the record is whole again', JSON.stringify(r.map((x) => x.name)) === JSON.stringify(then));
 }
 
 // =============================================================================
