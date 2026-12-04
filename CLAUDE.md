@@ -1760,6 +1760,13 @@ cd apps/mobile && EXPO_OFFLINE=1 npx expo export --platform android
   limit, `not_counted` / `over_limit`. Each first job keeps the limit in
   force when given (`trial_jobs.cap_paisa`). Money is unchanged: commission
   is still on price less the receipted parts. Tests: `labour.test.mjs`.
+  **A price refusal is said for its real reason** (`send()` in
+  `src/pro/Request.tsx`; the owner's first real test, 4 December 2026: the
+  limit was not set in his database and the phone said "must be between
+  Rs 1,000 and Rs 2,200" for Rs 1,100): the limit not set is `notSetUp()`
+  naming Settings → First jobs, over the limit is `errFirstLimit`, the
+  range sentence only when the price really is outside it, and anything
+  else the database's own words.
 - **`first_jobs_clock()`** (pg_cron, every 10 minutes) does every timed
   step. Tests call it directly.
 - **Every new number starts at 0, "not set"**, and whatever needs it waits or

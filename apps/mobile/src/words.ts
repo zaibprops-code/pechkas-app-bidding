@@ -186,6 +186,7 @@ const PRO = {
   partsInOffer: 'Of this price, parts with a shop receipt (if any), Rs',
   yourWork: 'Your work: {price}',
   errFirstLimit: 'Your work comes to more than {cap}, the limit on your first jobs. Lower your price, or say the parts in it.',
+  errFirstNotSet: 'Pechkas has not set the price limit for first jobs yet, so your offer cannot be sent. Nothing is wrong with your account or your price.',
   errPartsInPrice: 'Parts must be whole rupees and less than your price.',
   errEta: 'Please state how soon you can arrive.',
   errNote: 'Please do not include a phone or CNIC number in the note.',

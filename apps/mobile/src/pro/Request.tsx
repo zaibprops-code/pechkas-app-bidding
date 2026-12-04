@@ -11,6 +11,7 @@ import { Press } from '../components/Press';
 import { Button, Loading, Notice, SystemBars } from '../components/ui';
 import { RemoteMedia } from '../post/RemoteMedia';
 import { ask, supabase } from '../supabase';
+import { notSetUp, type Message } from '../message';
 import { fill, proError, useProWords } from '../words';
 import { colour, font, radius, shadow } from '../theme';
 import { ago, awayText, ETAS, STEPS, whenText, type Feed, type FeedJob, type FirstJobsBrief, type Near } from './Work';
@@ -103,7 +104,7 @@ function Request({ j, feed, away, firstCap, onChanged }: { j: FeedJob; feed: Fee
   const [parts, setParts] = useState(live?.parts_paisa ? String(live.parts_paisa / 100) : '');
   const partsPaisa = Number(parts.replace(/[^0-9]/g, '')) * 100 || 0;
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const [msg, setMsg] = useState<string | null>(null);
+  const [msg, setMsg] = useState<string | Message | null>(null);
   const [busy, setBusy] = useState(false);
   const wasLive = useRef(Boolean(live));
 
@@ -138,8 +139,14 @@ function Request({ j, feed, away, firstCap, onChanged }: { j: FeedJob; feed: Fee
     });
     setBusy(false);
     if (!r.ok) {
-      if (r.field === 'price' && onFirst && firstCap && p - partsPaisa > firstCap) setErrors({ price: fill(w.errFirstLimit, { cap: rupees(firstCap) }) });
-      else if (r.field === 'price') setErrors({ price: fill(w.errPrice, { min: rupees(min), max: rupees(max) }) });
+      // A price refusal is said for its real reason, in the database's own order. The owner's friend
+      // tapped Accept at her price and read "must be between Rs 1,000 and Rs 2,200" for Rs 1,100: the
+      // limit for first jobs was not set, and the range was never the trouble (4 December 2026).
+      if (r.field === 'price' && onFirst && !firstCap) {
+        setMsg(notSetUp('Offers on first jobs', w.errFirstNotSet, 'the price limit for first jobs is not set (the Pechkas admin panel → Settings → First jobs → Highest price on a technician’s first jobs).'));
+      } else if (r.field === 'price' && onFirst && firstCap && p - partsPaisa > firstCap) setErrors({ price: fill(w.errFirstLimit, { cap: rupees(firstCap) }) });
+      else if (r.field === 'price' && (p < min || p > max)) setErrors({ price: fill(w.errPrice, { min: rupees(min), max: rupees(max) }) });
+      else if (r.field === 'price') setErrors({ price: r.why || w.gone });
       else if (r.field === 'parts') setErrors({ parts: w.errPartsInPrice });
       else if (r.field === 'eta') setErrors({ eta: w.errEta });
       else setMsg(proError(w, r.field, w.gone));

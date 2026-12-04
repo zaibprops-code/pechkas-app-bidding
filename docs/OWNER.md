@@ -1731,6 +1731,15 @@ every new build that changes how a job works. You play three people: the
    enough. With only one phone, sign out and sign in again with the other
    number each time the steps change person: **☰ → Settings → Sign out**.
 4. **The admin panel** open in a browser on your computer, signed in.
+5. **The first-job numbers typed in**: **Admin → Settings → First jobs**,
+   every line (your numbers are in `docs/DECISIONS.md`, A102 and A104; the
+   price limit is Rs 5,000). Until **Highest price on a technician's first
+   jobs** is set, no new technician can make an offer: his phone says
+   "Offers on first jobs is not switched on yet".
+6. **A new technician's CNIC approved**, while the CNIC check is on: he
+   sends his three pictures from **Verify your identity before your first
+   job**, and you press **Approve** under **CNIC checks** in the panel.
+   Until then he sees no jobs.
 
 ### The test
 
