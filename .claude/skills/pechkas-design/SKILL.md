@@ -359,7 +359,10 @@ home.
   job?") are sheets with the main answer first and "Cancel this job" in
   brick at the foot. An offer drops in from the top as a white card with
   See. Choosing is a page of short cards: the price and minutes big, then
-  who, then No thanks / Choose side by side.
+  who, then No thanks / Choose side by side. Choose shows the offer's
+  time: a darker yellow growing from the right, the time left counted
+  under his name, and a soft light crossing it (an offer waits minutes, so
+  the growth alone is too slow to see).
 - **A person is a page before a choice** (A142): his name on an offer
   opens his profile page — his face and name on the yellow top, one white
   strip of three figures, ticked checks, quoted words — with the same

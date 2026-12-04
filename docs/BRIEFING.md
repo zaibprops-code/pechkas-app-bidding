@@ -589,6 +589,17 @@ The full wording is in `docs/DECISIONS.md`, Part 2.
   and Settings included. While a photo loads, a plain grey person shape.
   Customers have no photo and keep their first letter. Built (database
   file 079).
+- **A175, after No thanks a technician may offer again (4 December
+  2026):** before, one No thanks shut him out of that job for good; the
+  owner found that wrong on his first two-phone test (inDrive lets a
+  driver offer again). Now the job stays in his list, he is told his
+  offer was not taken and that he may send another, and his new offer
+  reaches her as a new one. A guard so No thanks still means something:
+  after 3 noes to the same technician on one job, that job is closed to
+  him (a setting, 1 to 10). The Choose button on an offer now counts the
+  time left every second, since an offer waits 10 minutes and the growing
+  darker yellow alone was too slow to see. Built (database file 080).
+  Open: whether offers should wait a shorter time.
 - **A172, SMS codes are tried through Brevo, not Twilio (4 December
   2026):** Twilio costs about Rs 130 a code, and the other companies on
   Supabase's own list would not take a sign-up or cost the same. Supabase's
@@ -932,6 +943,7 @@ recorded as "not yet read by a lawyer". D1 is decided (A144, section 6).
    launch** — the welcome screen says "Verified technicians", and without
    it every technician stays on first-job limits for good — **and the
    legal pages must say Pechkas keeps the photos first.**
+2c. **Offers after No thanks (A175).** Run database file 080, after 079.
 2b. **Technicians shown by their photos (A173, A174).** Run database file
    079. Before the public, the website's privacy page and technician
    agreement must say a technician's photo is shown to a customer whose

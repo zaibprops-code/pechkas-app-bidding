@@ -456,8 +456,8 @@ export function Offers({ job, tick, onChosen }: { job: Job; tick: number; onChos
 
   /**
    * "No thanks" to one offer. The database checks it is her job, still open,
-   * and the offer still live; he is told it was not taken and cannot offer
-   * on this job again. It leaves the list at once rather than at the next
+   * and the offer still live; he is told it was not taken, and may send
+   * another (A175). It leaves the list at once rather than at the next
    * refresh, so a second tap has nothing to land on.
    */
   const toast = useToast();
@@ -573,8 +573,8 @@ export function Offers({ job, tick, onChosen }: { job: Job; tick: number; onChos
                 {declining === o.id ? (
                   <View style={{ gap: 8 }}>
                     <Text style={s.line}>
-                      Turn down {o.pro_first_name}'s offer? He is told it was not taken, and he cannot offer on this job again. Other
-                      technicians can still send offers.
+                      Turn down {o.pro_first_name}'s offer? He is told it was not taken. He may send you another offer, and so can other
+                      technicians.
                     </Text>
                     <Button kind="danger" label="Yes, turn it down" onPress={() => decline(o.id)} busy={busy} />
                     <Button kind="outline" label="Keep it" onPress={() => setDeclining(null)} />

@@ -7,6 +7,29 @@ running database changes, and where every account and setting lives.
 
 ## Where things stand
 
+**After "No thanks" he may offer again, and the Choose button counts down
+(A175, 4 December 2026).**
+
+1. **Supabase → SQL Editor**: run database file **080**
+   (`supabase/migrations/080_offer_again.sql`), after 079. It should say
+   **Success**. **No new build is needed.**
+2. **What you will see, as the customer.** On each offer, **Choose …** now
+   has the time left under the name ("9:41 left"), counting every second,
+   a darker yellow growing from the right, and a soft light crossing it.
+   An offer waits 10 minutes, so the darker part grows slowly; the clock
+   is what you watch.
+3. **What you will see, as the technician.** After the customer taps **No
+   thanks**, the job stays in his list with the tag **Offer not taken**.
+   Opening it says "… did not take your offer of Rs … You can send
+   another", and **Accept for Rs …** and the **+Rs** steps work again.
+4. **Three noes close it.** When the customer has said No thanks to the
+   same technician 3 times on one job, that job leaves his list and he is
+   told he cannot offer on it again. You can change the 3 in the office
+   panel: **Settings → Jobs and offers → "Times a customer may say No
+   thanks to the same technician…"** (1 to 10; 1 is the old way).
+5. **How long an offer waits** is in the same list: **"An offer stays
+   open for"** (10 minutes as built, 5 to 60).
+
 **Technicians shown by their photos (A173 and A174, 4 December 2026).**
 
 1. **Supabase → SQL Editor**: run database file **079**
@@ -4709,6 +4732,7 @@ What each number does:
 | 077 | `077_any_job_hours.sql` | While testing: any job hours, also all day and all night |
 | 078 | `078_cnic_checked_by_pechkas.sql` | You check a technician's CNIC yourself, from three photos (switched off as built) |
 | 079 | `079_technician_photos.sql` | A technician is shown by his photo; nobody goes online without one |
+| 080 | `080_offer_again.sql` | After No thanks a technician may offer again (three noes close the job to him) |
 
 ## Where everything lives
 

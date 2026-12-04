@@ -12,7 +12,7 @@ import { migrationNumber } from './dbversion';
  * makes whole features quietly do nothing. Migrations are numbered 001, 002 …
  * (073); the next one is the next number.
  */
-export const NEWEST_MIGRATION = '079_technician_photos';
+export const NEWEST_MIGRATION = '080_offer_again';
 /** Its number: what "is the database up to date?" compares (src/dbversion.ts). */
 export const NEWEST_NUMBER = migrationNumber(NEWEST_MIGRATION);
 

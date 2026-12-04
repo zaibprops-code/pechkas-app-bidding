@@ -667,6 +667,10 @@ function RequestRow({ j, w, trade, near, onOpen }: { j: FeedJob; w: ProWords; tr
             <View style={[s.tag, s.tagGreen]}>
               <Text style={[s.tagText, { color: colour.white }]}>{fill(w.heldTag, { time: outAt, price: rupees(held.price_paisa) })}</Text>
             </View>
+          ) : j.my_offer?.status === 'declined' ? (
+            <View style={[s.tag, s.tagYellow]}>
+              <Text style={s.tagText}>{w.declinedTag}</Text>
+            </View>
           ) : outAt ? (
             <View style={[s.tag, s.tagNear, s.tagRow]}>
               <Icon name="moon" size={13} color={colour.green} strokeWidth={2.4} />

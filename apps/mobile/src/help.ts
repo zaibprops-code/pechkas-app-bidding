@@ -67,7 +67,7 @@ export const CUSTOMER_HELP: HelpTopic[] = [
       },
       {
         q: 'What does No thanks do?',
-        a: 'It turns down that one offer. He is told his offer was not taken, and he cannot offer on this job again. He can still see your other jobs.',
+        a: 'It turns down that one offer. He is told his offer was not taken. He may send you another offer, at a lower price for example, while your job is open. If you say no to the same technician several times, he can no longer offer on that job. He can still see your other jobs.',
       },
       {
         q: 'When does he get my address?',
@@ -386,7 +386,7 @@ export const TECHNICIAN_HELP: HelpTopic[] = [
       },
       {
         q: 'How do I make an offer?',
-        a: 'Tap a job, then accept her price, or ask for more in steps of Rs 200, 500 or 1,000, or with − and +. Add a note if you like (no phone numbers) and send. The offer lasts a limited time, and you can change it while it waits.',
+        a: 'Tap a job, then accept her price, or ask for more in steps of Rs 200, 500 or 1,000, and send. The offer lasts a limited time, and you can change it or take it back while it waits. If the customer does not take it, you are told, and you may send another offer while the job is still open.',
       },
       {
         q: 'How do I say when I will come?',

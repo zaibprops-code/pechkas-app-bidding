@@ -2,11 +2,13 @@
  * Declining one offer.
  *
  * What must hold: only the customer whose job it is can say no, only to a
- * live offer on an open job, and only once. The technician is told, and the
- * message names no street, house or number. After that the job is closed to
- * him — his feed, a new offer, its files — but only that job: her others
- * still reach him. She can still choose somebody else. And the migration
- * can be run a second time, because the owner runs them by hand.
+ * live offer on an open job. The technician is told, and the message names no
+ * street, house or number. Since A175 (migration 080) he may then offer
+ * again: the job stays in his feed, and the offer that comes back is a new
+ * offer to her. Only when she has said no to him `max_declines` times is that
+ * job closed to him: his feed, a new offer, its files. Her other jobs still
+ * reach him. She can still choose somebody else. And the migration can be
+ * run a second time, because the owner runs them by hand.
  */
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -81,7 +83,11 @@ ok('nobody was told anything', (await sentSince()).length === 0);
 // =============================================================================
 heading('Saying no');
 
-ok('Ayesha turns Bilal down', (await call('authenticated', AYESHA, DECLINE, [bilals.id])).value?.ok === true);
+{
+  const first = (await call('authenticated', AYESHA, DECLINE, [bilals.id])).value;
+  ok('Ayesha turns Bilal down', first?.ok === true, JSON.stringify(first));
+  ok('and her phone is told he may offer again', first?.again === true, JSON.stringify(first));
+}
 ok('the offer is declined', (await offerOf(job.id, BILAL)).status === 'declined');
 {
   const list = (await call('authenticated', AYESHA, `SELECT public.job_offers($1)`, [job.id])).value ?? [];
@@ -99,26 +105,93 @@ ok('the offer is declined', (await offerOf(job.id, BILAL)).status === 'declined'
   ok('nor any phone number', !/9230|0300/.test(words), words);
   ok('nobody else is told', told.every((m) => m.to === token('bilal')));
 }
-ok('saying no twice is refused', (await call('authenticated', AYESHA, DECLINE, [bilals.id])).value?.ok === false);
+ok('saying no twice to the same offer is refused', (await call('authenticated', AYESHA, DECLINE, [bilals.id])).value?.ok === false);
 {
   const { rows } = await setup(`SELECT actor, detail FROM public.job_events WHERE job_id = $1 AND what = 'offer_declined'`, [job.id]);
   ok('it is in the job\'s history, as the customer\'s', rows.length === 1 && rows[0].actor === 'customer' && rows[0].detail?.pro === 'Bilal', JSON.stringify(rows));
 }
 
 // =============================================================================
-heading('After no');
+heading('After no: he may offer again (A175)');
 
 {
   const feed = (await call('authenticated', BILAL, `SELECT public.pro_feed()`)).value;
+  const mine = (feed?.jobs ?? []).find((j) => j.id === job.id);
+  ok('the job stays in Bilal\'s feed', Boolean(mine), JSON.stringify((feed?.jobs ?? []).map((j) => j.id)));
+  ok('and says his offer was not taken', mine?.my_offer?.status === 'declined' && mine?.my_offer?.live === false, JSON.stringify(mine?.my_offer));
+  ok('her other job is in it too', (feed?.jobs ?? []).some((j) => j.id === other.id));
+}
+ok('he may still see it, so its files too', (await call('authenticated', BILAL, `SELECT public.pro_may_see($1)`, [job.id])).value === true);
+ok('one no is counted', (await setup(`SELECT declines FROM public.offers WHERE id = $1`, [bilals.id])).rows[0].declines === 1);
+// His first offer is made to look an hour old: the new one must not keep that time.
+await setup(`UPDATE public.offers SET created_at = now() - interval '1 hour' WHERE id = $1`, [bilals.id]);
+await sentSince();
+ok('he offers again, lower', (await call('authenticated', BILAL, OFFER, [job.id, 240000, 10, null])).value?.ok === true);
+{
+  const { rows } = await setup(`SELECT id, status, price_paisa, declines, created_at > now() - interval '1 minute' AS fresh FROM public.offers WHERE job_id = $1 AND pro_id = $2`, [job.id, BILAL]);
+  ok('it is the same offer, live again, at the new price', rows[0].id === bilals.id && rows[0].status === 'pending' && Number(rows[0].price_paisa) === 240000, JSON.stringify(rows[0]));
+  ok('its time starts again: to her it is a new offer', rows[0].fresh === true);
+  ok('the count of her noes is kept', rows[0].declines === 1);
+  const told = await sentSince();
+  ok('Ayesha is told of the new offer', told.some((m) => m.to === token('ayesha') && /offer/i.test(m.title ?? '')), JSON.stringify(told));
+  const list = (await call('authenticated', AYESHA, `SELECT public.job_offers($1)`, [job.id])).value ?? [];
+  ok('her list has both again, the new one last', list.length === 2 && list[1].pro_first_name === 'Bilal', JSON.stringify(list.map((o) => o.pro_first_name)));
+}
+{
+  // A price changed on an offer that is still live is the same offer: its time is kept.
+  await setup(`UPDATE public.offers SET created_at = now() - interval '3 minutes' WHERE id = $1`, [asads.id]);
+  ok('Asad changes his price while his offer is live', (await call('authenticated', ASAD, OFFER, [job.id, 270000, 25, null])).value?.ok === true);
+  ok('and it keeps its time', (await setup(`SELECT created_at < now() - interval '2 minutes' AS kept FROM public.offers WHERE id = $1`, [asads.id])).rows[0].kept === true);
+  ok('she is not told again for that', (await sentSince()).every((m) => m.to !== token('ayesha')));
+}
+{
+  const second = (await call('authenticated', AYESHA, DECLINE, [bilals.id])).value;
+  ok('she says no a second time, and is told he may offer again', second?.ok === true && second?.again === true, JSON.stringify(second));
+  const his = (await sentSince()).filter((m) => m.to === token('bilal'));
+  ok('Bilal is told he may send another offer', his.length === 1 && /another offer/i.test(his[0]?.body ?? ''), JSON.stringify(his));
+  ok('he does', (await call('authenticated', BILAL, OFFER, [job.id, 230000, 10, null])).value?.ok === true);
+  await sentSince();
+  const third = (await call('authenticated', AYESHA, DECLINE, [bilals.id])).value;
+  ok('the third no is the last: her phone is told he cannot offer again', third?.ok === true && third?.again === false, JSON.stringify(third));
+  const last = (await sentSince()).filter((m) => m.to === token('bilal'));
+  ok('and so is he', last.length === 1 && /cannot offer on this job again/i.test(last[0]?.body ?? ''), JSON.stringify(last));
+  const words = JSON.stringify(last);
+  ok('still no street, house, landmark, gate note or number', !/Street 34|House 12|markaz|Chowkidar|9230|0300/i.test(words), words);
+}
+{
+  const feed = (await call('authenticated', BILAL, `SELECT public.pro_feed()`)).value;
   const ids = (feed?.jobs ?? []).map((j) => j.id);
-  ok('the job leaves Bilal\'s feed', !ids.includes(job.id), JSON.stringify(ids));
+  ok('now the job leaves Bilal\'s feed', !ids.includes(job.id), JSON.stringify(ids));
   ok('her other job is still in it: this is not a block', ids.includes(other.id), JSON.stringify(ids));
 }
-ok('he cannot offer on it again', (await call('authenticated', BILAL, OFFER, [job.id, 240000, 10, null])).value?.ok === false);
+ok('he cannot offer on it again', (await call('authenticated', BILAL, OFFER, [job.id, 220000, 10, null])).value?.ok === false);
 ok('the offer stays declined after trying', (await offerOf(job.id, BILAL)).status === 'declined');
 ok('he may no longer see it, so not its files either', (await call('authenticated', BILAL, `SELECT public.pro_may_see($1)`, [job.id])).value === false);
 ok('Asad still may', (await call('authenticated', ASAD, `SELECT public.pro_may_see($1)`, [job.id])).value === true);
 ok('he can still offer on her other job', (await call('authenticated', BILAL, OFFER, [other.id, 250000, 15, null])).value?.ok === true);
+{
+  const { rows } = await setup(`SELECT count(*)::int AS n FROM public.job_events WHERE job_id = $1 AND what = 'offer_declined'`, [job.id]);
+  ok('every no is in the job\'s history', rows[0].n === 3, JSON.stringify(rows));
+}
+
+// =============================================================================
+heading('How many noes is a setting of Pechkas Support');
+
+{
+  const lim = (await setup(`SELECT lo, hi FROM public.setting_limits WHERE key = 'max_declines'`)).rows[0];
+  ok('from 1 to 10', lim?.lo === 1 && lim?.hi === 10, JSON.stringify(lim));
+  await setup(`UPDATE public.settings SET value = 1 WHERE key = 'max_declines'`);
+  const third = (await call('authenticated', AYESHA, POST, ['Third AC, the lounge'])).value;
+  ok('with 1, the first no closes the job to him, as it used to', await (async () => {
+    await call('authenticated', BILAL, OFFER, [third.id, 250000, 15, null]);
+    const r = (await call('authenticated', AYESHA, DECLINE, [(await offerOf(third.id, BILAL)).id])).value;
+    const sees = (await call('authenticated', BILAL, `SELECT public.pro_may_see($1)`, [third.id])).value;
+    return r?.ok === true && r?.again === false && sees === false;
+  })());
+  await setup(`UPDATE public.settings SET value = 3 WHERE key = 'max_declines'`);
+  await call('authenticated', AYESHA, `SELECT public.cancel_job($1, 'other', NULL)`, [third.id]);
+  await sentSince();
+}
 
 // =============================================================================
 heading('Closed offers, and choosing after');
@@ -138,12 +211,13 @@ heading('The owner runs migrations by hand');
 {
   let error = null;
   try {
-    await db.exec(await readFile(join(MIGRATIONS, '014_declining_an_offer.sql'), 'utf8'));
+    await db.exec(await readFile(join(MIGRATIONS, '080_offer_again.sql'), 'utf8'));
   } catch (e) {
     error = e.message;
   }
   ok('running it a second time works', error === null, error);
   ok('and leaves the declined offer as it was', (await offerOf(job.id, BILAL)).status === 'declined');
+  ok('with its count', (await setup(`SELECT declines FROM public.offers WHERE job_id = $1 AND pro_id = $2`, [job.id, BILAL])).rows[0].declines === 3);
 }
 
 report();

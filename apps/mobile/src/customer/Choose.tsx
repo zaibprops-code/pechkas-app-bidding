@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { Animated, Easing, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -12,7 +12,7 @@ import { ask } from '../supabase';
 import { colour, font, glow, shadow } from '../theme';
 import { DuoIcon } from '../components/DuoIcon';
 import { Face } from './Face';
-import { CancelSheet, useOffers, type Extra } from './Waiting';
+import { CancelSheet, offerKey, useOffers, useStillness, type Extra } from './Waiting';
 import type { Job, Offer } from './JobCard';
 
 /**
@@ -26,7 +26,11 @@ import type { Job, Offer } from './JobCard';
  * big, his initial, name, rating (or New) and jobs, his trade and years,
  * and No thanks / Choose Bilal side by side. On Choose, a darker yellow
  * grows from the right edge towards the left as the offer runs out; when it
- * reaches the left, the offer is over. A tap on his name opens his profile.
+ * reaches the left, the offer is over. An offer waits minutes, not seconds
+ * as a ride app's does, so that growth alone is too slow to see (the owner,
+ * 4 December 2026: "i also saw no animation in this thing"): the time left
+ * is counted under the name, second by second, and a soft light runs along
+ * the button. A tap on his name opens his profile.
  * Anything the database says about one offer that she must know — parts in
  * his price, a photo she checks at the door, a checked first job — sits
  * under his line, only when it is there.
@@ -52,11 +56,12 @@ export function useOfferActions(job: Job, onChanged: () => void, drop: (id: stri
   async function decline(o: Offer) {
     setBusy(o.id);
     setMsg(null);
-    const r = await ask('decline_offer', { p_offer: o.id });
+    const r = await ask<{ again?: boolean }>('decline_offer', { p_offer: o.id });
     setBusy(null);
     if (!r.ok) return setMsg(r.why);
     drop(o.id);
-    toast.show(done(`${o.pro_first_name} is told, and cannot offer on this job again.`, 'Offer declined'));
+    // A175: he may send another offer, until she has said no to him a few times on this job.
+    toast.show(done(r.again === false ? `${o.pro_first_name} is told, and cannot offer on this job again.` : `${o.pro_first_name} is told. He may send you another offer.`, 'Offer declined'));
     onChanged();
   }
   return { busy, msg, choose, decline };
@@ -69,6 +74,71 @@ export function usedOf(o: Offer & { created_at?: string }, now: number) {
   const total = Math.max(60000, ends - began);
   return Math.max(0, Math.min(1, 1 - (ends - now) / total));
 }
+
+/** Minutes and seconds left, "4:07". */
+export function leftText(ms: number) {
+  const sec = Math.max(0, Math.ceil(ms / 1000));
+  return `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
+}
+
+/**
+ * Choose, with the offer's time on it. The darker yellow is the time used:
+ * it glides from the right edge towards the left for the whole of the time
+ * left, on the phone's own thread, not in steps. The time left is counted
+ * under his name, and a soft light crosses the button every few seconds.
+ * Only transform moves; with "remove animations" the light is gone and the
+ * darker part is simply where it should be.
+ */
+function ChooseButton({ o, now, busy, onPress }: { o: Offer; now: number; busy: string | null; onPress: () => void }) {
+  const still = useStillness();
+  const left = Math.max(0, new Date(o.expires_at).getTime() - now);
+  const run = useRef(new Animated.Value(usedOf(o, Date.now()))).current;
+  const light = useRef(new Animated.Value(0)).current;
+  const [wide, setWide] = useState(0);
+  useEffect(() => {
+    const at = Date.now();
+    const ends = new Date(o.expires_at).getTime();
+    run.setValue(usedOf(o, at));
+    if (still || ends <= at) return;
+    const glide = Animated.timing(run, { toValue: 1, duration: ends - at, easing: Easing.linear, useNativeDriver: true });
+    glide.start();
+    return () => glide.stop();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [o.expires_at, o.created_at, still, run]);
+  useEffect(() => {
+    if (still) return;
+    const loop = Animated.loop(
+      Animated.sequence([
+        Animated.delay(1500),
+        Animated.timing(light, { toValue: 1, duration: 900, easing: Easing.inOut(Easing.quad), useNativeDriver: true }),
+        Animated.timing(light, { toValue: 0, duration: 0, useNativeDriver: true }),
+      ]),
+    );
+    loop.start();
+    return () => loop.stop();
+  }, [still, light]);
+  const mine = busy === o.id;
+  return (
+    <Press
+      onPress={busy ? undefined : onPress}
+      accessibilityRole="button"
+      accessibilityLabel={`Choose ${o.pro_first_name}, ${Math.ceil(left / 60000)} minutes left on this offer`}
+      accessibilityState={{ busy: mine }}
+      sink={0.96}
+      style={[s.btn, s.yes]}
+    >
+      <View style={StyleSheet.absoluteFill} pointerEvents="none" onLayout={(e) => setWide(e.nativeEvent.layout.width)}>
+        <Animated.View style={[s.yesRun, { transform: [{ scaleX: still ? usedOf(o, now) : run }] }]} />
+        {!still && wide ? <Animated.View style={[s.yesLight, { transform: [{ translateX: light.interpolate({ inputRange: [0, 1], outputRange: [-LIGHT, wide] }) }] }]} /> : null}
+      </View>
+      <Text style={s.yesText} numberOfLines={1}>
+        {mine ? 'Choosing…' : `Choose ${o.pro_first_name}`}
+      </Text>
+      {mine ? null : <Text style={s.yesLeft}>{leftText(left)} left</Text>}
+    </Press>
+  );
+}
+const LIGHT = 54;
 
 /** One offer: the price and minutes big, who he is, then No thanks and Choose. */
 export function OfferCard({ o, far, trade, now, busy, onChoose, onDecline }: {
@@ -84,8 +154,6 @@ export function OfferCard({ o, far, trade, now, busy, onChoose, onDecline }: {
   const min = far?.eta_seconds !== null && far?.eta_seconds !== undefined ? Math.max(1, Math.round(far.eta_seconds / 60)) : null;
   const km = far ? far.route_m ?? far.distance_m : null;
   const away = min !== null ? `${min} min` : km !== null && km !== undefined ? (km < 1000 ? '< 1 km' : `${Math.round(km / 1000)} km`) : null;
-  const left = Math.max(0, new Date(o.expires_at).getTime() - now);
-  const used = usedOf(o, now);
   return (
     <View style={s.card}>
       <View style={s.priceRow}>
@@ -120,18 +188,7 @@ export function OfferCard({ o, far, trade, now, busy, onChoose, onDecline }: {
         <Press onPress={busy ? undefined : onDecline} accessibilityRole="button" accessibilityLabel={`No thanks to ${o.pro_first_name}`} sink={0.96} style={[s.btn, s.no]}>
           <Text style={s.noText}>No thanks</Text>
         </Press>
-        {/* The darker yellow is the time used: it grows from the right edge towards the left. Only transform moves. */}
-        <Press
-          onPress={busy ? undefined : onChoose}
-          accessibilityRole="button"
-          accessibilityLabel={`Choose ${o.pro_first_name}, ${Math.ceil(left / 60000)} minutes left on this offer`}
-          accessibilityState={{ busy: busy === o.id }}
-          sink={0.96}
-          style={[s.btn, s.yes]}
-        >
-          <View style={[s.yesRun, { transform: [{ scaleX: used }] }]} pointerEvents="none" />
-          <Text style={s.yesText}>{busy === o.id ? 'Choosing…' : `Choose ${o.pro_first_name}`}</Text>
-        </Press>
+        <ChooseButton o={o} now={now} busy={busy} onPress={onChoose} />
       </View>
     </View>
   );
@@ -177,7 +234,7 @@ export function ChooseView({ job, trade, tick, onChanged }: { job: Job; trade: s
         ) : null}
 
         {live.map((o) => (
-          <OfferCard key={o.id} o={o} far={far[o.id]} trade={trade} now={now} busy={busy} onChoose={() => choose(o)} onDecline={() => decline(o)} />
+          <OfferCard key={offerKey(o)} o={o} far={far[o.id]} trade={trade} now={now} busy={busy} onChoose={() => choose(o)} onDecline={() => decline(o)} />
         ))}
         <Notice text={msg} />
       </ScrollView>
@@ -213,7 +270,10 @@ const s = StyleSheet.create({
   yes: { flex: 1.25, backgroundColor: colour.yellow },
   // The time used on the offer: a darker yellow from the right edge, growing towards the left (A147, as inDrive).
   yesRun: { position: 'absolute', right: 0, top: 0, bottom: 0, width: '100%', backgroundColor: glow.yellow[3], transformOrigin: 'right' },
-  yesText: { fontFamily: font.display, fontSize: 15, color: colour.ink },
+  // The soft light that crosses Choose every few seconds: the offer is live, and its time is running.
+  yesLight: { position: 'absolute', left: 0, top: 0, bottom: 0, width: LIGHT, backgroundColor: 'rgba(255, 255, 255, 0.42)' },
+  yesText: { fontFamily: font.display, fontSize: 15, lineHeight: 19, color: colour.ink },
+  yesLeft: { fontFamily: font.bodySemi, fontSize: 12, lineHeight: 15, color: colour.onYellow, fontVariant: ['tabular-nums'] },
   empty: { fontFamily: font.body, fontSize: 15, lineHeight: 21, color: colour.inkSoft },
   back: { alignSelf: 'flex-start', minHeight: 44, justifyContent: 'center' },
   backText: { fontFamily: font.bodySemi, fontSize: 15, color: colour.green, textDecorationLine: 'underline' },

@@ -22,7 +22,8 @@ import { ago, awayText, ETAS, STEPS, whenText, type Feed, type FeedJob, type Fir
  * the approved mock's sheet had, in the same order: the job, her name and
  * how far; her words and files; her offer and what he keeps; "Or ask for
  * more"; and **Accept for Rs …**, now fixed at the foot where a thumb is.
- * Once sent: "✓ Offer sent to …" with Change and Withdraw.
+ * Once sent: "✓ Offer sent to …" with Change and Withdraw. If she says No
+ * thanks the job stays here and says so, and he may send another (A175).
  *
  * It asks pro_feed() again every 15 seconds while it is in front, so an
  * offer that runs out, or a job somebody else got, shows at once. Every rule
@@ -237,6 +238,13 @@ function Request({ j, feed, away, firstCap, onChanged }: { j: FeedJob; feed: Fee
           ) : (
             <>
               {j.my_offer && !j.my_offer.live && j.my_offer.status === 'pending' ? <Text style={s.expired}>{w.expired}</Text> : null}
+              {/* A175: she said No thanks. The job is still here, so he may send another offer. */}
+              {j.my_offer?.status === 'declined' ? (
+                <View style={[s.card, s.declinedCard]}>
+                  <Icon name="refresh" size={20} color={colour.ink} strokeWidth={2.2} />
+                  <Text style={[s.fact, { flex: 1 }]}>{fill(w.declinedLine, { name: j.customer_first_name, price: rupees(j.my_offer.price_paisa) })}</Text>
+                </View>
+              ) : null}
               {outAt ? (
                 <View style={[s.card, s.nightCard]}>
                   <Icon name="moon" size={20} color={colour.green} strokeWidth={2.2} />
@@ -356,6 +364,7 @@ const s = StyleSheet.create({
   chipText: { fontFamily: font.display, fontSize: 15, color: colour.ink },
   fact: { fontFamily: font.bodyMedium, fontSize: 13.5, color: colour.inkSoft },
   nightCard: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  declinedCard: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colour.softYellow },
   input: { minHeight: 52, paddingHorizontal: 14, borderRadius: 14, borderWidth: 1, borderColor: colour.rule, backgroundColor: colour.white, fontFamily: font.bodySemi, fontSize: 17, color: colour.ink },
   error: { fontFamily: font.bodySemi, fontSize: 13.5, color: colour.brick },
   expired: { fontFamily: font.bodySemi, fontSize: 13.5, color: colour.brick, paddingHorizontal: 6 },

@@ -87,7 +87,7 @@ export type Extra = { offer_id: string; eta_seconds: number | null; route_m: num
 const clockOf = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 
 /** True when the phone asks for no animations: then everything is simply in place. */
-function useStillness() {
+export function useStillness() {
   const [still, setStill] = useState(false);
   useEffect(() => {
     let alive = true;
@@ -100,6 +100,13 @@ function useStillness() {
   }, []);
   return still;
 }
+
+/**
+ * One offer as she met it. A technician has one offer on a job, changed in place, so when it comes
+ * again (after No thanks, or once it had run out) it has the same id and a new time: to her that is
+ * a new offer, with its own card and its own sound.
+ */
+export const offerKey = (o: Offer) => `${o.id}:${o.created_at ?? ''}`;
 
 /** The offers on her job, and how far each technician is: `arrived` in the order they came, `offers` nearest first. */
 export function useOffers(job: Job, tick: number) {
@@ -214,7 +221,7 @@ export function WaitingView({ job, search, trade, tick, onChanged, notify, askNo
   const known = useRef<Set<string> | null>(null);
   useEffect(() => {
     if (!ready) return;
-    const ids = arrived.map((o) => o.id);
+    const ids = arrived.map(offerKey);
     if (known.current === null) {
       known.current = new Set(ids);
       return;
@@ -551,21 +558,21 @@ function OffersOver({ job, trade, offers, far, now, top, end, onChanged, drop }:
 }) {
   const { busy, msg, choose, decline } = useOfferActions(job, onChanged, drop);
   const [items, setItems] = useState<{ o: Offer; leaving: boolean }[]>(() => offers.map((o) => ({ o, leaving: false })));
-  const ids = offers.map((o) => o.id).join(',');
+  const ids = offers.map(offerKey).join(',');
   useEffect(() => {
     setItems((list) => {
       const next = list.map((it) => {
-        const fresh = offers.find((o) => o.id === it.o.id);
+        const fresh = offers.find((o) => offerKey(o) === offerKey(it.o));
         return fresh ? { o: fresh, leaving: false } : { ...it, leaving: true };
       });
-      for (const o of offers) if (!next.some((it) => it.o.id === o.id)) next.push({ o, leaving: false });
+      for (const o of offers) if (!next.some((it) => offerKey(it.o) === offerKey(o))) next.push({ o, leaving: false });
       return next;
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ids]);
-  const gone = (id: string) => {
+  const gone = (key: string) => {
     LayoutAnimation.configureNext({ duration: 260, update: { type: LayoutAnimation.Types.easeInEaseOut } });
-    setItems((list) => list.filter((it) => it.o.id !== id));
+    setItems((list) => list.filter((it) => offerKey(it.o) !== key));
   };
   return (
     <ScrollView style={StyleSheet.absoluteFill} contentContainerStyle={{ paddingTop: top, paddingHorizontal: 12, paddingBottom: end, gap: 12 }}>
@@ -579,7 +586,7 @@ function OffersOver({ job, trade, offers, far, now, top, end, onChanged, drop }:
         </View>
       </View>
       {items.map(({ o, leaving }) => (
-        <Arrive key={o.id} leaving={leaving} onGone={() => gone(o.id)}>
+        <Arrive key={offerKey(o)} leaving={leaving} onGone={() => gone(offerKey(o))}>
           <OfferCard o={o} far={far[o.id]} trade={trade} now={now} busy={busy} onChoose={() => choose(o)} onDecline={() => decline(o)} />
         </Arrive>
       ))}

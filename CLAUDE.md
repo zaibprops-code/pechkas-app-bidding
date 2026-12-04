@@ -931,11 +931,20 @@ cd apps/mobile && EXPO_OFFLINE=1 npx expo export --platform android
 - **Choose a technician** (`OfferCard` and `useOfferActions` in
   `Choose.tsx`, drawn over her map by `OffersOver`, and as a page of its
   own at `/job/<id>?view=choose`): short cards in the order the offers
-  came, the price and minutes big, his initial, name,
+  came, the price and minutes big, his photo, name,
   rating or New, jobs, trade and years, **No thanks** / **Choose Bilal**
   side by side (no confirm step); on **Choose** a darker yellow grows from
   the right edge towards the left as the offer's time is used (`usedOf()`,
-  from `created_at` to `expires_at`), as inDrive's does; his name opens his profile page (`app/technician/[offer].tsx`); parts, the door photo, a checked
+  from `created_at` to `expires_at`), as inDrive's does. **An offer waits
+  minutes (`offer_minutes`, 10), not seconds as a ride's does, so that
+  growth alone is too slow to see** (the owner's phone, 4 December 2026: "i
+  also saw no animation in this thing"): `ChooseButton` glides the darker
+  part for the whole of the time left on the phone's own thread, counts
+  the time left under his name second by second ("9:41 left",
+  `leftText()`), and a soft light crosses the button every few seconds
+  (transform only; none with "remove animations"). **A card and its sound
+  go by `offerKey()` (id and `created_at`), never the id alone**: an offer
+  that comes again has the same id (A175, below). His name opens his profile page (`app/technician/[offer].tsx`); parts, the door photo, a checked
   first job and his note only when they apply.
 - **Him coming is done the inDrive way since A151** (`Coming.tsx`, chosen /
   on_way / arrived; the owner's two inDrive recordings of 30 November 2026
@@ -1387,10 +1396,30 @@ cd apps/mobile && EXPO_OFFLINE=1 npx expo export --platform android
 - **"No thanks" is `decline_offer()`** (migration `…_declining_an_offer`):
   her own job, open, the offer live, behind the same job-row lock as
   `choose_offer()`. The offer becomes `declined`; `on_offer()` tells him
-  once ("Your offer was not taken", trade, sector and ref only); and
+  once ("Your offer was not taken", trade, sector and ref only). It is
+  logged as `offer_declined`. **After it he may offer again (A175, the
+  owner, 4 December 2026, on his two-phone test: the job vanished from the
+  technician's phone, "which is wrong i think indrive does not handle it
+  this way"; migration `080_offer_again`).** The job stays in his feed
+  (`my_offer.status` `declined`: his list says **Offer not taken**, his
+  request page "… did not take your offer of Rs … You can send another")
+  and `make_offer()` brings the same row back to life. **One guard, so No
+  thanks still means something:** `offers.declines` counts her noes to him
+  on that job (trigger `offers_again`, whoever declines), and at
+  `max_declines` (3 as built, Pechkas Support 1–10; 1 is the old rule)
   `pro_may_see_as()` closes that one job to him — feed, new offer, files,
-  notifications — without blocking him from her other jobs. It is logged
-  as `offer_declined`. `declining.test.mjs` breaks if that rule goes.
+  notifications — as it used to at the first. Her other jobs always reach
+  him. He is told which it is (`declined.body` "you may send another
+  offer", `declined.last` "you cannot offer on this job again"), and
+  `decline_offer()` returns `again`, so her screen says the same.
+  **An offer that becomes live again is a new offer to her**: the same
+  trigger starts its `created_at` again (declined, taken back, run out or
+  passed over, then offered again), so its card takes its place in the
+  order they came and its Choose button starts full; a price changed on an
+  offer that is still live keeps its time. Never give `pro_may_see_as()`
+  back the plain `status = 'declined'` lock: an older file run by itself
+  would (023, 029, 033, 048 and 014 define it that way). Tests:
+  `declining.test.mjs`.
 - **When nobody offers, she decides and the job closes itself** (migration
   `…_when_nobody_offers`, the owner's rule; the office is not involved).
   `nudge_no_offers()` (pg_cron, every minute) tells her once when nobody

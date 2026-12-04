@@ -15,7 +15,7 @@ async function close(p, label) {
 export default async function run({ start, take: plainTake, takeLong: plainLong }) {
   // Green-topped screens ask the phone for a light status bar (StatusBar style="light"), so the
   // picture draws the clock and icons in white there, as the phone would.
-  const LIGHT = /^(52-|53-tech-offer-sent|53-tech-offer-held|61-tech-settings($|-rating|-delete)|62-|63-(?!tech-support-thread|tech-message-sent))/; // the Sent page is light, so its clock is dark
+  const LIGHT = /^(52-|53-tech-offer-sent|53-tech-offer-held|53-tech-offer-not-taken|61-tech-settings($|-rating|-delete)|62-|63-(?!tech-support-thread|tech-message-sent))/; // the Sent page is light, so its clock is dark
   const take = async (p, file, ...rest) => {
     const light = LIGHT.test(file);
     if (light) await phoneBars(p, true);
@@ -78,6 +78,23 @@ export default async function run({ start, take: plainTake, takeLong: plainLong 
     await go(p, '/pro');
     await p.waitForTimeout(3000);
     await take(p, '53-tech-jobs-offer-sent', 'Jobs list, after his offer is sent');
+
+    // A175: she says No thanks. The job stays with him, says so, and he may send another offer.
+    {
+      const feed = await rpc(p, P.BILAL, 'pro_feed');
+      const fan = (feed.jobs ?? []).find((j) => j.title === 'Ceiling fan installation');
+      const offers = await rpc(p, P.SARA, 'job_offers', { p_job: fan.id });
+      await rpc(p, P.SARA, 'decline_offer', { p_offer: offers[0].id });
+      await go(p, '/');
+      await go(p, '/pro');
+      await p.waitForTimeout(3000);
+      await take(p, '53-tech-jobs-offer-not-taken', 'Jobs list, after she said No thanks: the job is still his to offer on');
+      await go(p, `/pro/request/${fan.id}`);
+      await p.waitForTimeout(2500);
+      await take(p, '53-tech-offer-not-taken', 'A job after No thanks: he may send another offer');
+      await go(p, '/pro');
+      await p.waitForTimeout(1500);
+    }
 
     await R(p).getByRole('switch').first().click();
     await p.waitForTimeout(2500);
