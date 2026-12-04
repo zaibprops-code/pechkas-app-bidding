@@ -107,9 +107,15 @@ cd apps/mobile && EXPO_OFFLINE=1 npx expo export --platform android
 ## Rules that are not negotiable
 
 ### Trust and safety
-- **A CNIC number or CNIC image never enters this repository or the
-  database.** Only that it was checked, when, by whom and how. `db:test` fails
-  on anything shaped like one.
+- **A CNIC number never enters this repository or the database, and a
+  CNIC picture never enters the repository or a table.** Only that it was
+  checked, when, by whom and how. `db:test` fails on anything shaped like a
+  number. **The one place a picture of a card may be (A171, the owner, 4
+  December 2026) is the private storage bucket `identity-cards`**, which
+  only the owner's login can open: see "Pechkas checks the CNIC itself"
+  below. Nothing else may keep, copy, show or send one: not `job-media`,
+  not a notification, not a log, not a test file (the tests and the
+  screenshots use a drawn card with no writing).
 - **Never invent** prices, ratings, reviews, job counts or statistics. A new
   technician shows "New". Unknown values are visible placeholders in square
   brackets.
@@ -711,6 +717,8 @@ cd apps/mobile && EXPO_OFFLINE=1 npx expo export --platform android
 - `APP_EDITION` is 12: an older copy decides the day of a job with 9pm
   typed in, so it posts for the wrong day once the hours differ. Tests:
   `jobhours.test.mjs`, `latefrom.test.mjs`, `when.test.ts`.
+  (It is 13 since A171: an older copy would open the identity company's
+  page while Pechkas checks the cards itself.)
 - **While the app is being tested, any hours may be chosen (A169, the
   owner, 4 December 2026: "since I am testing the app for now, I should be
   able to check and set any time within 24 hours"; migration
@@ -1616,6 +1624,55 @@ cd apps/mobile && EXPO_OFFLINE=1 npx expo export --platform android
   like everything else; keeping it longer is the owner's and a lawyer's
   question (D37.2). The legal pages on the website still say "NADRA" and
   must be changed before the check is on for the public.
+- **Pechkas checks the CNIC itself (A171, migration
+  `078_cnic_checked_by_pechkas`, tests `cnicbyhand.test.mjs`).** The
+  owner's choice until there is a budget for Didit, which stays built and
+  off: a human step in a routine check, chosen knowingly, because nothing
+  else can check a card for free. **`identity_mode()` is off / hand /
+  company, and only one can be on**: `admin_identity_by_hand()` (owner)
+  switches the hand check, `admin_identity_service()` switches it off when
+  a company goes on, `identity_start()` refuses while it is by hand (field
+  `update`, for an older copy). He sends three pictures, each taken with
+  Pechkas' camera (`app/pro/cnic.tsx`, in `onTheForm()` so the gate leaves
+  him there): front, back, himself holding the card, uploaded to
+  **`identity-cards`** under his own folder, then
+  `identity_send_cards(front, back, face)`: his own fresh uploads, one
+  check waiting at a time, three sends a day, the office told
+  (`cards_waiting`). **The result is an `identity_checks` row with
+  `by_hand`**, so every door that asks `identity_ok()` needed no change;
+  `identity_line()` says kind `hand`, which screens word **"CNIC checked
+  by Pechkas"** — never "verified", which stays a company's word.
+  `my_identity()` is his view (mode, state none / waiting / checked /
+  again, reason, note, sends left). **The storage rules are the
+  privacy**: INSERT only into his own folder while he may send
+  (`may_send_cards()`), SELECT his own folder or `may_open_cards()`
+  (`is_owner()`), DELETE only the owner — a technician can never delete
+  his card, so one cannot vanish after approval; other staff, customers
+  and technicians can open nothing. **The owner's page is the panel's
+  CNIC checks** (`apps/admin/src/IdentityCards.tsx`,
+  `admin_identity_cards()`, which raises for anybody but the owner; the
+  menu row counts `admin_cards_waiting()`): the oldest waiting first, four
+  pictures (signed links, an hour), one-tap **Approve**, or a ready-made
+  reason. **The reasons are `CARD_REASONS` in
+  `packages/shared/src/cards.ts`** — the code, the panel's label and the
+  sentence the technician reads — and must equal the database's
+  `card_reasons()` (the test compares them); `other` needs a note, and no
+  note may hold a card or phone number. `admin_decide_cards()`: the latest
+  decision stands, each is kept in `identity_decisions`, the same decision
+  again tells nobody, and the notification (`cards_ok`, `cards_again`)
+  never says the reason. **The database cannot delete a stored file**, so
+  pictures that must go (replaced by a new send, or their account deleted:
+  trigger `pro_cards_gone`) are listed in `identity_files_gone`, with no
+  person, and the owner's panel deletes them whenever that page is open
+  (`admin_card_files_gone()`, `admin_card_files_cleared()`, which checks
+  the file is really gone). `CardsOf` on a technician's First jobs record
+  opens his pictures later, for an issue. A technician's push word needs
+  its `ur` column filled (an old rule, checked when 007 is run again).
+  **Before the public**: the privacy page, technician agreement and
+  delete-account page (website repository) must say Pechkas keeps these
+  photos; `docs/store/data-safety.md` and `app-store.md` already do. An AI
+  or outside service reading the cards is a new decision (money, and the
+  cards leave Pechkas): never add one without the owner.
 - **A trial job counts only through `trial_review()`**: all four answers
   yes, before and after photos, no claim, no payment case, its
   `commission:<job>` posting paid by final money (`fee_paid_final()`, A5:

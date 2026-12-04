@@ -10,6 +10,7 @@ import { Sheet } from '../src/components/Sheet';
 import { pictureOf, WorkArt } from '../src/components/WorkArt';
 import { Loading, Notice, SystemBars, useScrollEnd } from '../src/components/ui';
 import { useAccount } from '../src/account';
+import { myIdentity } from '../src/identity';
 import { openLegal } from '../src/legal';
 import { ask, supabase } from '../src/supabase';
 import { colour, font, shadow, TAP } from '../src/theme';
@@ -58,6 +59,11 @@ export default function DeleteAccount() {
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const pro = account?.role === 'pro';
+  // A171: photos of his CNIC, if he sent any, are in storage only Pechkas can empty: said honestly, not as "at once".
+  const [cards, setCards] = useState(false);
+  useEffect(() => {
+    if (pro) myIdentity().then((id) => setCards(Boolean(id?.sent_at)));
+  }, [pro]);
 
   useFocusEffect(
     useCallback(() => {
@@ -182,6 +188,7 @@ export default function DeleteAccount() {
               </View>
             ))}
           </View>
+          {cards ? <Text style={[s.small, s.after]}>The photos of your CNIC are removed from Pechkas’ storage after your account is deleted, not at this moment. Nobody but Pechkas can open them until then.</Text> : null}
           <View style={s.kept}>
             <View style={s.keptTile}>
               <DuoIcon name="lock" size={22} />
@@ -345,6 +352,7 @@ const s = StyleSheet.create({
   lineText: { flex: 1, fontFamily: font.bodySemi, fontSize: 15, color: colour.ink },
   kept: { flexDirection: 'row', gap: 12, alignItems: 'flex-start', padding: 14, borderRadius: 20, backgroundColor: colour.tile },
   keptTile: { width: 40, height: 40, borderRadius: 13, backgroundColor: colour.white, alignItems: 'center', justifyContent: 'center' },
+  after: { marginTop: -4, paddingHorizontal: 4 },
   keptTitle: { fontFamily: font.display, fontSize: 14.5, color: colour.ink },
   small: { fontFamily: font.body, fontSize: 13.5, lineHeight: 20, color: colour.steel },
   strong: { fontFamily: font.displayBold, color: colour.ink },

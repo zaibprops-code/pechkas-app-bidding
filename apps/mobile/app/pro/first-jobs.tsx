@@ -15,7 +15,7 @@ import { detailOf, takePhoto, upload } from '../../src/post/media';
 import { useAccount } from '../../src/account';
 import { useLists } from '../../src/lists';
 import { ask, supabase } from '../../src/supabase';
-import { openIdentityCheck } from '../../src/identity';
+import { myIdentity, openIdentityCheck, type MyIdentity } from '../../src/identity';
 import { done, notSetUp, type Message } from '../../src/message';
 import { noAnswer, type NoAnswer } from '../../src/net';
 import { fill, useProWords, type ProWords } from '../../src/words';
@@ -47,7 +47,7 @@ export type MyTrades = {
   face: { path: string; locked: boolean } | null;
   face_change: { status: 'waiting' | 'approved' | 'refused'; note: string | null } | null;
   missing: 'phone' | 'face' | 'rules' | null;
-  identity: { kind: 'verified' | 'staff' | 'phone' | 'none'; on?: string };
+  identity: { kind: 'verified' | 'hand' | 'staff' | 'phone' | 'none'; on?: string };
   identity_ok: boolean;
   identity_service: boolean;
   identity_pending: boolean;
@@ -73,6 +73,7 @@ export default function FirstJobs() {
   const { w } = useProWords();
   const insets = useSafeAreaInsets();
   const [data, setData] = useState<MyTrades | null>(null);
+  const [id, setId] = useState<MyIdentity | null>(null);
   const [trouble, setTrouble] = useState<NoAnswer | null>(null);
   const [notice, setNotice] = useState<string | Message | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
@@ -86,6 +87,7 @@ export default function FirstJobs() {
     }
     setTrouble(null);
     setData((d as MyTrades) ?? null);
+    setId(await myIdentity());
   }, []);
   useFocusEffect(
     useCallback(() => {
@@ -116,6 +118,8 @@ export default function FirstJobs() {
   }
 
   async function identity() {
+    // A171: Pechkas checks his CNIC itself, on its own page.
+    if (id?.mode === 'hand') return router.push('/pro/cnic');
     setBusy('identity');
     const r = await openIdentityCheck();
     setBusy(null);
@@ -162,12 +166,14 @@ export default function FirstJobs() {
               }
             />
             <Step
-              done={data.identity.kind === 'verified'}
+              done={data.identity.kind === 'verified' || data.identity.kind === 'hand'}
               label={w.stepIdentity}
-              value={identityLine(data, w)}
+              value={identityLine(data, w, id)}
               last
               action={
-                data.identity.kind === 'verified' ? null : data.identity_service ? (
+                data.identity.kind === 'verified' || data.identity.kind === 'hand' ? null : data.identity_service && id?.mode === 'hand' ? (
+                  id.state === 'waiting' ? null : <Pill label={id.state === 'again' ? w.cnicAgain : w.cnicStart} onPress={identity} />
+                ) : data.identity_service ? (
                   <Pill label={data.identity_pending ? w.idContinue : w.idStart} onPress={identity} busy={busy === 'identity'} />
                 ) : (
                   // Built, not switched on yet: shown all the same, and a tap says why (the owner's rule).
@@ -183,7 +189,7 @@ export default function FirstJobs() {
               <Tick text={w.limitsTrial} />
               <Tick text={data.price_cap_paisa ? `${w.limitsBasic} The limit is ${rupees(data.price_cap_paisa)}.` : w.limitsBasic} />
               <Tick text={w.limitsCheck} />
-              {!data.identity_ok ? <Tick text={data.identity_service ? w.limitsIdentityOn : w.limitsIdentity} /> : null}
+              {!data.identity_ok ? <Tick text={data.identity_service ? (id?.mode === 'hand' ? w.limitsCnicOn : w.limitsIdentityOn) : w.limitsIdentity} /> : null}
               <Tick text={w.limitsRisky} />
             </Card>
           ) : null}
@@ -237,8 +243,11 @@ function quizLine(q: Quiz, w: ProWords) {
   return w.quizTodo;
 }
 
-function identityLine(d: MyTrades, w: ProWords) {
+function identityLine(d: MyTrades, w: ProWords, id: MyIdentity | null) {
   if (d.identity.kind === 'verified') return fill(w.idVerified, { date: day(d.identity.on!) });
+  if (d.identity.kind === 'hand') return fill(w.cnicChecked, { date: day(d.identity.on!) });
+  if (id?.mode === 'hand' && id.state === 'waiting') return w.cnicPending;
+  if (id?.mode === 'hand' && id.state === 'again') return w.cnicRedo;
   if (d.identity.kind === 'staff') return fill(w.idStaff, { date: day(d.identity.on!) });
   if (d.identity_pending) return w.idPending;
   return d.identity.kind === 'phone' ? w.idPhone : w.idNone;

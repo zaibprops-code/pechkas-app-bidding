@@ -10,7 +10,7 @@ import { Press } from '../../src/components/Press';
 import { Loading, Notice, SystemBars } from '../../src/components/ui';
 import { BigButton, formStyles as fs } from '../../src/pro/Form';
 import { useAccount } from '../../src/account';
-import { openIdentityCheck } from '../../src/identity';
+import { myIdentity, openIdentityCheck, type MyIdentity } from '../../src/identity';
 import { useSwitchMode } from '../../src/mode';
 import { detailOf, takePhoto, upload } from '../../src/post/media';
 import { ask, supabase } from '../../src/supabase';
@@ -33,6 +33,7 @@ export default function ProHome() {
   const { w } = useProWords();
   const insets = useSafeAreaInsets();
   const [data, setData] = useState<MyTrades | null>(null);
+  const [id, setId] = useState<MyIdentity | null>(null);
   const [seen, setSeen] = useState<boolean | null>(null);
   const [going, setGoing] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
@@ -48,6 +49,7 @@ export default function ProHome() {
     if (!supabase) return;
     const { data: d } = await supabase.rpc('my_trades');
     if (d) setData(d as MyTrades);
+    setId(await myIdentity());
   }, []);
 
   // Coming back here asks again, so a step done elsewhere (the quiz, the
@@ -133,6 +135,8 @@ export default function ProHome() {
     }
   }
   async function identity() {
+    // A171: Pechkas checks his CNIC itself, on its own page.
+    if (id?.mode === 'hand') return router.push('/pro/cnic');
     setBusy('identity');
     const r = await openIdentityCheck();
     setBusy(null);
@@ -140,7 +144,7 @@ export default function ProHome() {
     await load();
   }
 
-  const steps = data ? stepsOf(data, w) : [];
+  const steps = data ? stepsOf(data, w, id) : [];
   const left = steps.filter((x) => x.state !== 'ok' && x.state !== 'off').length;
   const sub = pro.status === 'rejected' ? w.rejectedText : left === 0 ? w.appAllDone : left === 1 ? w.appOneLeft : w.appWaiting;
 
@@ -210,14 +214,20 @@ export default function ProHome() {
 type StepRow = { key: 'sent' | 'photo' | 'number' | 'identity' | 'quiz'; label: string; state: 'ok' | 'wait' | 'todo' | 'off'; action?: string };
 
 /** His steps, from my_trades(): only those that apply now (the quiz and the identity check only while switched on). */
-function stepsOf(d: MyTrades, w: ProWords): StepRow[] {
+function stepsOf(d: MyTrades, w: ProWords, id: MyIdentity | null): StepRow[] {
   const out: StepRow[] = [{ key: 'sent', label: w.rowSent, state: 'ok' }];
   out.push(d.face ? { key: 'photo', label: w.rowPhoto, state: 'ok' } : { key: 'photo', label: w.rowPhotoTodo, state: 'todo', action: w.doIt });
   out.push(d.phone_checked ? { key: 'number', label: w.rowNumber, state: 'ok' } : { key: 'number', label: w.rowNumberTodo, state: 'todo', action: w.doIt });
   // Every step is shown, switched on or not (the owner's rule): an off one says so and why.
   if (!d.identity_service) out.push({ key: 'identity', label: w.rowIdOff, state: 'off', action: w.whyOff });
-  if (d.identity_service) {
-    if (d.identity.kind === 'verified') out.push({ key: 'identity', label: w.rowIdOk, state: 'ok' });
+  if (d.identity_service && id?.mode === 'hand' && d.identity.kind !== 'verified') {
+    // A171: his CNIC photos, looked at by Pechkas itself.
+    if (d.identity.kind === 'hand') out.push({ key: 'identity', label: w.rowCnicOk, state: 'ok' });
+    else if (id.state === 'waiting') out.push({ key: 'identity', label: w.rowCnicWait, state: 'wait' });
+    else out.push({ key: 'identity', label: id.state === 'again' ? w.rowCnicAgain : w.rowCnicTodo, state: 'todo', action: w.doIt });
+  } else if (d.identity_service) {
+    if (d.identity.kind === 'hand') out.push({ key: 'identity', label: w.rowCnicOk, state: 'ok' });
+    else if (d.identity.kind === 'verified') out.push({ key: 'identity', label: w.rowIdOk, state: 'ok' });
     else if (d.identity_pending) out.push({ key: 'identity', label: w.rowIdWait, state: 'wait' });
     else out.push({ key: 'identity', label: w.rowIdTodo, state: 'todo', action: w.doIt });
   }

@@ -54,6 +54,7 @@ body {
 .nav-row.on .tile { background: var(--white); }
 .nav-row .label { flex: 1; }
 .nav-row .chev { color: var(--steel); font-size: 18px; }
+.nav-row .count { min-width: 24px; height: 24px; padding: 0 7px; border-radius: 12px; display: grid; place-items: center; background: var(--brick); color: var(--white); font-size: 13px; font-weight: 800; }
 .side-foot { margin-top: auto; padding-top: 10px; border-top: 1px solid var(--rule); }
 
 /* --- Type --------------------------------------------------------------------------------- */
@@ -133,6 +134,30 @@ button:focus-visible, .call:focus-visible, .nav-row:focus-visible, input:focus-v
 .id-ref { margin: 8px 0; }
 .id-ref p { margin: 0 0 6px; }
 .id-ref code { user-select: all; overflow-wrap: anywhere; font-weight: 600; }
+
+/* CNIC checks (A171): four pictures side by side, one tap makes one large, then Approve or a ready-made reason. */
+.id-card { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); }
+.id-card h2 { margin: 0; }
+.id-card p { margin: 0; }
+.id-count { font-weight: 700; color: var(--green); }
+.id-photos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.id-photos figure { margin: 0; display: grid; gap: 6px; }
+.id-photos figcaption { font-size: 13px; font-weight: 600; color: var(--steel); }
+.id-photo { width: 100%; aspect-ratio: 4 / 3; min-height: 0; padding: 0; border: 0; border-radius: 16px; overflow: hidden; background: var(--canvas); cursor: zoom-in; display: block; }
+.id-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.id-photo.empty { display: grid; place-items: center; color: var(--steel); font-size: 14px; cursor: default; }
+.id-check { margin: 0; padding-left: 20px; color: var(--ink); display: grid; gap: 4px; }
+.id-decide { display: grid; gap: 10px; grid-template-columns: minmax(0, 1fr); }
+.id-decide p { margin: 0; }
+.id-decide .approve { background: var(--green); color: var(--white); min-width: 180px; }
+.id-tells { padding: 12px 14px; border-radius: 14px; background: var(--soft-yellow); }
+.id-said { padding: 12px 14px; border-radius: 14px; background: var(--green-soft); color: var(--green); font-weight: 600; margin: 0 0 14px; }
+.id-ok { color: var(--green); font-weight: 700; }
+.id-no { color: var(--brick); font-weight: 700; }
+.lightbox { position: fixed; inset: 0; z-index: 50; display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 10px; padding: 20px; background: var(--ink); cursor: zoom-out; }
+.lightbox img { width: 100%; height: 100%; min-height: 0; object-fit: contain; }
+.lightbox p { margin: 0; text-align: center; color: var(--white); font-size: 14px; }
+@media (max-width: 720px) { .id-photos { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .assign { background: var(--canvas); border-radius: 18px; padding: 14px 16px; }
 .why { margin: 0; padding: 10px 14px; border-radius: 16px; background: var(--soft-brick); color: var(--brick); }
 /* Guarantee and disputes: each piece of evidence in its own grey box; open claims one line each. */

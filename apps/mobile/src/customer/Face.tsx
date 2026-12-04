@@ -4,13 +4,15 @@ import { useSignedUrls } from '../post/RemoteMedia';
 import { colour, font } from '../theme';
 
 /** What may truthfully be said about who he is (D37). Never "identity checked" unless a service checked it. */
-export type IdentityLine = { kind: 'verified' | 'staff' | 'phone' | 'none'; on?: string };
+export type IdentityLine = { kind: 'verified' | 'hand' | 'staff' | 'phone' | 'none'; on?: string };
 
 const dayOf = (d: string) =>
   new Date(`${d}T12:00:00+05:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Karachi' });
 
 export function identityWords(id: IdentityLine | null | undefined): string {
   if (id?.kind === 'verified') return 'Identity verified';
+  // A171: Pechkas looked at his card itself. True, and never called "verified".
+  if (id?.kind === 'hand') return 'CNIC checked by Pechkas';
   if (id?.kind === 'staff' && id.on) return `Identity seen by Pechkas staff on ${dayOf(id.on)}`;
   return 'Phone number checked';
 }

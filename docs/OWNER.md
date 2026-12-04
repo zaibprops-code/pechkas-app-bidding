@@ -145,9 +145,9 @@ What happens now:
   time, up to your price limit, and customers see "New on Pechkas". Each
   customer answers four questions. Three good jobs **and verified identity**
   approve the trade, so **until the identity service is switched on,
-  everybody stays on first-job limits**. The company is chosen (Didit,
-  A170) and its connection is built; what is left is your steps in "The
-  identity check" below.
+  everybody stays on first-job limits**. Until there is a budget for the
+  identity company (Didit, A170, built and switched off), **you check each
+  technician's CNIC yourself** (A171): see "Checking CNICs yourself" below.
 - **At the door** the customer checks his photo before giving the start code.
   A "no" stops the job, pauses all his work and appears under **Exceptions**.
 - **Risky work** (wiring, gas geysers, AC gas, solar faults, fridges, UPS)
@@ -165,8 +165,9 @@ What happens now:
   lock (only you), and a trade where somebody has earned a checked job but
   nobody can check him (arrange an outside assessor by email, then record
   it there).
-- **Admin → First jobs** (new): the identity service switch (leave it off
-  until a service is connected) and the quizzes.
+- **Admin → First jobs** (new): the identity company's switch (leave it off
+  until the company is connected and paid for) and the quizzes. **Admin →
+  CNIC checks** is where you check the cards yourself until then.
 
 **Before you switch a quiz on:**
 
@@ -1302,9 +1303,11 @@ change one, tell Claude what to change and it makes a new one there.
 **The welcome screen's words (26 November 2026, no database step).**
 Every page now has two lines in big letters, the second in colour, and
 one short line under it: *Your price, your choice.*, *Verified
-technicians.*, *Pay when it's done.* **"Verified" is only true once the
-identity service is switched on** (office panel → First jobs, after the
-steps in "The identity check" below). Until then, do not send any update to store
+technicians.*, *Pay when it's done.* **"Verified" is only true once every
+technician's identity is checked before his first job**: by the identity
+company (office panel → First jobs), or, until there is a budget for it, by
+you (office panel → CNIC checks → Switch it on). Whether the word
+"Verified" suits a check done by you is your decision before the public. Until then, do not send any update to store
 users (`apps/mobile/release.json`) and do not open the app to the public.
 
 **The welcome screen's buttons (25 November 2026, no database step).**
@@ -3123,7 +3126,96 @@ admin panel and the website update by themselves.
 
 ---
 
+## Checking CNICs yourself (A171, 4 December 2026)
+
+**Why.** The identity company (Didit) costs money for every check: its free
+US$10 a month is only for accounts opened with a work email. So until there
+is a budget, you check each technician's CNIC yourself. Didit stays built
+and switched off; nothing in your Didit account needs doing now.
+
+**What the technician does.** In part 3 of his application (or **Send my
+CNIC photos** on his application page) he takes three photos with the app's
+camera: the front of his card, the back, and himself holding the card. He
+can take no job until you approve.
+
+**Once: set it up.**
+
+1. Run database file **078** (`078_cnic_checked_by_pechkas.sql`) in the
+   Supabase SQL editor, the usual way.
+2. Wait for the app's update on your phone (it arrives by itself; close the
+   app and open it twice).
+3. Open the office panel. In the menu tap **CNIC checks**.
+4. Tap **Switch it on**, then confirm. **From that moment no technician can
+   take a job until you have approved his CNIC**, so do it when you are
+   ready to check cards. It applies to technicians already approved, too:
+   each sends his photos and waits for you.
+
+**Each time a technician sends his photos.**
+
+1. Your phone gets a notification, "CNIC photos to check" (if the office
+   alerts are set to your number). The menu row **CNIC checks** shows a red
+   number: how many wait.
+2. Open **CNIC checks**. The technician who has waited longest is on top,
+   with four pictures side by side: his profile photo, the front of the
+   card, the back, and him holding it. Tap a picture to see it large; the
+   ← and → keys move between them, Esc closes.
+3. Check four things (they are listed on the page): it is a real CNIC; the
+   name matches the name he typed; the face on the card, the face holding
+   it and his profile photo are one person; the card has not expired.
+4. All good: tap **Approve**. One tap. He is told at once and can work.
+5. Not good: tap **Not approved…**, then tap the reason. Under it you see
+   the exact sentence he will read. Add a short note only if you want to
+   (never a card number or a phone number). Tap **Send "not approved"**.
+   He is told to open the app, reads what to do, and sends new photos.
+
+**The ready-made reasons:** photo blurry or dark · card cut off · a
+photocopy or a photo of a screen · not a CNIC · back of the card missing ·
+his face is not clear · the face does not match · the name does not match ·
+the card has expired · something else (then you must write a short note).
+
+**Good to know.**
+
+- **Only your login can open the pictures.** Other staff cannot, no
+  customer can, no technician can. They are in private storage, never in
+  the app's ordinary photos.
+- **A technician cannot delete his card.** So a card cannot disappear after
+  you approve him.
+- **Changed your mind?** Under **Decided** on the same page, tap
+  **Change**. The latest decision stands; every decision is kept.
+- **To see a card later, for an issue:** office panel → **Technicians** →
+  the technician → **First jobs** → **Show his CNIC photos**.
+- He can send photos three times a day at most.
+- **Old pictures are removed while that page is open.** When he sends new
+  photos, or deletes his account, the old pictures are put on a list, and
+  your panel removes them from storage the next time you open **CNIC
+  checks** (the database itself cannot delete a picture). The page says
+  when some are waiting. Open the page now and then even when nobody
+  waits.
+- **Never type a CNIC number anywhere**: not in a note, not in a message.
+  The rule about numbers has not changed.
+- **To stop:** the same page → **Switch it off**. Technicians you approved
+  stay approved.
+- **When there is a budget for Didit:** switch this off here, then follow
+  "The identity check" below.
+
+**Before the public (yours, with a lawyer):**
+
+- The privacy page, the technician agreement and the delete-account page
+  must say that Pechkas keeps photos of the CNIC, that only the owner
+  opens them, and how long they are kept after a technician leaves (as
+  built: removed once his account is deleted, the next time you open the
+  page). Those pages live in the website's repository; tell Claude when it
+  can reach it. **Do not switch this on for real technicians before those
+  pages say it.** Testing with your own card and made-up accounts is fine.
+- Decide whether the welcome screen keeps the word **Verified**.
+
+---
+
 ## The identity check (before a technician's first job)
+
+**Kept for later (A171):** this is the identity company's way, switched
+off until there is a budget. Until then see "Checking CNICs yourself"
+above.
 
 **What is built (A119, then A170 of 4 December 2026).** Once you switch it
 on, no technician can take any job until the identity company **Didit** has
@@ -4351,6 +4443,7 @@ What each number does:
 | 075 | `075_place_search.sql` | The address search finds places by name, through Google |
 | 076 | `076_job_hours.sql` | The hours jobs run can be changed in Settings |
 | 077 | `077_any_job_hours.sql` | While testing: any job hours, also all day and all night |
+| 078 | `078_cnic_checked_by_pechkas.sql` | You check a technician's CNIC yourself, from three photos (switched off as built) |
 
 ## Where everything lives
 

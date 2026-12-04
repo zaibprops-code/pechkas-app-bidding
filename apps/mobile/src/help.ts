@@ -354,7 +354,7 @@ export const TECHNICIAN_HELP: HelpTopic[] = [
     qa: [
       {
         q: 'What are my first jobs?',
-        a: 'Your first 3 jobs in each trade are your trial, and customers see “New on Pechkas” on your offer. On them you take basic jobs only, one job at a time. You stay on these limits until your identity can be verified through an identity service; that service is not available yet.',
+        a: 'Your first 3 jobs in each trade are your trial, and customers see “New on Pechkas” on your offer. On them you take basic jobs only, one job at a time. Before any job, Pechkas may need your CNIC checked first: the app shows on your application whether it is needed now, and how it is done.',
       },
       {
         q: 'What is the price limit on a first job?',

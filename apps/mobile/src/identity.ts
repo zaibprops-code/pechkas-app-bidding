@@ -20,3 +20,26 @@ export async function openIdentityCheck(): Promise<{ problem: string | null; fie
   await WebBrowser.openAuthSessionAsync(r.url, IDENTITY_BACK);
   return { problem: null };
 }
+
+/**
+ * Which way the identity check is done, and where his own stands (A171).
+ * `hand`: Pechkas looks at three photos he takes in the app (app/pro/cnic.tsx);
+ * `company`: the identity company's page (above); `off`: neither yet.
+ */
+export type MyIdentity = {
+  mode: 'off' | 'hand' | 'company';
+  state: 'none' | 'waiting' | 'checked' | 'again';
+  reason: string | null;
+  note: string | null;
+  sent_at: string | null;
+  decided_at: string | null;
+  sends_left: number;
+};
+
+/** Asks the database; null when it did not answer (or is older than this copy). */
+export async function myIdentity(): Promise<MyIdentity | null> {
+  if (!supabase) return null;
+  const { data, error } = await supabase.rpc('my_identity');
+  if (error || !data) return null;
+  return data as MyIdentity;
+}

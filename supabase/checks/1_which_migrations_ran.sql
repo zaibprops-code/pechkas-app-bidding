@@ -89,7 +89,8 @@ WITH expected(number, name, old_name, what) AS (VALUES
   (74, '074_search_words', NULL, 'Search learns words: what found no job, and the words added for a job'),
   (75, '075_place_search', NULL, 'The address search finds places by name, through Google'),
   (76, '076_job_hours', NULL, 'The hours jobs run (7am to 10pm) can be changed in Settings'),
-  (77, '077_any_job_hours', NULL, 'While testing: any job hours can be chosen, also all day and all night')
+  (77, '077_any_job_hours', NULL, 'While testing: any job hours can be chosen, also all day and all night'),
+  (78, '078_cnic_checked_by_pechkas', NULL, 'Pechkas checks a technician''s CNIC itself, from three photos he sends')
 ),
 seen AS (
   SELECT e.number, e.name, e.what, a.applied_at

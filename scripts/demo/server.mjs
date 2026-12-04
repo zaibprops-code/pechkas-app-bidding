@@ -317,7 +317,7 @@ const PLACEHOLDER = `data:image/svg+xml;utf8,${encodeURIComponent('<svg xmlns="h
 const blobUrls = new Map();
 export function mapUrl(u) {
   if (typeof u !== 'string' || !u.startsWith(SUPA + '/storage/')) return u;
-  const path = decodeURIComponent(new URL(u).pathname.replace(/^\/storage\/v1\/object\/(sign|public)\/job-media\//, ''));
+  const path = decodeURIComponent(new URL(u).pathname.replace(/^\/storage\/v1\/object\/(sign|public)\/(job-media|identity-cards)\//, ''));
   const f = files.get(path);
   if (!f) return PLACEHOLDER;
   if (!blobUrls.has(path)) blobUrls.set(path, URL.createObjectURL(f));
@@ -406,29 +406,31 @@ async function route(req) {
       return reply(400, { code: e.code ?? 'P0001', message: e.message, details: null, hint: null });
     }
   }
-  if (p.startsWith('/storage/v1/object/sign/job-media')) {
-    const rest = decodeURIComponent(p.slice('/storage/v1/object/sign/job-media'.length).replace(/^\//, ''));
+  // Two private buckets: job-media, and (A171) identity-cards for a technician's CNIC photos.
+  const bucket = p.includes('/identity-cards') ? 'identity-cards' : 'job-media';
+  if (p.startsWith(`/storage/v1/object/sign/${bucket}`)) {
+    const rest = decodeURIComponent(p.slice(`/storage/v1/object/sign/${bucket}`.length).replace(/^\//, ''));
     if (req.method === 'GET') {
       const f = files.get(rest);
       return f ? new Response(f, { status: 200, headers: { 'content-type': f.type } }) : realFetch(PLACEHOLDER);
     }
     const b = await body();
-    const sign = (path) => `/object/sign/job-media/${encodeURIComponent(path)}?token=demo`;
+    const sign = (path) => `/object/sign/${bucket}/${encodeURIComponent(path)}?token=demo`;
     if (b.paths) return reply(200, b.paths.map((path) => ({ path, signedURL: sign(path), error: null })));
     return reply(200, { signedURL: sign(rest) });
   }
-  if (p.startsWith('/storage/v1/object/job-media/')) {
-    const path = decodeURIComponent(p.slice('/storage/v1/object/job-media/'.length));
+  if (p.startsWith(`/storage/v1/object/${bucket}/`)) {
+    const path = decodeURIComponent(p.slice(`/storage/v1/object/${bucket}/`.length));
     const blob = await req.blob();
     try {
-      await asRole(subFrom(req.headers), `INSERT INTO storage.objects (bucket_id, name) VALUES ('job-media', $1)`, [path]);
+      await asRole(subFrom(req.headers), `INSERT INTO storage.objects (bucket_id, name) VALUES ($2, $1)`, [path, bucket]);
     } catch (e) {
       return reply(400, { statusCode: '403', error: 'Unauthorized', message: e.message });
     }
     files.set(path, blob);
-    return reply(200, { Key: `job-media/${path}`, path });
+    return reply(200, { Key: `${bucket}/${path}`, path });
   }
-  if (p.startsWith('/storage/v1/object/remove') || (req.method === 'DELETE' && p.startsWith('/storage/v1/object/job-media'))) return reply(200, []);
+  if (p.startsWith('/storage/v1/object/remove') || (req.method === 'DELETE' && p.startsWith(`/storage/v1/object/${bucket}`))) return reply(200, []);
   return reply(404, { message: `Not in the demo: ${req.method} ${p}` });
 }
 

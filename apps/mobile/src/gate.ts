@@ -32,9 +32,11 @@ export const SETTING_UP = new Set(['choose', 'welcome', 'verify', 'auth-callback
 
 /**
  * A new technician gives his name in the application itself (A153), so an
- * account with no mode yet may be on the technician's start and form.
+ * account with no mode yet may be on the technician's start and form, and on
+ * the page the form opens for his CNIC photos (A171).
  */
-export const onTheForm = (segments: readonly string[]) => segments[0] === 'pro' && (segments[1] === 'start' || segments[1] === 'apply');
+export const onTheForm = (segments: readonly string[]) =>
+  segments[0] === 'pro' && (segments[1] === 'start' || segments[1] === 'apply' || segments[1] === 'cnic');
 
 /** What the gate needs to know about an account; null while it is not known yet. */
 export type GateAccount = { role?: string | null; needs_phone?: boolean } | null | undefined;

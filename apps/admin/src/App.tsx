@@ -15,6 +15,7 @@ import { VisitFees } from './VisitFees.tsx';
 import { Cancellations } from './Cancellations.tsx';
 import { PaymentDisputes } from './PaymentDisputes.tsx';
 import { Exceptions, FirstJobsRecord, FirstJobsSetup } from './Exceptions.tsx';
+import { IdentityCards } from './IdentityCards.tsx';
 import { Problems } from './Problems.tsx';
 import { Guarantee } from './Guarantee.tsx';
 import { Duo, Head } from './Duo.tsx';
@@ -65,6 +66,7 @@ const SECTIONS = [
   { key: 'payments', label: 'Payment disputes', icon: 'wallet' },
   { key: 'cancellations', label: 'Cancellations', icon: 'clock' },
   { key: 'technicians', label: 'Technicians', icon: 'briefcase' },
+  { key: 'cnic', label: 'CNIC checks', icon: 'shield' },
   { key: 'firstjobs', label: 'First jobs', icon: 'shield' },
   { key: 'demand', label: 'Demand', icon: 'pin' },
   { key: 'prices', label: 'Prices', icon: 'tag' },
@@ -221,6 +223,14 @@ function Office({ name }: { name: string }) {
     window.scrollTo(0, 0);
   };
   const current = SECTIONS.find((s) => s.key === section)!;
+  // A171: how many technicians' CNIC photos wait for the owner, on the menu's row. Nought for other staff.
+  const [cardsWaiting, setCardsWaiting] = useState(0);
+  useEffect(() => {
+    const read = () => supabase?.rpc('admin_cards_waiting').then(({ data }) => setCardsWaiting(typeof data === 'number' ? data : 0));
+    read();
+    const t = setInterval(read, 60000);
+    return () => clearInterval(t);
+  }, [section]);
   // While the drawer is closed on a phone it is off the screen, and must not
   // be reachable with Tab or a screen reader either.
   const [narrow, setNarrow] = useState(() => window.matchMedia('(max-width: 900px)').matches);
@@ -258,6 +268,7 @@ function Office({ name }: { name: string }) {
                 <Duo name={s.icon} size={22} />
               </span>
               <span className="label">{s.label}</span>
+              {s.key === 'cnic' && cardsWaiting > 0 ? <span className="count" aria-label={`${cardsWaiting} waiting`}>{cardsWaiting}</span> : null}
               <span className="chev" aria-hidden="true">›</span>
             </button>
           ))}
@@ -294,6 +305,8 @@ function Office({ name }: { name: string }) {
             <Exceptions />
           ) : section === 'firstjobs' ? (
             <FirstJobsSetup />
+          ) : section === 'cnic' ? (
+            <IdentityCards trades={trades} />
           ) : section === 'cancellations' ? (
             <Cancellations />
           ) : section === 'demand' ? (

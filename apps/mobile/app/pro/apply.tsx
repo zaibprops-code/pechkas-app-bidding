@@ -12,7 +12,7 @@ import { TradeTile } from '../../src/customer/bits';
 import { BigButton, Examples, FormInput, FormPage, FormSelect, PartNav, PhotoTile, ResultSign, Ticks, formStyles as fs } from '../../src/pro/Form';
 import { useAccount } from '../../src/account';
 import { onTechnicianForm } from '../../src/side';
-import { openIdentityCheck } from '../../src/identity';
+import { myIdentity, openIdentityCheck } from '../../src/identity';
 import { notSetUp, type Message } from '../../src/message';
 import { openLegal } from '../../src/legal';
 import { detailOf, takePhoto, upload, type Media } from '../../src/post/media';
@@ -71,6 +71,8 @@ export default function Apply() {
   const [refCode, setRefCode] = useState('');
   const [refSaved, setRefSaved] = useState('');
   const [identityOn, setIdentityOn] = useState(false);
+  // A171: 'hand' while Pechkas checks his CNIC itself, from photos taken on its own page.
+  const [byHand, setByHand] = useState(false);
   const [idPending, setIdPending] = useState(false);
   const [yearsOpen, setYearsOpen] = useState(false);
   const [codeOpen, setCodeOpen] = useState(false);
@@ -109,6 +111,16 @@ export default function Apply() {
       if (!awaitingPhone.current) return;
       refresh().then(() => undefined);
     }, [refresh]),
+  );
+  // Which way his identity is checked, and (back from the CNIC page) whether his photos are with Pechkas.
+  useFocusEffect(
+    useCallback(() => {
+      myIdentity().then((id) => {
+        if (!id) return;
+        setByHand(id.mode === 'hand');
+        if (id.mode === 'hand') setIdPending(id.state === 'waiting' || id.state === 'checked');
+      });
+    }, []),
   );
   useEffect(() => {
     if (awaitingPhone.current && account?.phone_checked) {
@@ -253,6 +265,7 @@ export default function Apply() {
   }
 
   async function startCheck() {
+    if (byHand) return router.push('/pro/cnic');
     if (!identityOn) {
       return setNotice(
         notSetUp('The identity check', 'You can send your application without it. You are told here when it is switched on.', 'no identity company is connected yet (D37.2); the owner switches it on in the Pechkas admin panel.'),
@@ -376,13 +389,13 @@ export default function Apply() {
 
   if (step === 'p3') {
     return (
-      <FormPage onClose={close} onHelp={help} title={w.part3} foot={<PartNav n={3} of={3} onBack={back} onNext={() => (idPending ? setStep('thanks') : setStep('idGuide'))} ready={idPending} />}>
+      <FormPage onClose={close} onHelp={help} title={w.part3} foot={<PartNav n={3} of={3} onBack={back} onNext={() => (idPending ? setStep('thanks') : byHand ? router.push('/pro/cnic') : setStep('idGuide'))} ready={idPending} />}>
         <View style={{ flexDirection: 'row' }}>
           <PhotoTile
             wide
             label={w.idTile}
             uri={idPending ? CARD : null}
-            onPress={() => !idPending && setStep('idGuide')}
+            onPress={() => !idPending && (byHand ? router.push('/pro/cnic') : setStep('idGuide'))}
             overlay={
               idPending ? (
                 <View style={s.pending}>
@@ -393,7 +406,7 @@ export default function Apply() {
             }
           />
         </View>
-        <Text style={fs.note}>{w.idNote}</Text>
+        <Text style={fs.note}>{byHand ? w.cnicNote : w.idNote}</Text>
         {!idPending ? (
           <Press onPress={() => setStep('thanks')} accessibilityRole="button" style={s.later}>
             <Text style={s.laterText}>{w.idLater}</Text>

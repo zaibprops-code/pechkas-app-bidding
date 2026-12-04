@@ -88,7 +88,7 @@ const TECHNICIAN = [
   'The customer answers your payment report, or Pechkas decides it',
   'You can start taking jobs, a trade is approved, or sorted by your record',
   'Your work is paused or open again, and the answers to your appeal, report or photo request',
-  'Your identity check is verified or not',
+  'Your identity check is verified or not, or your CNIC photos are checked or need another try',
   'You are asked to check a job, your checker is coming, your checked job passed or not, and your checker\u2019s fee',
   'Pechkas Support answers what you wrote, or writes to you first',
   'In the morning, how many jobs posted in the night are waiting near you',

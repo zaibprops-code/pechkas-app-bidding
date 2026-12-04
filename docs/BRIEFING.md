@@ -258,16 +258,20 @@ office no longer presses Approve.**
      number, a home far enough from the other trial customers, and not
      counted before.
 5. **Three good jobs plus verified identity approve the trade.**
-   - **Verified identity** means his CNIC card checked and a live photo
-     of his face matched to it, by the identity company Didit, the way
-     inDrive checks drivers (A170, 4 December 2026). It is not a NADRA
-     check: NADRA's own check is for banks and other regulated
-     organisations.
+   - **Verified identity** means his CNIC card checked and his face
+     matched to it. **Until there is a budget for the identity company,
+     the owner does this himself (A171, 4 December 2026)**: the technician
+     sends three photos from the app (front of the card, back, himself
+     holding it) and the owner approves in the office panel, or taps a
+     ready-made reason. Customers then read "CNIC checked by Pechkas". The
+     identity company Didit (A170, the way inDrive checks drivers) is
+     built and switched off, for later. Neither is a NADRA check: NADRA's
+     own check is for banks and other regulated organisations.
    - **The owner decided (A119, 26 November 2026) that it comes before
      the first job**: once the service is switched on, nobody takes any
-     job until verified. Everything is built, the connection to Didit
-     included; **the owner has not yet opened the Didit account and
-     switched it on**, so today nobody can leave first-job limits.
+     job until his CNIC is checked. Everything is built; **the owner has
+     not yet switched the check on** (office panel → CNIC checks, after
+     database file 078), so today nobody can leave first-job limits.
 6. **Pauses happen by rule:**
    - one safety report pauses the trade at once;
    - so does a second "It works: no".
@@ -413,7 +417,8 @@ The full wording is in `docs/DECISIONS.md`, Part 2.
   which is a step before the public launch.
 - **A119, the identity check (26 November 2026):** by an outside
   company, before a technician's first job; Pechkas keeps only the result
-  and the company's reference. The kind of check was changed by A170.
+  and the company's reference. The kind of check was changed by A170,
+  and A171 has the owner check the cards himself until there is a budget.
 - **A120, drawn people in pictures (26 November 2026):** the welcome pages
   show drawn people acting out each headline, in Pechkas colours on the
   yellow screw-head circle; never a photo or a real person. Built.
@@ -561,7 +566,25 @@ The full wording is in `docs/DECISIONS.md`, Part 2.
   the office panel so the owner can look the card up at Didit when there
   is an issue. Didit keeps the card for the time the owner sets (1 month
   to 10 years). Not a NADRA check: NADRA's is for regulated organisations.
-  About US$0.33 a check. Built; the owner's set-up steps remain.
+  About US$0.33 a check. Built; switched off until there is a budget
+  (A171).
+- **A171, the owner checks CNICs himself until there is a budget (4
+  December 2026):** Didit's free US$10 a month is only for accounts opened
+  with a work email, so every check would cost money. Instead the
+  technician sends three photos from the app (front of the card, back,
+  himself holding it), and can take no job until the owner approves. The
+  office panel's new page **CNIC checks** shows the oldest waiting first,
+  four pictures side by side, one tap to approve, or ten ready-made
+  reasons, each a ready-made sentence telling the technician what to do.
+  Only the owner's login can open the pictures; a technician cannot delete
+  his own; pictures he replaces and those of a deleted account are removed
+  when the owner's page is open. **This changes two standing rules, on the
+  owner's word**: Pechkas now keeps pictures of CNIC cards (never the
+  number), and a person is in a routine step. No AI: it would cost money
+  per check and send the cards to another company. Database file 078,
+  switched off as built. **Before the public: the privacy page, technician
+  agreement and delete-account page must say Pechkas keeps these photos
+  (with a lawyer).**
 - **A168, the hours jobs run can be changed in the office panel (3
   December 2026):** the owner asked for "a setting in the admin so I can
   change the time I want". Jobs run 7am to 10pm as before; under
@@ -739,8 +762,9 @@ recorded as "not yet read by a lawyer". D1 is decided (A144, section 6).
     job.
   - D36.4: notice before offers stop for an overdue fee.
   - D37.6: keeping his photo, checking his identity through another
-    company (Didit, which keeps his card in the European Union), and
-    decisions made by rule.
+    company (Didit, which keeps his card in the European Union) or, with
+    A171, Pechkas keeping photos of his CNIC itself (consent, who opens
+    them, how long they are kept), and decisions made by rule.
 - **D14, paying technicians what Pechkas owes them:** how often, how, and
   the smallest amount worth sending.
 
@@ -766,7 +790,12 @@ recorded as "not yet read by a lawyer". D1 is decided (A144, section 6).
   should be where the first technicians live and work.
 - **D22:** Sign in with Apple before the iPhone version, or phone and email
   only on iPhone?
-- **D37.2, the identity company: decided, Didit (A170).** Left for the
+- **D37.2, the identity check: decided (A170 Didit, built and off; A171
+  the owner checks the cards himself until there is a budget, built).**
+  Open with A171, with a lawyer: the legal pages must say Pechkas keeps
+  photos of the CNIC, who opens them and for how long after a technician
+  leaves; and whether "Verified technicians" suits a check done by hand.
+  For Didit, later, left for the
   owner: open the Didit account and follow "The identity check" in
   `docs/OWNER.md`; choose how long Didit keeps a card (1 month to 10
   years); have the privacy page and technician agreement changed (they
@@ -855,12 +884,13 @@ recorded as "not yet read by a lawyer". D1 is decided (A144, section 6).
      public launch; otherwise launch with the safest wording.
 
    **Every legal choice is visibly marked `[DECIDE WITH A LAWYER]`.**
-2. **The identity service (A119, A170: Didit).** Open the Didit account, then follow
-   "The identity check" in `docs/OWNER.md`: the server function, its
-   secrets, the database change, a test on your own phone, and **switch it
-   on before the public launch** — the welcome screen says "Verified
-   technicians", and without it every technician stays on first-job
-   limits for good.
+2. **The CNIC check (A119, A171; Didit, A170, kept for later).** Run
+   database file 078, then office panel → **CNIC checks** → **Switch it
+   on**, and check each technician's three photos there ("Checking CNICs
+   yourself" in `docs/OWNER.md`). **It must be on before the public
+   launch** — the welcome screen says "Verified technicians", and without
+   it every technician stays on first-job limits for good — **and the
+   legal pages must say Pechkas keeps the photos first.**
 2a. **Google's name search (A166): done on 3 December 2026.** Database
    file 075 is run, "Places API (New)" is on in Google Cloud, the key is in
    Supabase's Vault, and it works on the owner's test phone. One small

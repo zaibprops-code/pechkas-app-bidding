@@ -6,6 +6,7 @@ import { signIn, R, go } from '../lib.mjs';
 export const section = { id: 'new', title: 'New technician applying', blurb: "A brand-new technician's start, the inDrive way: his work, his photo and name, his identity, then approval and going online." };
 
 const FACE = new URL('../../../apps/mobile/assets/apply/good.webp', import.meta.url).pathname;
+const CARD = new URL('../../../apps/mobile/assets/apply/card.webp', import.meta.url).pathname;
 const sql = (p, q) => p.evaluate((q) => window.__pechkasSql(q), q);
 /** A popup (a Sheet) is drawn outside #root. */
 const tap = async (p, text, wait = 900) => {
@@ -19,7 +20,7 @@ const click = async (p, text, wait = 900) => {
 
 export default async function run({ start, take, takeLong }) {
   const { b, p } = await start();
-  // The identity check and the rules quiz switched on, as the office will: so every page shows.
+  // The identity company's check and the rules quiz switched on, as the office can: so every page shows.
   await sql(p, `UPDATE public.identity_service SET is_on = true, service = 'example' WHERE id = 1`);
   await sql(p, `UPDATE public.quizzes SET is_on = true WHERE key = 'rules'`);
 
@@ -74,23 +75,55 @@ export default async function run({ start, take, takeLong }) {
   await take(p, '85-new-part2-done', '2 of 3 · Your work, done');
   await click(p, 'Next', 3000);
 
-  await take(p, '86-new-part3', '3 of 3 · Your identity');
+  await take(p, '86-new-part3', '3 of 3 · Your identity (with the identity company, kept for later)');
   await R(p).getByLabel('CNIC card and your face', { exact: true }).last().click();
   await p.waitForTimeout(900);
-  await take(p, '86-new-id-guide', 'CNIC card and your face: right and wrong, then Start the check');
+  await take(p, '86-new-id-guide', 'The identity company: right and wrong, then Start the check (kept for later)');
   // The check itself is the identity company's own page (not Pechkas'): the demo stops here.
   await R(p).getByLabel('Back', { exact: true }).first().click();
   await p.waitForTimeout(700);
-  await click(p, 'Do it later, from my application', 1200);
+
+  // A171: until there is a budget for the company, Pechkas checks the card itself, from three
+  // photos he sends. The owner's switch (office panel, CNIC checks), set here as that button sets it.
+  await sql(p, `UPDATE public.identity_service SET is_on = true, by_hand = true, service = 'Pechkas' WHERE id = 1`);
+  // The form reads which way is on whenever he comes back to it: Help and back, as he might.
+  await click(p, 'Help', 1500);
+  await p.goBack();
+  await p.waitForTimeout(1500);
+  await take(p, '86-new-part3-cnic', '3 of 3 · Your identity, when Pechkas checks the CNIC itself');
+  await R(p).getByLabel('CNIC card and your face', { exact: true }).last().click();
+  await p.waitForTimeout(1500);
+  await take(p, '86-new-cnic', 'Your CNIC, checked by Pechkas: three photos');
+  // A browser has no camera: each picture is handed to the file picker. A card with no writing, a cartoon face.
+  for (const [label, file] of [['Front of your card', CARD], ['Back of your card', CARD], ['You, holding your card', FACE]]) {
+    const [pick] = await Promise.all([p.waitForEvent('filechooser', { timeout: 8000 }).catch(() => null), R(p).getByLabel(label, { exact: true }).last().click()]);
+    if (pick) await pick.setFiles(file);
+    await p.waitForTimeout(1200);
+  }
+  await take(p, '86-new-cnic-ready', 'Your CNIC: the three photos taken');
+  await click(p, 'Send to Pechkas', 3000);
+  await take(p, '86-new-cnic-sent', 'Your CNIC: sent, Pechkas is checking');
+  await click(p, 'OK', 1500);
+  await take(p, '86-new-part3-sent', '3 of 3 · Your identity, his CNIC photos sent');
+  await click(p, 'Next', 1200);
   await take(p, '87-new-thanks', 'Thank you');
   await click(p, 'OK', 2500);
 
-  await take(p, '88-new-application', 'His application: what is done, and the next step');
-  // The identity company has his pictures and is checking: the row turns to "being checked".
-  await sql(p, `INSERT INTO public.identity_checks (pro_id, service, status) SELECT id, 'example', 'pending' FROM public.pros WHERE full_name = 'Kamran Iqbal'`);
+  await take(p, '88-new-application', 'His application: his CNIC is being checked');
+  // Pechkas could not read the card: one tap on a ready-made reason in the office panel, and he reads what to do.
+  await sql(p, `UPDATE public.identity_checks SET status = 'failed', reason = 'blurry', decided_at = now() WHERE by_hand AND pro_id = (SELECT id FROM public.pros WHERE full_name = 'Kamran Iqbal')`);
   await go(p, '/pro/money');
   await go(p, '/pro');
-  await take(p, '88-new-application-checking', 'His application: identity being checked', 2000);
+  await take(p, '88-new-application-again', 'His application: the CNIC photos need another try', 2000);
+  await go(p, '/pro/cnic');
+  await take(p, '88-new-cnic-again', 'Your CNIC: why the photos were not accepted, and another try', 1500);
+  await p.goBack();
+  await p.waitForTimeout(1200);
+  // Approved in the office panel: one tap.
+  await sql(p, `UPDATE public.identity_checks SET status = 'verified', reason = NULL, decided_at = now() WHERE by_hand AND pro_id = (SELECT id FROM public.pros WHERE full_name = 'Kamran Iqbal')`);
+  await go(p, '/pro/money');
+  await go(p, '/pro');
+  await take(p, '88-new-application-checked', 'His application: CNIC checked by Pechkas', 2000);
 
   await R(p).getByLabel('Menu', { exact: true }).first().click();
   await take(p, '89-new-menu', 'Menu, before he is approved');

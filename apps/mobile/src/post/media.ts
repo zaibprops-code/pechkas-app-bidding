@@ -166,7 +166,7 @@ async function bytesOf(uri: string): Promise<ArrayBuffer> {
  * Puts one file in the customer's own folder of the private bucket and
  * returns its path. Tries three times: a dropped signal is normal here.
  */
-export async function upload(m: Media, userId: string): Promise<string> {
+export async function upload(m: Media, userId: string, bucket: 'job-media' | 'identity-cards' = 'job-media'): Promise<string> {
   if (m.path) return m.path;
   if (!supabase) throw new Error('offline');
   const ext = extension(m);
@@ -175,7 +175,7 @@ export async function upload(m: Media, userId: string): Promise<string> {
   if (body.byteLength > LIMITS.bytes) throw tooBig(body.byteLength);
   let last: unknown = null;
   for (let attempt = 0; attempt < 3; attempt += 1) {
-    const { error } = await supabase.storage.from('job-media').upload(path, body, { contentType: TYPES[ext], upsert: false });
+    const { error } = await supabase.storage.from(bucket).upload(path, body, { contentType: TYPES[ext], upsert: false });
     if (!error) return path;
     last = error;
     await new Promise((r) => setTimeout(r, 1500 * (attempt + 1)));

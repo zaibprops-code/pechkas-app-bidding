@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Head } from './Duo.tsx';
 import { ask, supabase } from './supabase.ts';
 import { Evidence, when } from './Guarantee.tsx';
+import { CardsOf } from './IdentityCards.tsx';
 
 /**
  * Exceptions (the owner's decision D37 and his standing rule): the only
@@ -537,11 +538,13 @@ export function FirstJobsSetup() {
             <h2>Identity service</h2>
             <p>
               {d.identity.on
-                ? `On: ${d.identity.service}, since ${d.identity.live_since ? when(d.identity.live_since) : '—'}. Nobody takes any job until his identity is verified (A119).`
+                ? d.identity.service === 'Pechkas'
+                  ? 'You are checking CNIC photos yourself (the CNIC checks page). Switch that off there before switching a company on here.'
+                  : `On: ${d.identity.service}, since ${d.identity.live_since ? when(d.identity.live_since) : '—'}. Nobody takes any job until his identity is verified (A119).`
                 : 'Off. Technicians stay on first-job limits, and the app never says "identity verified". The welcome screen says "Verified technicians": switch this on before the app goes to the public.'}
               {d.identity.deadline ? ` Identity seen by staff stops counting after ${d.identity.deadline}.` : ''}
             </p>
-            {d.is_owner ? (
+            {d.is_owner && !(d.identity.on && d.identity.service === 'Pechkas') ? (
               <div className="row">
                 {!d.identity.on ? (
                   <label className="grow">
@@ -554,6 +557,10 @@ export function FirstJobsSetup() {
                 </button>
               </div>
             ) : null}
+            <p className="muted">
+              Until there is a budget for the company, you can check each technician's CNIC yourself from photos he sends: the switch for that is on
+              the <strong>CNIC checks</strong> page, and only one of the two can be on.
+            </p>
             <p className="muted">
               Switch it on only once the company is connected (its key in Supabase's secrets, the identity server function deployed, a test check
               passed on your own phone). From that moment every technician who is not verified can take no job until he is.
@@ -690,10 +697,11 @@ export function FirstJobsRecord({ pro }: { pro: string }) {
         {d.approved_how === 'hand' ? ' Approved by hand, before the first-jobs rules.' : ''}
       </p>
       <p className="muted">
-        Identity: {d.identity.kind === 'verified' ? `verified ${d.identity.on}` : d.identity.kind === 'staff' ? `seen by staff on ${d.identity.on}` : 'not verified'} · Photo:{' '}
+        Identity: {d.identity.kind === 'verified' ? `verified ${d.identity.on}` : d.identity.kind === 'hand' ? `CNIC checked by Pechkas ${d.identity.on}` : d.identity.kind === 'staff' ? `seen by staff on ${d.identity.on}` : 'not verified'} · Photo:{' '}
         {d.face ? (d.face.locked_at ? 'locked since his first job' : 'taken') : 'not taken'}
       </p>
       <IdentityReference checks={d.identity_checks ?? []} />
+      <CardsOf pro={pro} />
       {d.face ? <Evidence title="His photo" paths={[d.face.path]} bare /> : null}
       <ul>
         {d.trades.map((t) => (
