@@ -164,11 +164,37 @@ const GROUPS: { title: string; keys: Record<string, string> }[] = [
   },
 ];
 
+/** The First jobs numbers by their plain names, for the First jobs page's "not set yet" card. */
+export const FIRST_JOB_NAMES: Record<string, string> = GROUPS.find((g) => g.title === 'First jobs')?.keys ?? {};
+
+/**
+ * The first-job numbers the owner decided (A102 and A104, 18 November 2026), as the database
+ * keeps them (paisa, basis points). They are never put in by a migration: a number is set when
+ * he sets it. This list only saves him typing fourteen boxes: the First jobs page offers to save
+ * the ones still empty, and he presses the button. A number he decides again changes here too.
+ */
+export const FIRST_JOB_DECIDED: Record<string, number> = {
+  trial_price_cap_paisa: 500000,
+  trial_customer_gap_m: 500,
+  quiz_pass_bps: 8000,
+  quiz_retake_days: 3,
+  risky_clean_jobs: 5,
+  risky_clean_days: 30,
+  risky_claim_free_days: 60,
+  risky_retry_days: 30,
+  checker_fee_paisa: 100000,
+  checker_answer_minutes: 60,
+  checker_accountable_days: 30,
+  legacy_basic_jobs: 3,
+  legacy_risky_jobs: 10,
+  identity_legacy_days: 30,
+};
+
 const UNIT: Record<Setting['unit'], string> = { paisa: 'Rs', basis_points: '%', minutes: 'minutes', days: 'days', count: '' };
 /** What the office types: rupees, not paisa; per cent, not basis points. */
 const toShown = (s: Pick<Setting, 'unit'>, v: number) => (s.unit === 'paisa' ? v / 100 : s.unit === 'basis_points' ? v / 100 : v);
 const toStored = (s: Pick<Setting, 'unit'>, v: number) => Math.round(s.unit === 'paisa' || s.unit === 'basis_points' ? v * 100 : v);
-const show = (s: Pick<Setting, 'unit'>, v: number) =>
+export const show = (s: Pick<Setting, 'unit'>, v: number) =>
   s.unit === 'paisa' ? rupees(v) : s.unit === 'basis_points' ? `${v / 100}%` : `${v}${UNIT[s.unit] ? ` ${UNIT[s.unit]}` : ''}`;
 const time = (t: string) => new Date(t).toLocaleString('en-GB', { dateStyle: 'short', timeStyle: 'short' });
 

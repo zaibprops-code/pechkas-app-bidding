@@ -3,6 +3,7 @@ import { Head } from './Duo.tsx';
 import { ask, supabase } from './supabase.ts';
 import { Evidence, when } from './Guarantee.tsx';
 import { CardsOf } from './IdentityCards.tsx';
+import { FIRST_JOB_DECIDED, FIRST_JOB_NAMES, show } from './Settings.tsx';
 
 /**
  * Exceptions (the owner's decision D37 and his standing rule): the only
@@ -486,7 +487,7 @@ type Setup = {
   identity: { on: boolean; service: string | null; live_since: string | null; deadline: string | null };
   quizzes: { key: string; trade: string | null; on: boolean; draw: number; questions: number; checked_by: string | null; checked_on: string | null }[];
   trades: { slug: string; name: string; opens_with: string | null; risky_types: number; trial: number; approved: number; legacy: number; checkers: number }[];
-  settings: { key: string; value: number; set: boolean }[];
+  settings: { key: string; value: number; set: boolean; unit: 'paisa' | 'basis_points' | 'minutes' | 'days' | 'count' }[];
 };
 
 export function FirstJobsSetup() {
@@ -495,6 +496,7 @@ export function FirstJobsSetup() {
   const [msg, setMsg] = useState<string | null>(null);
   const [service, setService] = useState('');
   const [checker, setChecker] = useState<Record<string, string>>({});
+  const [saving, setSaving] = useState(false);
 
   const load = useCallback(async () => {
     if (!supabase) return;
@@ -514,7 +516,26 @@ export function FirstJobsSetup() {
     load();
   }
 
-  const unset = d?.settings.filter((s) => !s.set) ?? [];
+  // In Settings' own order, so the price limit (the one that stops every new technician) is first.
+  const order = Object.keys(FIRST_JOB_NAMES);
+  const unset = (d?.settings.filter((s) => !s.set) ?? []).sort((a, b) => order.indexOf(a.key) - order.indexOf(b.key));
+  // The empty numbers he has already decided (A102, A104): one button saves them, each through
+  // the same door as Settings, so every one is in the record of changes under his name.
+  const decided = unset.filter((s) => FIRST_JOB_DECIDED[s.key] !== undefined);
+  async function saveDecided() {
+    if (!window.confirm(`Save these ${decided.length} numbers as you decided them on 18 November 2026?\n\nNew technicians can make offers as soon as they are saved. You can change any of them later under Settings → First jobs.`)) return;
+    setSaving(true);
+    setMsg(null);
+    for (const s of decided) {
+      const r = await ask('admin_set_setting', { p_key: s.key, p_value: FIRST_JOB_DECIDED[s.key] });
+      if (!r.ok) {
+        setMsg(`${FIRST_JOB_NAMES[s.key] ?? s.key}: ${r.why}`);
+        break;
+      }
+    }
+    setSaving(false);
+    load();
+  }
   const name = (slug: string | null) => d?.trades.find((t) => t.slug === slug)?.name ?? slug ?? 'The rules';
   return (
     <>
@@ -530,7 +551,29 @@ export function FirstJobsSetup() {
           {unset.length ? (
             <section className="card urgent">
               <h2>Numbers not set yet ({unset.length})</h2>
-              <p>Whatever needs these waits until they are set: {unset.map((s) => s.key.replace(/_/g, ' ')).join(', ')}.</p>
+              <p>
+                Whatever needs one of these waits until it is set. For example, no new technician can make an offer until the highest
+                price on first jobs is set.
+              </p>
+              <ul>
+                {unset.map((s) => (
+                  <li key={s.key}>
+                    {FIRST_JOB_NAMES[s.key] ?? s.key.replace(/_/g, ' ')}
+                    {FIRST_JOB_DECIDED[s.key] !== undefined ? <>: <strong>{show(s, FIRST_JOB_DECIDED[s.key])}</strong></> : null}
+                  </li>
+                ))}
+              </ul>
+              {decided.length ? (
+                <>
+                  <p className="muted">
+                    The figures shown are the ones you decided on 18 November 2026. One press saves them all; to choose a different number,
+                    type it under Settings → First jobs instead.
+                  </p>
+                  <button disabled={saving} onClick={saveDecided}>{saving ? 'Saving…' : `Save these ${decided.length} numbers`}</button>
+                </>
+              ) : (
+                <p className="muted">Type them under Settings → First jobs.</p>
+              )}
             </section>
           ) : null}
 
