@@ -209,7 +209,7 @@ heading('A100: the credit waits for final money, then the 30-day window');
   await clock();
   ok('past the window: earned', (await credit(ASAD)).status === 'earned');
   ok('Rs 1,000 off what Bilal owes', (await owed(BILAL)) === before - 100000);
-  ok('he is told, with the newcomer\'s first name', (await sent()).some((m) => m.to === token('bilal-launch') && /Rs 1,000/.test(m.title) && /Asad/.test(m.body)));
+  ok('he is told, with the newcomer\'s first name', (await sent()).some((m) => m.to === token('bilal-launch') && /PKR1,000/.test(m.title) && /Asad/.test(m.body)));
   await clock();
   ok('the clock again changes nothing', (await owed(BILAL)) === before - 100000);
   await setup(`UPDATE public.trial_jobs SET status = 'not_counted', why = 'claim' WHERE job_id = $1`, [js[0]]);

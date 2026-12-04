@@ -171,7 +171,7 @@ export default async function run({ start, take, takeLong }) {
     // A new price: its own page, filled in, with its photo.
     await click(p, 'Request a new price');
     await p.waitForTimeout(1000);
-    await R(p).getByLabel('New price (Rs)', { exact: true }).last().fill('3500');
+    await R(p).getByLabel('New price (PKR)', { exact: true }).last().fill('3500');
     await R(p).getByLabel('Reason: what did you find?', { exact: true }).last().fill('The drain pipe is cracked and needs replacing.');
     await addPhoto(p, 'Photo of the fault or the receipt');
     await take(p, '73-onjob-new-price-form', 'Request a new price');

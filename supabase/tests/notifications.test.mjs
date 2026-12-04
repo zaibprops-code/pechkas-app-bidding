@@ -137,8 +137,8 @@ let all = [];
   ok('it goes to Expo\'s push service', m.every((x) => x.url === 'https://exp.host/--/api/v2/push/send'));
   const b = to(m, 'bilal')[0];
   const a = to(m, 'asad')[0];
-  ok('Bilal reads it in English, though his old app asked for Roman Urdu', b?.title === 'New job: AC · F-11' && /Rs 5,500 · As soon as possible\. Open the app to send your offer\./.test(b.body), JSON.stringify(b));
-  ok('Asad reads it in English', a?.title === 'New job: AC · F-11' && /Ayesha · Rs 5,500 · As soon as possible/.test(a.body), JSON.stringify(a));
+  ok('Bilal reads it in English, though his old app asked for Roman Urdu', b?.title === 'New job: AC · F-11' && /PKR5,500 · As soon as possible\. Open the app to send your offer\./.test(b.body), JSON.stringify(b));
+  ok('Asad reads it in English', a?.title === 'New job: AC · F-11' && /Ayesha · PKR5,500 · As soon as possible/.test(a.body), JSON.stringify(a));
   ok('tapping it opens the technician\'s screen', b?.data?.url === '/pro' && b?.channelId === 'jobs');
 }
 
@@ -183,7 +183,7 @@ ok('Bilal takes her price, 20 minutes away', (await call('authenticated', BILAL,
   all.push(...m);
   const a = to(m, 'ayesha')[0];
   ok('Ayesha is told, and nobody else', m.length === 1 && Boolean(a), JSON.stringify(m.map((x) => x.to)));
-  ok('it says who, the price, and how soon', a?.title === `New offer on ${ref}: Rs 5,500` && /^Bilal took your price and can be there in 20 minutes/.test(a?.body ?? ''), JSON.stringify(a));
+  ok('it says who, the price, and how soon', a?.title === `New offer on ${ref}: PKR5,500` && /^Bilal took your price and can be there in 20 minutes/.test(a?.body ?? ''), JSON.stringify(a));
   ok('tapping it opens her jobs', a?.data?.url === '/jobs');
   // A158: a new offer, and only a new offer, rings with Pechkas' own sound.
   ok('it asks for Pechkas\' own sound: the Offers category on Android, the sound file on an iPhone', a?.channelId === 'offers' && a?.sound === 'pechkas_offer.wav', JSON.stringify({ channelId: a?.channelId, sound: a?.sound }));
@@ -198,7 +198,7 @@ ok('Asad asks Rs 6,000', (await call('authenticated', ASAD, `SELECT public.make_
 {
   const m = await sentSince();
   all.push(...m);
-  ok('his counter says so', /^Asad offers Rs 6,000 and can be there in 45 minutes/.test(to(m, 'ayesha')[0]?.body ?? ''), JSON.stringify(m));
+  ok('his counter says so', /^Asad offers PKR6,000 and can be there in 45 minutes/.test(to(m, 'ayesha')[0]?.body ?? ''), JSON.stringify(m));
 }
 {
   await setup(`UPDATE public.offers SET expires_at = now() - interval '1 minute' WHERE pro_id = $1 AND job_id = $2`, [ASAD, jobId]);
@@ -215,7 +215,7 @@ heading('Choosing');
   const m = await sentSince();
   all.push(...m);
   const b = to(m, 'bilal')[0];
-  ok('Bilal is told he was chosen', b?.title === `You have been chosen: ${ref}` && /Ayesha accepted your offer of Rs 5,500/.test(b?.body ?? ''), JSON.stringify(b));
+  ok('Bilal is told he was chosen', b?.title === `You have been chosen: ${ref}` && /Ayesha accepted your offer of PKR5,500/.test(b?.body ?? ''), JSON.stringify(b));
   const a = to(m, 'asad')[0];
   ok('Asad, whose offer was live, is told she chose someone else', a?.title === `Another technician was chosen: ${ref}` && /^The customer chose another offer/.test(a?.body ?? ''), JSON.stringify(a));
   ok('nobody else (Ayesha chose, so she knows)', m.length === 2, JSON.stringify(m.map((x) => x.to)));
@@ -322,7 +322,7 @@ ok('the owner sets his own', (await call('authenticated', OWNER, `SELECT public.
   all.push(...m);
   const z = to(m, 'zohaib')[0];
   ok('one job needs him: not the one with an offer, not the two-day-old one', n === 1 && m.length === 1, JSON.stringify({ n, m }));
-  ok('it says which, and what to do', z?.title === `No offers yet on ${quiet.ref}` && /^AC · F-11 · Rs 3,000, waiting 20 minutes/.test(z?.body ?? ''), JSON.stringify(z));
+  ok('it says which, and what to do', z?.title === `No offers yet on ${quiet.ref}` && /^AC · F-11 · PKR3,000, waiting 20 minutes/.test(z?.body ?? ''), JSON.stringify(z));
   ok('and only once, not every minute', (await setup(`SELECT public.alert_needs_you() AS n`)).rows[0].n === 0 && (await sentSince()).length === 0);
 
   await setup(`UPDATE public.staff SET active = false WHERE id = $1`, [OWNER]);

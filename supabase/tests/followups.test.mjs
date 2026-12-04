@@ -181,7 +181,7 @@ await setup(`UPDATE public.jobs SET announced_at = now() - interval '4 hours' WH
 await setup(`SELECT public.nudge_no_offers()`);
 let m = await sent();
 const replRef = (await job(a.repl)).ref;
-ok('the owner\'s phone is told, with the limit', to(m, 'zohaib').some((x) => x.title === `No offers on guarantee repair ${replRef}` && /Rs 4,000/.test(x.body)), JSON.stringify(to(m, 'zohaib')));
+ok('the owner\'s phone is told, with the limit', to(m, 'zohaib').some((x) => x.title === `No offers on guarantee repair ${replRef}` && /PKR4,000/.test(x.body)), JSON.stringify(to(m, 'zohaib')));
 ok('she is not asked to raise a price she is not paying', !to(m, 'ayesha').some((x) => /No offers yet/.test(x.title)));
 let g = await office(a.claim);
 ok('the office page marks it as needing you, with the limit and its ceiling', g?.replacement_waiting === true && g?.needs_you === true && g?.can_raise_cap === true
@@ -201,7 +201,7 @@ ok('the office raises it to Rs 5,000', (await me(OWNER, RAISE, [a.claim, 500000,
   ok('the job now offers Rs 5,000, and its clock starts again', Number(r.pay_cap_paisa) === 500000 && Number(r.offered_paisa) === 500000 && r.nudged_at === null);
 }
 m = await sent();
-ok('Asad is told it changed', to(m, 'asad').some((x) => /Rs 5,000/.test(x.title)), JSON.stringify(to(m, 'asad')));
+ok('Asad is told it changed', to(m, 'asad').some((x) => /PKR5,000/.test(x.title)), JSON.stringify(to(m, 'asad')));
 ok('Bilal, whose work it is, is not', !to(m, 'bilal').length);
 ok('she is not told anything about money', !to(m, 'ayesha').length);
 g = await office(a.claim);
@@ -220,7 +220,7 @@ ok('recorded, not yet added', c.charge_txn === null && (await owed(BILAL)) === b
 ok('the customer paid nothing', Number((await job(a.repl)).collect_paisa) === 0);
 ok('the reserve paid Rs 5,000', (await reserve()) === reserveBefore - 500000);
 m = await sent();
-ok('he is told the amount and the date', to(m, 'bilal').some((x) => x.title === 'Guarantee repair: Rs 4,000 to be charged' && /unless you appeal/.test(x.body)));
+ok('he is told the amount and the date', to(m, 'bilal').some((x) => x.title === 'Guarantee repair: PKR4,000 to be charged' && /unless you appeal/.test(x.body)));
 let pc = (await claims(BILAL)).find((x) => x.id === a.claim);
 ok('his list shows the charge waiting, and that he may appeal', pc?.charge_paisa === 400000 && pc?.charge_final === false && pc?.can_appeal === true && pc?.charge_due);
 await setup(`SELECT public.charge_clock()`);
@@ -236,7 +236,7 @@ ok('the ledger adds up to nothing', await balanced());
 await setup(`SELECT public.charge_clock()`);
 ok('once', (await owed(BILAL)) === bilalBefore + 400000);
 m = await sent();
-ok('he is told it is final', to(m, 'bilal').some((x) => x.title === 'Guarantee repair charged: Rs 4,000' && /final/.test(x.body)));
+ok('he is told it is final', to(m, 'bilal').some((x) => x.title === 'Guarantee repair charged: PKR4,000' && /final/.test(x.body)));
 ok('and, past the credit limit, that he owes Pechkas', to(m, 'bilal').some((x) => x.title.startsWith('Balance due to Pechkas')), JSON.stringify(to(m, 'bilal')));
 ok('his new offers stop until he pays', (await canOffer(BILAL))?.field === 'owed');
 pc = (await claims(BILAL)).find((x) => x.id === a.claim);
@@ -259,7 +259,7 @@ heading('An appeal the office upholds');
   ok('the office upholds it', (await me(OWNER, `SELECT public.admin_decide_appeal($1, false, 'Photos show the same joint leaking.')`, [cl.claim_id])).value?.ok === true);
   ok('and only then is it added', (await owed(BILAL)) === before + 300000 && (await claimOf(j.id)).charge_txn !== null);
   m = await sent();
-  ok('he is told the decision and the charge', to(m, 'bilal').some((x) => /appeal/.test(x.title)) && to(m, 'bilal').some((x) => x.title === 'Guarantee repair charged: Rs 3,000'));
+  ok('he is told the decision and the charge', to(m, 'bilal').some((x) => /appeal/.test(x.title)) && to(m, 'bilal').some((x) => x.title === 'Guarantee repair charged: PKR3,000'));
   ok('the ledger adds up to nothing', await balanced());
 }
 

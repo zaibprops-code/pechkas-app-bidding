@@ -7,6 +7,27 @@ running database changes, and where every account and setting lives.
 
 ## Where things stand
 
+**Money is written PKR, not Rs, everywhere (A178, 4 December 2026).**
+
+1. **Supabase → SQL Editor**: run database file **082**
+   (`supabase/migrations/082_pkr.sql`), after 081. It should say
+   **Success**. **No new build is needed.**
+2. **What you will see.** Every price in the app is written as inDrive
+   writes it: **PKR2,800** ("PKR", then the figure, no space). The offer
+   cards, **Post job · PKR…**, **Accept for PKR…**, the **+PKR200** steps,
+   My account, the receipts, and the office panel.
+3. **What file 082 changes.** The notifications and the refusals the
+   database writes ("The lowest offer is PKR1,000"). Until you run it,
+   those two still say "Rs"; the screens already say PKR.
+4. **Older notifications** in the app's inbox are shown as PKR too.
+5. **Not changed, and why.** The four legal pages inside the app (terms,
+   privacy, technician agreement, deleting an account) are copies of the
+   website's pages and still say "Rs" in four places. They change when the
+   website's pages are changed. Anything a person typed themselves (a
+   message, a note) stays as they wrote it.
+6. The office panel shows PKR after Vercel has rebuilt it, which it does
+   by itself after each change.
+
 **An offer has one minute once it is on the customer's screen (A176, 4
 December 2026).**
 
@@ -29,7 +50,7 @@ December 2026).**
    has run out.
 5. **What the technician sees.** His offer says "less than a minute left"
    once you are looking at it. When it runs out: "Your offer ran out
-   before she chose. You can send it again", and **Accept for Rs …**
+   before she chose. You can send it again", and **Accept for PKR…**
    works again.
 6. **To change the minute**: office panel, **Settings → Jobs and offers →
    "Seconds she has to choose once the offer is on her screen"** (15 to
@@ -53,8 +74,8 @@ December 2026).**
    again the same day, A177.)
 3. **What you will see, as the technician.** After the customer taps **No
    thanks**, the job stays in his list with the tag **Offer not taken**.
-   Opening it says "… did not take your offer of Rs … You can send
-   another", and **Accept for Rs …** and the **+Rs** steps work again.
+   Opening it says "… did not take your offer of PKR… You can send
+   another", and **Accept for PKR…** and the **+PKR** steps work again.
 4. **Three noes close it.** When the customer has said No thanks to the
    same technician 3 times on one job, that job leaves his list and he is
    told he cannot offer on it again. You can change the 3 in the office
@@ -134,7 +155,7 @@ What happens then, by itself:
 - Every approved technician has a **code** on My account. A newcomer types
   it when he applies. When the newcomer's first 3 good jobs in a trade are
   paid and 30 days have passed on his payments, the one who brought him in
-  gets **Rs 1,000 off what he owes**, at most 5 times. It is never paid in
+  gets **PKR1,000 off what he owes**, at most 5 times. It is never paid in
   cash and never shows as money Pechkas owes him.
 - **Admin → Money → Launch offers** lists every technician brought in and
   where each credit stands. **Flags** shows a technician whose newcomers'
@@ -187,10 +208,10 @@ What happens now:
 
 | Do this | You should see |
 |---|---|
-| As a technician who owes something: **My account → Pay Pechkas → I have paid**, Rs 500 | "Counted: Rs 500 …" and what he owes drops at once |
+| As a technician who owes something: **My account → Pay Pechkas → I have paid**, PKR500 | "Counted: PKR500 …" and what he owes drops at once |
 | Send another payment with the same transaction number | "This transaction number has already been used." |
 | **Admin → Money → Payments to check** | His payment, its screenshot, "30 of 30 days left" |
-| **Received less…**, Rs 200, a note | His My account: "Pechkas did not receive your payment in full", Rs 300 added back |
+| **Received less…**, PKR200, a note | His My account: "Pechkas did not receive your payment in full", PKR300 added back |
 | A second payment, **Not received** | His Jobs screen: "Your new offers are paused"; **Admin → Exceptions** lists him |
 | As him, write to Pechkas; as you, **Lift the pause** with a note | He is told, and can make offers again |
 
@@ -267,7 +288,7 @@ What happens now:
 | Do this | You should see |
 |---|---|
 | A new test number applies as a technician, then **Your first jobs → Take my photo** | Within ten minutes, "You can start taking jobs" |
-| As him, offer on a basic AC job at more than your price limit | "On your first jobs you can offer at most Rs …" |
+| As him, offer on a basic AC job at more than your price limit | "On your first jobs you can offer at most PKR…" |
 | As a customer, open his offer | His photo, "New on Pechkas", "Phone number checked" |
 | Choose him; as him tap On my way, then Arrived | The customer sees "Is this Imran?" before the code |
 | As him finish; as the customer answer the three questions, then **Yes, it works** | On his **Your first jobs**, the job waits for the fee to be paid, then counts |
@@ -291,7 +312,7 @@ What happens now:
 - Up to **7 days** after a job counts as done, the technician can say on
   **My account → Not paid in full?** that he was not paid, or was paid
   less. **His commission on that job is held at once**: it no longer counts
-  towards what he owes, the Rs 3,000 limit or the due dates.
+  towards what he owes, the PKR3,000 limit or the due dates.
 - The customer's phone says only "A question about payment for PK-…". In
   the app she answers once, within **3 days**: **That's right** (she cannot
   post new jobs until it is settled) or **I have paid** (it comes to you).
@@ -315,9 +336,9 @@ What happens now:
 
 | Do this | You should see |
 |---|---|
-| A test job, finished today, as the technician: **My account → Report a payment problem → Paid less**, Rs 3,000 | "Your commission on this job is held"; what he owes drops |
-| As the customer, open that job | "Bilal says he received Rs 3,000 of Rs 5,000" and two buttons |
-| She taps **That's right, I still owe it** | "Still to pay Bilal Rs 2,000"; posting a new job says why it is refused |
+| A test job, finished today, as the technician: **My account → Report a payment problem → Paid less**, PKR3,000 | "Your commission on this job is held"; what he owes drops |
+| As the customer, open that job | "Bilal says he received PKR3,000 of PKR5,000" and two buttons |
+| She taps **That's right, I still owe it** | "Still to pay Bilal PKR2,000"; posting a new job says why it is refused |
 | He taps **I have now been paid in full** | Her block is gone; the full commission is back on his account |
 | On another job she taps **I have paid** | It appears first on **Admin → Payment disputes** |
 
@@ -339,7 +360,7 @@ What happens now:
 
 - Every Pechkas fee is due **14 days** after the job, with **3 days of
   grace**. From midnight after the third day, his **new offers stop** until
-  it is paid. Jobs he has go on. No fee, no interest. The Rs 3,000 limit
+  it is paid. Jobs he has go on. No fee, no interest. The PKR3,000 limit
   still works on its own.
 - Anything owed on the day you run step 1 gets its 14 days from that day.
 - He sees each fee and its date on **My account**, and is reminded 3 days
@@ -376,11 +397,11 @@ What happens now:
    Vercel rebuilds it by itself.
 2. Open the admin panel → **Visit fees**. Under **Needs you** there is now
    **Totals**: recorded, kept by technicians (paid by customers and by
-   Pechkas), not paid yet, waived, Pechkas' commission (**Rs 0**), and what
+   Pechkas), not paid yet, waived, Pechkas' commission (**PKR0**), and what
    10% would have been, with a table by month.
 3. Nothing about money changed: technicians still keep the whole visit fee.
    The 10% figure is only there so you can look at D13 again with real
-   numbers (D13.1 if the fee ever goes above Rs 300; D13.2 after 2–3 months).
+   numbers (D13.1 if the fee ever goes above PKR300; D13.2 after 2–3 months).
 
 **A technician who cannot come (D11) — ONE database step and a new
 build.**
@@ -615,7 +636,7 @@ build).**
 
 What happens now:
 
-- **Rs 300, flat.** Change it in **Settings → At the door → Visit fee**.
+- **PKR300, flat.** Change it in **Settings → At the door → Visit fee**.
   A job keeps the fee the customer was shown when she chose the technician.
 - **Customers see it before they choose**: on Post a job and above the
   offers, with "no fee if the repair goes ahead, if he does not arrive, or
@@ -669,7 +690,7 @@ What changes:
   If he appeals, nothing is added until you decide on **Guarantee and
   disputes**: **Keep the charge** adds it that day; **Cancel the charge**
   means it is never added. Once added, it is ordinary debt: over
-  Rs 3,000, his new offers stop until he pays through Pay Pechkas.
+  PKR3,000, his new offers stop until he pays through Pay Pechkas.
 - **Raise the limit.** A replacement repair is first offered at the first
   technician's labour. If nobody offers, **your phone is told** (she is
   not asked to raise a price she is not paying), and it shows under
@@ -742,7 +763,7 @@ To try it with one phone: post a job as the customer, switch to technician
 mode and take it to Work finished, switch back, and tap Not finished yet;
 switch again and you see her reason.
 
-**The − and + buttons on a price now move it by Rs 50** (it was Rs 100),
+**The − and + buttons on a price now move it by PKR50** (it was PKR100),
 on Post a job and in the technician's offer sheet. Nothing to run in
 Supabase; it comes with the next build.
 
@@ -763,7 +784,7 @@ What it does:
   account is deleted. The privacy page says so.
 - **Customers** see, on **Post a job** under **Your price**, what recent
   Pechkas jobs of that kind went for, as a range with a marker for their
-  own price: "Rs 2,300 – Rs 3,000 … The middle half of 15 finished jobs in
+  own price: "PKR2,300 – PKR3,000 … The middle half of 15 finished jobs in
   the last 90 days, for the work only. Parts are extra."
 - **Technicians** see the same range in the offer sheet, and their own last
   price for that kind of job.
@@ -801,8 +822,8 @@ What happens now:
 - **20 minutes** after a job for **today** gets no offer (**3 hours** for a
   later day), the customer is told once. Her job screen shows **No offers
   yet** with three choices:
-  - **Raise your price** by +Rs 200, +Rs 500 or +Rs 1,000, then **Raise my
-    price to Rs …**. At most 3 times, only upwards, and only while nobody
+  - **Raise your price** by +PKR200, +PKR500 or +PKR1,000, then **Raise my
+    price to PKR…**. At most 3 times, only upwards, and only while nobody
     has offered. If her price is below the usual Pechkas price, it says so.
   - **Choose another day.**
   - **Keep waiting.**
@@ -850,7 +871,7 @@ phone"):
   has NOT changed yet.
 - **In the admin panel → Money**, **Payments to confirm** shows his name,
   the amount, the ID and the screenshot (click it to see it full size).
-  Check the money really is in your account, then **Confirm Rs …
+  Check the money really is in your account, then **Confirm PKR…
   received**: what he owes goes down and he is told. Or **Not received**,
   with a reason he reads in the app.
 - Your phone is told when a technician sends one, if your alert number is
@@ -1305,7 +1326,7 @@ price), **What is wrong?** is three tiles in a row (Voice, Video, Photo)
 and one box for words, **Address** has Street and House side by side with
 the landmark and gate note behind a link, then **When**, **Good to know**
 and **Your price**. The yellow button at the bottom says **Post job ·
-Rs …** so you always see the price you are offering. Nothing about what
+PKR…** so you always see the price you are offering. Nothing about what
 is sent to technicians changed. To try it: a new **preview** build, then
 tap a tile on the home screen.
 
@@ -1316,9 +1337,9 @@ account). Offline, the screen says so and has one big **Go online**
 button. Online, **Jobs in your areas** lists each job as a short card: the
 customer's first name, when, how long ago it was posted, the price large,
 the job and the sector. Tapping a job opens it from the bottom: the
-details, voice note and photos, **Accept for Rs …**, buttons to ask for
-**+Rs 200 / +Rs 500 / +Rs 1,000** more, how soon he can come, and a line
-for the customer. After sending, the card shows **Your offer: Rs …**.
+details, voice note and photos, **Accept for PKR…**, buttons to ask for
+**+PKR200 / +PKR500 / +PKR1,000** more, how soon he can come, and a line
+for the customer. After sending, the card shows **Your offer: PKR…**.
 The Play Store screenshot `6-technician.png` shows the old screen; take a
 new one from a technician's phone.
 
@@ -1517,7 +1538,7 @@ offer's **Choose** button there is now **No thanks**. It asks first, then:
 - he cannot offer on that job again, and it leaves his list. Her other jobs
   still reach him: this is not a block;
 - the office sees it in the job's history: *Turned down an offer · Bilal ·
-  Rs 5,500*.
+  PKR5,500*.
 
 Those were the sensible defaults; say if you want any of them different. To
 switch it on:
@@ -1701,7 +1722,7 @@ version comes after Android is live.
   **Undo**, which writes the opposite and keeps both. 20% of each commission
   is set aside as the **guarantee reserve**. A visit fee carries no
   commission: it is only petrol.
-- **The credit limit.** Over **Rs 3,000** owed, a technician cannot send new
+- **The credit limit.** Over **PKR3,000** owed, a technician cannot send new
   offers. His phone tells him once, and his screen says how much and where
   to pay.
 - **Paying.** He sends the money by JazzCash, Easypaisa, bank or cash, and
@@ -1734,7 +1755,7 @@ job goes step by step, and every step is written down for you:
 3. If the job is bigger than it looked, he **cannot just ask for more at the
    door**: he sends the new price, a reason and a photo, and she taps
    **Approve** or **Decline** in her app. Declined, the job stops and she
-   pays only the **visit fee** — Rs 300 for now (see below).
+   pays only the **visit fee** — PKR300 for now (see below).
 4. He finishes with a **photo of the finished work**. Her app says exactly
    what to pay him in cash. For 24 hours she has a **Something is wrong**
    button, which comes straight to you.
@@ -1814,7 +1835,7 @@ every new build that changes how a job works. You play three people: the
 4. **The admin panel** open in a browser on your computer, signed in.
 5. **The first-job numbers saved**: **Admin → First jobs**. While any is
    empty, a red card **Numbers not set yet** lists them with the figures
-   you decided (A102 and A104; the price limit is Rs 5,000): press **Save
+   you decided (A102 and A104; the price limit is PKR5,000): press **Save
    these … numbers**, then **OK**. To choose a different number, type it
    under **Settings → First jobs** instead. Until **Highest price on a technician's first
    jobs** is set, no new technician can make an offer: his phone says
@@ -1859,7 +1880,7 @@ every new build that changes how a job works. You play three people: the
 
 10. The job appears in his list (and buzzes, if notifications are set up).
     Open it, play the voice note, pick **When will you arrive** — say
-    **2–4pm** — and press **Accept for Rs …**.
+    **2–4pm** — and press **Accept for PKR…**.
 
 **She chooses (phone A)**
 
@@ -1949,12 +1970,12 @@ not a new app.
 | Setting | Value |
 | --- | --- |
 | Commission | 10% of the agreed price, labour only |
-| Credit limit | Rs 3,000 owed, then no new offers until settled |
+| Credit limit | PKR3,000 owed, then no new offers until settled |
 | Offer stays open | 10 minutes |
 | Untaken job | The customer is told after 20 minutes (today) or 3 hours (later day); the office is told only about guarantee repairs |
 | Guarantee | 30 days on repairs and installations, 7 on services |
-| **Lowest offer a customer can make** | **Rs 1,000** — your published inspection fee. **Confirm or change.** |
-| **Highest counter-offer** | **2× the customer's price** (Rs 2,000 job → at most Rs 4,000). **Confirm or change.** |
+| **Lowest offer a customer can make** | **PKR1,000** — your published inspection fee. **Confirm or change.** |
+| **Highest counter-offer** | **2× the customer's price** (PKR2,000 job → at most PKR4,000). **Confirm or change.** |
 | Open jobs one customer may have | 5 |
 | Jobs one customer may post in a day | 10 |
 | **Sectors taking jobs** | **F-11, E-11, G-13** — the same as the website. **Confirm or change.** |
@@ -1962,7 +1983,7 @@ not a new app.
 | **Guarantee reserve** | **20% of each commission**, set aside for redoing failed work |
 | **Stars shown after** | **3 ratings**; "New" before that. Ratings may be given for 14 days. |
 | **Emergency numbers** | Police 15, Rescue 1122, Fire brigade 16, Edhi 115 — confirmed by you |
-| **Visit fee** | **Rs 300 to Rs 1,000**, the petrol for his trip — your decision. Until Google Maps is connected the trip cannot be measured, so it is **Rs 300**, your rule for "no distance". |
+| **Visit fee** | **PKR300 to PKR1,000**, the petrol for his trip — your decision. Until Google Maps is connected the trip cannot be measured, so it is **PKR300**, your rule for "no distance". |
 | Wrong start codes before it locks | 5 |
 | **Repeat fee** | **7% of the labour** when the customer has had a job done by the same technician before |
 | **A job asked for by name** | His alone for **10 minutes**, then everyone's |
@@ -2374,13 +2395,13 @@ the four edition-8 files: **Supabase → SQL Editor**, run
 themselves as an update if you have already made it.
 
 **Try it** (a test account on first jobs, and a customer):
-1. As the technician, open a job and make an offer above Rs 5,000: it is
+1. As the technician, open a job and make an offer above PKR5,000: it is
    refused and says the limit is on your work. Type some parts in **Of this
    price, parts with a shop receipt**: below the line, **Your work** shows
-   what counts, and the offer goes through when that is Rs 5,000 or less.
-2. As the customer, the offer says **Includes Rs … of parts, with a shop
+   what counts, and the offer goes through when that is PKR5,000 or less.
+2. As the customer, the offer says **Includes PKR… of parts, with a shop
    receipt**.
-3. During the job, ask a new price whose work is over Rs 5,000: a yellow
+3. During the job, ask a new price whose work is over PKR5,000: a yellow
    box says it is above the limit for new technicians. Send it. The
    customer's card says it is more than Pechkas allows new technicians.
    If she approves, **My account → first jobs** later shows that job as
@@ -2548,7 +2569,7 @@ them to Claude.
    play and the photo to open.
 6. Cancel it from the phone and check it moves to **Cancelled** in the panel.
 7. Try something wrong on purpose: G-7 is not offered (Pechkas is not there
-   yet), and an offer below Rs 1,000 cannot be made.
+   yet), and an offer below PKR1,000 cannot be made.
 
 ---
 
@@ -2571,7 +2592,7 @@ one is an approved technician. Each needs its own test number in Supabase
    possible**, and press **Post job**.
 5. **The technician phone:** within 15 seconds the job appears, showing the
    sector and the customer's first name but **no address**. Press **+** twice
-   to ask Rs 200 more, choose **30 min**, and send it.
+   to ask PKR200 more, choose **30 min**, and send it.
 6. **The customer phone:** within 10 seconds **My jobs** says **1 offer to
    choose from** with a yellow **Choose a technician**. Tap it: the offer has
    "His price" under it. Press **Choose …** and then **Yes**.
@@ -2722,7 +2743,7 @@ phones. Use one customer phone and one approved technician phone.
    left. Now type the right code from her screen and press it again.
 5. **Technician:** **Request a new price** → type a higher price, a reason
    and take a photo → **Send to the customer**. Her phone buzzes. On her
-   screen: the new price, the reason and the photo, with **Approve Rs …**
+   screen: the new price, the reason and the photo, with **Approve PKR…**
    and **Decline**. Press **Approve**.
 6. **Both:** press **Message** and send each other a line.
 7. **Technician:** take an **after** photo and press **Mark job as done**. Her
@@ -2735,7 +2756,7 @@ phones. Use one customer phone and one approved technician phone.
    reported**. Press **History, chat and photos**: every step, who did it
    and when, the photos and the chat.
 10. **Try the other ending:** do it again, but at step 5 press **Decline**.
-    The job stops, his phone says to collect only the visit fee, Rs 300.
+    The job stops, his phone says to collect only the visit fee, PKR300.
 11. **Try the lock:** on another job, type a wrong code five times. Your
     phone is told; in the admin panel press **Unlock the start code**.
 
@@ -2766,8 +2787,8 @@ say **Success**. Then a new **preview** build on both phones.
    **Account, line by line** shows the fee and the payment. Try **Undo** on
    the payment with a reason: it is struck through, not deleted, and he owes
    it again.
-9. **The credit limit:** jobs worth about Rs 31,000 of labour take a
-   technician past Rs 3,000. His phone says so, his work screen turns red,
+9. **The credit limit:** jobs worth about PKR31,000 of labour take a
+   technician past PKR3,000. His phone says so, his work screen turns red,
    and **Accept** is refused until you record a payment.
 10. **Guarantee:** a day after a job is done, the customer's card shows
     **It has failed again**. A claim lands in Problems.
@@ -3034,8 +3055,8 @@ it has seen the DNS records.
 no NTN, letterhead or stamp yet, and SendPK's page asks for them, so this
 route cannot start until you do.** SendPK is a Pakistani SMS company.
 On WhatsApp it told you: sign-in codes go from its shared short number
-**8584**, at **Rs 4.80 a text**, the smallest pack **Rs 10,000 for 2,083
-texts** (valid a year). Twilio and Brevo cost about Rs 130 a text. The
+**8584**, at **PKR4.80 a text**, the smallest pack **PKR10,000 for 2,083
+texts** (valid a year). Twilio and Brevo cost about PKR130 a text. The
 connector (`sms`) can send through SendPK: **no new build and no database
 change.** It has passed its own tests and has **not** been tried with a
 real SendPK account.
@@ -3057,7 +3078,7 @@ says the account must be verified first, with:
 SendPK says verification takes up to three business days, and that this
 route is for Pakistani companies only. **Ask SendPK in writing, before
 paying, whether it accepts an app that is not in the store yet** (a
-closed-test link), and whether the Rs 10,000 is refunded if verification
+closed-test link), and whether the PKR10,000 is refunded if verification
 fails. Claude can write the words for the two forms when you ask.
 
 ### A. SendPK
@@ -3118,7 +3139,7 @@ that sends the codes, and say it is told the number and the code.
 ## Real sign-in codes: Brevo SMS (A172, 4 December 2026)
 
 You chose to try **Brevo** for the SMS codes, because Twilio costs about
-Rs 130 a code and its sign-up would not go through. Supabase has no switch
+PKR130 a code and its sign-up would not go through. Supabase has no switch
 for Brevo, so it uses its **Send SMS Hook**: Supabase still makes and checks
 every code, and a small server function in your Supabase (`sms`) hands the
 text to Brevo. **The app does not change: no new build, no database
@@ -3330,7 +3351,7 @@ screenshot, or look the words up here:
 
 Your decisions of 3 December 2026 (A161, then A162): people sign in with
 **Google** (free) and with a phone code sent **by SMS now** (about $0.47,
-about Rs 130, each) and **by WhatsApp once Meta approves Pechkas** (a few
+about PKR130, each) and **by WhatsApp once Meta approves Pechkas** (a few
 cents each). Email through Resend comes later. Start this section as soon
 as SMS works: every week sooner saves SMS money.
 
@@ -3694,7 +3715,7 @@ on purpose.
 2. On your phone, open the app twice so the update arrives. Home now ends
    with **Water tank**; Plumber → Taps, sinks and showers has three more jobs.
 3. **Prices are blank on purpose**, so each new job says "After a look" and
-   the lowest offer is the ordinary Rs 1,000. When you have a usual price for
+   the lowest offer is the ordinary PKR1,000. When you have a usual price for
    any of them, tell Claude the job and the figure: it is one small database
    change.
 4. **Technicians:** a technician who wants Water tank work chooses it on his
@@ -3925,7 +3946,7 @@ No migration this time. The update reaches your test phone by itself.
 1. Post a job with your customer account. The top shows the job with its
    picture in a white circle, and no "1 of 3" bar.
 2. On **Your price**, the price starts at the usual price with nothing
-   under it. Tap **−** once: "Usual price Rs …" appears under it. Keep
+   under it. Tap **−** once: "Usual price PKR…" appears under it. Keep
    tapping until it stops: it says "Lowest for this job" in red.
 3. Switch on **Choose automatically** if you like, and tap **Post job**.
    The first technician who accepts your price is chosen for you.
@@ -3933,8 +3954,8 @@ No migration this time. The update reaches your test phone by itself.
    the work, the visit fee, the guarantee) shows on Your price. Once a job
    is done, it is gone and the visit fee is one small line above the
    button, with **How paying works**.
-5. On the waiting screen, tap **+**: "was Rs …" and the black **Raise to
-   Rs …** button appear. Before that there is no raise button.
+5. On the waiting screen, tap **+**: "was PKR…" and the black **Raise to
+   PKR…** button appear. Before that there is no raise button.
 
 ## The offer sound: "Ringing" (A157)
 
@@ -4767,6 +4788,7 @@ What each number does:
 | 079 | `079_technician_photos.sql` | A technician is shown by his photo; nobody goes online without one |
 | 080 | `080_offer_again.sql` | After No thanks a technician may offer again (three noes close the job to him) |
 | 081 | `081_offer_seconds.sql` | An offer has 60 seconds once it is on the customer's screen; until she looks it waits as before |
+| 082 | `082_pkr.sql` | Money is written PKR2,800, not Rs 2,800, in every notification and refusal |
 
 ## Where everything lives
 

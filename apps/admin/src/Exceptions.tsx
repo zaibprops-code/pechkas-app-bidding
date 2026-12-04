@@ -89,7 +89,7 @@ type Data = {
   pay_pauses?: PayPause[];
   remind_days?: number;
 };
-const rs = (paisa: number) => `Rs ${Math.round(paisa / 100).toLocaleString('en-PK')}`;
+const rs = (paisa: number) => `PKR${Math.round(paisa / 100).toLocaleString('en-PK')}`;
 
 const KIND: Record<Report['kind'], string> = {
   safety: 'Safety report from the customer',

@@ -67,11 +67,11 @@ export default async function run({ start, take: plainTake, takeLong: plainLong 
     await R(p).getByText('Ceiling fan installation').first().click();
     await p.waitForTimeout(2500);
     await take(p, '52-tech-offer-sheet', 'A job, to make an offer');
-    await R(p).getByText('+Rs 200', { exact: true }).first().click();
-    await take(p, '52-tech-offer-more', 'A job: asking for Rs 200 more');
-    await R(p).getByText('+Rs 200', { exact: true }).first().click();
+    await R(p).getByText('+PKR200', { exact: true }).first().click();
+    await take(p, '52-tech-offer-more', 'A job: asking for PKR200 more');
+    await R(p).getByText('+PKR200', { exact: true }).first().click();
     await p.waitForTimeout(500);
-    await R(p).getByText(/^Accept for Rs/).last().click();
+    await R(p).getByText(/^Accept for PKR/).last().click();
     await p.waitForTimeout(2500);
     await take(p, '53-tech-offer-sent', 'A job: offer sent to Sara, with Change and Withdraw');
 

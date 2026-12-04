@@ -36,7 +36,7 @@ import { done, type Message } from '../message';
  * and what he owes on the right; offline, one big "Go online"; online, a
  * list of short request cards — who, what, where, when, and the price large
  * — and a tap opens the job on its own page (src/pro/Request.tsx), with
- * "Accept for Rs …" at the foot and steps to ask for more.
+ * "Accept for PKR…" at the foot and steps to ask for more.
  *
  * While he is online and on this screen it asks again every 15 seconds.
  * The database decides everything shown — which jobs, whose address, what

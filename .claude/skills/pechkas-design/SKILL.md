@@ -36,8 +36,8 @@ change both together (copy this file's text under the skill's header).
     data puts it (her price starts at the usual price, which the job's own
     card already showed) instead of a label explaining the figure.
   - **Words appear on an action, not before.** A line shows up when she
-    does something that needs it, and goes when it no longer applies: "Rs
-    1,200 is the lowest for this job" only once − reaches it, the usual
+    does something that needs it, and goes when it no longer applies: "PKR1,200
+    is the lowest for this job" only once − reaches it, the usual
     price only once she has moved away from it, "2 raises left" only once
     she starts to raise.
   - **Explained once.** How Pechkas works (pay after the work, the
@@ -437,6 +437,9 @@ home.
 ## 9. Words on screens
 
 - Formal English. Short sentences. Say which button.
+- **Money is "PKR2,800"**: "PKR", the figure, no space, as inDrive
+  writes it (A178). Never "Rs". Always through `rupees()`; a box that
+  asks for an amount says "(PKR)".
 - **The app never mentions the website** (the owner's decision). A guide
   price is "the usual Pechkas price" or "Usual price", never "website
   price"; nothing on a screen sends people to pechkas.net or says what it
@@ -469,7 +472,7 @@ Every screen is checked at **412** and **320** wide before it ships.
   the right squeezed "Something else, or not sure" into "Somethin / g else".
   Put it under the name instead, or move it under the title below 360.
 - Long button labels drop the price or a word below 360
-  ("Choose Bilal" instead of "Choose Bilal · Rs 4,500").
+  ("Choose Bilal" instead of "Choose Bilal · PKR4,500").
 - Two side-by-side buttons stack below 360.
 - Never break inside a code: sectors and job numbers use a non-breaking
   hyphen (`F‑11`, `PK‑1001`, `'‑'`), phone numbers a non-breaking

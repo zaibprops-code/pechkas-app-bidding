@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Image, Linking, StyleSheet, Text, TextInput, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
-import { commission, pkClock, rupees, technicianKeeps } from '@pechkas/shared';
+import { commission, CURRENCY, pkClock, rupees, technicianKeeps } from '@pechkas/shared';
 import { Icon } from '../components/Icon';
 import { DuoIcon } from '../components/DuoIcon';
 import { Press } from '../components/Press';
@@ -406,7 +406,7 @@ function NewPrice({ j, w, userId, firstCap }: { j: ActiveJob; w: ProWords; userI
         </Press>
         <View style={{ flex: 1, alignItems: 'center' }}>
           <View style={s.priceRow}>
-            <Text style={s.rs}>Rs</Text>
+            <Text style={s.rs}>{CURRENCY}</Text>
             <TextInput
               value={price}
               onChangeText={(t) => setPrice(t.replace(/[^0-9]/g, '').slice(0, 7))}

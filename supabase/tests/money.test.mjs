@@ -183,13 +183,13 @@ heading('The credit limit');
   const j = await working(BILAL, 100000, await stranger());
   await finished(BILAL, FINISH, [j.id, JSON.stringify([await upload(BILAL)]), 0, null]);
   ok('one more job puts him over: Rs 3,100', (await owed(BILAL)) === 310000);
-  ok('and he is told, once', to(await sent(), 'bilal').some((x) => x.title === 'Balance due to Pechkas: Rs 3,100'));
+  ok('and he is told, once', to(await sent(), 'bilal').some((x) => x.title === 'Balance due to Pechkas: PKR3,100'));
   const feed = (await me(BILAL, `SELECT public.pro_feed()`)).value;
   ok('his screen knows he is stopped', feed?.blocked === true && feed?.owed_paisa === 310000);
   const open = (await me(SARA, `SELECT public.post_job(p_trade => 'ac', p_job_type => NULL, p_description => 'Sara needs an AC service',
     p_offer_paisa => 300000, p_when_kind => 'now', p_when_part => NULL, p_sector => 'F-11', p_street => 'Street 9', p_house => 'House 3', p_media => '[]'::jsonb)`)).value;
   const r = (await me(BILAL, `SELECT public.make_offer($1, 300000, 20, NULL)`, [open.id])).value;
-  ok('over the limit, he cannot offer', r?.field === 'owed' && /Rs 3,100/.test(r?.why ?? ''), JSON.stringify(r));
+  ok('over the limit, he cannot offer', r?.field === 'owed' && /PKR3,100/.test(r?.why ?? ''), JSON.stringify(r));
   ok('Asad, who owes little, can', (await me(ASAD, `SELECT public.make_offer($1, 300000, 20, NULL)`, [open.id])).value?.ok === true);
   globalThis.openJob = open;
 }
@@ -206,7 +206,7 @@ const SETTLE = `SELECT public.admin_settle($1, $2, $3, $4, $5)`;
   ok('the office records Rs 2,000 by JazzCash', (await me(OWNER, SETTLE, [BILAL, 200000, 'jazzcash', 'TID 88123', 'key-bilal-0005'])).value?.ok === true);
   ok('pressed again — the same form — nothing more is recorded', (await me(OWNER, SETTLE, [BILAL, 200000, 'jazzcash', 'TID 88123', 'key-bilal-0005'])).value?.already === true);
   ok('he now owes Rs 1,100', (await owed(BILAL)) === 110000);
-  ok('he is told', to(await sent(), 'bilal').some((x) => x.title === 'Payment received: Rs 2,000' && /Rs 1,100/.test(x.body)));
+  ok('he is told', to(await sent(), 'bilal').some((x) => x.title === 'Payment received: PKR2,000' && /PKR1,100/.test(x.body)));
   ok('and can offer again', (await me(BILAL, `SELECT public.make_offer($1, 300000, 20, NULL)`, [globalThis.openJob.id])).value?.ok === true);
   ok('the ledger still adds up to nothing', await balanced());
 

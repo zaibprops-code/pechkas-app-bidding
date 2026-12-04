@@ -107,7 +107,7 @@ heading('His offer: the limit is on the work, parts with a receipt are taken off
 
 const over = (await offer(IMRAN, j1, 600000, null)).value;
 ok('Rs 6,000 of work is over a Rs 5,000 limit', over?.ok === false && over.field === 'price', JSON.stringify(over));
-ok('the refusal says the limit is on his work and points to the parts box', /your work can come to at most Rs 5,000/.test(over?.why ?? '') && /parts box/.test(over?.why ?? ''));
+ok('the refusal says the limit is on his work and points to the parts box', /your work can come to at most PKR5,000/.test(over?.why ?? '') && /parts box/.test(over?.why ?? ''));
 const whole = (await offer(IMRAN, j1, 600000, 600000)).value;
 ok('parts cannot be the whole price', whole?.ok === false && whole.field === 'parts', JSON.stringify(whole));
 const odd = (await offer(IMRAN, j1, 600000, 150050)).value;

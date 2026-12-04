@@ -20,8 +20,8 @@ import type { PaymentView } from '../pro/Unpaid';
  * is payment_view() from my_jobs(); the screen works nothing out.
  */
 
-/** "Rs 5,000" that never breaks between "Rs" and the figure. */
-const rs = (paisa: number) => rupees(paisa).replace(' ', '\u00a0');
+/** "PKR5,000": one word, so it never breaks. */
+const rs = rupees;
 const pkDate = (iso: string) =>
   new Date(iso).toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', hour12: true, timeZone: 'Asia/Karachi' });
 

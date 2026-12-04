@@ -175,10 +175,29 @@ cd apps/mobile && EXPO_OFFLINE=1 npx expo export --platform android
   also returns no rows.
 
 ### Money
-- **Integer paisa, always.** Rs 2,500 is `250000`. Never a float.
+- **Integer paisa, always.** PKR2,500 is `250000`. Never a float.
 - Commission is basis points, rounded **down**, so odd paisa stay with the
   technician. `packages/shared` and the database must give the same answer.
-- No agreed price shows "no price yet", never `Rs 0`.
+- No agreed price shows "no price yet", never `PKR0`.
+- **Money is written "PKR2,800": "PKR", then the figure, no space, as
+  inDrive writes it (A178, the owner, 4 December 2026: "you have used the Rs
+  which is wrong and we have to use PKR like indrive is using", then "this
+  issue of rs should be fixed the in the entire app?"; migration
+  `082_pkr`, tests `pkr.test.mjs`, `money.test.ts`).** Never "Rs", on a
+  screen, in the office panel, in a notification or in a refusal. The word
+  is in ONE place on each side: `CURRENCY` and `rupees()` in
+  `packages/shared`, and `rs()` in the database; a screen that shows money
+  asks `rupees()`, and a box that asks for an amount says "(PKR)" or draws
+  `CURRENCY`. **`refuse()` writes "Rs" and a figure as "PKR" and the
+  figure**, because `post_job()`, `make_offer()` and `raise_price()` type
+  their own figures in older files and were not copied again for this: so
+  an older file run by itself cannot bring "Rs" back, and a new refusal
+  should still use `rs()`. The inbox shows a notification sent before 082
+  as PKR too (`tidy()` in `app/notifications.tsx`). What a person typed (a
+  message, a note, a reason) is never rewritten. **The website and the four
+  legal pages copied from it (`legal-docs.ts`) still say "Rs"**: they are
+  changed in the website's repository. `docs/DECISIONS.md` and the briefing
+  keep "Rs" in their older entries: they are records, not screens.
 - Version 1 holds nobody's money: cash goes customer → technician; commission
   is owed and settled outside the app. A prepaid wallet needs a lawyer first.
 
@@ -329,7 +348,7 @@ cd apps/mobile && EXPO_OFFLINE=1 npx expo export --platform android
   SMS to Pakistan, $4.71 for ten, about $0.47 a code; he bought nothing),
   and whether its texts arrive was never tried. **`sendpk` is SendPK's
   short-code route (looked at by the owner the same day, not decided and
-  nothing paid)**: about Rs 4.80 a text from its shared short code, by
+  nothing paid)**: about PKR4.80 a text from its shared short code, by
   SendPK's word to him; the words are a template SendPK approves
   beforehand (`SENDPK_TEMPLATE`, the same sentence as `messageFor()`), so
   each request names the template and sends only the code, by POST, and
@@ -372,7 +391,7 @@ cd apps/mobile && EXPO_OFFLINE=1 npx expo export --platform android
   **The screens never say "website"** (the owner's decision): the figure is
   "Usual price" / "the usual Pechkas price". Where the prices come from is
   for this file, not for customers.
-  The lowest offer is the `min_offer_paisa` setting (Rs 1,000, first taken
+  The lowest offer is the `min_offer_paisa` setting (PKR1,000, first taken
   from the website's inspection fee). The app's prices change only by a
   migration to `job_types` when the owner decides; the website follows the
   app, never the other way round.
@@ -388,7 +407,7 @@ cd apps/mobile && EXPO_OFFLINE=1 npx expo export --platform android
 - **The lowest price is a share of the usual price** (the owner: 60%,
   changeable by the office). `price_floor(job type)` is the one rule:
   `min_price_bps` (6000, `setting_limits` 3000–10000) of the usual price,
-  rounded UP to a whole Rs 50, never below `min_offer_paisa`; "Something
+  rounded UP to a whole PKR50, never below `min_offer_paisa`; "Something
   else" keeps `min_offer_paisa`. `post_job()` refuses below it (field
   `offer`); `app_lists()` gives every job type its `floor_paisa`, so the
   phone's − stops at the same figure. Tests: `fastposting.test.mjs`.
@@ -440,14 +459,14 @@ cd apps/mobile && EXPO_OFFLINE=1 npx expo export --platform android
      row and its yellow fills the room), and everything she acts on in one
      sheet at the foot. The price starts at the usual price and **nothing
      labels it** (the job's card already showed it); − and + are drawn icons,
-     Rs 50 a tap; a line appears under the price only once she moves it —
-     "Usual price Rs …", or "Lowest for this job" in brick at the floor;
+     PKR50 a tap; a line appears under the price only once she moves it —
+     "Usual price PKR…", or "Lowest for this job" in brick at the floor;
      `PriceRangeCard` only while she has moved it and real jobs give a range.
      **Choose automatically** (the first technician who accepts her price)
      is a switch here too (`Draft.auto`; `set_auto_choose()` right after the
      post). Then her address (opens step 2 and comes back). No time row:
      posted from 9pm to 7am, the button says **Goes out at 7am** under
-     "Post job · Rs …" (`Button sub`, from `goes_out_at()`: the database
+     "Post job · PKR…" (`Button sub`, from `goes_out_at()`: the database
      says when, never the phone) and `NightCard` shows "Water or power
      emergency now?" with two pictures (a hand closing the main water
      valve, a hand switching off the main switch, `assets/night/`) and
@@ -458,7 +477,7 @@ cd apps/mobile && EXPO_OFFLINE=1 npx expo export --platform android
      after that, the visit fee is one quiet line above the button with
      **How paying works** (the rule: said before every post). The voice
      note and photos row is gone (she made them a minute ago). **Post job
-     · Rs …**.
+     · PKR…**.
 - **What she types in Search is already her description (A164, the owner,
   3 December 2026: "build both").** Search hands the typed words on with
   the job she taps (`chooseJob(pick, trade, type, say)` in `src/pick.ts`,
@@ -841,7 +860,7 @@ cd apps/mobile && EXPO_OFFLINE=1 npx expo export --platform android
   when technicians start", "Your job goes out at 7am · Technicians work
   7am to 10pm", no clock, no waves, the price and Choose automatically
   stay), the technician's list (a "Goes out at 7am" tag, "Your offer for
-  7am: Rs …") and request page ("Offer for 7am · Rs …", then "Offer saved
+  7am: PKR…") and request page ("Offer for 7am · PKR…", then "Offer saved
   for 7am" with when it is dropped). `APP_EDITION` was 11 for this. Tests:
   `nighttime.test.mjs`.
 
@@ -884,7 +903,7 @@ cd apps/mobile && EXPO_OFFLINE=1 npx expo export --platform android
   Reaching all of Islamabad", "… available", "Technicians can see your
   job". Then her price with − and + through the database's steps
   (+200, +500, +1,000) and nothing else until she taps + (A148): then
-  "was Rs …" under it and the black **Raise to Rs …** (`raise_price()`);
+  "was PKR…" under it and the black **Raise to PKR…** (`raise_price()`);
   with every raise used, + greys and "You have used all your raises"; then
   **Choose automatically**. "Still looking for a
   technician?" with **45 seconds left** (**Keep searching** / **Cancel
@@ -973,7 +992,7 @@ cd apps/mobile && EXPO_OFFLINE=1 npx expo export --platform android
   waits for it, as before), and "Check it is him first, then give him your
   start code". Then round buttons — him (his profile,
   `/technician/<offer>?chosen=1`, no Choose button), Call, Chat, Safety —
-  "Any note for Bilal?" (the chat), **Pay Bilal after the work: Rs …** with
+  "Any note for Bilal?" (the chat), **Pay Bilal after the work: PKR…** with
   his own JazzCash or Easypaisa number and name from `coming_info().pay`
   (selectable: press and hold to copy — a Copy button needs
   `expo-clipboard`, a native library, so a new build), or "Ask Bilal how he
@@ -1070,7 +1089,7 @@ cd apps/mobile && EXPO_OFFLINE=1 npx expo export --platform android
   numbers and CNICs: contact details pass only once he is chosen.
 - **His profile, before she chooses**: "See Bilal's profile" on each offer
   opens his profile as a page of its own (`app/technician/[offer].tsx`,
-  A142, with **Choose … · Rs …** at its foot: the same `choose_offer()`,
+  A142, with **Choose … · PKR…** at its foot: the same `choose_offer()`,
   no second step), which asks `offer_profile(offer)` — only for the
   customer whose job he offered on. First name, years, trades, which checks
   were done and since when, jobs done, the rating ("New" until
@@ -1327,7 +1346,7 @@ cd apps/mobile && EXPO_OFFLINE=1 npx expo export --platform android
   answer first (`PaymentCard`, `FeeCard` only while `feeNeedsHer()`, an
   open `ClaimCard`, `NotHomeEnded`); the **money card** — the figure large
   (`feeHead()` for a visit fee, the same rule as `FeeCard`), work · parts
-  · the time, "Agreed Rs a → Rs b, with your OK", Pechkas' decision,
+  · the time, "Agreed PKR… → PKR…, with your OK", Pechkas' decision,
   **Share receipt** (the phone's share sheet, plain words, never the
   address or a number), the guarantee with **It has failed again** (the
   terms quote that label; `legal.test.ts` now reads `PastJob.tsx`), or how
@@ -1409,7 +1428,7 @@ cd apps/mobile && EXPO_OFFLINE=1 npx expo export --platform android
   technician's phone, "which is wrong i think indrive does not handle it
   this way"; migration `080_offer_again`).** The job stays in his feed
   (`my_offer.status` `declined`: his list says **Offer not taken**, his
-  request page "… did not take your offer of Rs … You can send another")
+  request page "… did not take your offer of PKR… You can send another")
   and `make_offer()` brings the same row back to life. **One guard, so No
   thanks still means something:** `offers.declines` counts her noes to him
   on that job (trigger `offers_again`, whoever declines), and at
@@ -1468,7 +1487,7 @@ cd apps/mobile && EXPO_OFFLINE=1 npx expo export --platform android
   has offered since the job was announced: `nudge_today_minutes` (20) for
   a job on today, `nudge_later_minutes` (180) for a later day, never while
   it is held for the man she asked for. Her job screen then shows
-  `NoOffers.tsx`: **raise my price** by +Rs 200 / 500 / 1,000 only
+  `NoOffers.tsx`: **raise my price** by +PKR200 / 500 / 1,000 only
   (`raise_price()`, the technicians' steps — never a price we suggest; the
   usual price is shown only when hers is below it), at most `max_raises`
   (3), upwards only and only while no offer is live; or **keep
@@ -1504,7 +1523,7 @@ cd apps/mobile && EXPO_OFFLINE=1 npx expo export --platform android
   never undoes the finished job (caught, `RAISE WARNING`).
 - **A range is `price_range_of(type)`, the one rule**: the middle half
   (25th–75th percentile) of the price for the WORK, finished jobs in the
-  last `price_window_days` (90), ends rounded out to Rs 100. **NULL below
+  last `price_window_days` (90), ends rounded out to PKR100. **NULL below
   `price_min_jobs`, and never below 10 whatever the setting says** — a
   "range" of a handful of jobs is one customer's price. "Something else"
   (`job_type_id` NULL) never has one. Granted to nobody; the three
@@ -1517,7 +1536,7 @@ cd apps/mobile && EXPO_OFFLINE=1 npx expo export --platform android
   the marker and the two ends written under it, then where it comes from
   ("From 15 finished Pechkas jobs in the last 90 days. For the work only;
   parts are extra."). Without a range the same box says the old
-  usual-price sentence and "Usual Pechkas price Rs …". How paying works is
+  usual-price sentence and "Usual Pechkas price PKR…". How paying works is
   three short ticked lines under it, not paragraphs.
 - **Technicians**: `pro_price_help(job)` — only for a job `pro_may_see()` —
   gives the range while `price_range_to_pros` is 1 (the office can switch
@@ -1678,7 +1697,7 @@ cd apps/mobile && EXPO_OFFLINE=1 npx expo export --platform android
   one hidden field (`CodeBoxes`) with the photo before (`ShotRow`), Cannot
   get in? (the D34 rules as `Option` rows), I can't come (D11 reasons),
   Report a problem (with `JobReports` and Emergency), Request a new price
-  (− and + by Rs 100 around a typed figure, A104's parts box on a first
+  (− and + by PKR100 around a typed figure, A104's parts box on a first
   job) and Work finished. `useProJob(id)` reads `pro_my_jobs()` every 10 s.
   Each page sends exactly the function the old card did.
 - **My account** (`app/pro/money.tsx`, data in `useMoney()` and each part
@@ -1887,7 +1906,7 @@ cd apps/mobile && EXPO_OFFLINE=1 npx expo export --platform android
   **A price refusal is said for its real reason** (`send()` in
   `src/pro/Request.tsx`; the owner's first real test, 4 December 2026: the
   limit was not set in his database and the phone said "must be between
-  Rs 1,000 and Rs 2,200" for Rs 1,100): the limit not set is `notSetUp()`
+  PKR1,000 and PKR2,200" for PKR1,100): the limit not set is `notSetUp()`
   naming Settings → First jobs, over the limit is `errFirstLimit`, the
   range sentence only when the price really is outside it, and anything
   else the database's own words.
@@ -1932,7 +1951,7 @@ cd apps/mobile && EXPO_OFFLINE=1 npx expo export --platform android
   the job is `stopped` and `collect_paisa` is `visit_fee()`. One pending at
   a time, and none may be pending to finish.
 - **The visit fee is flat** (the owner's decision D12, 9 November 2026,
-  migration `…_visit_fee`): `visit_fee_min_paisa` (Rs 300), office Settings
+  migration `…_visit_fee`): `visit_fee_min_paisa` (PKR300), office Settings
   ("Visit fee"); `visit_fee_max_paisa` is kept for a distance fee and not
   shown. **`visit_fee()` is the one place it is read**: the figure fixed on
   the job when she chooses him (`jobs.visit_fee_paisa`, set by
@@ -2192,7 +2211,7 @@ cd apps/mobile && EXPO_OFFLINE=1 npx expo export --platform android
   `pk_midnight(due + 4)` his NEW offers stop while it is unpaid
   (`pay_blocked()`, checked in `make_offer()` with `field: 'overdue'`, in
   `job_preferred()` and `pro_feed().pay_blocked`). Jobs he has go on. The
-  Rs 3,000 limit is a separate check. Days are `pk_day()`; debts from before
+  PKR3,000 limit is a separate check. Days are `pk_day()`; debts from before
   D36 count from `pay_policy.started_at`. All the D36 settings are locked
   (not in `setting_limits`): the technician agreement states them.
 - **`pay_allocations` is what paid what**, lines only ever added
@@ -2634,7 +2653,7 @@ cd apps/mobile && EXPO_OFFLINE=1 npx expo export --platform android
   `admin_blocks()`; two blocks are a flag (`flag_blocked`).
 - **The app's terms (`/app/terms`) and technician agreement
   (`/app/technician-agreement`)** are on the website, noindex, drafts for a
-  lawyer. They state the LOCKED numbers (10%, 7%, Rs 3,000, 30 days) and
+  lawyer. They state the LOCKED numbers (10%, 7%, PKR3,000, 30 days) and
   deliberately not the ones the office can change. Changing a locked
   setting by migration changes those pages in the same week. Every legal
   choice is a visible `[DECIDE WITH A LAWYER]`, never a guess.
@@ -2910,7 +2929,7 @@ cd apps/mobile && EXPO_OFFLINE=1 npx expo export --platform android
   **numbered steps** — 1 What is wrong? (the voice note is the one big
   black button, `VoiceTile wide`; Video and Photo under it), 2 Which day?,
   3 Where?, 4 Your price — with Good to know unnumbered before the price,
-  and a black **Post job · Rs …**. Opened with nothing chosen, Post a job
+  and a black **Post job · PKR…**. Opened with nothing chosen, Post a job
   keeps its drop-down. Home's other kinds of work are white cards with the
   drawing on a yellow disc (the picture above the words under 360 wide). A
   new customer's home ends with **How Pechkas works** on a green card until
@@ -3057,7 +3076,7 @@ cd apps/mobile && EXPO_OFFLINE=1 npx expo export --platform android
   **its own page** (A143, the owner's yes of 28 November 2026;
   `app/pro/request/[id].tsx`, `RequestPage` in `src/pro/Request.tsx`,
   asking `pro_feed()` every 15 s while in front) with
-  **"Accept for Rs …"**, steps to ask for more (+Rs 200 / 500 / 1,000 above
+  **"Accept for PKR…"**, steps to ask for more (+PKR200 / 500 / 1,000 above
   her price, within `max_counter_bps`: plain steps, never a price we
   suggest) — since A117 exactly the approved mock: the job's drawing,
   name and "Sara · 9 min away · 2.1 km", her words and media, Customer's
@@ -3317,7 +3336,7 @@ cd apps/mobile && EXPO_OFFLINE=1 npx expo export --platform android
   (A148: never yellow on yellow) — and **no step bar** (A148: the screens
   say what each step is, and the price step's button says it is the last);
   never its price, which is on the price step only (the owner: no
-  duplicates). **One tap of − or + is Rs 50**
+  duplicates). **One tap of − or + is PKR50**
   (`PRICE_STEP_PAISA` in `packages/shared`). The job is changed on the job pages themselves
   (A142): **Change** opens its kind of work's page with `pick`, "Another kind
   of work" opens `app/work/index.tsx`, and the job tapped goes back to the

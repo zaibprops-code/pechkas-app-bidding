@@ -665,7 +665,7 @@ let checked;
   const k = (await setup(`SELECT * FROM public.risk_checks WHERE job_id = $1`, [g.id])).rows[0];
   ok('the app picked Asad to check it', k?.checker_id === ASAD && k?.status === 'asked');
   const m = to(await sent(), 'asad').find((x) => /Can you check a job/.test(x.title));
-  ok('Asad is asked, with the fee, and no address', m && /Rs 1,000/.test(m.body) && !/Street|House|markaz/.test(JSON.stringify(m)));
+  ok('Asad is asked, with the fee, and no address', m && /PKR1,000/.test(m.body) && !/Street|House|markaz/.test(JSON.stringify(m)));
   const before = ((await me(ASAD, `SELECT public.my_checks()`)).value ?? [])[0];
   ok('before he says yes, no address', before && before.street === null && before.house === null);
   await arrive(IMRAN, g.id);

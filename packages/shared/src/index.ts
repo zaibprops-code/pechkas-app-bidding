@@ -2,7 +2,7 @@
  * Things the phone app and the admin panel must agree on exactly.
  *
  * MONEY IS ALWAYS INTEGER PAISA. Never a float, never rupees with a decimal
- * point. Rs 2,500 is 250000. The database stores it that way and every
+ * point. PKR2,500 is 250000. The database stores it that way and every
  * helper here takes it that way, so a rounding argument cannot start.
  *
  * The database is still the one that decides. These helpers only show its
@@ -22,11 +22,19 @@
  */
 export const APP_EDITION = 13;
 
-/** What a screen shows when nobody has agreed a price. Never "Rs 0". */
+/** What a screen shows when nobody has agreed a price. Never "PKR0". */
 export const NO_PRICE = 'no price yet';
 
+/** How money is named on every screen (A178). The database's `rs()` says the same. */
+export const CURRENCY = 'PKR';
+
 /**
- * Rs 2,500 — or "no price yet" when there is no figure.
+ * PKR2,500 — or "no price yet" when there is no figure.
+ *
+ * Written the way inDrive writes money, "PKR" then the figure with no space
+ * (A178, the owner, 4 December 2026: "you have used the Rs which is wrong and
+ * we have to use PKR like indrive is using"). CURRENCY is the one place the
+ * word is; the database's rs() writes the same.
  *
  * Grouping is done by hand, in threes, rather than through Intl: Intl's
  * Pakistani locale differs between phones, and the same price must look the
@@ -42,7 +50,7 @@ export function rupees(paisa: number | null | undefined): string {
   const rest = abs % 100;
   const grouped = String(whole).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
   const text = rest ? `${grouped}.${String(rest).padStart(2, '0')}` : grouped;
-  return `${negative ? '−' : ''}Rs ${text}`;
+  return `${negative ? '−' : ''}${CURRENCY}${text}`;
 }
 
 /**
@@ -330,7 +338,7 @@ export function asapDay(now: { date: string; hour: number } = pkNow(), lastPost:
 
 /**
  * What one tap of − or + changes a price by, on Post a job and in the
- * technician's offer sheet: Rs 50 (the owner's choice; it was Rs 100). The
+ * technician's offer sheet: PKR50 (the owner's choice; it was PKR100). The
  * database only asks for whole rupees, so any step that is whole rupees works.
  */
 export const PRICE_STEP_PAISA = 5000;

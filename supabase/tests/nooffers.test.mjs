@@ -118,7 +118,7 @@ const r1 = (await call(AYESHA, RAISE, [later.id, 50000])).value;
 ok('Rs 500 more is taken', r1?.ok === true && (await job(later.id)).offered_paisa === 200000, JSON.stringify(r1));
 ok('the reminder starts again', (await job(later.id)).nudged_at === null);
 const toPros = await sentSince();
-ok('Bilal is told the new price', toPros.some((m) => m.to === token('bilal-no') && m.title.includes('Rs 2,000')), JSON.stringify(toPros));
+ok('Bilal is told the new price', toPros.some((m) => m.to === token('bilal-no') && m.title.includes('PKR2,000')), JSON.stringify(toPros));
 ok('with no street, house or number', toPros.every((m) => !/Street 34|House 12|0300/.test(JSON.stringify(m))));
 ok('a second and third raise are taken', (await call(AYESHA, RAISE, [later.id, 20000])).value?.ok === true && (await call(AYESHA, RAISE, [later.id, 100000])).value?.ok === true);
 const r4 = (await call(AYESHA, RAISE, [later.id, 20000])).value;

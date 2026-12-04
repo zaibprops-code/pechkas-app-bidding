@@ -422,7 +422,7 @@ function CheckCard({ c, finalDays, onDone }: { c: ToCheck; finalDays: number; on
         <div className="row">
           {mode === 'less' ? (
             <label>
-              What arrived (Rs)
+              What arrived (PKR)
               <input inputMode="numeric" value={received} onChange={(e) => setReceived(e.target.value)} placeholder="500" />
             </label>
           ) : null}
@@ -622,7 +622,7 @@ function PayPro({ p, onDone }: { p: OwedPro; onDone: () => void }) {
       </div>
       <div className="row">
         <label>
-          Amount (Rs)
+          Amount (PKR)
           <input inputMode="numeric" value={amount} onChange={(e) => setAmount(e.target.value)} />
         </label>
         <label>
@@ -745,7 +745,7 @@ function PayForm({ p, onDone, onCancel }: { p: ProRow; onDone: () => void; onCan
       <h3>Record what {p.full_name.split(' ')[0]} paid</h3>
       <div className="row">
         <label>
-          Amount (Rs)
+          Amount (PKR)
           <input inputMode="numeric" value={amount} onChange={(e) => setAmount(e.target.value)} />
         </label>
         <label>

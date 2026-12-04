@@ -340,7 +340,7 @@ heading('"She said no at the door"');
   ok('he cannot stop the job himself', (await job(j.id)).status === 'assigned');
   ok('he reports it', (await me(BILAL, `SELECT public.pro_reports_no($1)`, [j.id])).value?.ok === true);
   ok('twice is once', (await me(BILAL, `SELECT public.pro_reports_no($1)`, [j.id])).value?.already === true);
-  ok('she is asked to answer in the app', to(await sent(), 'ayesha').some((x) => x.title === 'Bilal is waiting for your answer' && /Rs 300/.test(x.body)));
+  ok('she is asked to answer in the app', to(await sent(), 'ayesha').some((x) => x.title === 'Bilal is waiting for your answer' && /PKR300/.test(x.body)));
   await setup(`SELECT public.visit_fee_clock()`);
   ok('nothing to the office before 20 minutes', to(await sent(), 'zohaib').length === 0);
   await setup(`UPDATE public.job_changes SET pro_says_no_at = now() - interval '21 minutes' WHERE job_id = $1`, [j.id]);
@@ -382,7 +382,7 @@ heading('A guarantee repair: the office answers, Pechkas pays');
   const rf = await fee(b.job_id);
   ok('Pechkas pays Asad the visit fee, once, and the record points at that payment', rf?.payer === 'pechkas' && rf?.status === 'covered' && rf?.covered_txn
     && (await owed(ASAD)) === before - 30000 && (await ledgerFor(`guarantee_pay:${b.job_id}`)) === 1);
-  ok('Asad is told Pechkas pays it', to(await sent(), 'asad').some((x) => /Pechkas pays your visit fee of Rs 300/.test(x.body)));
+  ok('Asad is told Pechkas pays it', to(await sent(), 'asad').some((x) => /Pechkas pays your visit fee of PKR300/.test(x.body)));
   ok('she cannot disagree with a fee she does not pay', (await me(AYESHA, `SELECT public.customer_visit_fee($1, 'disagree', 'Not fair at all')`, [b.job_id])).value?.ok === false);
   ok('the ledger adds up to nothing', await balanced());
 }

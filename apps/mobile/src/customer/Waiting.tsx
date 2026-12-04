@@ -479,7 +479,7 @@ export function WaitingView({ job, search, trade, tick, onChanged, notify, askNo
                     <Text style={[s.stepSign, !step && { color: '#c9cdd0' }]}>−</Text>
                   </Press>
                   <View style={{ alignItems: 'center', flex: 1 }}>
-                    <Text style={s.price} accessibilityLiveRegion="polite">{rupees(price + add)}</Text>
+                    <Text style={s.price} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} accessibilityLiveRegion="polite">{rupees(price + add)}</Text>
                     {/* A line only when it means something: the price she is raising from, or that every raise is used. */}
                     {add ? <Text style={s.was}>was {rupees(price)}</Text> : !canRaise && (search.raises_left ?? 0) === 0 ? <Text style={s.was}>You have used all your raises</Text> : null}
                   </View>
@@ -516,7 +516,7 @@ export function WaitingView({ job, search, trade, tick, onChanged, notify, askNo
               </View>
               <View style={{ flex: 1 }}>
                 <Text style={s.autoTitle}>Choose automatically</Text>
-                <Text style={s.autoText}>The first technician who accepts {rupees(price).replace(' ', '\u00a0')}</Text>
+                <Text style={s.autoText}>The first technician who accepts {rupees(price)}</Text>
               </View>
               {/* Colours snap; only the knob moves, by transform. */}
               <View style={[s.switch, search.auto_choose && s.switchOn]}>

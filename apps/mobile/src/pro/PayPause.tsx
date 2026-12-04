@@ -39,7 +39,7 @@ export type PayPause = {
 const day = (iso: string) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'Asia/Karachi' });
 const METHOD: Record<string, string> = { jazzcash: 'JazzCash', easypaisa: 'Easypaisa', bank: 'bank transfer' };
 
-/** One line per payment: "12 Nov: you said Rs 2,000. Pechkas received Rs 500." */
+/** One line per payment: "12 Nov: you said PKR2,000. Pechkas received PKR500." */
 function strikeLine(x: Strike, w: ProWords) {
   return fill(x.received_paisa > 0 ? w.payStrikeLine : w.payStrikeNothing, {
     date: day(x.created_at),

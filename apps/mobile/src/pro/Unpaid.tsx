@@ -13,8 +13,8 @@ import { BigButton } from './Form';
 import { colour, font, radius } from '../theme';
 import { dayLabel, pkDayOf } from './PayDates';
 
-/** "Rs 5,000" that never breaks between "Rs" and the figure. */
-const rs = (paisa: number) => rupees(paisa).replace(' ', '\u00a0');
+/** "PKR5,000": one word, so it never breaks. */
+const rs = rupees;
 
 /**
  * A customer who did not pay him in full (the owner's decision D35). He

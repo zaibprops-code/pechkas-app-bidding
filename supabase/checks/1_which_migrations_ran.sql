@@ -93,7 +93,8 @@ WITH expected(number, name, old_name, what) AS (VALUES
   (78, '078_cnic_checked_by_pechkas', NULL, 'Pechkas checks a technician''s CNIC itself, from three photos he sends'),
   (79, '079_technician_photos', NULL, 'A technician is shown by his photo; nobody goes online without one'),
   (80, '080_offer_again', NULL, 'After No thanks a technician may offer again; a renewed offer is a new offer to her'),
-  (81, '081_offer_seconds', NULL, 'An offer counts a short time (60 seconds) once it is on her screen; until then it waits as before')
+  (81, '081_offer_seconds', NULL, 'An offer counts a short time (60 seconds) once it is on her screen; until then it waits as before'),
+  (82, '082_pkr', NULL, 'Money is written PKR2,800, not Rs 2,800, in every notification and refusal')
 ),
 seen AS (
   SELECT e.number, e.name, e.what, a.applied_at

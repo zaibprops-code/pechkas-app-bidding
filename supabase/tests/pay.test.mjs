@@ -335,7 +335,7 @@ heading('Payments sent before A5 stay with the office, under the old rule');
   const before = await owed(ASAD);
   await sentSince();
   ok('the office confirms it as before', (await call(OWNER, `SELECT public.admin_confirm_claim($1)`, [old])).value?.ok === true && (await owed(ASAD)) === before - 10000);
-  ok('he is told it was received, as before: the office saw it', (await sentSince()).some((m) => m.to === token('asad-pay') && m.title === 'Payment received: Rs 100'));
+  ok('he is told it was received, as before: the office saw it', (await sentSince()).some((m) => m.to === token('asad-pay') && m.title === 'Payment received: PKR100'));
 }
 
 // =============================================================================

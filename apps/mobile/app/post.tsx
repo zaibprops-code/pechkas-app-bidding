@@ -668,7 +668,7 @@ export default function Post() {
                     <Icon name="minus" size={22} color={atFloor ? '#c9cdd0' : colour.ink} strokeWidth={3} />
                   </Press>
                   <View style={{ flex: 1, alignItems: 'center' }}>
-                    <Text style={[s.price, narrow && { fontSize: 30 }]} numberOfLines={1} accessibilityLiveRegion="polite">
+                    <Text style={[s.price, narrow && { fontSize: 30 }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} accessibilityLiveRegion="polite">
                       {rupees(offer)}
                     </Text>
                     {/* Appears only once she has moved her price: the usual price, or the lowest she may go. */}
@@ -705,7 +705,7 @@ export default function Post() {
                   </View>
                   <View style={{ flex: 1 }}>
                     <Text style={s.autoTitle}>Choose automatically</Text>
-                    <Text style={s.autoText}>The first technician who accepts {rupees(offer).replace(' ', '\u00a0')}</Text>
+                    <Text style={s.autoText}>The first technician who accepts {rupees(offer)}</Text>
                   </View>
                   {/* Colours snap; only the knob moves, by transform. */}
                   <View style={[s.switch, d.auto && s.switchOn]}>

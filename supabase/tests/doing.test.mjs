@@ -180,7 +180,7 @@ ok('he cannot finish while she has not answered', (await me(BILAL, `SELECT publi
 {
   const m = await sent();
   const a = to(m, 'ayesha')[0];
-  ok('Ayesha is told, with both prices', a?.title === 'Bilal requests a new price: Rs 7,000' && /instead of Rs 5,500/.test(a?.body ?? ''), JSON.stringify(a));
+  ok('Ayesha is told, with both prices', a?.title === 'Bilal requests a new price: PKR7,000' && /instead of PKR5,500/.test(a?.body ?? ''), JSON.stringify(a));
   ok('the price has NOT changed yet', Number((await job(j1.id)).agreed_paisa) === 550000);
   const c = (await mine(AYESHA, j1.id))?.change;
   ok('her screen shows the request, the reason and the photo', c?.price_paisa === 700000 && /capacitor/.test(c?.reason) && c?.photo === receipt);
@@ -192,7 +192,7 @@ ok('he cannot finish while she has not answered', (await me(BILAL, `SELECT publi
   denied('nor approve a request by hand', await as('authenticated', AYESHA, `UPDATE public.job_changes SET status = 'approved' WHERE id = $1`, [c.id]));
   ok('Ayesha approves', (await me(AYESHA, `SELECT public.decide_change($1, true)`, [c.id])).value?.ok === true);
   ok('now it is the agreed price', Number((await job(j1.id)).agreed_paisa) === 700000);
-  ok('Bilal is told the price was approved', to(await sent(), 'bilal')[0]?.title === 'New price approved: Rs 7,000');
+  ok('Bilal is told the price was approved', to(await sent(), 'bilal')[0]?.title === 'New price approved: PKR7,000');
   ok('answering twice does nothing', (await me(AYESHA, `SELECT public.decide_change($1, false)`, [c.id])).value?.ok === false && (await job(j1.id)).status === 'assigned');
 }
 
@@ -209,7 +209,7 @@ heading('Done');
   ok('she says yes, it works', (await me(AYESHA, `SELECT public.confirm_work($1)`, [j1.id])).value?.ok === true);
   const row = await job(j1.id);
   ok('it is done, and what he collects is fixed', row.status === 'done' && Number(row.collect_paisa) === 700000 && row.stage === null && row.confirmed_by === 'customer');
-  ok('Ayesha is told what to pay', to(await sent(), 'ayesha').some((x) => /Pay Bilal Rs 7,000 in cash/.test(x.body ?? '')));
+  ok('Ayesha is told what to pay', to(await sent(), 'ayesha').some((x) => /Pay Bilal PKR7,000 in cash/.test(x.body ?? '')));
   ok('the address has left Bilal\'s phone', !(await proJobs(BILAL)).some((x) => x.id === j1.id));
   const fin = ((await me(BILAL, `SELECT public.pro_finished()`)).value ?? []).find((x) => x.id === j1.id);
   ok('his finished list says what to collect, and nothing about the house', fin?.collect_paisa === 700000 && !/Street|House|markaz|Rafiq/.test(JSON.stringify(fin)));
@@ -249,7 +249,7 @@ heading('Declined: the job stops, and only the visit fee is owed');
   const row = await job(j2.id);
   ok('the job stops, owing the visit fee of Rs 300', row.status === 'stopped' && Number(row.collect_paisa) === 30000 && Number(row.agreed_paisa) === 550000);
   const b = to(await sent(), 'bilal')[0];
-  ok('Bilal is told to collect only that', b?.title === `Job stopped: ${j2.ref}` && /visit fee of Rs 300/.test(b?.body ?? ''), JSON.stringify(b));
+  ok('Bilal is told to collect only that', b?.title === `Job stopped: ${j2.ref}` && /visit fee of PKR300/.test(b?.body ?? ''), JSON.stringify(b));
   const lists = (await me(AYESHA, `SELECT public.app_lists()`)).value;
   ok('the post screen is told the visit fee range', lists?.visit_fee_min_paisa === 30000 && lists?.visit_fee_max_paisa === 100000);
   await setup(`UPDATE public.jobs SET finished_at = now() - interval '25 hours' WHERE id = $1`, [j2.id]);

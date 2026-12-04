@@ -618,6 +618,14 @@ The full wording is in `docs/DECISIONS.md`, Part 2.
   time", and the line about checking the technician's photo at her door
   (every technician has a photo since A174, so it was on every card; the
   check itself is unchanged). Built; no database file.
+- **A178, money is written PKR, not Rs (4 December 2026):** the owner
+  wants prices written as inDrive writes them, so every price in the app,
+  the office panel, the notifications and the database's refusals is now
+  "PKR2,800" ("PKR", the figure, no space). Nothing about money itself
+  changed. The four legal pages inside the app are copies of the
+  website's and still say "Rs" until the website's pages are changed.
+  **The amounts in this briefing are still written "Rs": read them as
+  PKR.** Built (database file 082).
 - **A172, SMS codes are tried through Brevo, not Twilio (4 December
   2026):** Twilio costs about Rs 130 a code, and the other companies on
   Supabase's own list would not take a sign-up or cost the same. Supabase's
@@ -961,6 +969,9 @@ recorded as "not yet read by a lawyer". D1 is decided (A144, section 6).
    launch** — the welcome screen says "Verified technicians", and without
    it every technician stays on first-job limits for good — **and the
    legal pages must say Pechkas keeps the photos first.**
+2e. **PKR, not Rs (A178).** Run database file 082, after 081. Before the
+   public, the website's pages (and so the legal pages in the app) should
+   say PKR too.
 2d. **One minute to choose (A176).** Run database file 081, after 080.
 2c. **Offers after No thanks (A175).** Run database file 080, after 079.
 2b. **Technicians shown by their photos (A173, A174).** Run database file

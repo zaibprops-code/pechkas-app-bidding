@@ -42,7 +42,7 @@ heading('The lowest price is a share of the usual price');
   ok('its floor is 60%: Rs 1,200', floor === 120000, String(floor));
   const low = await post(geyser.id, 115000);
   ok('Rs 1,150 is refused', low?.ok === false && low.field === 'offer', JSON.stringify(low));
-  ok('and the refusal names the lowest', /Rs 1,200/.test(low?.why ?? ''), low?.why);
+  ok('and the refusal names the lowest', /PKR1,200/.test(low?.why ?? ''), low?.why);
   ok('Rs 1,200 posts', (await post(geyser.id, 120000))?.ok === true);
   const other = await post(null, 100000);
   ok('“Something else” keeps the old floor of Rs 1,000', other?.ok === true, JSON.stringify(other));

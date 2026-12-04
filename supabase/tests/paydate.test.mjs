@@ -467,7 +467,7 @@ heading('Reminders: one a day at most, combined, amounts and job numbers only');
   await sent();
   await setup(`SELECT public.pay_clock()`);
   let m = to(await sent(), 'kamran');
-  ok('3 days before: one message for both fees, with the total', m.length === 1 && /Rs 200 due to Pechkas on/.test(m[0].title), JSON.stringify(m));
+  ok('3 days before: one message for both fees, with the total', m.length === 1 && /PKR200 due to Pechkas on/.test(m[0].title), JSON.stringify(m));
   await setup(`SELECT public.pay_clock()`);
   ok('not twice the same day', to(await sent(), 'kamran').length === 0);
   await setup(`DELETE FROM public.pay_reminders WHERE pro_id = $1`, [KAMRAN]);

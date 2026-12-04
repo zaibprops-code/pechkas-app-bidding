@@ -280,7 +280,7 @@ ok('it becomes final in 7 days unless he appeals', Math.round((new Date(c.charge
 ok('the reserve paid Asad, and waits for the charge', -Number((await setup(`SELECT coalesce(sum(amount_paisa), 0) AS n FROM public.ledger_entries WHERE account = 'reserve'`)).rows[0].n) === reserveBefore - 350000);
 ok('the ledger adds up to nothing', await balanced());
 m = await sent();
-ok('Bilal is told the amount, the date, and that he can appeal before it', to(m, 'bilal').some((x) => x.title === 'Guarantee repair: Rs 3,500 to be charged' && /unless you appeal/.test(x.body)));
+ok('Bilal is told the amount, the date, and that he can appeal before it', to(m, 'bilal').some((x) => x.title === 'Guarantee repair: PKR3,500 to be charged' && /unless you appeal/.test(x.body)));
 ok('Asad is told Pechkas paid him', to(m, 'asad').some((x) => x.title === `Pechkas has paid you for job ${booked.ref ?? rj.ref}`));
 ok('a guarantee repair is not a market price', Number((await setup(`SELECT count(*) AS n FROM public.price_record WHERE job_id = $1`, [booked.job_id])).rows[0].n) === 0);
 ok('the block lifts when the claim closes', (await setup(`SELECT public.claim_blocks($1) AS b`, [BILAL])).rows[0].b === null);

@@ -3,7 +3,7 @@ import { Linking, ScrollView, StyleSheet, Text, useWindowDimensions, View } from
 import { router, useFocusEffect } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { pkClock, showMobile } from '@pechkas/shared';
+import { pkClock, rupees, showMobile } from '@pechkas/shared';
 import { workArt } from '@pechkas/shared/src/work';
 import { MapBox, type Point } from '../components/Map';
 import { DuoIcon } from '../components/DuoIcon';
@@ -123,7 +123,7 @@ export function ComingView({ job, trade, tick, onChanged, problem }: { job: Job;
           ? `${pro.first_name} is on his way`
           : `${pro.first_name} is your technician`;
   const sub = working
-    ? `${trade} technician · ${pro.years} ${pro.years === 1 ? 'year' : 'years'}${job.agreed_paisa ? ` · Agreed Rs ${(job.agreed_paisa / 100).toLocaleString('en-PK')}` : ''}`
+    ? `${trade} technician · ${pro.years} ${pro.years === 1 ? 'year' : 'years'}${job.agreed_paisa ? ` · Agreed ${rupees(job.agreed_paisa)}` : ''}`
     : arrived
     ? info?.arrived_at ? `Waiting at your door · ${clock}` : 'Waiting at your door'
     : min !== null
@@ -289,7 +289,7 @@ export function ComingView({ job, trade, tick, onChanged, problem }: { job: Job;
           {job.agreed_paisa ? (
             <View style={s.box}>
               <Text style={s.boxTitle}>
-                Pay {pro.first_name} after the work: Rs {(job.agreed_paisa / 100).toLocaleString('en-PK')}
+                Pay {pro.first_name} after the work: {rupees(job.agreed_paisa)}
               </Text>
               <Text style={s.boxText}>The price you agreed. Pay him directly, once you have checked the work.</Text>
               {info?.pay ? (

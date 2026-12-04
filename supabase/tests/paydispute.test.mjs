@@ -245,7 +245,7 @@ ok('D36 still holds for Bilal', (await sound(BILAL)).length === 0, (await sound(
   const m = await sent();
   const her = to(m, 'ayesha');
   ok('Ayesha is asked, in neutral words: a job number, no amount, no accusation',
-    her.length === 1 && her[0].title === `A question about payment for ${j1.ref}` && !/Rs|not paid|owe|3,000|2,000/i.test(her[0].title + her[0].body), JSON.stringify(her));
+    her.length === 1 && her[0].title === `A question about payment for ${j1.ref}` && !/Rs|PKR|not paid|owe|3,000|2,000/i.test(her[0].title + her[0].body), JSON.stringify(her));
   ok('the office is not troubled yet', to(m, 'zohaib').length === 0);
 }
 {
@@ -311,7 +311,7 @@ ok('he cannot correct it now: only the office', /Pechkas Support/.test((await me
   const a = await mine(AYESHA, j1.id);
   ok('her card: Rs 2,000 still owed, and she is held back from posting', a?.payment?.status === 'owed' && a.payment.outstanding_paisa === 200000 && a.payment.blocked === true);
   const e = await canPost(AYESHA);
-  ok('posting a new job is refused, naming the job and the Rs 2,000', typeof e === 'string' && e.includes(j1.ref) && e.includes('Rs 2,000'), e);
+  ok('posting a new job is refused, naming the job and the PKR2,000', typeof e === 'string' && e.includes(j1.ref) && e.includes('PKR2,000'), e);
   ok('Sara, who owes nothing, posts as usual', (await canPost(SARA)) === true);
 }
 
@@ -576,7 +576,7 @@ const words = all.map((x) => `${x.title} ${x.body}`).join('\n');
 ok('no notification carries a street, house, landmark, gate note or phone number',
   !/Street 34|House 12|markaz|Rafiq|9230|03\d{9}/.test(words));
 ok('no notification carries what anybody wrote or the amounts in dispute',
-  !/JazzCash|cash at the door|helper|Rs 2,000|Rs 3,000/.test(words.split('\n').filter((l) => /payment|Payment/.test(l)).join('\n')));
+  !/JazzCash|cash at the door|helper|Rs 2,000|Rs 3,000|PKR2,000|PKR3,000/.test(words.split('\n').filter((l) => /payment|Payment/.test(l)).join('\n')));
 
 // =============================================================================
 heading('It runs twice');

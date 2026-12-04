@@ -273,7 +273,7 @@ function JobCard({ j, trade, pros, onChange }: { j: Job; trade: string; pros: Pr
               </select>
             </label>
             <label>
-              Price agreed (Rs)
+              Price agreed (PKR)
               <input inputMode="numeric" value={price} onChange={(e) => setPrice(e.target.value)} />
             </label>
             <button disabled={busy} onClick={assign}>Place job</button>

@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react';
 import { Linking, StyleSheet, Text, View } from 'react-native';
 import { Redirect, router, useFocusEffect, type Href } from 'expo-router';
+import { CURRENCY } from '@pechkas/shared';
 import { Icon } from '../src/components/Icon';
 import { Button, Loading, Screen } from '../src/components/ui';
 import { DuoIcon, type DuoName } from '../src/components/DuoIcon';
@@ -204,8 +205,11 @@ function merge(list: Note[]): Row[] {
   return out;
 }
 
-/** A job number never breaks at its hyphen, nor a price between "Rs" and the figure. */
-const tidy = (w: string) => w.replace(/PK-(\d)/g, 'PK\u2011$1').replace(/Rs (\d)/g, 'Rs\u00a0$1');
+/**
+ * A job number never breaks at its hyphen. A notification sent before the
+ * database said PKR (A178) still holds "Rs 2,800": it is shown as PKR2,800.
+ */
+const tidy = (w: string) => w.replace(/PK-(\d)/g, 'PK\u2011$1').replace(/\bRs (\d)/g, `${CURRENCY}$1`);
 
 const PAGE = 30;
 const money = /^(pay|settled|over_limit|charge|refund|payment|guarantee_paid|referral|fee_refund)/;

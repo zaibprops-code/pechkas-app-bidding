@@ -38,7 +38,7 @@ const GROUPS: { title: string; keys: Record<string, string> }[] = [
       escalate_minutes: 'A job with no offer comes to you after',
       prefer_minutes: 'A job asked for by name is his alone for',
       min_offer_paisa: 'Lowest price a customer may offer',
-      min_price_bps: 'Lowest price for a job, as a share of its usual price (rounded up to Rs 50)',
+      min_price_bps: 'Lowest price for a job, as a share of its usual price (rounded up to PKR50)',
       max_counter_bps: 'Highest counter-offer, as a share of her price',
       max_open_jobs: 'Open jobs one customer may have',
       search_start_m: 'A new job first reaches technicians within (metres)',
@@ -192,7 +192,7 @@ export const FIRST_JOB_DECIDED: Record<string, number> = {
   identity_legacy_days: 30,
 };
 
-const UNIT: Record<Setting['unit'], string> = { paisa: 'Rs', basis_points: '%', minutes: 'minutes', days: 'days', count: '' };
+const UNIT: Record<Setting['unit'], string> = { paisa: 'PKR', basis_points: '%', minutes: 'minutes', days: 'days', count: '' };
 /** What the office types: rupees, not paisa; per cent, not basis points. */
 const toShown = (s: Pick<Setting, 'unit'>, v: number) => (s.unit === 'paisa' ? v / 100 : s.unit === 'basis_points' ? v / 100 : v);
 const toStored = (s: Pick<Setting, 'unit'>, v: number) => Math.round(s.unit === 'paisa' || s.unit === 'basis_points' ? v * 100 : v);
@@ -441,7 +441,7 @@ function Row({ s, label, onChanged }: { s: Setting; label: string; onChanged: ()
           <label>
             <span className="sr">{label}</span>
             <span className="unit-field">
-              {s.unit === 'paisa' ? <span>Rs</span> : null}
+              {s.unit === 'paisa' ? <span>PKR</span> : null}
               <input inputMode="decimal" value={typed} onChange={(e) => setTyped(e.target.value)} aria-describedby={`${s.key}-range`} />
               {s.unit !== 'paisa' && UNIT[s.unit] ? <span>{UNIT[s.unit]}</span> : null}
             </span>

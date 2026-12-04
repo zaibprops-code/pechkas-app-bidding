@@ -31,7 +31,7 @@ export const CUSTOMER_HELP: HelpTopic[] = [
       },
       {
         q: 'How do I choose my price?',
-        a: 'Your price is what you offer for the job. It starts at the usual Pechkas price, and once enough jobs like it have been finished you also see what most of them went for. One tap of − or + changes it by Rs 50. Each job has a lowest price, shown on the bar under it; − stops there. Technicians accept your price or ask for more, and you decide.',
+        a: 'Your price is what you offer for the job. It starts at the usual Pechkas price, and once enough jobs like it have been finished you also see what most of them went for. One tap of − or + changes it by PKR50. Each job has a lowest price, shown on the bar under it; − stops there. Technicians accept your price or ask for more, and you decide.',
       },
       {
         q: 'When will somebody come?',
@@ -47,7 +47,7 @@ export const CUSTOMER_HELP: HelpTopic[] = [
       },
       {
         q: 'Nobody has offered. What can I do?',
-        a: 'If nobody offers for a while, you are told, and your job offers two choices: raise your price by Rs 200, 500 or 1,000 (up to three times), or **Keep waiting**. A job nobody took closes by itself at the end of its day; open it and tap **Book again** to post it again.',
+        a: 'If nobody offers for a while, you are told, and your job offers two choices: raise your price by PKR200, 500 or 1,000 (up to three times), or **Keep waiting**. A job nobody took closes by itself at the end of its day; open it and tap **Book again** to post it again.',
       },
     ],
   },
@@ -386,7 +386,7 @@ export const TECHNICIAN_HELP: HelpTopic[] = [
       },
       {
         q: 'How do I make an offer?',
-        a: 'Tap a job, then accept her price, or ask for more in steps of Rs 200, 500 or 1,000, and send. You can change it or take it back while it waits. Your offer waits until the customer opens her job; once it is on her screen she has a short time to choose. If it runs out, or she does not take it, you may send another offer while the job is still open.',
+        a: 'Tap a job, then accept her price, or ask for more in steps of PKR200, 500 or 1,000, and send. You can change it or take it back while it waits. Your offer waits until the customer opens her job; once it is on her screen she has a short time to choose. If it runs out, or she does not take it, you may send another offer while the job is still open.',
       },
       {
         q: 'How do I say when I will come?',

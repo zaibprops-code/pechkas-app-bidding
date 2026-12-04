@@ -21,7 +21,7 @@ import { ago, awayText, ETAS, STEPS, whenText, type Feed, type FeedJob, type Fir
  * November 2026: a page, never a sheet — the same rule as A142). Everything
  * the approved mock's sheet had, in the same order: the job, her name and
  * how far; her words and files; her offer and what he keeps; "Or ask for
- * more"; and **Accept for Rs …**, now fixed at the foot where a thumb is.
+ * more"; and **Accept for PKR…**, now fixed at the foot where a thumb is.
  * Once sent: "✓ Offer sent to …" with Change and Withdraw. If she says No
  * thanks the job stays here and says so, and he may send another (A175).
  *
@@ -91,7 +91,7 @@ export function RequestPage({ id }: { id: string }) {
 function Request({ j, feed, away, firstCap, onChanged }: { j: FeedJob; feed: Feed; away: string | null; firstCap?: number | null; onChanged: () => void }) {
   const { w } = useProWords();
   const insets = useSafeAreaInsets();
-  // At 320 wide "+Rs 1,000" must still fit its chip.
+  // At 320 wide "+PKR1,000" must still fit its chip.
   const narrow = useWindowDimensions().width < 360;
   // A150: posted at night, the job goes out at 7am; his offer is held till then, and is still his offer.
   const outAt = j.out_at ? pkClock(j.out_at).replace(':00', '') : null;
@@ -143,7 +143,7 @@ function Request({ j, feed, away, firstCap, onChanged }: { j: FeedJob; feed: Fee
     setBusy(false);
     if (!r.ok) {
       // A price refusal is said for its real reason, in the database's own order. The owner's friend
-      // tapped Accept at her price and read "must be between Rs 1,000 and Rs 2,200" for Rs 1,100: the
+      // tapped Accept at her price and read "must be between Rs 1,000 and Rs 2,200" for Rs 1,100 (money was written "Rs" then): the
       // limit for first jobs was not set, and the range was never the trouble (4 December 2026).
       if (r.field === 'price' && onFirst && !firstCap) {
         setMsg(notSetUp('Offering on first jobs', w.errFirstNotSet, 'the price limit for first jobs is not set (the Pechkas admin panel → Settings → First jobs → Highest price on a technician’s first jobs).'));

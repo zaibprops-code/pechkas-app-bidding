@@ -55,12 +55,14 @@ type Summary = {
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const pkDate = (iso: string) => new Date(new Date(iso).getTime() + 5 * 3600 * 1000);
 const sinceLine = (iso: string | null) => (iso ? `With Pechkas since ${MONTHS[pkDate(iso).getUTCMonth()]} ${pkDate(iso).getUTCFullYear()}` : null);
-/** "Rs 12,500" with the "Rs" small and quiet, as the strip shows money. */
+/** "PKR12,500" with the "PKR" small and quiet, as the strip shows money. */
 function Money({ paisa, style }: { paisa: number; style: object }) {
-  const [rs, figure] = rupees(paisa).split(/\s(.+)/);
+  const whole = rupees(paisa);
+  const at = whole.search(/\d/);
+  const [rs, figure] = at > 0 ? [whole.slice(0, at), whole.slice(at)] : ['', whole];
   return (
     <Text style={style}>
-      <Text style={s.rs}>{rs} </Text>
+      <Text style={s.rs}>{rs}</Text>
       {figure}
     </Text>
   );
