@@ -2944,10 +2944,13 @@ text to Brevo. **The app does not change: no new build, no database
 change.** Never paste a Brevo or Supabase value into a chat: each one goes
 only into the box named below.
 
-**Two things nobody knows yet:** what Brevo charges for a text to Pakistan
-(step A2 shows it), and whether its texts reach Pakistani phones (step F
-shows it). If they do not arrive, tell Claude: the same function can send
-through a Pakistani SMS company instead.
+**The price (seen on Brevo's own page, 4 December 2026): about $0.47 for
+one code to Pakistan** (43.2 credits a text, $4.71 for ten), the same as
+Twilio. You called it very expensive and bought nothing, so the steps
+below are only for the day you decide to use Brevo anyway. Whether its
+texts reach Pakistani phones was never tried (step F shows it). A cheaper
+way is a Pakistani SMS company through the same function: tell Claude
+which one, and it is added.
 
 ### A. Brevo: ready to send
 

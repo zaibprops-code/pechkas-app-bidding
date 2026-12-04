@@ -49,8 +49,9 @@ decide there can be built straight away in the repositories.
     sign-in (free) and phone codes by SMS now, WhatsApp codes once Meta
     approves, email through Resend (A108) later. The SMS company being
     tried is Brevo (A172, 4 December 2026), because Twilio costs about
-    $0.47 a code; Brevo's price to Pakistan and whether its texts arrive
-    are not known yet.
+    $0.47 a code; Brevo's own price page then showed the same, about
+    $0.47 a code to Pakistan, so nothing was bought and the company is
+    still to be chosen.
   - The Play Store closed test (12 testers for 14 days) is the next store
     step.
   - The app is on **edition 8**: six database changes (D37's two, A5's,
@@ -577,10 +578,11 @@ The full wording is in `docs/DECISIONS.md`, Part 2.
   the owner's Supabase, which passes the text to Brevo: no new build, no
   database change, Pakistani mobile numbers only, and the code and number
   are never written down. Built; it works once the owner follows
-  `docs/OWNER.md`, "Real sign-in codes: Brevo SMS". **Not known yet:**
-  Brevo's price for a text to Pakistan, and whether its texts reach all
-  four networks. If they do not, the same function can use a Pakistani SMS
-  company (about Rs 2 to Rs 5 a code on their own price pages). The
+  `docs/OWNER.md`, "Real sign-in codes: Brevo SMS". **Brevo's price, seen
+  the same day on its own page:** 43.2 credits for one SMS to Pakistan,
+  $4.71 for ten, about $0.47 a code, the same as Twilio. The owner bought
+  nothing; whether its texts arrive was never tried. The same function can
+  use a Pakistani SMS company (about Rs 2 to Rs 5 a code on their own price pages). The
   privacy page must name the company before the public signs in.
 - **A171, the owner checks CNICs himself until there is a budget (4
   December 2026):** Didit's free US$10 a month is only for accounts opened
@@ -911,10 +913,11 @@ recorded as "not yet read by a lawyer". D1 is decided (A144, section 6).
    thing left: narrow that key to two APIs (`docs/OWNER.md`, "The address
    search finds places by name").
 3. **Real sign-in (A161, A162):** Google is switched on in Supabase;
-   connect Brevo for SMS codes (A172: `docs/OWNER.md`, "Real sign-in
-   codes: Brevo SMS") and see what a code costs; Twilio (A107) is the way
-   back. Then get Meta's approval for WhatsApp codes, which still need a
-   Twilio account; Resend (A108) later, each following `docs/OWNER.md`.
+   choose the company for SMS codes (A172: Brevo is connected in the
+   code, but costs about $0.47 a code, like Twilio; a Pakistani company
+   would be cheaper and needs one more entry in the same function). Then
+   get Meta's approval for WhatsApp codes, which still need a Twilio
+   account; Resend (A108) later, each following `docs/OWNER.md`.
    Before the public launch, see a real code arrive on a phone of each of
    the four networks.
 4. **Run the six database changes** (D37's two, then A5's, D38's, A104's

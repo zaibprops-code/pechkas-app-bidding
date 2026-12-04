@@ -323,9 +323,11 @@ cd apps/mobile && EXPO_OFFLINE=1 npx expo export --platform android
   documentation (`brevo`; `example` is for the tests); the secrets are
   `SMS_PROVIDER`, `SMS_API_KEY`, `SMS_SENDER`. Supabase's test numbers
   never reach the hook. A phone *change* and WhatsApp (A162, which needs
-  Twilio) are as before. **What Brevo charges for Pakistan and whether its
-  texts arrive were not known when this was built**: if they do not, a
-  Pakistani SMS company is a new entry there, the owner's choice. The
+  Twilio) are as before. **Brevo is no cheaper than Twilio** (its own
+  price page on the owner's screen, 4 December 2026: 43.2 credits for one
+  SMS to Pakistan, $4.71 for ten, about $0.47 a code; he bought nothing),
+  and whether its texts arrive was never tried. A cheaper company is a
+  Pakistani SMS company as a new entry there, the owner's choice. The
   privacy page (website) still names Twilio and must name the company in
   use before the public.
 - Every sign-in failure shows `explainAuthError()` plus Supabase's own
