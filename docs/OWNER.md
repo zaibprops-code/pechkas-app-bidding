@@ -14,9 +14,11 @@ December 2026).**
    (`supabase/migrations/081_offer_seconds.sql`), after 080. It should say
    **Success**. **No new build is needed.**
 2. **What you will see, as the customer.** When an offer comes onto your
-   screen, **Choose …** starts at "1:00 left" and the darker yellow crosses
-   the whole button in that minute. When it reaches the end the offer
-   slides away.
+   screen, the darker yellow crosses the whole **Choose …** button in that
+   minute. When it reaches the end the offer slides away. (A177, the same
+   day, at your word: the button shows no time in figures, the line "Each
+   offer waits a short time" is gone, and so is the line about checking
+   his photo at your door. This needs no database file.)
 3. **An offer still waits for you while the app is closed.** If you are
    told by a notification and open the app five minutes later, the offer
    is there, and its minute starts then. A job posted at night is the
@@ -45,10 +47,10 @@ December 2026).**
    (`supabase/migrations/080_offer_again.sql`), after 079. It should say
    **Success**. **No new build is needed.**
 2. **What you will see, as the customer.** On each offer, **Choose …** now
-   has the time left under the name ("9:41 left"), counting every second,
-   a darker yellow growing from the right, and a soft light crossing it.
-   (Since file 081 the time is one minute once the offer is on your
-   screen: see above.)
+   has a darker yellow growing from the right, and a soft light crossing
+   it. (Since file 081 the time is one minute once the offer is on your
+   screen: see above. The time in figures under the name was taken off
+   again the same day, A177.)
 3. **What you will see, as the technician.** After the customer taps **No
    thanks**, the job stays in his list with the tag **Offer not taken**.
    Opening it says "… did not take your offer of Rs … You can send

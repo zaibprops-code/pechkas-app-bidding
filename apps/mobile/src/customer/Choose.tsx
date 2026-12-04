@@ -10,13 +10,12 @@ import { useToast } from '../components/Toast';
 import { done } from '../message';
 import { ask } from '../supabase';
 import { colour, font, glow, shadow } from '../theme';
-import { DuoIcon } from '../components/DuoIcon';
 import { Face } from './Face';
 import { CancelSheet, offerKey, useOffers, useStillness, type Extra } from './Waiting';
 import type { Job, Offer } from './JobCard';
-import { leftText, leftWords, usedOf } from './offertime';
+import { leftWords, usedOf } from './offertime';
 
-export { leftText, usedOf };
+export { usedOf };
 
 /**
  * Choose a technician (A147, the owner's mock video of 29 November 2026,
@@ -29,14 +28,15 @@ export { leftText, usedOf };
  * big, his initial, name, rating (or New) and jobs, his trade and years,
  * and No thanks / Choose Bilal side by side. On Choose, a darker yellow
  * grows from the right edge towards the left as the offer runs out; when it
- * reaches the left, the offer is over. An offer waits minutes, not seconds
- * as a ride app's does, so that growth alone is too slow to see (the owner,
- * 4 December 2026: "i also saw no animation in this thing"): the time left
- * is counted under the name, second by second, and a soft light runs along
- * the button. A tap on his name opens his profile.
+ * reaches the left, the offer is over, and a soft light runs along the
+ * button. No time in figures on the button and no line about time under the
+ * heading (the owner, 4 December 2026: "you have added unnecessary things
+ * here like remove the time from button"): the button itself shows it.
+ * A tap on his name opens his profile.
  * Anything the database says about one offer that she must know — parts in
- * his price, a photo she checks at the door, a checked first job — sits
- * under his line, only when it is there.
+ * his price, a checked first job — sits under his line, only when it is
+ * there. Not the door photo check: every technician has a photo now (A174),
+ * so that line was on every card, and she meets the check at her door.
  *
  * Choosing and declining are the same database calls as before.
  */
@@ -73,8 +73,9 @@ export function useOfferActions(job: Job, onChanged: () => void, drop: (id: stri
 /**
  * Choose, with the offer's time on it. The darker yellow is the time used:
  * it glides from the right edge towards the left for the whole of the time
- * left, on the phone's own thread, not in steps. The time left is counted
- * under his name, and a soft light crosses the button every few seconds.
+ * left, on the phone's own thread, not in steps, and a soft light crosses
+ * the button every few seconds. The time left is said only to a screen
+ * reader.
  * Only transform moves; with "remove animations" the light is gone and the
  * darker part is simply where it should be.
  */
@@ -125,7 +126,6 @@ function ChooseButton({ o, now, life, busy, onPress }: { o: Offer; now: number; 
       <Text style={s.yesText} numberOfLines={1}>
         {mine ? 'Choosing…' : `Choose ${o.pro_first_name}`}
       </Text>
-      {mine ? null : <Text style={s.yesLeft}>{leftText(left)} left</Text>}
     </Press>
   );
 }
@@ -176,7 +176,6 @@ export function OfferCard({ o, far, trade, now, life, busy, onChoose, onDecline 
         </View>
       </Press>
       {o.parts_paisa ? <Text style={s.extra}>Includes {rupees(o.parts_paisa)} of parts, with a shop receipt.</Text> : null}
-      {o.photo ? <Text style={s.extra}>You check it is him, from his photo, at your door.</Text> : null}
       {o.checked_visit ? <Text style={s.extra}>His first job of this kind: another Pechkas technician comes too and checks the work, at no cost to you.</Text> : null}
       <View style={[s.buttons, narrow && { flexDirection: 'column' }]}>
         <Press onPress={busy ? undefined : onDecline} accessibilityRole="button" accessibilityLabel={`No thanks to ${o.pro_first_name}`} sink={0.96} style={[s.btn, s.no]}>
@@ -210,15 +209,9 @@ export function ChooseView({ job, trade, tick, onChanged }: { job: Job; trade: s
         <Press onPress={() => setCancelling(true)} accessibilityRole="button" accessibilityLabel="Cancel job" sink={0.95} style={s.cancel}>
           <Text style={s.cancelText}>×  Cancel job</Text>
         </Press>
-        <View style={{ gap: 2, marginBottom: 4 }}>
-          <Text style={s.title} accessibilityRole="header">
-            Choose a technician
-          </Text>
-          <View style={s.subRow}>
-            <DuoIcon name="clock" size={16} />
-            <Text style={s.sub}>Each offer waits a short time</Text>
-          </View>
-        </View>
+        <Text style={[s.title, { marginBottom: 4 }]} accessibilityRole="header">
+          Choose a technician
+        </Text>
 
         {live.length === 0 ? (
           <View style={s.card}>
@@ -244,8 +237,6 @@ const s = StyleSheet.create({
   cancel: { alignSelf: 'flex-start', minHeight: 44, paddingHorizontal: 16, borderRadius: 22, backgroundColor: colour.softBrick, justifyContent: 'center' },
   cancelText: { fontFamily: font.display, fontSize: 14, color: colour.brick },
   title: { fontFamily: font.display, fontSize: 24, letterSpacing: -0.4, color: colour.ink },
-  subRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  sub: { fontFamily: font.body, fontSize: 13.5, color: colour.steel },
   card: { gap: 12, padding: 14, borderRadius: 22, backgroundColor: colour.white, boxShadow: shadow.card },
   priceRow: { flexDirection: 'row', alignItems: 'baseline', gap: 8 },
   price: { fontFamily: font.display, fontSize: 24, letterSpacing: -0.4, color: colour.ink },
@@ -269,7 +260,6 @@ const s = StyleSheet.create({
   // The soft light that crosses Choose every few seconds: the offer is live, and its time is running.
   yesLight: { position: 'absolute', left: 0, top: 0, bottom: 0, width: LIGHT, backgroundColor: 'rgba(255, 255, 255, 0.42)' },
   yesText: { fontFamily: font.display, fontSize: 15, lineHeight: 19, color: colour.ink },
-  yesLeft: { fontFamily: font.bodySemi, fontSize: 12, lineHeight: 15, color: colour.onYellow, fontVariant: ['tabular-nums'] },
   empty: { fontFamily: font.body, fontSize: 15, lineHeight: 21, color: colour.inkSoft },
   back: { alignSelf: 'flex-start', minHeight: 44, justifyContent: 'center' },
   backText: { fontFamily: font.bodySemi, fontSize: 15, color: colour.green, textDecorationLine: 'underline' },

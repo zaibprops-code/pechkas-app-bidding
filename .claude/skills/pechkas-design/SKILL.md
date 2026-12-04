@@ -360,11 +360,12 @@ home.
   brick at the foot. An offer drops in from the top as a white card with
   See. Choosing is a page of short cards: the price and minutes big, then
   who, then No thanks / Choose side by side. Choose shows the offer's
-  time: a darker yellow growing from the right, the time left counted
-  under his name, and a soft light crossing it. The time is the short one
-  an offer has once it is on her screen (A176), by the database's clock,
-  never the phone's; his profile page counts the same time on its own
-  Choose button.
+  time: a darker yellow growing from the right and a soft light crossing
+  it, and nothing else: no time in figures on the button, no line about
+  time under the heading, no line on the card the mock does not have
+  (A177). The time is the short one an offer has once it is on her
+  screen (A176), by the database's clock, never the phone's; his profile
+  page counts the same time on its own Choose button.
 - **A person is a page before a choice** (A142): his name on an offer
   opens his profile page — his face and name on the yellow top, one white
   strip of three figures, ticked checks, quoted words — with the same

@@ -937,16 +937,22 @@ cd apps/mobile && EXPO_OFFLINE=1 npx expo export --platform android
   the right edge towards the left as the offer's time is used (`usedOf()`,
   from when the offer came onto her screen to `expires_at`), as inDrive's
   does. `ChooseButton` glides the darker part for the whole of the time
-  left on the phone's own thread, counts the time left under his name
-  second by second ("0:42 left", `leftText()`), and a soft light crosses
+  left on the phone's own thread, and a soft light crosses
   the button every few seconds (transform only; none with "remove
   animations"; the owner's phone, 4 December 2026: "i also saw no
   animation in this thing", when an offer waited 10 minutes and the growth
   alone was too slow to see). **Once an offer is on her screen it has
-  `offer_seconds` (60), A176, below.** **A card and its sound
+  `offer_seconds` (60), A176, below.** **The card says nothing more than
+  the mock (A177, the owner, 4 December 2026: "you have added unnecessary
+  things here"): no time in figures on Choose (the button's own darker
+  yellow is the time; only a screen reader is told the time left), no
+  line about time under "Choose a technician", and no line about the
+  door photo check (every technician has a photo since A174, so it was on
+  every card; she meets the check at her door). Do not add a line to an
+  offer card without him.** **A card and its sound
   go by `offerKey()` (id and `created_at`), never the id alone**: an offer
-  that comes again has the same id (A175, below). His name opens his profile page (`app/technician/[offer].tsx`); parts, the door photo, a checked
-  first job and his note only when they apply.
+  that comes again has the same id (A175, below). His name opens his profile page (`app/technician/[offer].tsx`); parts and a checked
+  first job only when they apply.
 - **Him coming is done the inDrive way since A151** (`Coming.tsx`, chosen /
   on_way / arrived; the owner's two inDrive recordings of 30 November 2026
   and the mock video he approved: compare a change to it). The map fills

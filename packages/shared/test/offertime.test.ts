@@ -61,3 +61,17 @@ test('her screens start the short time, and only her job’s own screens do', ()
   assert.match(profile, /left on this offer/);
   assert.match(profile, /This offer has run out/);
 });
+
+test('an offer card says nothing the owner had taken off (A177)', () => {
+  const read = (f: string) => readFileSync(mobile + f, 'utf8');
+  // Only what is drawn: a line of comment may still say why something went.
+  const drawn = (f: string) => read(f).split('\n').filter((l) => !/^\s*(\/\/|\*|\/\*)/.test(l)).join('\n');
+  for (const f of ['src/customer/Choose.tsx', 'src/customer/Waiting.tsx']) {
+    const t = drawn(f);
+    // No time in figures on Choose: the button's own darker yellow is the time.
+    assert.doesNotMatch(t, /leftText/, f);
+    // No line about time under "Choose a technician", and none about the door photo.
+    assert.doesNotMatch(t, /waits a short time/i, f);
+    assert.doesNotMatch(t, /from his photo/i, f);
+  }
+});

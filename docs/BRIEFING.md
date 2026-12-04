@@ -611,6 +611,13 @@ The full wording is in `docs/DECISIONS.md`, Part 2.
   or with a changed price, gets the minute afresh. The 60 seconds and the
   "from when she looks" rule were Claude's choices in building it; the
   office may set 15 to 600 seconds. Built (database file 081).
+- **A177, the offer card says nothing more than he approved (4 December
+  2026):** on seeing the screen after A176 the owner had three things
+  taken off: the time in figures under **Choose …** (the darker yellow
+  crossing the button is the time), the line "Each offer waits a short
+  time", and the line about checking the technician's photo at her door
+  (every technician has a photo since A174, so it was on every card; the
+  check itself is unchanged). Built; no database file.
 - **A172, SMS codes are tried through Brevo, not Twilio (4 December
   2026):** Twilio costs about Rs 130 a code, and the other companies on
   Supabase's own list would not take a sign-up or cost the same. Supabase's

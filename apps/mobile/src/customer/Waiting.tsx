@@ -622,15 +622,9 @@ function OffersOver({ job, trade, offers, far, now, life, top, end, onChanged, d
   };
   return (
     <ScrollView style={StyleSheet.absoluteFill} contentContainerStyle={{ paddingTop: top, paddingHorizontal: 12, paddingBottom: end, gap: 12 }}>
-      <View style={{ gap: 2, marginBottom: 4, paddingHorizontal: 4 }}>
-        <Text style={s.overTitle} accessibilityRole="header">
-          Choose a technician
-        </Text>
-        <View style={s.subRow}>
-          <Icon name="clock" size={14} color={colour.white} strokeWidth={2.2} />
-          <Text style={s.overSub}>Each offer waits a short time</Text>
-        </View>
-      </View>
+      <Text style={[s.overTitle, { marginBottom: 4, paddingHorizontal: 4 }]} accessibilityRole="header">
+        Choose a technician
+      </Text>
       {items.map(({ o, leaving }) => (
         <Arrive key={offerKey(o)} leaving={leaving} onGone={() => gone(offerKey(o))}>
           <OfferCard o={o} far={far[o.id]} trade={trade} now={now} life={life} busy={busy} onChoose={() => choose(o)} onDecline={() => decline(o)} />
@@ -862,7 +856,6 @@ const s = StyleSheet.create({
   sweep: { position: 'absolute', top: 0, bottom: 0, width: 90, backgroundColor: 'rgba(255, 255, 255, 0.5)' },
   dim: { backgroundColor: 'rgba(20, 23, 26, 0.62)' },
   overTitle: { fontFamily: font.display, fontSize: 24, letterSpacing: -0.4, color: colour.white },
-  overSub: { fontFamily: font.body, fontSize: 13.5, color: colour.white },
   stepper: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 10, borderRadius: 22, backgroundColor: colour.canvas },
   minus: { width: 52, height: 52, borderRadius: 26, borderWidth: 2, borderColor: colour.rule, backgroundColor: colour.white, alignItems: 'center', justifyContent: 'center' },
   off: { borderColor: colour.rule },
