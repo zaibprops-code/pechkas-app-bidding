@@ -69,7 +69,7 @@ No health features.
 ### Shared?
 
 For every type below, **Shared: No.** Google does not count as "sharing":
-data handled for us by service providers (Supabase, Twilio, Resend, Expo,
+data handled for us by service providers (Supabase, the SMS company that sends sign-in codes (Brevo, A172; before it Twilio), Resend, Expo,
 Google Firebase, and Google for "Continue with Google"), and data a user deliberately sends to another user — a customer's
 address going to the technician she chose is exactly that. Nothing is sold
 and nobody receives anything for their own use.

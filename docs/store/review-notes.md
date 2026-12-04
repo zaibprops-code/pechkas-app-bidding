@@ -18,7 +18,7 @@ phone and a six-digit code only you know:
 92300[SEVEN DIGITS]=[SIX-DIGIT CODE]     ← the reviewer's technician
 ```
 
-Save. These keep working after Twilio is connected.
+Save. These keep working after the SMS company (Brevo, or Twilio) is connected.
 
 ## 2. Make the reviewer's technician approved
 

@@ -2934,7 +2934,131 @@ it has seen the DNS records.
 
 ---
 
+## Real sign-in codes: Brevo SMS (A172, 4 December 2026)
+
+You chose to try **Brevo** for the SMS codes, because Twilio costs about
+Rs 130 a code and its sign-up would not go through. Supabase has no switch
+for Brevo, so it uses its **Send SMS Hook**: Supabase still makes and checks
+every code, and a small server function in your Supabase (`sms`) hands the
+text to Brevo. **The app does not change: no new build, no database
+change.** Never paste a Brevo or Supabase value into a chat: each one goes
+only into the box named below.
+
+**Two things nobody knows yet:** what Brevo charges for a text to Pakistan
+(step A2 shows it), and whether its texts reach Pakistani phones (step F
+shows it). If they do not arrive, tell Claude: the same function can send
+through a Pakistani SMS company instead.
+
+### A. Brevo: ready to send
+
+1. In Brevo, press **Verify now** in the bar at the top and finish it.
+   Brevo sends nothing until your phone is verified.
+2. Click your account name (bottom left) → **My Plan** → **SMS & WhatsApp
+   messages**. Choose **Pakistan** and note how many credits one SMS
+   costs. Buy the smallest pack of credits. **Tell Claude the price of one
+   code**, so it is written down.
+3. Click your account name → **SMTP & API** → **API Keys** → **Generate a
+   new API key**. Name it `Pechkas codes`. Brevo shows the key **once**:
+   leave it on screen for step D.
+
+### B. Supabase: the server function
+
+1. Open
+   `github.com/zaibprops-code/pechkas-app-bidding/blob/main/supabase/functions/sms/index.ts`
+   and press the **Copy raw file** button (two squares, top right of the
+   file).
+2. Supabase → your project → **Edge Functions** → **Deploy a new function**
+   → **Via Editor**.
+3. Name it exactly `sms`. Delete the example code, paste, and press
+   **Deploy**.
+4. Open the function's **Details** (or Settings) and switch **Verify JWT**
+   (sometimes "Enforce JWT verification") **off**. Supabase's own request
+   carries a signature, which the function checks, and no sign-in.
+5. On the same page, copy the function's address. It looks like
+   `https://[your project].supabase.co/functions/v1/sms`.
+
+### C. Supabase: the hook
+
+1. Supabase → **Authentication** → **Hooks** (it may say **Auth Hooks**) →
+   **Add hook** → **Send SMS hook**.
+2. Hook type: **HTTPS**. In the address box, paste the function's address
+   from B5.
+3. Press **Generate secret**. Copy the secret (it starts `v1,whsec_`) for
+   step D.
+4. Make sure the hook is switched **on**, and press **Create hook** (or
+   **Save**).
+
+### D. The keys (never in this chat)
+
+Supabase → **Edge Functions** → **Secrets** → add three:
+- `SEND_SMS_HOOK_SECRET` — the whole secret from C3, with `v1,whsec_` in
+  front
+- `SMS_PROVIDER` — type exactly `brevo`
+- `SMS_API_KEY` — the Brevo key from A3
+
+The texts come from the name **Pechkas**. To use another name (letters and
+digits only, 11 at most), add a fourth secret, `SMS_SENDER`.
+
+### E. Supabase: phone sign-in on
+
+1. **Authentication → Sign In / Providers → Phone.**
+2. **SMS provider:** leave it on **Twilio**. If Supabase will not save with
+   the three Twilio boxes empty, type `unused` in each: while the hook is
+   on, Supabase never uses them.
+3. **SMS OTP Length:** **6**. **SMS OTP Expiry:** **300**.
+4. **Test phone numbers and OTPs:** leave any test numbers as they are.
+   They keep their fixed code, and no text is sent or paid for.
+5. Switch **Enable Phone provider** on. **Save.**
+6. **Authentication → Rate Limits → Rate limit for sending SMS messages**:
+   **60** an hour for now. Together with the credits you bought, this is
+   the most a fault could ever cost.
+
+### F. Try it
+
+1. On your phone, open the technician form (or sign out and press
+   **Continue with phone**) and type a number that is **not** a test
+   number.
+2. The text says "Your Pechkas code is …". Type the code.
+3. Try one number on each network: **Jazz, Zong, Telenor and Ufone**.
+4. **Do not call phone sign-in ready until a real code has arrived on all
+   four networks.**
+
+The function sends to **Pakistani mobile numbers only**; any other number
+is refused before Brevo is asked, so a text abroad is never paid for.
+
+### G. When a code does not arrive
+
+The app only says "A code could not be sent to this number right now."
+The reason is in **Supabase → Edge Functions → sms → Logs**: a line that
+starts `sms:`. It never holds the code or the number. Send Claude a
+screenshot of that line, or look it up here:
+
+| The line says | What it means | Fix |
+| --- | --- | --- |
+| *not_enough_credits* | The Brevo credits are used up | Buy credits (A2) |
+| *unauthorized* or *api-key not found* (answer 401) | The key is wrong, or Brevo blocks requests from computers it does not know | Check `SMS_API_KEY` (D). Then Brevo → account name → **Security** → **Authorised IPs** → switch the blocking off |
+| *account_under_validation* | Brevo is still checking your account | Finish **Verify now** (A1), or wait for Brevo |
+| *permission_denied* | Brevo has not allowed SMS on the account | Write to Brevo's support |
+| *a request without Supabase's signature was turned away* | The secret does not match the hook | Copy the hook's secret again into `SEND_SMS_HOOK_SECRET` (C3, D) |
+| *no company is connected* | `SMS_PROVIDER` is missing | D |
+| *the company did not answer in time* | Brevo was slow | Try again |
+| No `sms:` line at all | Supabase could not reach the function | Check the address in the hook (C2) and that **Verify JWT** is off (B4) |
+| No refusal, Brevo's own log says sent, and no text comes | A Pakistani network dropped it | Tell Claude: this is the sign to use a Pakistani SMS company |
+
+**To go back to Twilio** (the section below): switch the Send SMS hook
+off in **Authentication → Hooks**, and fill the three Twilio boxes with
+real values.
+
+**Before the public:** the privacy page on the website names the company
+that sends the codes. It says Twilio; it must say Brevo (or whichever
+company is in use) before the public signs in.
+
+---
+
 ## Real sign-in codes: Twilio SMS (once)
+
+**4 December 2026 (A172): Brevo is being tried first, the section above.
+This section is for going back to Twilio.**
 
 The decision (A107): codes go **by SMS through Twilio** now; by WhatsApp
 later, once Meta approves Pechkas (see the next section). The app does not
@@ -4199,8 +4323,9 @@ and nothing on the website changes.
 
 ### F. Real sign-in codes — before the public can sign in
 
-Follow **"Real sign-in codes: Twilio SMS (once)"** below. Keep the
-reviewer test numbers: Google's reviewers still need them.
+Follow **"Real sign-in codes: Brevo SMS"** below (A172), or **"Real sign-in
+codes: Twilio SMS (once)"** if you go back to Twilio. Keep the reviewer
+test numbers: Google's reviewers still need them.
 
 ### G. Going public
 

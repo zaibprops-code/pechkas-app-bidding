@@ -300,6 +300,34 @@ cd apps/mobile && EXPO_OFFLINE=1 npx expo export --platform android
   code and the link, nothing the person typed. No CAPTCHA: it would need a
   web view on the sign-in screens and a new build; Twilio's Pakistan-only
   geo permission, pumping protection and Supabase's rate limits stand in.
+- **The SMS company is Brevo, tried first (A172, the owner, 4 December
+  2026), through Supabase's Send SMS Hook, not Supabase's own Twilio
+  switch.** Supabase still makes and checks every code; the hook hands it,
+  signed, to the Edge Function `supabase/functions/sms/index.ts` (one file,
+  pasted into Supabase's editor, Verify JWT off, like `identity`), which
+  passes the text to the company. **The app has no part in it: no build,
+  no migration.** Its rules (tests: `sms.test.ts`, in `npm run
+  test:functions`): only a request with Supabase's signature is read
+  (Standard Webhooks, `SEND_SMS_HOOK_SECRET`); the code goes to
+  `sms.phone`, the number it is FOR (a number being checked is
+  `user.new_phone`, never `user.phone`: a change code sent to the old
+  number would let somebody claim a number that is not theirs), and where
+  an older Supabase leaves any doubt nothing is sent (`numberFor()`);
+  **Pakistani mobiles only** (`pakistani()`, the same rule as
+  `pakistaniMobile()`), so a text abroad is never paid for; a refusal goes
+  back as answer 200 with `error.message` in words `explainAuthError()`
+  already knows; and **the code, the number and the key are never
+  logged**: only the company's own short reason, which the owner reads in
+  Supabase's function logs (docs/OWNER.md, "Real sign-in codes: Brevo
+  SMS"). Each company is one entry in `PROVIDERS`, written from its own
+  documentation (`brevo`; `example` is for the tests); the secrets are
+  `SMS_PROVIDER`, `SMS_API_KEY`, `SMS_SENDER`. Supabase's test numbers
+  never reach the hook. A phone *change* and WhatsApp (A162, which needs
+  Twilio) are as before. **What Brevo charges for Pakistan and whether its
+  texts arrive were not known when this was built**: if they do not, a
+  Pakistani SMS company is a new entry there, the owner's choice. The
+  privacy page (website) still names Twilio and must name the company in
+  use before the public.
 - Every sign-in failure shows `explainAuthError()` plus Supabase's own
   words and the project's host. Never go back to "check your signal" for
   everything: it hid a Supabase refusal for a whole afternoon.
