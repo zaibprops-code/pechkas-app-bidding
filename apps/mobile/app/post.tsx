@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { BackHandler, Image, Platform, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Redirect, router, useLocalSearchParams } from 'expo-router';
+import { Redirect, router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { askHours } from '../src/hours';
 import { openTrade } from '../src/pick';
 import { asapDay, pkClock, pkNow, PRICE_STEP_PAISA, rupees } from '@pechkas/shared';
@@ -230,27 +230,32 @@ export default function Post() {
   const go = useCallback((step: 1 | 2 | 3) => update({ step }), [update]);
 
   // The phone's Back goes one step back, never out of the form by surprise.
-  useEffect(() => {
-    if (Platform.OS === 'web') return;
-    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
-      if (sheet) {
-        setSheet(null);
-        return true;
-      }
-      // Opened from a row on the price step: Back is back to the price.
-      if (d && backToPrice && d.step < 3) {
-        setBackToPrice(false);
-        go(3);
-        return true;
-      }
-      if (d && d.step > 1) {
-        go((d.step - 1) as 1 | 2);
-        return true;
-      }
-      return false;
-    });
-    return () => sub.remove();
+  // Only while this form is the screen in front: under the camera or a page of
+  // jobs (Change) it would take their Back presses and step back unseen.
+  const onBack = useCallback(() => {
+    if (sheet) {
+      setSheet(null);
+      return true;
+    }
+    // Opened from a row on the price step: Back is back to the price.
+    if (d && backToPrice && d.step < 3) {
+      setBackToPrice(false);
+      go(3);
+      return true;
+    }
+    if (d && d.step > 1) {
+      go((d.step - 1) as 1 | 2);
+      return true;
+    }
+    return false;
   }, [d, sheet, go, backToPrice]);
+  useFocusEffect(
+    useCallback(() => {
+      if (Platform.OS === 'web') return;
+      const sub = BackHandler.addEventListener('hardwareBackPress', onBack);
+      return () => sub.remove();
+    }, [onBack]),
+  );
 
   const types = useMemo(() => (lists && d?.trade ? lists.job_types.filter((t) => t.trade === d.trade) : []), [lists, d?.trade]);
   const chosen = types.find((t) => t.id === d?.jobType) ?? null;

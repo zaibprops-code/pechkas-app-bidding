@@ -21,6 +21,7 @@ import { ToastHost } from '../src/components/Toast';
 import { MenuHost } from '../src/components/Menu';
 import { SwitchCoverHost } from '../src/components/SwitchCover';
 import { Trouble } from '../src/components/Trouble';
+import { FreshCopy } from '../src/components/FreshCopy';
 import { ControlProvider, useControl } from '../src/control';
 import { gateSends } from '../src/gate';
 
@@ -58,6 +59,7 @@ export default function RootLayout() {
         <StatusBar style="light" />
         <NotificationTaps />
         <Gate onDecided={onDecided} />
+        <FreshCopy />
         <ToastHost>
          <SwitchCoverHost>
           <MenuHost>

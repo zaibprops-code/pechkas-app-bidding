@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { BackHandler, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { router } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import { rupees } from '@pechkas/shared';
 import { DuoIcon, type DuoName } from '../components/DuoIcon';
 import { Icon } from '../components/Icon';
@@ -392,15 +392,17 @@ export function FilterPage({ facets, start, q, tradeName, onClose, onApply }: { 
   const days = useMemo(() => new Set(facets.days), [facets.days]);
 
   // The phone's Back: from a filter's page to the list of filters, then out.
-  useEffect(() => {
-    if (Platform.OS === 'web') return;
-    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
-      if (page === 'main') return false;
-      setPage('main');
-      return true;
-    });
-    return () => sub.remove();
-  }, [page]);
+  useFocusEffect(
+    useCallback(() => {
+      if (Platform.OS === 'web') return;
+      const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+        if (page === 'main') return false;
+        setPage('main');
+        return true;
+      });
+      return () => sub.remove();
+    }, [page]),
+  );
 
   useEffect(() => {
     if (!supabase) return;

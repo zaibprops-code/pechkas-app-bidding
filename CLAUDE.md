@@ -228,7 +228,16 @@ cd apps/mobile && EXPO_OFFLINE=1 npx expo export --platform android
   owner's phone, 4 December 2026; a browser uses the file picker, so no
   screenshot ever showed it). `gate.test.ts` reads what `choose`,
   `welcome`, `pro/start` and `pro/apply` open and fails on one the gate
-  would send a new account away from. Help opened from the form shows the
+  would send a new account away from. **A screen listens for the phone's
+  Back only while it is the screen in front** (`useFocusEffect`, never
+  `useEffect`): a form stays underneath the screens it opens, and from
+  there the technician's form took the camera's Back presses: the camera
+  stayed open while the form stepped back behind it, and the third press
+  put "How will you use Pechkas?" in the camera's place (found 5 December
+  2026; Post a job and the Past filters had the same fault).
+  `freshcopy.test.ts` reads every `hardwareBackPress` listener and fails on
+  one outside `useFocusEffect` (the menu excepted: it listens only while
+  open). Help opened from the form shows the
   technician's answers (`proSide()` in `src/side.ts`); **Pechkas Support
   needs an account with a mode** (the database files a message under
   customer or technician), so before that Help's and Safety's Support rows
@@ -2542,6 +2551,20 @@ cd apps/mobile && EXPO_OFFLINE=1 npx expo export --platform android
   `NEWEST_MIGRATION`, draws `Trouble` kind `database` ("Waiting for a
   database update"), asking again every 30 s; no answer never stops
   anybody. Settings' `ThisCopy` names the running update and its channel.
+  **A waiting update starts by itself, where nothing can be lost** (5
+  December 2026: the owner tested a fault after its fix was sent and still
+  saw it; a fetched update starts only the next time the app is opened
+  from nothing). `FreshCopy` (`src/components/FreshCopy.tsx`, in
+  `_layout.tsx`) asks the one rule, `startsNow()` in `src/freshcopy.ts`
+  (tests: `freshcopy.test.ts`): only on a resting screen (`resting()`:
+  home, start, choose, My jobs, Settings, the technician's first screen),
+  and either within `JUST_OPENED_MS` of opening or on coming back after
+  `AWAY_BEFORE_RESTART_MS` away; never the same update twice (kept on the
+  phone), never in a form, sign-in, the camera, a chat or a job's screen.
+  A copy left open looks for a new update on coming to the front, every
+  `LOOK_EVERY_MS` at most. **When he says a fixed fault is still there,
+  first find out which copy his phone runs** (Settings, the version line)
+  before looking for a second cause.
   Undo is the dashboard's Republish (docs/OWNER.md, "Undo an update"), or
   a revert sent as a new update.
 - **`NEWEST_MIGRATION` in `apps/mobile/src/version.ts` names the newest

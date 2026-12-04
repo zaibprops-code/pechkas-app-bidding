@@ -155,11 +155,18 @@ export default function Apply() {
     return true;
   }, [step, workReturn, editing, close]);
 
-  // The phone's own Back goes one step back, as the round button does.
-  useEffect(() => {
-    const sub = BackHandler.addEventListener('hardwareBackPress', back);
-    return () => sub.remove();
-  }, [back]);
+  // The phone's own Back goes one step back, as the round button does. Only
+  // while this form is the screen in front: it stays underneath the camera,
+  // Help, the code screen and the CNIC page, and listening from there it took
+  // their Back presses: the camera stayed open while the form stepped back
+  // behind it, and the third press put "How will you use Pechkas?" in the
+  // camera's place (the owner's phone, 4 December 2026).
+  useFocusEffect(
+    useCallback(() => {
+      const sub = BackHandler.addEventListener('hardwareBackPress', back);
+      return () => sub.remove();
+    }, [back]),
+  );
 
   if (!ready) return <Loading />;
   if (!session) return <Redirect href="/start" />;

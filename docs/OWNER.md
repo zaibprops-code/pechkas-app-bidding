@@ -2352,6 +2352,14 @@ permission or library) needs a new build, and Claude will say so.
 1. Open Pechkas and wait about ten seconds: it downloads the change quietly.
 2. Close the app completely (swipe it away) and open it again. The new
    version is on screen.
+   **Since 5 December 2026 the app also does step 2 by itself** (once that
+   change is on your phone): when the download finishes just after you
+   opened the app, or when you come back to the app after a minute or more
+   away, it starts again on the new version. Only on a screen with nothing
+   half done (home, the welcome screen, "How will you use Pechkas?", My
+   jobs, Settings, the technician's first screen), never in the middle of a
+   form, the camera, a chat or a job. If a fault you reported is still
+   there, do steps 1 and 2 once by hand and try again before anything else.
 3. To check: **☰ → Settings**, at the foot, **This copy of the app** says
    **Update of** a date and time, and `preview`.
 4. If it still says **Update: none yet, running as built**, look at
