@@ -13,10 +13,14 @@
  * Secrets, set in Supabase (Edge Functions → Secrets), never in this file:
  *   SEND_SMS_HOOK_SECRET  the secret Supabase shows when the hook is made
  *                         ("v1,whsec_…"); only a request signed with it is read
- *   SMS_PROVIDER          which company: 'brevo'; anything else sends nothing
+ *   SMS_PROVIDER          which company: 'brevo' or 'sendpk'; anything else
+ *                         sends nothing
  *   SMS_API_KEY           the company's key
  *   SMS_SENDER            the name the text comes from, letters and digits,
- *                         11 at most; 'Pechkas' when it is not set
+ *                         11 at most; when it is not set, 'Pechkas' (Brevo) or
+ *                         SendPK's short code
+ *   SMS_TEMPLATE_ID       SendPK only: the number of the approved template
+ *                         whose words are the text (see `sendpk` below)
  *
  * What may be logged: that a text was refused and the company's own short
  * reason. Never the code, never the number, never a key.
@@ -25,7 +29,7 @@
 export type Env = Record<string, string | undefined>;
 type Fetch = typeof fetch;
 
-/** The words of the text. The same sentence Supabase's own sender was given (docs/OWNER.md). */
+/** The words of the text. The same sentence Supabase's own sender was given (docs/OWNER.md). SendPK has them as SENDPK_TEMPLATE. */
 export function messageFor(code: string): string {
   return `Your Pechkas code is ${code}. Do not share it with anyone, including Pechkas.`;
 }
@@ -109,7 +113,8 @@ export async function signed(raw: string, headers: Headers, secret: string | und
 /** What became of one text: sent, or the company's own short reason (never the number or the code). */
 export type Sent = { ok: true } | { ok: false; why: string };
 
-export type Provider = (to: string, text: string, env: Env, f: Fetch) => Promise<Sent>;
+/** A company is handed the number and the code; the words are its own business (Brevo is sent them, SendPK already has them). */
+export type Provider = (to: string, code: string, env: Env, f: Fetch) => Promise<Sent>;
 
 /** Where Brevo takes a text (developers.brevo.com, "Send SMS message asynchronously to a mobile number"). */
 export const BREVO_SEND = 'https://api.brevo.com/v3/transactionalSMS/send';
@@ -133,6 +138,41 @@ function reason(v: unknown, status: number, key?: string): string {
   return `${plain ? (v as string).trim() : 'no reason given'} (answer ${status})`;
 }
 
+/** Where SendPK takes a text (sendpk.com/api.php, "Fixed / OTP SMS"). */
+export const SENDPK_SEND = 'https://sendpk.com/api/sms.php';
+/** SendPK's shared short code for sign-in codes, the sender when SMS_SENDER is not set. */
+export const SENDPK_SHORT_CODE = '8584';
+/**
+ * The words SendPK must have approved as the template (its dashboard: SMS Templates →
+ * Fixed-SMS-Templates). The same sentence as messageFor(), with SendPK's own mark where the
+ * code goes. SendPK keeps the words; this file sends only the code.
+ */
+export const SENDPK_TEMPLATE = 'Your Pechkas code is #otp#. Do not share it with anyone, including Pechkas.';
+
+/** SendPK answers "OK ID:…" or a number; these are its own meanings for the numbers (its "Status Codes"). */
+const SENDPK_SAYS: Record<string, string> = {
+  '1': 'the key is wrong or expired, or the account is disabled',
+  '2': 'the key is empty',
+  '4': 'the sender is empty',
+  '5': 'the number is empty',
+  '6': 'the message is empty',
+  '7': 'SendPK does not accept the number',
+  '8': 'not enough credit',
+  '9': 'the text was rejected',
+  '12': 'the request was rejected',
+};
+
+/** What SendPK's answer means, safe to write down: its number, our words for it, and its own words only when they are plain. */
+export function sendpkAnswer(body: string, key?: string): Sent {
+  const said = body.trim();
+  if (/^OK\b/i.test(said)) return { ok: true };
+  const m = /^(\d{1,3})\b[\s:.,-]*(.*)$/s.exec(said);
+  if (!m) return { ok: false, why: 'an answer that was not understood' };
+  const more = m[2].trim();
+  const plain = /^[A-Za-z][A-Za-z _.,'()-]{0,79}$/.test(more) && !(key && more.includes(key));
+  return { ok: false, why: `${SENDPK_SAYS[m[1]] ?? 'refused'} (SendPK code ${m[1]})${plain ? `: ${more}` : ''}` };
+}
+
 const PROVIDERS: Record<string, Provider> = {
   /**
    * Brevo (A172, the owner, 4 December 2026): one request per text, the key in
@@ -140,8 +180,9 @@ const PROVIDERS: Record<string, Provider> = {
    * name, and nothing else about the person. "transactional" and no stop word,
    * so it is sent at any hour.
    */
-  async brevo(to, text, env, f) {
+  async brevo(to, code, env, f) {
     if (!env.SMS_API_KEY) return { ok: false, why: 'SMS_API_KEY is not set' };
+    const text = messageFor(code);
     const r = await f(BREVO_SEND, {
       method: 'POST',
       headers: { 'api-key': env.SMS_API_KEY, 'content-type': 'application/json', accept: 'application/json' },
@@ -152,7 +193,31 @@ const PROVIDERS: Record<string, Provider> = {
     const b = (await r.json().catch(() => null)) as { code?: unknown } | null;
     return { ok: false, why: reason(b?.code, r.status, env.SMS_API_KEY) };
   },
-  async example(to, text, env, f) {
+  /**
+   * SendPK's short-code route for sign-in codes (the owner, 4 December 2026): a
+   * Pakistani company, the text comes from its shared short code. The words
+   * are a template SendPK approved beforehand (SENDPK_TEMPLATE); each request
+   * names the template and sends only the code. One POST, so the key is not
+   * in an address SendPK's server writes down. SendPK is told the number and
+   * the code, and nothing else about the person.
+   */
+  async sendpk(to, code, env, f) {
+    if (!env.SMS_API_KEY) return { ok: false, why: 'SMS_API_KEY is not set' };
+    const template = (env.SMS_TEMPLATE_ID ?? '').trim();
+    if (!/^[A-Za-z0-9_-]{1,40}$/.test(template)) return { ok: false, why: 'SMS_TEMPLATE_ID is not set' };
+    const sender = /^[A-Za-z0-9]{1,11}$/.test((env.SMS_SENDER ?? '').trim()) ? (env.SMS_SENDER as string).trim() : SENDPK_SHORT_CODE;
+    const r = await f(SENDPK_SEND, {
+      method: 'POST',
+      headers: { 'content-type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({ api_key: env.SMS_API_KEY, sender, mobile: to, template_id: template, message: JSON.stringify({ otp: code }) }).toString(),
+      signal: AbortSignal.timeout(COMPANY_MS),
+    });
+    const body = await r.text().catch(() => '');
+    if (r.status < 200 || r.status >= 300) return { ok: false, why: `no answer that could be read (answer ${r.status})` };
+    return sendpkAnswer(body, env.SMS_API_KEY);
+  },
+  async example(to, code, env, f) {
+    const text = messageFor(code);
     const r = await f('https://sms.example.invalid/send', { method: 'POST', headers: { key: env.SMS_API_KEY ?? '' }, body: JSON.stringify({ to, text }) });
     return r.status === 200 ? { ok: true } : { ok: false, why: reason('refused', r.status, env.SMS_API_KEY) };
   },
@@ -201,7 +266,7 @@ export async function handle(req: Request, env: Env, f: Fetch = fetch, log: (lin
   }
   let sent: Sent;
   try {
-    sent = await provider(to, messageFor(code), env, f);
+    sent = await provider(to, code, env, f);
   } catch {
     sent = { ok: false, why: 'the company did not answer in time' };
   }

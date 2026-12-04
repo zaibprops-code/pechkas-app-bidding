@@ -8,7 +8,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { handle, signed, numberFor, pakistani, messageFor, senderOf, BREVO_SEND } from './index.ts';
+import { handle, signed, numberFor, pakistani, messageFor, senderOf, sendpkAnswer, BREVO_SEND, SENDPK_SEND, SENDPK_SHORT_CODE, SENDPK_TEMPLATE } from './index.ts';
 import { pakistaniMobile, explainAuthError } from '../../../packages/shared/src/index.ts';
 
 const SECRET_BYTES = 'the-hook-secret-bytes';
@@ -254,4 +254,110 @@ test('the sender name: the secret when it is a name the networks take, Pechkas o
 test('anything but a POST is turned away', async () => {
   const r = await handle(new Request('https://x.invalid/functions/v1/sms'), env, company().f, () => {});
   assert.equal(r.status, 405);
+});
+
+// --- SendPK, the Pakistani company's short-code route ---------------------------------------------
+
+const PK_KEY = 'sendpk-key-xyz';
+const pkEnv = { SEND_SMS_HOOK_SECRET: SECRET, SMS_PROVIDER: 'sendpk', SMS_API_KEY: PK_KEY, SMS_TEMPLATE_ID: '77' };
+
+type Form = { url: string; headers: Headers; method: string; form: URLSearchParams };
+/** A pretend SendPK: remembers every request, answers the plain line it is told to. */
+function sendpk(answer: string | (() => Response | Promise<Response>) = 'OK ID:29346') {
+  const calls: Form[] = [];
+  const f = (async (url: string, init: RequestInit) => {
+    calls.push({ url: String(url), headers: new Headers(init.headers), method: String(init.method), form: new URLSearchParams(String(init.body)) });
+    return typeof answer === 'string' ? new Response(answer, { status: 200 }) : answer();
+  }) as unknown as typeof fetch;
+  return { f, calls };
+}
+
+test('SendPK: the code goes as the template\'s one value, from the short code, by POST', async () => {
+  const c = sendpk();
+  const { r, body, lines } = await ask(signIn, { env: pkEnv, f: c.f });
+  assert.equal(r.status, 200);
+  assert.deepEqual(body, {});
+  assert.equal(c.calls.length, 1);
+  assert.equal(c.calls[0].url, SENDPK_SEND, 'the key is in the body, never in the address');
+  assert.equal(c.calls[0].method, 'POST');
+  assert.deepEqual(Object.fromEntries(c.calls[0].form), {
+    api_key: PK_KEY,
+    sender: SENDPK_SHORT_CODE,
+    mobile: HERS,
+    template_id: '77',
+    message: JSON.stringify({ otp: CODE }),
+  });
+  assert.deepEqual(lines, []);
+});
+
+test('SendPK: the template to have approved is the same sentence, with its mark where the code goes', () => {
+  assert.equal(SENDPK_TEMPLATE.replace('#otp#', CODE), messageFor(CODE));
+  assert.equal((SENDPK_TEMPLATE.match(/#[a-z_]+#/g) ?? []).join(), '#otp#', 'one value only, named as the request names it');
+});
+
+test('SendPK: a number change goes to the new number, and a number abroad is never sent', async () => {
+  const c = sendpk();
+  await ask({ user: { id: 'u1', phone: HERS, new_phone: NEW }, sms: { otp: CODE, phone: NEW } }, { env: pkEnv, f: c.f });
+  assert.equal(c.calls[0].form.get('mobile'), NEW);
+  const d = sendpk();
+  const { body } = await ask({ user: { id: 'u1', phone: '14155550100' }, sms: { otp: CODE, phone: '14155550100' } }, { env: pkEnv, f: d.f });
+  assert.equal(d.calls.length, 0);
+  assert.equal(body.error.http_code, 422);
+});
+
+test('SendPK: its own sender when one is set and is a name the networks take', async () => {
+  const c = sendpk();
+  await ask(signIn, { env: { ...pkEnv, SMS_SENDER: 'Pechkas' }, f: c.f });
+  assert.equal(c.calls[0].form.get('sender'), 'Pechkas');
+  const d = sendpk();
+  await ask(signIn, { env: { ...pkEnv, SMS_SENDER: 'not a name!' }, f: d.f });
+  assert.equal(d.calls[0].form.get('sender'), SENDPK_SHORT_CODE);
+});
+
+test('SendPK refusing: the app hears its own plain sentence, the record hears which refusal', async () => {
+  for (const [answer, why] of [
+    ['8', 'not enough credit (SendPK code 8)'],
+    ['1', 'the key is wrong or expired, or the account is disabled (SendPK code 1)'],
+    ['7', 'SendPK does not accept the number (SendPK code 7)'],
+    ['12 Template is not approved', 'the request was rejected (SendPK code 12): Template is not approved'],
+    ['99', 'refused (SendPK code 99)'],
+    ['<html>busy</html>', 'an answer that was not understood'],
+  ] as const) {
+    const c = sendpk(answer);
+    const { r, body, lines } = await ask(signIn, { env: pkEnv, f: c.f });
+    assert.equal(r.status, 200, 'a refusal is answer 200 with an error inside');
+    assert.equal(explainAuthError(body.error.message), 'A code could not be sent to this number right now.');
+    assert.deepEqual(lines, [`sms: sendpk did not take the text: ${why}`]);
+  }
+});
+
+test('SendPK: what it says beside a refusal is written down only when it is plain words', () => {
+  assert.deepEqual(sendpkAnswer('OK ID:29346'), { ok: true });
+  assert.deepEqual(sendpkAnswer('  ok id:1\n'), { ok: true });
+  // A number, a code or the key in SendPK's own words never reaches the record.
+  for (const said of [`12 number ${HERS} is blocked`, `12 code ${CODE} refused`, `12 key ${PK_KEY} unknown`, '9 see https://sendpk.com/x?y=1']) {
+    const a = sendpkAnswer(said, PK_KEY);
+    assert.equal(a.ok, false);
+    if (!a.ok) {
+      assert.doesNotMatch(a.why, /\d{4,}/);
+      assert.ok(!a.why.includes(PK_KEY) && !a.why.includes('http'));
+    }
+  }
+});
+
+test('SendPK: no template, no key, a bad answer or no answer: nothing more is sent and the record says why', async () => {
+  const c = sendpk();
+  const noTemplate = await ask(signIn, { env: { ...pkEnv, SMS_TEMPLATE_ID: undefined }, f: c.f });
+  assert.equal(c.calls.length, 0);
+  assert.deepEqual(noTemplate.lines, ['sms: sendpk did not take the text: SMS_TEMPLATE_ID is not set']);
+  const noKey = await ask(signIn, { env: { ...pkEnv, SMS_API_KEY: undefined }, f: c.f });
+  assert.equal(c.calls.length, 0);
+  assert.deepEqual(noKey.lines, ['sms: sendpk did not take the text: SMS_API_KEY is not set']);
+  const down = sendpk(() => new Response('Bad gateway', { status: 502 }));
+  const bad = await ask(signIn, { env: pkEnv, f: down.f });
+  assert.deepEqual(bad.lines, ['sms: sendpk did not take the text: no answer that could be read (answer 502)']);
+  const silent = sendpk(() => Promise.reject(new Error(`timeout for ${HERS}`)));
+  const none = await ask(signIn, { env: pkEnv, f: silent.f });
+  assert.deepEqual(none.lines, ['sms: sendpk did not take the text: the company did not answer in time']);
+  assert.equal(explainAuthError(none.body.error.message), 'A code could not be sent to this number right now.');
 });

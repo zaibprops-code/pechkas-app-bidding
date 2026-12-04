@@ -51,7 +51,10 @@ decide there can be built straight away in the repositories.
     tried is Brevo (A172, 4 December 2026), because Twilio costs about
     $0.47 a code; Brevo's own price page then showed the same, about
     $0.47 a code to Pakistan, so nothing was bought and the company is
-    still to be chosen.
+    still to be chosen. SendPK, a Pakistani company, quoted Rs 4.80 a
+    text from its short number 8584 (smallest pack Rs 10,000); the same
+    function can use it, but its page asks for an NTN and stamped forms
+    first. Not decided.
   - The Play Store closed test (12 testers for 14 days) is the next store
     step.
   - The app is on **edition 8**: six database changes (D37's two, A5's,
@@ -581,7 +584,14 @@ The full wording is in `docs/DECISIONS.md`, Part 2.
   `docs/OWNER.md`, "Real sign-in codes: Brevo SMS". **Brevo's price, seen
   the same day on its own page:** 43.2 credits for one SMS to Pakistan,
   $4.71 for ten, about $0.47 a code, the same as Twilio. The owner bought
-  nothing; whether its texts arrive was never tried. The same function can
+  nothing; whether its texts arrive was never tried. **SendPK (looked at
+  the same day, not decided, nothing paid):** Rs 4.80 a text from its
+  shared short number 8584, smallest pack Rs 10,000 for 2,083 texts, by
+  its word to the owner; its price page asks for his ID card, an NTN, two
+  forms on a stamped letterhead and the app's store link before the route
+  is on. The function can send through it (built and tested, never tried
+  with a real account): `docs/OWNER.md`, "Real sign-in codes: SendPK
+  short code". More widely, the same function can
   use a Pakistani SMS company (about Rs 2 to Rs 5 a code on their own price pages). The
   privacy page must name the company before the public signs in.
 - **A171, the owner checks CNICs himself until there is a budget (4
@@ -914,8 +924,9 @@ recorded as "not yet read by a lawyer". D1 is decided (A144, section 6).
    search finds places by name").
 3. **Real sign-in (A161, A162):** Google is switched on in Supabase;
    choose the company for SMS codes (A172: Brevo is connected in the
-   code, but costs about $0.47 a code, like Twilio; a Pakistani company
-   would be cheaper and needs one more entry in the same function). Then
+   code, but costs about $0.47 a code, like Twilio; SendPK's short-code
+   route, about Rs 4.80 a text, is in the code too, and needs an NTN and
+   stamped forms at SendPK first). Then
    get Meta's approval for WhatsApp codes, which still need a Twilio
    account; Resend (A108) later, each following `docs/OWNER.md`.
    Before the public launch, see a real code arrive on a phone of each of

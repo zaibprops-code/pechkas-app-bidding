@@ -2934,6 +2934,91 @@ it has seen the DNS records.
 
 ---
 
+## Real sign-in codes: SendPK short code (looked at 4 December 2026)
+
+**Not decided and nothing paid yet.** SendPK is a Pakistani SMS company.
+On WhatsApp it told you: sign-in codes go from its shared short number
+**8584**, at **Rs 4.80 a text**, the smallest pack **Rs 10,000 for 2,083
+texts** (valid a year). Twilio and Brevo cost about Rs 130 a text. The
+connector (`sms`) can send through SendPK: **no new build and no database
+change.** It has passed its own tests and has **not** been tried with a
+real SendPK account.
+
+**Before you pay, read what SendPK's own price page asks for** on this
+route (sendpk.com/price.php, "Short Code SMS (OTP)", Requirements for
+Activation). Its WhatsApp answer said you can start at once; its page
+says the account must be verified first, with:
+
+- your ID card, both sides, and a photo of you holding it. **These go only
+  into SendPK's own form. Never send them to Claude or put them in a
+  chat.**
+- an **NTN**;
+- its **legal agreement** printed on your letterhead, signed and stamped;
+- its **OTP authorization form** on your letterhead, signed and stamped,
+  naming the app, what the codes are for, the website, **the app's Google
+  Play or App Store link** and where the codes are made (Supabase).
+
+SendPK says verification takes up to three business days, and that this
+route is for Pakistani companies only. **Ask SendPK in writing, before
+paying, whether it accepts an app that is not in the store yet** (a
+closed-test link), and whether the Rs 10,000 is refunded if verification
+fails. Claude can write the words for the two forms when you ask.
+
+### A. SendPK
+
+1. Make the account (on your phone: the site does not open on your
+   laptop) and finish **Verify Your Account**.
+2. Buy the Short Code pack.
+3. In the dashboard: **SMS Templates → Fixed-SMS-Templates**, and submit
+   this template, exactly:
+   `Your Pechkas code is #otp#. Do not share it with anyone, including Pechkas.`
+   `#otp#` must be written just so: it is where the code goes.
+4. When it is approved, note its **template ID** (a number).
+5. **Profile → API Key**: leave it on the screen for step C.
+
+### B. Supabase: the function and the hook
+
+Exactly steps **B and C** of the Brevo section below (the function `sms`
+pasted from GitHub with Verify JWT off, then the Send SMS hook). If the
+function is already there from Brevo, paste the newest copy of the file
+over it and press **Deploy**, because the older copy does not know SendPK.
+
+### C. Supabase: four secrets (Edge Functions → Secrets)
+
+| Name | Value |
+| --- | --- |
+| `SEND_SMS_HOOK_SECRET` | the secret shown on the hook (`v1,whsec_…`) |
+| `SMS_PROVIDER` | `sendpk` |
+| `SMS_API_KEY` | SendPK's API key (A5) |
+| `SMS_TEMPLATE_ID` | the template ID (A4) |
+
+Leave `SMS_SENDER` out: the text then comes from 8584. Set it only if
+SendPK gives you another short code or an approved name.
+
+### D. Supabase: phone sign-in on, and try it
+
+Steps **E and F** of the Brevo section below. Try one number on each of
+Jazz, Zong, Telenor and Ufone, and one number that has moved from one
+network to another.
+
+### E. When a code does not arrive
+
+**Supabase → Edge Functions → sms → Logs**, the line that starts `sms:`.
+
+| The line says | Fix |
+| --- | --- |
+| *SMS_TEMPLATE_ID is not set* / *SMS_API_KEY is not set* | Step C |
+| *the key is wrong or expired, or the account is disabled (SendPK code 1)* | Copy the key again (A5); ask SendPK whether the account is active |
+| *not enough credit (SendPK code 8)* | Buy a pack |
+| *SendPK does not accept the number (SendPK code 7)* | The number is wrong, or SendPK cannot reach it |
+| *the text was rejected (SendPK code 9)* or *the request was rejected (SendPK code 12)* | Usually the template: not approved yet, the wrong ID, or its words differ from A3. Any plain words SendPK adds follow on the same line |
+| *a request without Supabase's signature was turned away* | `SEND_SMS_HOOK_SECRET` is not the secret shown on the hook |
+
+**Before the public:** the privacy page must name SendPK as the company
+that sends the codes, and say it is told the number and the code.
+
+---
+
 ## Real sign-in codes: Brevo SMS (A172, 4 December 2026)
 
 You chose to try **Brevo** for the SMS codes, because Twilio costs about

@@ -320,14 +320,25 @@ cd apps/mobile && EXPO_OFFLINE=1 npx expo export --platform android
   logged**: only the company's own short reason, which the owner reads in
   Supabase's function logs (docs/OWNER.md, "Real sign-in codes: Brevo
   SMS"). Each company is one entry in `PROVIDERS`, written from its own
-  documentation (`brevo`; `example` is for the tests); the secrets are
-  `SMS_PROVIDER`, `SMS_API_KEY`, `SMS_SENDER`. Supabase's test numbers
+  documentation (`brevo`, `sendpk`; `example` is for the tests), and is
+  handed the number and the code; the secrets are `SMS_PROVIDER`,
+  `SMS_API_KEY`, `SMS_SENDER`, and for SendPK `SMS_TEMPLATE_ID`. Supabase's test numbers
   never reach the hook. A phone *change* and WhatsApp (A162, which needs
   Twilio) are as before. **Brevo is no cheaper than Twilio** (its own
   price page on the owner's screen, 4 December 2026: 43.2 credits for one
   SMS to Pakistan, $4.71 for ten, about $0.47 a code; he bought nothing),
-  and whether its texts arrive was never tried. A cheaper company is a
-  Pakistani SMS company as a new entry there, the owner's choice. The
+  and whether its texts arrive was never tried. **`sendpk` is SendPK's
+  short-code route (looked at by the owner the same day, not decided and
+  nothing paid)**: about Rs 4.80 a text from its shared short code, by
+  SendPK's word to him; the words are a template SendPK approves
+  beforehand (`SENDPK_TEMPLATE`, the same sentence as `messageFor()`), so
+  each request names the template and sends only the code, by POST, and
+  SendPK's numbered refusals are written down in our own words
+  (`sendpkAnswer()`: its own words only when they are plain, never a
+  number, a code or the key). SendPK's page asks for his ID card, an NTN
+  and two stamped forms before the route is on: those go to SendPK only,
+  never into this repository or a chat (docs/OWNER.md, "Real sign-in
+  codes: SendPK short code"). The
   privacy page (website) still names Twilio and must name the company in
   use before the public.
 - Every sign-in failure shows `explainAuthError()` plus Supabase's own
