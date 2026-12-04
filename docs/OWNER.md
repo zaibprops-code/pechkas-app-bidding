@@ -2936,7 +2936,9 @@ it has seen the DNS records.
 
 ## Real sign-in codes: SendPK short code (looked at 4 December 2026)
 
-**Not decided and nothing paid yet.** SendPK is a Pakistani SMS company.
+**Not decided and nothing paid yet. Waiting (4 December 2026): you have
+no NTN, letterhead or stamp yet, and SendPK's page asks for them, so this
+route cannot start until you do.** SendPK is a Pakistani SMS company.
 On WhatsApp it told you: sign-in codes go from its shared short number
 **8584**, at **Rs 4.80 a text**, the smallest pack **Rs 10,000 for 2,083
 texts** (valid a year). Twilio and Brevo cost about Rs 130 a text. The

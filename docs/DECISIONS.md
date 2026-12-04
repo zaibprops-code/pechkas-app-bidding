@@ -487,7 +487,7 @@ risky work opening only after a set number of clean welding jobs).
   Pakistan, $4.71 for ten, about $0.47 a code, the same as Twilio.** The
   owner called it very expensive and has bought nothing. Which company
   sends the codes is open again: his to choose.
-- **SendPK, a Pakistani company, looked at the same day (not decided, nothing paid):** it told the owner on WhatsApp that sign-in codes go from its shared short number 8584 at Rs 4.80 a text, the smallest pack Rs 10,000 for 2,083 texts. Its own price page asks, before that route is switched on, for his ID card, an NTN, its legal agreement and an OTP authorization form on a stamped letterhead, and the app's store link, and says the route is for Pakistani companies only. The same function can send through it (`sendpk`, built and tested, never tried with a real account). Steps and what to ask SendPK first: OWNER.md, "Real sign-in codes: SendPK short code".
+- **SendPK, a Pakistani company, looked at the same day (not decided, nothing paid):** it told the owner on WhatsApp that sign-in codes go from its shared short number 8584 at Rs 4.80 a text, the smallest pack Rs 10,000 for 2,083 texts. Its own price page asks, before that route is switched on, for his ID card, an NTN, its legal agreement and an OTP authorization form on a stamped letterhead, and the app's store link, and says the route is for Pakistani companies only. The same function can send through it (`sendpk`, built and tested, never tried with a real account). Steps and what to ask SendPK first: OWNER.md, "Real sign-in codes: SendPK short code". The owner has no NTN yet, so this route waits.
 
 #### D21. Email codes — decided 22 November 2026 (A108)
 - Decided: keep email sign-in, sent through Resend from pechkas.net. See
