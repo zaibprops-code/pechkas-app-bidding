@@ -122,7 +122,27 @@ function dueText(job: Job): string | null {
   return `Due by ${prefix}${pkClock(job.due_at)}${job.due_by_google ? ', from Google Maps' : ''}`;
 }
 
-export function JobCard({ job, trade, tick, onChanged, onOpen, coming = false }: { job: Job; trade: string; tick: number; onChanged: () => void; onOpen?: () => void; coming?: boolean }) {
+export function JobCard({
+  job,
+  trade,
+  tick,
+  onChanged,
+  onOpen,
+  coming = false,
+  part,
+  extra,
+}: {
+  job: Job;
+  trade: string;
+  tick: number;
+  onChanged: () => void;
+  onOpen?: () => void;
+  coming?: boolean;
+  /** In the map-and-sheet view: 'now' is only what cannot wait (on the sheet); 'more' is the Job details page. */
+  part?: 'now' | 'more';
+  /** On the Job details page, cards that go right under the job itself. */
+  extra?: React.ReactNode;
+}) {
   const [confirming, setConfirming] = useState(false);
   const [finding, setFinding] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -284,7 +304,7 @@ export function JobCard({ job, trade, tick, onChanged, onOpen, coming = false }:
       {coming ? null : jobPanel}
 
       {/* The job came back because a technician could not come, or she asked for another (D11). */}
-      <ReopenedNote job={job} />
+      {part === 'more' ? null : <ReopenedNote job={job} />}
 
       {open && job.preferred ? (
         <View style={s.held}>
@@ -299,20 +319,21 @@ export function JobCard({ job, trade, tick, onChanged, onOpen, coming = false }:
       ) : null}
 
       {/* He is late or has not come: cancel free, never counted against her, or keep waiting. */}
-      {assigned && job.pro && canCancel && (job.no_show || job.pro_late) ? <LateCard job={job} onDone={onChanged} /> : null}
+      {part !== 'more' && assigned && job.pro && canCancel && (job.no_show || job.pro_late) ? <LateCard job={job} onDone={onChanged} /> : null}
       {/* He has said he is running late (D11): his new time; wait, or find another, free either way. */}
-      {assigned && job.pro && job.eta_at && !job.no_show && !job.pro_late ? <RunningLateCard job={job} onDone={onChanged} /> : null}
+      {part !== 'more' && assigned && job.pro && job.eta_at && !job.no_show && !job.pro_late ? <RunningLateCard job={job} onDone={onChanged} /> : null}
       {/* He is at her door and cannot get in (nobody_home): I'm coming, or cancel. */}
-      {assigned && job.pro && (job.not_home?.status === 'asking' || job.not_home?.status === 'coming') ? <AtDoorCard job={job} onChanged={onChanged} /> : null}
+      {part !== 'more' && assigned && job.pro && (job.not_home?.status === 'asking' || job.not_home?.status === 'coming') ? <AtDoorCard job={job} onChanged={onChanged} /> : null}
       {/* In the map-and-sheet view (Coming.tsx, A151) the job comes first, then the report and Emergency. */}
-      {coming ? jobPanel : null}
-      {assigned && job.pro ? <UnderWay job={job} onChanged={onChanged} head={!coming} noCode={coming} coming={coming} /> : null}
+      {coming && part !== 'now' ? jobPanel : null}
+      {part === 'more' ? extra : null}
+      {assigned && job.pro ? <UnderWay job={job} onChanged={onChanged} head={!coming} noCode={coming} coming={coming} part={part} /> : null}
       {job.status === 'cancelled' && job.not_home && ['submitted', 'disputed', 'confirmed', 'rejected'].includes(job.not_home.status) ? (
         <NotHomeEnded job={job} onChanged={onChanged} />
       ) : null}
 
       {/* D37: a safety report, during the job or within its guarantee. */}
-      {job.can_report_safety && job.pro ? (
+      {part === 'now' ? null : job.can_report_safety && job.pro ? (
         <View style={s.panel}>
           <SafetyReport jobId={job.id} name={job.pro.first_name} onChanged={onChanged} />
         </View>
@@ -327,7 +348,7 @@ export function JobCard({ job, trade, tick, onChanged, onOpen, coming = false }:
       ) : null}
 
       {/* Everything else she can do with this job, together at the foot, where nobody taps it by mistake. */}
-      {canAskAgain || canBookAgain || canBlock || canCancel || officeOnly || findAnother ? (
+      {part !== 'now' && (canAskAgain || canBookAgain || canBlock || canCancel || officeOnly || findAnother) ? (
         <View style={s.panel}>
           {canAskAgain ? (
             <View style={{ gap: 6 }}>

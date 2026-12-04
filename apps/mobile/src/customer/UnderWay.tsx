@@ -93,7 +93,7 @@ const HEAD: Record<Stage, (name: string) => string> = {
   disputed: (n) => `Pechkas is looking at ${n}’s work`,
 };
 
-export function UnderWay({ job, onChanged, head = true, noCode = false, coming = false }: { job: JobNow; onChanged: () => void; head?: boolean; /** The start code is in the sheet's head already (Coming.tsx, at the door). */ noCode?: boolean; /** In Coming.tsx's sheet (A151): no steps, Report as a row, Emergency soft red. */ coming?: boolean }) {
+export function UnderWay({ job, onChanged, head = true, noCode = false, coming = false, part }: { job: JobNow; onChanged: () => void; head?: boolean; /** With `coming`: 'now' is only what cannot wait (the sheet), 'more' the report (Job details). */ part?: 'now' | 'more'; /** The start code is in the sheet's head already (Coming.tsx, at the door). */ noCode?: boolean; /** In Coming.tsx's sheet (A151): no steps, Report as a row, Emergency soft red. */ coming?: boolean }) {
   const pro = job.pro!;
   const urls = useSignedUrls(job.change ? [{ kind: 'photo', path: job.change.photo, seconds: null }] : []);
   const [declining, setDeclining] = useState(false);
@@ -133,6 +133,18 @@ export function UnderWay({ job, onChanged, head = true, noCode = false, coming =
 
   return (
     <>
+      {part === 'now' ? (
+        job.check ? (
+          <Text style={s.line}>
+            {job.check.status === 'asked'
+              ? 'Pechkas is arranging another technician to come too and check the work, at no cost to you.'
+              : job.check.status === 'accepted'
+                ? `${job.check.checker ?? 'A checker arranged by Pechkas'} comes too, to check ${pro.first_name}'s work. No cost to you.`
+                : 'Another technician checked the work.'}
+          </Text>
+        ) : null
+      ) : (
+        <>
       {/* Who is coming and where he has got to, with every way to reach him in one row. */}
       <View style={s.panel}>
         {head ? (
@@ -150,7 +162,7 @@ export function UnderWay({ job, onChanged, head = true, noCode = false, coming =
           </View>
         </View>
         ) : null}
-        {job.check ? (
+        {job.check && part !== 'more' ? (
           <Text style={s.line}>
             {job.check.status === 'asked'
               ? 'Pechkas is arranging another technician to come too and check the work, at no cost to you.'
@@ -196,7 +208,7 @@ export function UnderWay({ job, onChanged, head = true, noCode = false, coming =
         {/* What she told the office, and its answer: the office answers in writing, never by a call. */}
         <JobReports job={job.id} again={reported} />
         {/* A151: in the sheet, Emergency is lower and soft red (as inDrive's "Call 15"), still the full width. */}
-        {coming ? (
+        {part === 'more' ? null : coming ? (
           <Press onPress={() => router.push({ pathname: '/emergency/[job]', params: { job: job.id } })} accessibilityRole="button" accessibilityLabel="Emergency" sink={0.97} style={s.emergency}>
             <DuoIcon name="phone" size={20} ink={colour.brick} accent={colour.brickTint} />
             <Text style={s.emergencyText}>Emergency</Text>
@@ -205,6 +217,9 @@ export function UnderWay({ job, onChanged, head = true, noCode = false, coming =
           <Button kind="danger" label="Emergency" onPress={() => router.push({ pathname: '/emergency/[job]', params: { job: job.id } })} />
         )}
       </View>
+
+        </>
+      )}
 
       {/* In Coming.tsx's sheet the door check is at the top, under "I'm coming to the door". */}
       {job.face_needed && job.stage === 'arrived' && !coming ? (
@@ -226,7 +241,7 @@ export function UnderWay({ job, onChanged, head = true, noCode = false, coming =
         </View>
       ) : null}
 
-      {job.code_locked ? (
+      {job.code_locked && part !== 'more' ? (
         <View style={s.warnBox}>
           <Text style={s.warnText}>Too many wrong codes were tried at your door. Do not let anyone in yet. Pechkas Support has been told and will unlock it.</Text>
           <Button kind="green" label="Write to Pechkas Support" onPress={() => toOffice(job.id)} />
@@ -282,11 +297,11 @@ export function UnderWay({ job, onChanged, head = true, noCode = false, coming =
       ) : null}
 
       {/* He says finished: she checks before she pays (checks_and_guarantee). */}
-      <GuaranteeRepairNote job={job} />
+      {part === 'more' ? null : <GuaranteeRepairNote job={job} />}
       {job.stage === 'checking' ? <CheckCard job={job} onChanged={onChanged} /> : null}
       {job.stage === 'disputed' ? <DisputeCard job={job} /> : null}
-      <LastRound job={job} />
-      {job.stage === 'working' && job.dispute_outcome === 'return' ? <DecisionCard job={job} /> : null}
+      {part === 'more' ? null : <LastRound job={job} />}
+      {part !== 'more' && job.stage === 'working' && job.dispute_outcome === 'return' ? <DecisionCard job={job} /> : null}
 
       <Notice text={msg} />
     </>

@@ -7,6 +7,29 @@ running database changes, and where every account and setting lives.
 
 ## Where things stand
 
+**The screen while a technician is coming: one thing per step (A179, 4
+December 2026).**
+
+1. **Nothing to run and no new build.** It reaches your test phone by
+   itself: close the app fully and open it again, twice if needed.
+2. **Try it with two phones**, as you did before: post a job on one,
+   accept it on the other, choose him.
+3. **Technician chosen:** the white sheet is short. It shows when he is
+   due, then him, **Call**, **Chat**, **Job details** and **Emergency**.
+4. **He taps On my way:** the headline changes by itself (within about
+   ten seconds) to his minutes.
+5. **He taps I have arrived:** one black button rises in, **I'm coming to
+   the door**. Tap it (or "I am at the door already").
+6. **Then only his photo:** "Is this …?" Tap **Yes, this is the man in
+   the photo**.
+7. **Then only the start code**, large. Give it to him.
+8. **He types it:** the sheet shows one line, "Pay … after the work:
+   PKR…".
+9. **Job details** (the row at the foot, at every step) opens a page with
+   the rest: the address, the start code before he arrives, his JazzCash
+   or Easypaisa number, **Tell your family who is coming**, **Report a
+   problem**, **Find another technician** and **Cancel this job**.
+
 **Money is written PKR, not Rs, everywhere (A178, 4 December 2026).**
 
 1. **Supabase → SQL Editor**: run database file **082**

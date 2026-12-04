@@ -22,6 +22,26 @@ change both together (copy this file's text under the skill's header).
 - **The same pieces everywhere.** A new screen is built from the
   components in section 6, never from new one-off styles. If the
   pieces cannot do it, add a piece and use it everywhere it fits.
+- **One step, one thing; the screen changes with the action** (the
+  owner's rule, 4 December 2026, A179: "we have all the things on the
+  screen … the screens does not change based on the action … alot of the
+  information so makes difficult for the user to understand"). A screen
+  that follows something happening (a technician coming, a job being
+  done) shows only what THIS step needs, and changes when the step does:
+  - **One thing to do at a time.** At her door: first **I'm coming to the
+    door**, then only his photo to check, then only the start code. Never
+    the three together.
+  - **What the step does not need is one tap away**, on a page of its own
+    (**Job details**: the address, how to pay him, a report, cancelling),
+    never further down the same screen.
+  - **Nothing twice on one screen.** A second way to the same place (a
+    row that opens the chat beside the Chat button) is taken off.
+  - **The change is seen.** The sheet glides to the height the step
+    needs and the new thing rises into place (transform only; in place
+    with "remove animations" on). A step never swaps without movement,
+    and never moves for decoration.
+  - Safety is never the thing moved away: Emergency stays on the screen
+    at every step.
 - **Show only what matters now; the app works out the rest** (the
   owner's rule, 29 November 2026: "don't present everything on screen,
   keep some logic in the backend and let it appear in actions"). Think

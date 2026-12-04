@@ -15,7 +15,7 @@ import { colour, font } from '../theme';
  * the start code. Yes lets him start. No stops the job, gives it back to
  * other technicians, and tells Pechkas, after one more tap to be sure.
  */
-export function DoorCard({ jobId, name, photo, onChanged }: { jobId: string; name: string; photo: string | null; onChanged: () => void }) {
+export function DoorCard({ jobId, name, photo, onChanged, quiet = false }: { jobId: string; name: string; photo: string | null; onChanged: () => void; /** In Coming.tsx's sheet the start code itself appears after Yes (A179): no banner saying so. */ quiet?: boolean }) {
   const toast = useToast();
   const [sure, setSure] = useState(false);
   const [busy, setBusy] = useState<'yes' | 'no' | null>(null);
@@ -27,9 +27,11 @@ export function DoorCard({ jobId, name, photo, onChanged }: { jobId: string; nam
     const r = await ask('customer_face_answer', { p_job: jobId, p_yes: yes });
     setBusy(null);
     if (!r.ok) return setMsg(r.why);
-    toast.show(
-      done(yes ? `Now give ${name} the start code.` : 'Do not let him in. Pechkas has been told, and your job is open to other technicians again.', yes ? 'Thank you' : 'Stopped'),
-    );
+    if (!(yes && quiet)) {
+      toast.show(
+        done(yes ? `Now give ${name} the start code.` : 'Do not let him in. Pechkas has been told, and your job is open to other technicians again.', yes ? 'Thank you' : 'Stopped'),
+      );
+    }
     onChanged();
   }
 

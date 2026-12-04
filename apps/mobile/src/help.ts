@@ -87,7 +87,7 @@ export const CUSTOMER_HELP: HelpTopic[] = [
     qa: [
       {
         q: 'What is the start code?',
-        a: 'Four numbers on your job once you have chosen a technician. Give them to him at the door, once you have seen him: they prove he is the person Pechkas sent. Never read them out on the phone.',
+        a: 'Four numbers your job shows you when he is at your door, once you have checked it is him. Give them to him there: they prove he is the person Pechkas sent. Never read them out on the phone. Before he arrives they are under **Job details**.',
       },
       {
         q: 'When will he arrive?',
@@ -95,11 +95,11 @@ export const CUSTOMER_HELP: HelpTopic[] = [
       },
       {
         q: 'My technician is late or cannot come.',
-        a: 'If he cannot come, your job goes straight back to other technicians, with everything you posted, and you are told. If he is late, open the job and tap **Find another technician**: the same job goes to others and nothing is charged. You never have to post it again.',
+        a: 'If he cannot come, your job goes straight back to other technicians, with everything you posted, and you are told. If he is late, open the job and tap **Find another technician** (it is under **Job details**): the same job goes to others and nothing is charged. You never have to post it again.',
       },
       {
         q: 'Can I find another technician?',
-        a: 'Yes, any time before he arrives: open the job and tap **Find another technician**. It is not a cancellation, and nothing is charged.',
+        a: 'Yes, any time before he arrives: open the job, tap **Job details**, then **Find another technician**. It is not a cancellation, and nothing is charged.',
       },
       {
         q: 'He says nobody answered the door.',
@@ -235,7 +235,7 @@ export const CUSTOMER_HELP: HelpTopic[] = [
     qa: [
       {
         q: 'Can I cancel a job?',
-        a: 'Yes, and it is always free. Open the job from My jobs and tap **Cancel this job**.',
+        a: 'Yes, and it is always free. Open the job from My jobs. Once a technician is chosen, tap **Job details**, then **Cancel this job**.',
       },
       {
         q: 'Does cancelling cost anything?',
@@ -243,11 +243,11 @@ export const CUSTOMER_HELP: HelpTopic[] = [
       },
       {
         q: 'Can I cancel with him at the door?',
-        a: 'Yes, until you give him the start code: tap **I no longer need this service**. It is still free.',
+        a: 'Yes, until you give him the start code: tap **Job details**, then **I no longer need this service**. It is still free.',
       },
       {
         q: 'I have given him the start code.',
-        a: 'Then you cannot cancel it yourself. Tap **Write to Pechkas Support** on the job: Pechkas Support can stop it, and no fee is charged.',
+        a: 'Then you cannot cancel it yourself. On the job, tap **Job details**, then **Write to Pechkas Support**: Pechkas Support can stop it, and no fee is charged.',
       },
     ],
   },

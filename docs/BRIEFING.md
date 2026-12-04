@@ -627,6 +627,18 @@ The full wording is in `docs/DECISIONS.md`, Part 2.
   website's and still say "Rs" until the website's pages are changed.
   **The amounts in this briefing are still written "Rs": read them as
   PKR.** Built (database file 082).
+- **A179, the screen while a technician is coming shows one thing per
+  step (4 December 2026):** the owner found that screen held everything
+  at once and never changed with what happened. Now the sheet over the
+  map holds only what the step needs: who is coming; at the door first
+  **I'm coming to the door**, then only his photo to check, then only the
+  start code; while he works, what to pay him. The sheet slides to the
+  size the step needs and the new thing rises in. Everything else (the
+  address, his payment number, a report, finding another technician,
+  cancelling) is a new **Job details** page, one tap away; Emergency
+  stays on the screen at every step. The rule is in the design rules, and
+  the other screens will be gone through the same way, each shown to him
+  first. Built; no database file, no new build.
 - **A172, SMS codes are tried through Brevo, not Twilio (4 December
   2026):** Twilio costs about Rs 130 a code, and the other companies on
   Supabase's own list would not take a sign-up or cost the same. Supabase's

@@ -171,7 +171,9 @@ export default async function run({ start, take }) {
 
     await advance(p, 'chosen');
     await open();
-    await long(p, take, '32-job-chosen', 'Technician chosen: the sheet settles low; pulled up, everything about him and the job', 4, 2500);
+    await take(p, '32-job-chosen', 'Technician chosen: only who is coming, how to reach him, and Job details', 2500);
+    await open('details');
+    await long(p, take, '32-job-details', 'Job details: the job, the start code, paying him, family, a report, cancelling', 4, 1500);
     await scrollTo(p, 'end');
     await tap(p, R(p).getByText('Cancel this job', { exact: true }).last());
     await scrollTo(p, 'Cancel PK-');
@@ -181,6 +183,7 @@ export default async function run({ start, take }) {
     await advance(p, 'on_way');
     await open();
     await take(p, '33-job-on-the-way', 'He is on his way', 2500);
+    await open('details');
     await scrollTo(p, 'end');
     await tap(p, R(p).getByText('Find another technician', { exact: true }).last());
     await scrollTo(p, 'Find another technician?');
@@ -189,21 +192,19 @@ export default async function run({ start, take }) {
     await p.clock.fastForward('02:00');
     await advance(p, 'arrived');
     await open();
-    await long(p, take, '34-job-arrived-code', 'He has arrived: I\'m coming to the door, and the photo check', 3, 2500);
-    await scrollTo(p, 'top');
+    await take(p, '34-job-arrived', 'He has arrived: one thing to do, I\'m coming to the door', 2500);
     await tap(p, R(p).getByText("I'm coming to the door", { exact: true }).last());
-    await p.waitForTimeout(1500);
-    await scrollTo(p, 'Approved by Pechkas');
-    await take(p, '34-job-arrived-coming', 'After I\'m coming: he is told', 1500);
+    await p.waitForTimeout(2000);
     // A174: every technician has a photo, so every customer answers this before the code shows.
     await scrollTo(p, 'top');
+    await take(p, '34-job-arrived-photo', 'Then: is this the man in the photo?', 1500);
     await tap(p, R(p).getByText('Yes, this is the man in the photo', { exact: true }).last());
-    await p.waitForTimeout(1500);
-    await scrollTo(p, 'Approved by Pechkas');
-    await take(p, '34-job-arrived-start-code', 'After Yes: her start code to give him', 1500);
+    await p.waitForTimeout(2000);
+    await scrollTo(p, 'top');
+    await take(p, '34-job-arrived-start-code', 'Then: her start code, large, to give him', 1500);
     await advance(p, 'working');
     await open();
-    await long(p, take, '35-job-working', 'He is working');
+    await take(p, '35-job-working', 'He is working', 2500);
     await p.clock.fastForward('20:00');
     await advance(p, 'change');
     await open();

@@ -972,35 +972,67 @@ cd apps/mobile && EXPO_OFFLINE=1 npx expo export --platform android
   go by `offerKey()` (id and `created_at`), never the id alone**: an offer
   that comes again has the same id (A175, below). His name opens his profile page (`app/technician/[offer].tsx`); parts and a checked
   first job only when they apply.
-- **Him coming is done the inDrive way since A151** (`Coming.tsx`, chosen /
-  on_way / arrived; the owner's two inDrive recordings of 30 November 2026
-  and the mock video he approved: compare a change to it). The map fills
-  the screen (his disc and Google's road while `job_live()` has him, his
-  disc at her home once he is there); over it ONE sheet, which opens tall
-  the first time (and again at the door) and then settles low, its top
-  covered by a white bar when pulled all the way up. On the map above the
-  sheet: **Safety** and the green **Tell your family who is coming**. The
-  sheet: a green strip "Approved by Pechkas rules · N jobs done" (or "new
+- **Him coming is done the inDrive way since A151, and ONE THING PER STEP
+  since A179** (`Coming.tsx`, chosen / on_way / arrived / working; the
+  owner, 4 December 2026, on a screenshot of the sheet pulled up: "we have
+  all the things on the screen … the screens does not change based on the
+  action … alot of the information so makes difficult for the user to
+  understand"; shown pictures and then a mock video of the movement, "yes
+  build it": compare a change to that video). The map fills the screen
+  (his disc and Google's road while `job_live()` has him, his disc at her
+  home once he is there); over it ONE short sheet that holds only what the
+  step needs. It never opens tall and settles any more: it rests showing
+  all of itself, and scrolls only when a step is taller than the screen
+  (its top covered by a white bar when pulled all the way up). On the map
+  above the sheet: **Safety**, and the green **Tell your family who is
+  coming** only while he is chosen or on his way. **The sheet, every
+  step:** a green strip "Approved by Pechkas rules · N jobs done" (or "new
   on Pechkas"; never "verified" until A119's check is on); one headline —
   "Bilal is due by 3:40pm", "Bilal is arriving in ~4 min" (Google's
   minutes), "Bilal has arrived · Waiting at your door 2:14" (from
-  `coming_info().arrived_at`) — his trade and years or the road km, the
-  start code in a grey box like a number plate, and the job's picture in a
-  white circle. At the door: **I'm coming to the door**
-  (`customer_coming()`: he is told once, `coming_door`; then green "Bilal
-  is told you are coming"), D37's photo check when he has a photo (the code
-  waits for it, as before), and "Check it is him first, then give him your
-  start code". Then round buttons — him (his profile,
-  `/technician/<offer>?chosen=1`, no Choose button), Call, Chat, Safety —
-  "Any note for Bilal?" (the chat), **Pay Bilal after the work: PKR…** with
-  his own JazzCash or Easypaisa number and name from `coming_info().pay`
+  `coming_info().arrived_at`), "Bilal is working on it" — with his trade
+  and years or the road km, and the job's picture in a white circle; what
+  cannot wait (`JobCard coming part="now"`: the reopened note, the late
+  and running-late cards, his nobody-home question, a checker coming, a
+  locked code, the dispute cards); the step itself; three round buttons —
+  him (his profile, `/technician/<offer>?chosen=1`, no Choose button),
+  Call, Chat; the **Job details** row; and **Emergency**, soft red, full
+  width (the owner's choice, like inDrive's "Call 15": it stays on the
+  sheet at every step). **The step:** chosen and on his way, nothing more.
+  **At the door, one after the other** (`doorStep()` in
+  `src/customer/doorstep.ts`, tests `doorstep.test.ts`, never two
+  together): **I'm coming to the door** (`customer_coming()`: he is told
+  once, `coming_door`) with the link "I am at the door already" (kept on
+  the phone only, `AT_DOOR`); then only D37's photo check (`DoorCard
+  quiet`: the code waits for it, as before, and no banner after Yes
+  because the code itself appears); then only her start code, large. When
+  he has reported that nobody answers, that card asks her to come and the
+  step goes straight to the photo. **While he works:** his new price when
+  he asks for one (A155), else one line, "Pay Bilal after the work: PKR…".
+  **Everything else is the Job details page** (`DetailsView` in
+  `Coming.tsx`, `/job/<id>?view=details`; `app/job/[id].tsx` leaves it by
+  itself once the job has moved on: cancelled there, another technician
+  asked for, the work finished): the job and its address (`JobCard coming
+  part="more"`), her start code before he starts (never while the photo
+  question waits), **Pay Bilal after the work: PKR…** with his own
+  JazzCash or Easypaisa number and name from `coming_info().pay`
   (selectable: press and hold to copy — a Copy button needs
-  `expo-clipboard`, a native library, so a new build), or "Ask Bilal how he
-  takes payment", and Tell your family. Then `JobCard coming`: the job
-  first, then UnderWay with `coming` (no steps; **Report a problem** as a
-  row; **Emergency soft red, full width, lower in the list**, the owner's
-  choice, like inDrive's "Call 15"), a safety report, and Find another /
-  Cancel at the very foot.
+  `expo-clipboard`, a native library, so a new build) or "Ask Bilal how he
+  takes payment", **Tell your family who is coming** while he is coming,
+  **Report a problem** with Support's answers, the safety report, and
+  **Find another technician** / **Cancel this job** at the foot. **Taken
+  off the sheet as second ways to the same place, and not to come back
+  without the owner:** the start code shown before he arrives, the "Any
+  note for …?" row (it opened the chat), a second Tell your family row,
+  the round Safety button, the green "… is told you are coming".
+  **The movement, transform only:** the sheet glides to the height its
+  step needs (drawn at its new place, it starts from where it stood;
+  white is drawn under it only while it glides down), and what the step
+  shows rises into place (`Swap`); nothing moves with "remove animations"
+  on. Help names **Job details** on the way to **Cancel this job**,
+  **Find another technician**, **I no longer need this service** and
+  **Write to Pechkas Support**: change the two together. The rule for
+  every screen is DESIGN.md's "One step, one thing".
 - **Technicians on her map** (`job_search().near`): online, approved, a
   position from the last 10 minutes, `pro_may_see_as()` for her open job;
   rounded to 3 decimals (about 100 m), 30 at most, never a name or id
@@ -1048,10 +1080,10 @@ cd apps/mobile && EXPO_OFFLINE=1 npx expo export --platform android
   card, his profile, My jobs, `Coming.tsx`'s round button, the chat's
   header on her side (`job_pro_photo(job)`: her own job only), the door
   check, a past job. **Because every technician has a photo, every customer
-  meets D37's door check**: in `Coming.tsx` it is drawn at the top of the
-  sheet, under **I'm coming to the door** (it used to sit below Emergency,
-  where nobody would find it), and the start code appears once she has said
-  yes. **His own menu, Settings and Delete account show his
+  meets D37's door check**: in `Coming.tsx` it is the sheet's own step
+  after **I'm coming to the door** (A179: one thing at a time; it used to
+  sit below Emergency, where nobody would find it), and the start code
+  appears once she has said yes. **His own menu, Settings and Delete account show his
   own photo** (`useMyFace()` → `my_face()`). **Customers have no photo and
   keep their first letter**; nobody asks them for one.
 - **On her map his disc is `PersonMark`** (`MapMarks.tsx`: plain views, a
@@ -1644,8 +1676,9 @@ cd apps/mobile && EXPO_OFFLINE=1 npx expo export --platform android
 - **The owner's approved mocks of 30 November 2026 (21 screens in five
   groups); compare a change to them.**
 - **Her job after the start code**: `app/job/[id].tsx` keeps `ComingView`
-  for stage `working` (headline "… is working on it", no code plate, a
-  yellow strip while a new price waits, the sheet opening tall on it) and
+  for stage `working` (headline "… is working on it", a yellow strip
+  while a new price waits; since A179 one line saying what she pays him
+  after the work, and the rest on Job details) and
   draws `NewPriceCard` (`src/customer/AfterStart.tsx`) as the sheet's first
   card; `UnderWay` (`coming`) no longer draws the change panel or the
   arrival box. Stage `checking` is `CheckView` (same file): one page with
@@ -3254,6 +3287,16 @@ cd apps/mobile && EXPO_OFFLINE=1 npx expo export --platform android
   layout made for today's number or a list written by hand for one kind of
   work. Before showing him a design, try it with twice as many of each and
   say where it stops working and what happens then.
+- **One step, one thing; the screen changes with the action** (the
+  owner's rule, 4 December 2026, A179, DESIGN.md section 1). A screen that
+  follows something happening shows only what this step needs and changes
+  when the step does: one thing to do at a time, what the step does not
+  need one tap away on a page of its own, nothing twice on one screen, the
+  change seen (the sheet glides, the new thing rises in, transform only),
+  and Emergency never moved away. Built for the customer's screen while a
+  technician is coming; **the other screens are to be gone through the
+  same way, each shown to the owner before it is changed** (never
+  redesign one on this rule without showing him first).
 - **Show only what matters now; the app works out the rest** (the
   owner's rule, 29 November 2026, DESIGN.md section 1): a good default
   instead of a label (her price starts at the usual price), words that

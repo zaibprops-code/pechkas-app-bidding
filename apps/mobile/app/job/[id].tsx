@@ -13,7 +13,7 @@ import { SearchCard, SearchMap, type JobSearch } from '../../src/customer/Search
 import { OnHisWay } from '../../src/customer/Live';
 import { WaitingView, type Search } from '../../src/customer/Waiting';
 import { ChooseView } from '../../src/customer/Choose';
-import { ComingView } from '../../src/customer/Coming';
+import { ComingView, DetailsView } from '../../src/customer/Coming';
 import { CheckView } from '../../src/customer/AfterStart';
 import { supabase } from '../../src/supabase';
 import { Trouble } from '../../src/components/Trouble';
@@ -82,6 +82,17 @@ export default function LiveJob() {
     }, [session, load, open]),
   );
 
+  // Job details (A179) belongs to a job with a technician on it: once the job has moved on
+  // (cancelled there, another technician asked for, the work finished), back to the job's own screen.
+  const comingNow = job?.status === 'assigned' && !!job.pro && (job.stage === 'chosen' || job.stage === 'on_way' || job.stage === 'arrived' || job.stage === 'working');
+  const left = useRef(false);
+  useEffect(() => {
+    if (view !== 'details' || !job || comingNow || left.current) return;
+    left.current = true;
+    if (router.canGoBack()) router.back();
+    else router.replace({ pathname: '/job/[id]', params: { id: job.id } });
+  }, [view, job, comingNow]);
+
   if (!ready) return <Loading />;
   if (!session) return <Redirect href="/start" />;
   if (account?.role === 'pro') return <Redirect href="/pro" />;
@@ -140,7 +151,8 @@ export default function LiveJob() {
   // The approved mocks (sheet 2): waiting on the map, choosing, then him coming on the map.
   if (open && search && view === 'choose') return <ChooseView job={job} trade={trade} tick={tick} onChanged={load} />;
   if (open && search) return <WaitingView job={job} search={search as Search} trade={trade} tick={tick} onChanged={load} notify={notify} askNotify={askNotify} />;
-  if (job.status === 'assigned' && job.pro && (job.stage === 'chosen' || job.stage === 'on_way' || job.stage === 'arrived' || job.stage === 'working')) {
+  if (comingNow) {
+    if (view === 'details') return <DetailsView job={job} trade={trade} tick={tick} onChanged={load} problem={problem} />;
     return <ComingView job={job} trade={trade} tick={tick} onChanged={load} problem={problem} />;
   }
   // He says it is finished (A155): one clear page to check it.
