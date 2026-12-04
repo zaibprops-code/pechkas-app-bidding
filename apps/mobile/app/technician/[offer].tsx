@@ -10,7 +10,6 @@ import { Icon } from '../../src/components/Icon';
 import { Stars } from '../../src/components/Stars';
 import { useToast } from '../../src/components/Toast';
 import { Button, Loading, Notice, SystemBars } from '../../src/components/ui';
-import { leftText } from '../../src/customer/offertime';
 import { Face, identityWords, type IdentityLine } from '../../src/customer/Face';
 import { done } from '../../src/message';
 import { ask, supabase } from '../../src/supabase';
@@ -62,8 +61,9 @@ export default function TechnicianProfile() {
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
   const paisa = Number(price) || 0;
-  // A176: the offer keeps counting while she reads about him. `ends` is when it runs out and
-  // `ahead` how far this phone's clock is ahead of the database's, both handed over by his card.
+  // A176: the offer keeps counting while she reads about him, so the page can say when it has run
+  // out. `ends` is when it runs out and `ahead` how far this phone's clock is ahead of the
+  // database's, both handed over by his card. No time is written on the button (A177).
   const endsAt = ends ? new Date(ends).getTime() : NaN;
   const [clock, setClock] = useState(Date.now());
   useEffect(() => {
@@ -217,7 +217,6 @@ export default function TechnicianProfile() {
             <Button
               icon="arrowRight"
               label={paisa ? `Choose ${p.first_name} · ${rupees(paisa)}` : `Choose ${p.first_name}`}
-              sub={left !== null ? `${leftText(left)} left on this offer` : undefined}
               busy={busy}
               onPress={choose}
             />

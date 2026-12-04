@@ -33,9 +33,3 @@ export function leftWords(ms: number) {
   const min = Math.ceil(sec / 60);
   return `${min} ${min === 1 ? 'minute' : 'minutes'}`;
 }
-
-/** Minutes and seconds left, "4:07". */
-export function leftText(ms: number) {
-  const sec = Math.max(0, Math.ceil(ms / 1000));
-  return `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
-}

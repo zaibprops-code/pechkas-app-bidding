@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { beganAt, leftText, leftWords, usedOf } from '../../../apps/mobile/src/customer/offertime.ts';
+import { beganAt, leftWords, usedOf } from '../../../apps/mobile/src/customer/offertime.ts';
 
 const mobile = new URL('../../../apps/mobile/', import.meta.url).pathname;
 const T = Date.parse('2026-12-04T10:00:00Z');
@@ -38,12 +38,7 @@ test('a phone whose clock is wrong still counts right, because the time is the d
   assert.equal(usedOf(o, phone - 40_000, 60), 0.25);
 });
 
-test('the time left is said in minutes and seconds', () => {
-  assert.equal(leftText(59_400), '1:00');
-  assert.equal(leftText(42_000), '0:42');
-  assert.equal(leftText(0), '0:00');
-  assert.equal(leftText(-5), '0:00');
-  assert.equal(leftText(9 * 60_000 + 41_000), '9:41');
+test('the time left is said in words, for a screen reader only', () => {
   assert.equal(leftWords(42_000), '42 seconds');
   assert.equal(leftWords(1_000), '1 second');
   assert.equal(leftWords(60_000), '1 minute');
@@ -56,9 +51,10 @@ test('her screens start the short time, and only her job’s own screens do', ()
   assert.match(read('src/customer/Waiting.tsx'), /rpc\('offers_seen'/);
   // Home and My jobs only count offers: they must never start an offer's clock.
   for (const f of ['app/index.tsx', 'app/jobs.tsx']) assert.doesNotMatch(read(f), /offers_seen/);
-  // The profile page keeps counting the same offer, and says so when it has run out.
+  // The profile page keeps counting the same offer, to say when it has run out. No time is written
+  // on its button (A177, the owner: "yes remove it from there too").
   const profile = read('app/technician/[offer].tsx');
-  assert.match(profile, /left on this offer/);
+  assert.doesNotMatch(profile, /left on this offer/);
   assert.match(profile, /This offer has run out/);
 });
 
@@ -66,7 +62,7 @@ test('an offer card says nothing the owner had taken off (A177)', () => {
   const read = (f: string) => readFileSync(mobile + f, 'utf8');
   // Only what is drawn: a line of comment may still say why something went.
   const drawn = (f: string) => read(f).split('\n').filter((l) => !/^\s*(\/\/|\*|\/\*)/.test(l)).join('\n');
-  for (const f of ['src/customer/Choose.tsx', 'src/customer/Waiting.tsx']) {
+  for (const f of ['src/customer/Choose.tsx', 'src/customer/Waiting.tsx', 'app/technician/[offer].tsx']) {
     const t = drawn(f);
     // No time in figures on Choose: the button's own darker yellow is the time.
     assert.doesNotMatch(t, /leftText/, f);

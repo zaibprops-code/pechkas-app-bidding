@@ -617,7 +617,8 @@ The full wording is in `docs/DECISIONS.md`, Part 2.
   crossing the button is the time), the line "Each offer waits a short
   time", and the line about checking the technician's photo at her door
   (every technician has a photo since A174, so it was on every card; the
-  check itself is unchanged). Built; no database file.
+  check itself is unchanged). Asked, he had the time taken off the
+  profile page's Choose button too. Built; no database file.
 - **A178, money is written PKR, not Rs (4 December 2026):** the owner
   wants prices written as inDrive writes them, so every price in the app,
   the office panel, the notifications and the database's refusals is now

@@ -39,7 +39,8 @@ December 2026).**
    minute. When it reaches the end the offer slides away. (A177, the same
    day, at your word: the button shows no time in figures, the line "Each
    offer waits a short time" is gone, and so is the line about checking
-   his photo at your door. This needs no database file.)
+   his photo at your door. The time is gone from the Choose button on the
+   technician's profile page too. This needs no database file.)
 3. **An offer still waits for you while the app is closed.** If you are
    told by a notification and open the app five minutes later, the offer
    is there, and its minute starts then. A job posted at night is the

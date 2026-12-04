@@ -1471,8 +1471,10 @@ cd apps/mobile && EXPO_OFFLINE=1 npx expo export --platform android
   ever shortens. `offer_where()` returns early when the only change is
   her looking: nothing about him is read or asked of Google for it (a
   later copy of that function must keep the line). The profile page is
-  handed `ends` and `ahead`, keeps counting on its own **Choose …**
-  button (`Button sub`), and says "This offer has run out" in its place.
+  handed `ends` and `ahead` and keeps counting, only to say "This offer
+  has run out" in the place of its **Choose …** button: no time is
+  written on that button either (A177, the owner, 4 December 2026: "yes
+  remove it from there too").
   His side: "less than a minute left", then `w.expired` ("…You can send
   it again"). A database without 081 answers that the function is
   missing (`PGRST202`), and the phone reads `job_offers()` as before for
