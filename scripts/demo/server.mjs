@@ -231,6 +231,8 @@ async function seed() {
   const at = JSON.stringify({ lat: 33.6837, lng: 72.9876, accuracy: 8, fix_at: now, sent_at: now, mocked: false });
   must(await one(ASAD, `SELECT public.tech_step($1, 'on_way', $2::jsonb)`, [done.id, at]), 'arrive done');
   const code = (await asOwner(`SELECT start_code FROM public.jobs WHERE id = $1`, [done.id])).rows[0].start_code;
+  // D37: at her door she says the man is the man in the photo, and only then can he start.
+  must(await one(AYESHA, `SELECT public.customer_face_answer($1, true)`, [done.id]), 'face done');
   must(await one(ASAD, `SELECT public.start_work($1, $2, $3::jsonb)`, [done.id, code, JSON.stringify([await upload(ASAD)])]), 'start done');
   // A new price at the door, which she approved, and his note for her (the finished job's page shows both).
   must(await one(ASAD, `SELECT public.ask_change($1, $2, $3, $4)`, [done.id, 350000, 'The outdoor fan capacitor had worn out and needed changing.', await upload(ASAD)]), 'change done');
@@ -259,6 +261,7 @@ async function seed() {
   await one(ASAD, `SELECT public.tech_step($1, 'chosen')`, [stop.id]);
   must(await one(ASAD, `SELECT public.tech_step($1, 'on_way', $2::jsonb)`, [stop.id, at]), 'arrive stopped');
   const code2 = (await asOwner(`SELECT start_code FROM public.jobs WHERE id = $1`, [stop.id])).rows[0].start_code;
+  must(await one(AYESHA, `SELECT public.customer_face_answer($1, true)`, [stop.id]), 'face stopped');
   must(await one(ASAD, `SELECT public.start_work($1, $2, $3::jsonb)`, [stop.id, code2, JSON.stringify([await upload(ASAD)])]), 'start stopped');
   must(await one(ASAD, `SELECT public.ask_change($1, $2, $3, $4)`, [stop.id, 900000, 'The compressor has failed and must be replaced.', await upload(ASAD)]), 'change stopped');
   const ch2 = (await asOwner(`SELECT id FROM public.job_changes WHERE job_id = $1`, [stop.id])).rows[0].id;
@@ -310,16 +313,48 @@ function subFrom(headers) {
 const userBy = async (col, v) => (await asOwner(`SELECT id, phone, email FROM auth.users WHERE ${col} = $1`, [v])).rows[0];
 const pendingPhone = new Map();
 const files = new Map();
+// A174: every technician is shown by his photo. The example technicians' photos are drawn here:
+// made-up faces, never a photograph of anybody. snapshot.mjs gives each the path `<id>/face.svg`.
+const faceSvg = ({ bg, skin, shade, hair, shirt, beard }) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="480" height="480">
+  <rect width="240" height="240" fill="${bg}"/>
+  <ellipse cx="120" cy="252" rx="98" ry="72" fill="${shirt}"/>
+  <path d="M98 150h44v34q-22 14-44 0z" fill="${shade}"/>
+  <circle cx="69" cy="116" r="9" fill="${skin}"/><circle cx="171" cy="116" r="9" fill="${skin}"/>
+  <ellipse cx="120" cy="110" rx="51" ry="59" fill="${skin}"/>
+  ${beard ? `<path d="M70 118q3 56 50 58q47-2 50-58q-10 30-50 30q-40 0-50-30z" fill="${hair}"/>` : ''}
+  <path d="M67 108q-4-62 53-64q57 2 53 64q-9-34-53-36q-44 2-53 36z" fill="${hair}"/>
+  <path d="M90 99q10-6 20 0M130 99q10-6 20 0" stroke="${hair}" stroke-width="4" stroke-linecap="round" fill="none"/>
+  <circle cx="100" cy="113" r="5" fill="#1b1714"/><circle cx="140" cy="113" r="5" fill="#1b1714"/>
+  <path d="M104 133q16 8 32 0" stroke="${hair}" stroke-width="7" stroke-linecap="round" fill="none"/>
+  <path d="M107 143q13 9 26 0" stroke="${beard ? '#f3e9e1' : '#7a3b2a'}" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+</svg>`;
+for (const [who, look] of [
+  [BILAL, { bg: '#dfe9e6', skin: '#c9946a', shade: '#b07c55', hair: '#1f1a17', shirt: '#0b5148', beard: true }],
+  [ASAD, { bg: '#f3ead7', skin: '#b97f56', shade: '#a06b45', hair: '#2a211c', shirt: '#34506b', beard: false }],
+]) files.set(`${who}/face.svg`, new Blob([faceSvg(look)], { type: 'image/svg+xml' }));
 const asArg = (v) => (v !== null && typeof v === 'object' && !(Array.isArray(v) && v.every((x) => typeof x === 'string')) ? JSON.stringify(v) : v);
 
 // A picture for any example photo that was never really taken.
 const PLACEHOLDER = `data:image/svg+xml;utf8,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300"><rect width="400" height="300" fill="#e9e4da"/><text x="200" y="158" font-family="sans-serif" font-size="22" fill="#5b6168" text-anchor="middle">Example photo</text></svg>')}`;
 const blobUrls = new Map();
+function plain(v) {
+  let path = v;
+  for (let i = 0; i < 3 && /%[0-9A-Fa-f]{2}/.test(path); i += 1) {
+    try {
+      path = decodeURIComponent(path);
+    } catch {
+      break;
+    }
+  }
+  return path;
+}
 export function mapUrl(u) {
   if (typeof u !== 'string' || !u.startsWith(SUPA + '/storage/')) return u;
-  const path = decodeURIComponent(new URL(u).pathname.replace(/^\/storage\/v1\/object\/(sign|public)\/(job-media|identity-cards)\//, ''));
+  // The Supabase client encodes a signed link a second time ("/" arrives as %252F), so decode until plain.
+  const path = plain(new URL(u).pathname.replace(/^\/storage\/v1\/object\/(sign|public)\/(job-media|identity-cards)\//, ''));
   const f = files.get(path);
-  if (!f) return PLACEHOLDER;
+  // Nothing there, or a stand-in file with no picture in it (the screenshots upload one byte).
+  if (!f || f.size < 200) return PLACEHOLDER;
   if (!blobUrls.has(path)) blobUrls.set(path, URL.createObjectURL(f));
   return blobUrls.get(path);
 }
@@ -409,10 +444,10 @@ async function route(req) {
   // Two private buckets: job-media, and (A171) identity-cards for a technician's CNIC photos.
   const bucket = p.includes('/identity-cards') ? 'identity-cards' : 'job-media';
   if (p.startsWith(`/storage/v1/object/sign/${bucket}`)) {
-    const rest = decodeURIComponent(p.slice(`/storage/v1/object/sign/${bucket}`.length).replace(/^\//, ''));
+    const rest = plain(p.slice(`/storage/v1/object/sign/${bucket}`.length).replace(/^\//, ''));
     if (req.method === 'GET') {
       const f = files.get(rest);
-      return f ? new Response(f, { status: 200, headers: { 'content-type': f.type } }) : realFetch(PLACEHOLDER);
+      return f && f.size >= 200 ? new Response(f, { status: 200, headers: { 'content-type': f.type } }) : realFetch(PLACEHOLDER);
     }
     const b = await body();
     const sign = (path) => `/object/sign/${bucket}/${encodeURIComponent(path)}?token=demo`;
@@ -455,6 +490,25 @@ for (const proto of [HTMLImageElement.prototype, HTMLMediaElement.prototype, HTM
   CSSStyleDeclaration.prototype.setProperty = function (n, v, pr) {
     return sp.call(this, n, n === 'background-image' ? fix(v) : v, pr);
   };
+  // This browser has no setter to replace for `style.backgroundImage = …` (the property is not
+  // on the prototype), and that is how a picture's box is usually given its link: a technician's
+  // own photo in his menu stayed blank. So every style that still holds a storage link is put right.
+  const mend = (el) => {
+    const v = el?.style?.backgroundImage;
+    if (v && v.includes(SUPA)) sp.call(el.style, 'background-image', fix(v));
+  };
+  if (typeof MutationObserver !== 'undefined' && typeof document !== 'undefined') {
+    new MutationObserver((changes) => {
+      for (const c of changes) {
+        if (c.type === 'attributes') mend(c.target);
+        for (const n of c.addedNodes ?? []) {
+          if (n.nodeType !== 1) continue;
+          mend(n);
+          n.querySelectorAll?.('[style*="background-image"]').forEach(mend);
+        }
+      }
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ['style'], childList: true, subtree: true });
+  }
 }
 
 // The page cannot use the phone's location, so the demo stands in: at the

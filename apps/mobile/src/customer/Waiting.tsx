@@ -21,6 +21,7 @@ import { offerChime } from '../sound';
 import { ask, supabase } from '../supabase';
 import { colour, font, shadow } from '../theme';
 import { OfferCard, useOfferActions } from './Choose';
+import { Face } from './Face';
 import type { Job, Offer } from './JobCard';
 import type { JobSearch } from './Search';
 
@@ -74,10 +75,12 @@ export type Search = JobSearch & {
   can_raise?: boolean;
   viewing?: number;
   viewing_letters?: string[];
+  /** A173: their photos, in the same order as the letters (a path in storage, or null). */
+  faces?: (string | null)[];
+  viewing_faces?: (string | null)[];
 };
 
 const STEPS = [20000, 50000, 100000];
-const DISC = [colour.ink, colour.green, colour.yellow, colour.ink];
 
 export type Extra = { offer_id: string; eta_seconds: number | null; route_m: number | null; distance_m: number | null };
 
@@ -314,10 +317,10 @@ export function WaitingView({ job, search, trade, tick, onChanged, notify, askNo
   const secs = Math.floor(Math.max(0, now - start) / 1000);
   const showSeen = seen > 0 && seen > viewing && secs > 30 && secs % 11 < 5;
   const look = showSeen
-    ? { key: `seen${seen}`, text: `${seen} ${seen === 1 ? 'technician has' : 'technicians have'} seen your job`, letters: search.letters ?? [], total: seen }
+    ? { key: `seen${seen}`, text: `${seen} ${seen === 1 ? 'technician has' : 'technicians have'} seen your job`, letters: search.letters ?? [], faces: search.faces ?? [], total: seen }
     : viewing
-      ? { key: `now${viewing}`, text: `${viewing} ${viewing === 1 ? 'technician is' : 'technicians are'} viewing your job`, letters: search.viewing_letters ?? [], total: viewing }
-      : { key: wide ? 'told' : 'sending', text: wide ? 'Technicians across Islamabad are told' : 'Sending your job to technicians near you', letters: [], total: 0 };
+      ? { key: `now${viewing}`, text: `${viewing} ${viewing === 1 ? 'technician is' : 'technicians are'} viewing your job`, letters: search.viewing_letters ?? [], faces: search.viewing_faces ?? [], total: viewing }
+      : { key: wide ? 'told' : 'sending', text: wide ? 'Technicians across Islamabad are told' : 'Sending your job to technicians near you', letters: [] as string[], faces: [] as (string | null)[], total: 0 };
   const shownLetters = look.letters.slice(0, 4);
   const more = look.total - shownLetters.length;
 
@@ -352,14 +355,15 @@ export function WaitingView({ job, search, trade, tick, onChanged, notify, askNo
             </View>
             {shownLetters.length && !night ? (
               <View style={s.letters} accessible={false}>
-                {shownLetters.map((l, i) => (
-                  <View key={i} style={[s.letter, i > 0 && { marginLeft: -8 }, { backgroundColor: DISC[i % 4] }]}>
-                    <Text style={[s.letterText, DISC[i % 4] === colour.yellow && { color: colour.ink }]}>{l}</Text>
+                {/* A173: who is looking, by his photo. Never a letter (A174). */}
+                {shownLetters.map((_, i) => (
+                  <View key={look.faces[i] ?? `none${i}`} style={i > 0 ? { marginLeft: -10 } : null}>
+                    <Face path={look.faces[i] ?? null} name="" size={36} ring={colour.canvas} />
                   </View>
                 ))}
                 {more > 0 ? (
-                  <View style={[s.letter, s.more, { marginLeft: -8 }]}>
-                    <Text style={[s.letterText, { color: colour.ink }]}>+{more}</Text>
+                  <View style={[s.more, { marginLeft: -10 }]}>
+                    <Text style={s.moreText}>+{more}</Text>
                   </View>
                 ) : null}
               </View>
@@ -790,10 +794,9 @@ const s = StyleSheet.create({
   // The line over the sheet sits on its own light band, which runs on under the sheet's round corners.
   lookRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16, paddingTop: 12, paddingBottom: 40, backgroundColor: colour.canvas },
   lookText: { flex: 1, fontFamily: font.bodySemi, fontSize: 14, lineHeight: 19, color: colour.ink },
-  letters: { flexDirection: 'row' },
-  letter: { width: 28, height: 28, borderRadius: 14, borderWidth: 2, borderColor: colour.canvas, alignItems: 'center', justifyContent: 'center' },
-  more: { backgroundColor: colour.white, minWidth: 32, width: undefined, paddingHorizontal: 4 },
-  letterText: { fontFamily: font.display, fontSize: 11.5, color: colour.yellow },
+  letters: { flexDirection: 'row', alignItems: 'center' },
+  more: { minWidth: 36, height: 36, borderRadius: 18, borderWidth: 2, borderColor: colour.canvas, backgroundColor: colour.white, paddingHorizontal: 5, alignItems: 'center', justifyContent: 'center' },
+  moreText: { fontFamily: font.display, fontSize: 12, color: colour.ink },
   sheet: { marginTop: -28, gap: 14, paddingHorizontal: 16, paddingTop: 10, paddingBottom: 16, borderTopLeftRadius: 28, borderTopRightRadius: 28, backgroundColor: colour.white, boxShadow: shadow.card, minHeight: 360 },
   handle: { alignSelf: 'center', width: 40, height: 5, borderRadius: 3, backgroundColor: colour.rule },
   head: { flexDirection: 'row', alignItems: 'center', gap: 10 },

@@ -5,7 +5,7 @@ import Constants from 'expo-constants';
 import * as Location from 'expo-location';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Icon } from './Icon';
-import { DrawnMarks, HomeDot, TechDot } from './MapMarks';
+import { DrawnMarks, HomeDot, PersonMark, TechDot } from './MapMarks';
 import { MapDrawing } from './MapDrawing';
 import { cameraZoom, cameraZoomAcross, fitRegion } from './mapfit';
 import { Press } from './Press';
@@ -205,8 +205,8 @@ export function MapBox({ center, pin, zoom = 0.012, interactive = false, showsUs
   interactive?: boolean;
   showsUser?: boolean;
   style?: StyleProp<ViewStyle>;
-  /** Somebody else on the map: the technician on his way, as a disc with his first letter. */
-  other?: { point: Point; letter: string } | null;
+  /** Somebody else on the map, as a disc: the technician on his way (a person shape, A174), or the customer's first letter on his map. */
+  other?: { point: Point; letter?: string } | null;
   /** The road he is taking, from Google (google_minutes). */
   path?: Point[] | null;
   /** The technicians near her while she waits (job_search().near): rounded points, no names. */
@@ -241,7 +241,7 @@ function RealMap({ center, pin, zoom, glide, interactive, showsUser, style, othe
   interactive: boolean;
   showsUser: boolean;
   style?: StyleProp<ViewStyle>;
-  other?: { point: Point; letter: string } | null;
+  other?: { point: Point; letter?: string } | null;
   path?: Point[] | null;
   dots?: Point[] | null;
   home?: Point | null;
@@ -351,7 +351,7 @@ function RealMap({ center, pin, zoom, glide, interactive, showsUser, style, othe
         {other ? (
           <Marker coordinate={other.point} anchor={{ x: 0.5, y: 0.5 }} tracksViewChanges={false}>
             <View style={s.other}>
-              <Text style={s.otherText}>{other.letter}</Text>
+              {other.letter ? <Text style={s.otherText}>{other.letter}</Text> : <PersonMark />}
             </View>
           </Marker>
         ) : null}

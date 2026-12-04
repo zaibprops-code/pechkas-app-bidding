@@ -39,6 +39,10 @@ for (const [id, full, sector] of [[BILAL, 'Bilal Ahmed', 'F-11'], [ASAD, 'Asad M
 }
 await setup(`UPDATE public.settings SET value = 1000 WHERE key IN ('max_open_jobs', 'max_posts_per_day')`);
 await setup(`UPDATE public.settings SET value = 100000000 WHERE key = 'credit_limit_paisa'`);
+// Nobody goes online without a photo (A174, photos.test.mjs): the three who go online here have one.
+for (const id of [BILAL, ASAD, DANISH]) {
+  await setup(`INSERT INTO public.pro_faces (pro_id, path) VALUES ($1, $2)`, [id, `${id}/face.jpg`]);
+}
 // Risky work (D37) is its own test.
 await setup(`UPDATE public.job_types SET risky = false WHERE trade = 'ac'`);
 await setup(`UPDATE public.trades SET something_else_risky = false WHERE slug = 'ac'`);

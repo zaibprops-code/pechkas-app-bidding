@@ -206,7 +206,8 @@ export function UnderWay({ job, onChanged, head = true, noCode = false, coming =
         )}
       </View>
 
-      {job.face_needed && job.stage === 'arrived' ? (
+      {/* In Coming.tsx's sheet the door check is at the top, under "I'm coming to the door". */}
+      {job.face_needed && job.stage === 'arrived' && !coming ? (
         <DoorCard jobId={job.id} name={pro.first_name} photo={job.pro_photo ?? null} onChanged={onChanged} />
       ) : null}
 

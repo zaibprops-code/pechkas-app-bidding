@@ -189,12 +189,18 @@ export default async function run({ start, take }) {
     await p.clock.fastForward('02:00');
     await advance(p, 'arrived');
     await open();
-    await long(p, take, '34-job-arrived-code', 'He has arrived: I\'m coming to the door, and the start code', 3, 2500);
+    await long(p, take, '34-job-arrived-code', 'He has arrived: I\'m coming to the door, and the photo check', 3, 2500);
     await scrollTo(p, 'top');
     await tap(p, R(p).getByText("I'm coming to the door", { exact: true }).last());
     await p.waitForTimeout(1500);
     await scrollTo(p, 'Approved by Pechkas');
     await take(p, '34-job-arrived-coming', 'After I\'m coming: he is told', 1500);
+    // A174: every technician has a photo, so every customer answers this before the code shows.
+    await scrollTo(p, 'top');
+    await tap(p, R(p).getByText('Yes, this is the man in the photo', { exact: true }).last());
+    await p.waitForTimeout(1500);
+    await scrollTo(p, 'Approved by Pechkas');
+    await take(p, '34-job-arrived-start-code', 'After Yes: her start code to give him', 1500);
     await advance(p, 'working');
     await open();
     await long(p, take, '35-job-working', 'He is working');

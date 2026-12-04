@@ -7,6 +7,31 @@ running database changes, and where every account and setting lives.
 
 ## Where things stand
 
+**Technicians shown by their photos (A173 and A174, 4 December 2026).**
+
+1. **Supabase → SQL Editor**: run database file **079**
+   (`supabase/migrations/079_technician_photos.sql`). It should say
+   **Success**. Until you run it, the phone says "Waiting for a database
+   update" after the next automatic update: run 079 and it goes away by
+   itself within half a minute.
+2. **No new build is needed**: the change reaches your phone by itself.
+3. **What you will see.** On the customer's waiting screen, beside "1
+   technician has seen your job", his **photo** (not a letter). The same
+   photo on his offer, his profile, My jobs, while he is coming, in the
+   chat, and at the door. In technician mode, **☰** and **Settings** show
+   his own photo.
+4. **A technician with no photo cannot go online.** His phone says **Add
+   your photo to go online** with the button **Add my photo**, which opens
+   the page where he taps **Do it** beside **Your photo**. Only an account
+   made before photos were required can meet this (your older test
+   accounts); every new technician takes his photo in the form.
+5. **A grey person shape** in place of a photo means the picture is still
+   loading or the signal is bad. It is the same for everybody, and never a
+   letter.
+6. **Before the public (website):** the privacy page and the technician
+   agreement must say a technician's photo is shown to a customer whose
+   job he opens. Those pages are in the website's repository.
+
 **Edition 8 is FOUR database steps and ONE build, all on the same day:**
 the two first-jobs files, then the payments file, then the launch-offers
 file, then one preview build. Do not make a build in between. **That build
@@ -4683,6 +4708,7 @@ What each number does:
 | 076 | `076_job_hours.sql` | The hours jobs run can be changed in Settings |
 | 077 | `077_any_job_hours.sql` | While testing: any job hours, also all day and all night |
 | 078 | `078_cnic_checked_by_pechkas.sql` | You check a technician's CNIC yourself, from three photos (switched off as built) |
+| 079 | `079_technician_photos.sql` | A technician is shown by his photo; nobody goes online without one |
 
 ## Where everything lives
 

@@ -10,6 +10,7 @@ import { Loading } from '../../src/components/ui';
 import { DuoIcon } from '../../src/components/DuoIcon';
 import { ScrewSpinner } from '../../src/components/ScrewSpinner';
 import { useAccount } from '../../src/account';
+import { Face } from '../../src/customer/Face';
 import { ask, supabase } from '../../src/supabase';
 import { fill, useProWords } from '../../src/words';
 import { colour, font } from '../../src/theme';
@@ -70,6 +71,19 @@ export default function ChatScreen() {
     if (!error && data) setChat(data as Chat);
   }, [job]);
 
+  // Her technician's photo for the header: asked once. Nothing comes back for anybody but the job's customer.
+  const [photo, setPhoto] = useState<string | null>(null);
+  useEffect(() => {
+    if (!supabase || !job || pro) return;
+    let live = true;
+    supabase.rpc('job_pro_photo', { p_job: job }).then(({ data }) => {
+      if (live && typeof data === 'string') setPhoto(data);
+    });
+    return () => {
+      live = false;
+    };
+  }, [job, pro]);
+
   useFocusEffect(
     useCallback(() => {
       load();
@@ -129,9 +143,14 @@ export default function ChatScreen() {
           <Icon name="arrowLeft" size={22} color={colour.ink} strokeWidth={2.2} />
         </Press>
         {chat.ok ? (
-          <View style={s.avatar}>
-            <Text style={s.avatarText}>{name.charAt(0).toUpperCase()}</Text>
-          </View>
+          pro ? (
+            <View style={s.avatar}>
+              <Text style={s.avatarText}>{name.charAt(0).toUpperCase()}</Text>
+            </View>
+          ) : (
+            // A174: her technician is shown by his photo, here too. A customer has no photo.
+            <Face path={photo} name={name} size={42} />
+          )
         ) : null}
         <View style={{ flex: 1 }}>
           <Text style={s.title} accessibilityRole="header" numberOfLines={1}>

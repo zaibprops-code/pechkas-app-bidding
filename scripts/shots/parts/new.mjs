@@ -157,6 +157,17 @@ export default async function run({ start, take, takeLong }) {
     await p.waitForTimeout(3000);
   }
   await take(p, '94-new-home-area', 'Is this where you usually work? (asked once, the first time he goes online)', 1500);
+
+  // A174: nobody goes online without a photo. Only an account from before photos were required
+  // can meet this, so the shot takes Kamran's photo away and has him try again.
+  await tap(p, 'Not now', 1200).catch(() => {});
+  await sql(p, `DELETE FROM public.pro_faces WHERE pro_id = (SELECT id FROM public.pros WHERE full_name = 'Kamran Iqbal')`);
+  await sql(p, `UPDATE public.pros SET online = false WHERE full_name = 'Kamran Iqbal'`);
+  await go(p, '/pro/money');
+  await go(p, '/pro');
+  await p.waitForTimeout(1500);
+  await click(p, 'Go online', 3000);
+  await take(p, '95-new-photo-first', 'Add your photo to go online (an account from before photos were required)', 1200);
   if (p.errs.length) console.log('  page errors:', p.errs.slice(0, 3));
   await b.close();
 }

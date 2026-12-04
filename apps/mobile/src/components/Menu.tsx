@@ -11,6 +11,7 @@ import { ModeSwitch } from './ModeSwitch';
 import { Press } from './Press';
 import { Glow } from './YellowTop';
 import { useAccount } from '../account';
+import { Face, useMyFace } from '../customer/Face';
 import { supabase } from '../supabase';
 import { APP_VERSION } from '../version';
 import { colour, font } from '../theme';
@@ -110,6 +111,7 @@ function Drawer({ onClose }: { onClose: () => void }) {
   const { account, session } = useAccount();
   const here = usePathname();
   const pro = account?.role === 'pro';
+  const face = useMyFace(session?.user.id, pro);
   const items = pro ? technician(account?.pro?.status === 'approved') : CUSTOMER;
   const panel = Math.round(Math.min(330, width * (width < 360 ? 0.88 : 0.84)));
   const x = useRef(new Animated.Value(-panel)).current;
@@ -196,9 +198,14 @@ function Drawer({ onClose }: { onClose: () => void }) {
               </Press>
             </View>
             <View style={s.person} accessible accessibilityLabel={`${name}${who ? `, ${who}` : ''}, ${pro ? 'technician' : 'customer'}`}>
-              <View style={s.initial}>
-                <Text style={s.initialText}>{(account?.first_name ?? '?').trim().charAt(0).toUpperCase()}</Text>
-              </View>
+              {pro ? (
+                // A174: a technician is shown by his photo, in his own menu too.
+                <Face path={face} name={account?.first_name ?? ''} size={54} />
+              ) : (
+                <View style={s.initial}>
+                  <Text style={s.initialText}>{(account?.first_name ?? '?').trim().charAt(0).toUpperCase()}</Text>
+                </View>
+              )}
               <View style={{ flex: 1, minWidth: 0 }}>
                 <Text style={s.name} numberOfLines={1}>
                   {name}

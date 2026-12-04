@@ -74,7 +74,7 @@ export function OnHisWay({ job, home, name }: { job: string; home: Point | null;
 
   return (
     <View style={s.card}>
-      <MapBox center={center} zoom={zoom} pin={home} other={{ point: him, letter: name.charAt(0).toUpperCase() }} path={live.polyline ? decode(live.polyline) : null} style={s.map} />
+      <MapBox center={center} zoom={zoom} pin={home} other={{ point: him }} path={live.polyline ? decode(live.polyline) : null} style={s.map} />
       <View style={s.foot}>
         <Text style={s.label}>{name} is on his way</Text>
         <Text style={s.big} accessibilityLiveRegion="polite">

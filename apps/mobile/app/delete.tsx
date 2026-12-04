@@ -10,6 +10,7 @@ import { Sheet } from '../src/components/Sheet';
 import { pictureOf, WorkArt } from '../src/components/WorkArt';
 import { Loading, Notice, SystemBars, useScrollEnd } from '../src/components/ui';
 import { useAccount } from '../src/account';
+import { Face, useMyFace } from '../src/customer/Face';
 import { myIdentity } from '../src/identity';
 import { openLegal } from '../src/legal';
 import { ask, supabase } from '../src/supabase';
@@ -59,6 +60,7 @@ export default function DeleteAccount() {
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const pro = account?.role === 'pro';
+  const face = useMyFace(session?.user.id, pro);
   // A171: photos of his CNIC, if he sent any, are in storage only Pechkas can empty: said honestly, not as "at once".
   const [cards, setCards] = useState(false);
   useEffect(() => {
@@ -138,9 +140,15 @@ export default function DeleteAccount() {
       <ScrollView contentContainerStyle={{ paddingBottom: end }}>
         <HelpTop pro={pro} title="Delete account">
           <View style={s.who}>
-            <View style={[s.initial, pro && s.initialPro]}>
-              <Text style={[s.initialText, pro && { color: colour.ink }]}>{(name || '?').charAt(0).toUpperCase()}</Text>
-            </View>
+            {pro ? (
+              <View style={[s.initial, s.initialPro]}>
+                <Face path={face} name={name} size={68} />
+              </View>
+            ) : (
+              <View style={s.initial}>
+                <Text style={s.initialText}>{(name || '?').charAt(0).toUpperCase()}</Text>
+              </View>
+            )}
             <View style={{ flex: 1, gap: 4 }}>
               <Text style={[s.name, { color: fg }]} numberOfLines={1}>
                 {name || 'Your account'}
@@ -328,7 +336,7 @@ function HoldToDelete({ busy, onDone }: { busy: boolean; onDone: () => void }) {
 const s = StyleSheet.create({
   who: { flexDirection: 'row', alignItems: 'center', gap: 16, marginTop: 12 },
   initial: { width: 76, height: 76, borderRadius: 38, borderWidth: 4, borderColor: colour.white, backgroundColor: colour.ink, alignItems: 'center', justifyContent: 'center' },
-  initialPro: { backgroundColor: colour.yellow },
+  initialPro: { backgroundColor: colour.tile, overflow: 'hidden' },
   initialText: { fontFamily: font.displayBold, fontSize: 30, color: colour.yellow },
   name: { fontFamily: font.displayBold, fontSize: 26, lineHeight: 30 },
   since: { fontFamily: font.bodySemi, fontSize: 13.5, color: colour.onYellow },

@@ -645,7 +645,8 @@ cd apps/mobile && EXPO_OFFLINE=1 npx expo export --platform android
 - He sees **"About 3 km away"** on each job (`pro_distances()`: a straight
   line, rounded, never a route or a time). Opening a job is
   `pro_saw_job()`; she sees **how many technicians have looked and their
-  first letters**, never a name, face or place (`job_search()`).
+  photos** (A173, below under "A technician is shown by his photo"),
+  never a name or place (`job_search()`).
 - **Her waiting screen** (since A117 `src/customer/Waiting.tsx`, the inDrive way since A147, see below; before it `Search.tsx`, on the job's screen
   while open): her map with soft waves of colour and a soft area drawn to
   the share of the search done (not to scale; the chip says the real km),
@@ -925,7 +926,8 @@ cd apps/mobile && EXPO_OFFLINE=1 npx expo export --platform android
   calls `pro_saw_job()` every time it asks for the feed (15 s), which keeps
   `first_at` and moves `last_at`; `job_search().viewing` counts views from
   the last `viewing_seconds` (40, office 20–120) of technicians who may
-  still see the job (`pro_may_see_as()`), with first letters only.
+  still see the job (`pro_may_see_as()`), with first letters and, since
+  A173, their photos.
 - **Choose a technician** (`OfferCard` and `useOfferActions` in
   `Choose.tsx`, drawn over her map by `OffersOver`, and as a page of its
   own at `/job/<id>?view=choose`): short cards in the order the offers
@@ -979,6 +981,57 @@ cd apps/mobile && EXPO_OFFLINE=1 npx expo export --platform android
 - `DrawnMarks` (`components/MapMarks.tsx`) puts dots, his disc and the road
   on the drawn plan where a real map would, for builds without the key
   and the browser.
+
+### A technician is shown by his photo (A173, A174, migration `079_technician_photos`)
+- **The owner's two decisions on his first real test (4 December 2026)**:
+  the waiting screen shows the photos of the technicians looking at her
+  job, not a letter ("the image of the technicians should be present here");
+  and "we should never let any technician be without picture … there
+  should be no option of having a letter".
+- **A173 widens who sees his photo, knowingly**: `customer_may_see_file()`
+  also opens the face of a technician with a `job_views` row on HER job,
+  **only while that job is `open`**. Taken, cancelled or closed, those
+  photos close again; the man she chose stays open (the older rule). No
+  other customer, ever. `job_search()` gives `faces` and `viewing_faces`,
+  each in the same order and number as `letters` and `viewing_letters`
+  (a path, or NULL for a man with none; no photo paths once the job is not
+  open). Never a name. A path begins with his account's folder, as an
+  offer's photo always has.
+- **Nobody goes online without a photo (A174)**: `pro_set_online(true)`
+  refuses with field `photo`, before the location rule; going offline never
+  needs one, and a job he has goes on. Nobody could JOIN without one
+  already (`person_ready_why()`, the form, and a photo can be replaced but
+  never taken away), so this is for accounts approved by hand before those
+  rules. `Work.tsx` answers the refusal with the sheet **Add your photo to
+  go online** → `/pro/first-jobs`, where the photo step is. A test that
+  calls `pro_set_online(true)` gives its technician a `pro_faces` row.
+- **`Face` (`src/customer/Face.tsx`) is the one way a technician is
+  drawn**: his photo, or, while it loads, on bad signal, or for an account
+  with none, a plain grey person shape, the same for everybody. **Never a
+  letter for a technician**: do not add a first-letter disc for one again.
+  Used on the waiting screen (`ring` for overlapping faces), the offer
+  card, his profile, My jobs, `Coming.tsx`'s round button, the chat's
+  header on her side (`job_pro_photo(job)`: her own job only), the door
+  check, a past job. **Because every technician has a photo, every customer
+  meets D37's door check**: in `Coming.tsx` it is drawn at the top of the
+  sheet, under **I'm coming to the door** (it used to sit below Emergency,
+  where nobody would find it), and the start code appears once she has said
+  yes. **His own menu, Settings and Delete account show his
+  own photo** (`useMyFace()` → `my_face()`). **Customers have no photo and
+  keep their first letter**; nobody asks them for one.
+- **On her map his disc is `PersonMark`** (`MapMarks.tsx`: plain views, a
+  person shape on yellow), not a letter and not his photo: a picture inside
+  a phone's map marker does not draw reliably on older Android phones.
+  `MapBox other` takes a `letter` only for the customer's initial on the
+  technician's map.
+- The demo's two technicians have drawn faces (`faceSvg()` in
+  `scripts/demo/server.mjs`, paths in `snapshot.mjs`): made-up faces,
+  never a photograph. Because they have photos, D37's door check now runs
+  in the demo and the shots (`advance(p, 'face')` in `scripts/shots/lib.mjs`).
+- `docs/store/data-safety.md` and `app-store.md` say a technician's photo
+  is shown to a customer whose job he opens. **The website's privacy page
+  and technician agreement must say it before the public.** Tests:
+  `photos.test.mjs`.
 
 ### Bidding (phase 3)
 - **One rule for what a technician may see: `pro_may_see(job)`.** The feed,
@@ -3003,8 +3056,8 @@ cd apps/mobile && EXPO_OFFLINE=1 npx expo export --platform android
   button, then a big bold title on the screen's own background), `useArrive()` for the gentle
   slide-in, `Button` with an optional icon (an arrow always after the
   words), `Field` (green outline while typing, snapped), `ListGroup` and
-  `ListRow` for settings-style lists, `Avatar` for a first letter in a
-  circle. A new screen uses them rather than inventing its own header.
+  `ListRow` for settings-style lists, `Avatar` for a customer's first
+  letter in a circle (a technician is drawn by `Face`, never a letter: A174). A new screen uses them rather than inventing its own header.
   **The first two screens are inDrive's, the owner's reference.** The
   welcome screen (`app/start.tsx`) was redesigned at the owner's request
   (24 November 2026, "2B"): three pages to swipe, each full screen in one

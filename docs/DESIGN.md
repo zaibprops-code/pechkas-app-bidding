@@ -77,7 +77,7 @@ through `apps/mobile/src/theme.ts` and the admin panel as CSS variables
 | --- | --- |
 | `colour.canvas` | The screen behind everything (light grey). |
 | `colour.white` | Every card. |
-| `colour.green` | Trust and "this is you / this is us": the person card in Settings, the technician's side in the mode-switch cover, a technician's initial, a done step, "notifications are on", the green call to action. **At most one big green card per screen.** |
+| `colour.green` | Trust and "this is you / this is us": the person card in Settings, the technician's side in the mode-switch cover, a done step, "notifications are on", the green call to action. **At most one big green card per screen.** |
 | `colour.yellow` | Action and money: the main button, a count, an arrow disc. **Never as text on a light background** (it cannot be read). |
 | `colour.softYellow` | The tile behind a two-tone icon; a money card ("Your price", "Pay Bilal in cash", a new price to approve); the current row in the menu. |
 | `colour.cream` | Behind a drawing: trade tiles, media tiles (Voice, Video, Photo), the drawing tiles on the "How will you use Pechkas?" cards. Never a whole card on the canvas: cream on `canvas` has no edge you can see. |
@@ -288,7 +288,9 @@ home.
   better design, not categories. Separate cards are enough.
 - **The side menu is the one plain list** (the owner, 24 November 2026):
   the app's yellow top (the same lit yellow as home, `Glow`) with the mark,
-  the × and the person — initial in yellow on an ink disc, name, number,
+  the × and the person — a customer's initial in yellow on an ink disc, a
+  technician's own photo (a technician is always shown by his photo, never a
+  letter: `Face`, A174), name, number,
   a white chip saying Customer or Technician; then rows straight on white,
   **no cards, no lines, no groups**, one order (your pages, Settings, Help
   with Pechkas Support inside it, Safety, Legal, Tell a friend), 44 tall — the tightest a finger

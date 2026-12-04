@@ -21,7 +21,7 @@ export function DrawnMarks({ center, zoom, dots, other, path, home }: {
   /** Her home as the green dot (him coming), placed where a map would put it. */
   home?: Point | null;
   dots?: Point[] | null;
-  other?: { point: Point; letter: string } | null;
+  other?: { point: Point; letter?: string } | null;
   path?: Point[] | null;
 }) {
   const [size, setSize] = useState({ w: 0, h: 0 });
@@ -63,7 +63,7 @@ export function DrawnMarks({ center, zoom, dots, other, path, home }: {
         const q = at(other.point);
         return (
           <View style={[s.other, { left: q.x - 20, top: q.y - 20 }]}>
-            <Text style={s.otherText}>{other.letter}</Text>
+            {other.letter ? <Text style={s.otherText}>{other.letter}</Text> : <PersonMark />}
           </View>
         );
       })() : null}
@@ -98,6 +98,19 @@ export function TechDot() {
   );
 }
 
+/**
+ * The technician on her map: a plain person shape on the yellow disc, never a letter (A174).
+ * Plain views only, so a phone's map can draw it inside a marker.
+ */
+export function PersonMark() {
+  return (
+    <View style={s.person}>
+      <View style={s.personHead} />
+      <View style={s.personBody} />
+    </View>
+  );
+}
+
 const s = StyleSheet.create({
   head: { width: 34, height: 34, borderRadius: 17, backgroundColor: colour.yellow, borderWidth: 3, borderColor: colour.ink, alignItems: 'center', justifyContent: 'center' },
   slot: { width: 16, height: 5, borderRadius: 3, backgroundColor: colour.ink, transform: [{ rotate: '-30deg' }] },
@@ -106,4 +119,7 @@ const s = StyleSheet.create({
   dot: { position: 'absolute', width: 28, height: 28, borderRadius: 14, backgroundColor: colour.white, borderWidth: 2, borderColor: colour.yellow, alignItems: 'center', justifyContent: 'center' },
   other: { position: 'absolute', width: 40, height: 40, borderRadius: 20, backgroundColor: colour.yellow, borderWidth: 3, borderColor: colour.white, alignItems: 'center', justifyContent: 'center' },
   otherText: { fontFamily: font.display, fontSize: 16, color: colour.ink },
+  person: { width: 34, height: 34, borderRadius: 17, overflow: 'hidden', alignItems: 'center' },
+  personHead: { position: 'absolute', top: 7, width: 12, height: 12, borderRadius: 6, backgroundColor: colour.ink },
+  personBody: { position: 'absolute', top: 21, width: 26, height: 26, borderRadius: 13, backgroundColor: colour.ink },
 });

@@ -15,6 +15,7 @@ import { Sheet } from '../src/components/Sheet';
 import { Glow } from '../src/components/YellowTop';
 import { ThisCopy } from '../src/components/ThisCopy';
 import { useAccount } from '../src/account';
+import { Face, useMyFace } from '../src/customer/Face';
 import { useNotify } from '../src/notifications';
 import { openLegal } from '../src/legal';
 import { loadPlaces, type Place } from '../src/post/places';
@@ -92,6 +93,9 @@ export default function Me() {
   );
 
   const back = <Button kind="outline" label="Back" onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />;
+
+  // A technician's own photo (A174). A hook: it stays above every early return.
+  const face = useMyFace(session?.user.id, account?.role === 'pro');
 
   if (!session) {
     return (
@@ -182,9 +186,16 @@ export default function Me() {
           </View>
           <View style={s.who}>
             <View>
-              <View style={[s.initial, pro && s.initialPro]}>
-                <Text style={[s.initialText, pro && { color: colour.ink }]}>{first.trim().charAt(0).toUpperCase()}</Text>
-              </View>
+              {pro ? (
+                // A174: a technician is shown by his photo, on his own page too.
+                <View style={[s.initial, s.initialPro]}>
+                  <Face path={face} name={first} size={68} />
+                </View>
+              ) : (
+                <View style={s.initial}>
+                  <Text style={s.initialText}>{first.trim().charAt(0).toUpperCase()}</Text>
+                </View>
+              )}
               {pro ? null : (
                 <Press
                   onPress={() => {
@@ -363,7 +374,7 @@ const s = StyleSheet.create({
   barTitle: { fontFamily: font.display, fontSize: 17 },
   who: { flexDirection: 'row', alignItems: 'center', gap: 16, marginTop: 14 },
   initial: { width: 76, height: 76, borderRadius: 38, borderWidth: 4, borderColor: colour.white, backgroundColor: colour.ink, alignItems: 'center', justifyContent: 'center' },
-  initialPro: { backgroundColor: colour.yellow },
+  initialPro: { backgroundColor: colour.tile, overflow: 'hidden' },
   initialText: { fontFamily: font.displayBold, fontSize: 30, color: colour.yellow },
   pencil: { position: 'absolute', right: -6, bottom: -6, width: 32, height: 32, borderRadius: 16, backgroundColor: colour.white, alignItems: 'center', justifyContent: 'center', boxShadow: '0px 2px 6px rgba(20, 23, 26, 0.18)' },
   name: { fontFamily: font.displayBold, fontSize: 26, lineHeight: 30 },

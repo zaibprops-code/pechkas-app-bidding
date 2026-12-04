@@ -109,6 +109,9 @@ export async function advance(p, stage) {
   if (stage === 'chosen') { const o = await rpc(p, C, 'job_offers', { p_job: j.id }); return ok(await rpc(p, C, 'choose_offer', { p_offer: o[0].id }), stage); }
   if (stage === 'on_way') return ok(await rpc(p, A, 'tech_step', { p_job: j.id, p_from: 'chosen' }), stage);
   if (stage === 'arrived') return ok(await rpc(p, A, 'tech_step', { p_job: j.id, p_from: 'on_way', p_loc: JSON.parse(LOC()) }), stage);
+  // D37: she says the man at her door is the man in the photo; only then can he start.
+  if (stage === 'face') return ok(await rpc(p, C, 'customer_face_answer', { p_job: j.id, p_yes: true }), stage);
+  if (stage === 'working') await rpc(p, C, 'customer_face_answer', { p_job: j.id, p_yes: true });
   if (stage === 'working') return ok(await rpc(p, A, 'start_work', { p_job: j.id, p_code: j.start_code, p_photos: [await upload(p, A)] }), stage);
   if (stage === 'change') return ok(await rpc(p, A, 'ask_change', { p_job: j.id, p_price_paisa: 350000, p_parts_paisa: 50000, p_reason: 'The drain pipe is cracked and needs replacing.', p_photo: await upload(p, A) }), stage);
   if (stage === 'approve') return ok(await rpc(p, C, 'decide_change', { p_change: j.change.id, p_approve: true }), stage);

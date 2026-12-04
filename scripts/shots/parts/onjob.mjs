@@ -147,7 +147,8 @@ export default async function run({ start, take, takeLong }) {
     await take(p, '72-onjob-cant-get-in', 'Cannot get in: Pechkas tells Ayesha the guard said no');
     await click(p, 'Back to the code');
 
-    // A wrong code, with the photo taken.
+    // A wrong code, with the photo taken (she has said it is him: the code is not read before that).
+    await advance(p, 'face');
     await addPhoto(p, 'Photo before you start');
     await R(p).getByLabel('Start code', { exact: true }).last().fill('1111');
     await click(p, 'Start the job');

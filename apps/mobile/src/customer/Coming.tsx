@@ -13,6 +13,8 @@ import { Notice, SystemBars } from '../components/ui';
 import { pictureOf, WorkArt } from '../components/WorkArt';
 import { ask, supabase } from '../supabase';
 import { colour, font, shadow } from '../theme';
+import { Face } from './Face';
+import { DoorCard } from './FirstJobs';
 import { JobCard, type Job } from './JobCard';
 import { decode } from './Live';
 import { NewPriceCard } from './AfterStart';
@@ -99,7 +101,6 @@ export function ComingView({ job, trade, tick, onChanged, problem }: { job: Job;
 
   const home: Point | null = typeof job.lat === 'number' && typeof job.lng === 'number' ? { latitude: job.lat, longitude: job.lng } : null;
   const him: Point | null = live?.live && live.lat !== undefined && live.lng !== undefined ? { latitude: live.lat, longitude: live.lng } : null;
-  const letter = pro.first_name.charAt(0).toUpperCase();
   const center = him && home ? { latitude: (him.latitude + home.latitude) / 2, longitude: (him.longitude + home.longitude) / 2 } : home ?? { latitude: 33.6844, longitude: 73.0479 };
   const zoom = him && home ? Math.max(0.012, Math.abs(him.latitude - home.latitude) * 3, Math.abs(him.longitude - home.longitude) * 3) : 0.012;
 
@@ -158,7 +159,7 @@ export function ComingView({ job, trade, tick, onChanged, problem }: { job: Job;
         center={center}
         zoom={zoom}
         home={arrived ? null : home}
-        other={arrived && home ? { point: home, letter } : him ? { point: him, letter } : null}
+        other={arrived && home ? { point: home } : him ? { point: him } : null}
         path={!arrived && live?.polyline ? decode(live.polyline) : null}
         style={StyleSheet.absoluteFill}
       />
@@ -249,6 +250,9 @@ export function ComingView({ job, trade, tick, onChanged, problem }: { job: Job;
                   <Text style={s.bigText}>I'm coming to the door</Text>
                 </Press>
               )}
+              {/* D37: is the man at her door the man in the photo? Every technician has a photo (A174), so
+                  every customer meets this: it sits here, where she is looking, and the code waits for it. */}
+              {job.face_needed ? <DoorCard jobId={job.id} name={pro.first_name} photo={job.pro_photo ?? null} onChanged={onChanged} /> : null}
               {code ? (
                 <View style={s.box}>
                   <Text style={s.boxTitle}>Check it is him first</Text>
@@ -267,7 +271,7 @@ export function ComingView({ job, trade, tick, onChanged, problem }: { job: Job;
               label={pro.first_name}
               full={`${pro.first_name}'s profile`}
               onPress={info?.offer_id ? () => router.push({ pathname: '/technician/[offer]', params: { offer: info.offer_id!, chosen: '1' } }) : undefined}
-              avatar={letter}
+              face={{ path: job.pro_photo ?? null, name: pro.first_name }}
               badge={info?.rating ? `★ ${info.rating}` : 'New'}
             />
             {pro.phone ? <Round label="Call" full={`Call ${pro.first_name}`} icon="phone" onPress={() => Linking.openURL(`tel:+${pro.phone!.replace(/^\+/, '')}`)} /> : null}
@@ -335,12 +339,12 @@ export function ComingView({ job, trade, tick, onChanged, problem }: { job: Job;
   );
 }
 
-/** One round button: a yellow disc with its icon, or his initial on ink with his rating. */
-function Round({ label, full, icon, avatar, badge, onPress }: { label: string; full: string; icon?: 'phone' | 'chat' | 'shield'; avatar?: string; badge?: string; onPress?: () => void }) {
+/** One round button: a yellow disc with its icon, or his photo with his rating. */
+function Round({ label, full, icon, face, badge, onPress }: { label: string; full: string; icon?: 'phone' | 'chat' | 'shield'; face?: { path: string | null; name: string }; badge?: string; onPress?: () => void }) {
   const inner = (
     <>
-      <View style={[s.disc, avatar ? s.discInk : null]}>
-        {avatar ? <Text style={s.discLetter}>{avatar}</Text> : icon === 'shield' ? <DuoIcon name="shield" size={24} /> : <DuoIcon name={icon === 'phone' ? 'phone' : 'chat'} size={24} />}
+      <View style={[s.disc, face ? s.discFace : null]}>
+        {face ? <Face path={face.path} name={face.name} size={52} /> : icon === 'shield' ? <DuoIcon name="shield" size={24} /> : <DuoIcon name={icon === 'phone' ? 'phone' : 'chat'} size={24} />}
         {badge ? (
           <View style={s.badge}>
             <Text style={s.badgeText}>{badge}</Text>
@@ -392,8 +396,7 @@ const s = StyleSheet.create({
   acts: { flexDirection: 'row', justifyContent: 'space-around', paddingTop: 16, paddingBottom: 6 },
   act: { alignItems: 'center', gap: 6, minWidth: 64 },
   disc: { width: 52, height: 52, borderRadius: 26, backgroundColor: colour.yellow, alignItems: 'center', justifyContent: 'center' },
-  discInk: { backgroundColor: colour.ink },
-  discLetter: { fontFamily: font.display, fontSize: 21, color: colour.yellow },
+  discFace: { backgroundColor: colour.tile },
   badge: { position: 'absolute', right: -10, top: -6, paddingHorizontal: 5, paddingVertical: 1, borderRadius: 9, backgroundColor: colour.white, boxShadow: '0px 1px 3px rgba(0, 0, 0, 0.2)' },
   badgeText: { fontFamily: font.bodySemi, fontSize: 10.5, color: colour.ink },
   actText: { fontFamily: font.bodySemi, fontSize: 13, color: colour.ink },

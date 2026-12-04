@@ -141,7 +141,7 @@ The following follow from the same principles:
      online), growing evenly to all of Islamabad in 8 minutes (A114). With
      no recent position, his home area; with neither, his sectors.
    - **While she waits:** her map with the search growing, how many
-     technicians have looked (first letters only), and an **automatic
+     technicians have looked, with their photos (A173), and an **automatic
      choice**, off by default: the first technician who accepts her price
      is chosen for her (A115). Before he is chosen, a technician sees her first name
      and the sector only, never the address or phone number.
@@ -574,6 +574,21 @@ The full wording is in `docs/DECISIONS.md`, Part 2.
   to 10 years). Not a NADRA check: NADRA's is for regulated organisations.
   About US$0.33 a check. Built; switched off until there is a budget
   (A171).
+- **A173, she sees the photos of the technicians looking at her job (4
+  December 2026):** on the waiting screen, beside "… technicians are
+  viewing your job", up to four photos instead of first letters. This
+  widens who sees a technician's photo: before, only a customer he had
+  offered to or was sent to; now also a customer whose job he opens, while
+  that job is still looking for somebody. Never his name, number or place.
+  Built (database file 079). The website's privacy page and technician
+  agreement must say it before the public.
+- **A174, a technician is always shown by his photo, never a letter (4
+  December 2026):** nobody could join without a photo already; now nobody
+  can go online without one either (for accounts from before that rule),
+  and every screen that shows a technician shows his photo, his own menu
+  and Settings included. While a photo loads, a plain grey person shape.
+  Customers have no photo and keep their first letter. Built (database
+  file 079).
 - **A172, SMS codes are tried through Brevo, not Twilio (4 December
   2026):** Twilio costs about Rs 130 a code, and the other companies on
   Supabase's own list would not take a sign-up or cost the same. Supabase's
@@ -917,6 +932,10 @@ recorded as "not yet read by a lawyer". D1 is decided (A144, section 6).
    launch** — the welcome screen says "Verified technicians", and without
    it every technician stays on first-job limits for good — **and the
    legal pages must say Pechkas keeps the photos first.**
+2b. **Technicians shown by their photos (A173, A174).** Run database file
+   079. Before the public, the website's privacy page and technician
+   agreement must say a technician's photo is shown to a customer whose
+   job he opens.
 2a. **Google's name search (A166): done on 3 December 2026.** Database
    file 075 is run, "Places API (New)" is on in Google Cloud, the key is in
    Supabase's Vault, and it works on the owner's test phone. One small

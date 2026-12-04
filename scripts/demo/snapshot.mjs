@@ -26,6 +26,9 @@ await setup(`SELECT public.make_owner('office@example.com', 'Office')`);
 await setup(`INSERT INTO public.pros (id, full_name, trades, years, sectors, status, online, applied_at)
   VALUES ($1, 'Bilal Ahmed', '{ac,electrician}', 6, '{F-11,E-11,G-13}', 'approved', true, now() - interval '100 days'),
          ($2, 'Asad Mehmood', '{ac,plumber}', 9, '{F-11,E-11,G-13}', 'approved', true, now() - interval '100 days')`, [id(4), id(5)]);
+// A174: every technician is shown by his photo. The two example technicians' are drawings
+// (server.mjs puts the pictures behind these two paths); never a photograph of anybody.
+for (const who of [id(4), id(5)]) await setup(`INSERT INTO public.pro_faces (pro_id, path) VALUES ($1, $2)`, [who, `${who}/face.svg`]);
 const sectors = (await setup(`SELECT string_agg(name, ', ') AS s FROM public.sectors WHERE live`).catch(() => ({ rows: [{ s: '?' }] }))).rows[0].s;
 console.log('live sectors:', sectors);
 // The first-job numbers the owner decided (A102, A104), which he types into the office panel

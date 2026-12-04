@@ -136,6 +136,7 @@ export function Work({ firstName, startOnline = false }: { firstName: string; /*
   const [homing, setHoming] = useState(false);
   // Asked once, the first time he goes online, in place of choosing sectors (A153).
   const [homeAsk, setHomeAsk] = useState(false);
+  const [photoFirst, setPhotoFirst] = useState(false);
   const [said, setSaid] = useState<string | Message | null>(null);
   // While he has a job, its map and sheet fill the screen (A154); "Jobs near you" shows the list.
   const [list, setList] = useState(false);
@@ -227,6 +228,8 @@ export function Work({ firstName, startOnline = false }: { firstName: string; /*
     }
     const r = await ask('pro_set_online', { p_online: next });
     if (!r.ok && r.field === 'location') setWhere('unavailable');
+    // A174: nobody goes online without a photo. Only an account from before photos were required can meet this.
+    if (!r.ok && r.field === 'photo') setPhotoFirst(true);
     await load();
     setSwitching(false);
     if (next && r.ok) askHomeOnce();
@@ -505,6 +508,20 @@ export function Work({ firstName, startOnline = false }: { firstName: string; /*
             <Text style={s.homeText}>{w.homeText}</Text>
             <BigButton label={w.homeYes} busy={homing} onPress={async () => { await setHome(); homeDone(); }} />
             <BigButton grey label={w.notNow} onPress={homeDone} />
+          </View>
+        </Sheet>
+      ) : null}
+
+      {photoFirst ? (
+        <Sheet onClose={() => setPhotoFirst(false)} bare>
+          <View style={{ gap: 12 }}>
+            <View style={s.whereTile}>
+              <DuoIcon name="camera" size={34} />
+            </View>
+            <Text style={s.homeTitle}>{w.photoFirstTitle}</Text>
+            <Text style={s.homeText}>{w.photoFirstText}</Text>
+            <BigButton label={w.photoFirstDo} onPress={() => { setPhotoFirst(false); router.push('/pro/first-jobs'); }} />
+            <BigButton grey label={w.notNow} onPress={() => setPhotoFirst(false)} />
           </View>
         </Sheet>
       ) : null}

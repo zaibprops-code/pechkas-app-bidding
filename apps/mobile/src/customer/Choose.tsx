@@ -93,13 +93,7 @@ export function OfferCard({ o, far, trade, now, busy, onChoose, onDecline }: {
         {away ? <Text style={s.away}>{away}</Text> : null}
       </View>
       <Press onPress={() => router.push({ pathname: '/technician/[offer]', params: { offer: o.id, price: String(o.price_paisa) } })} accessibilityRole="button" accessibilityLabel={`See ${o.pro_first_name}'s profile`} sink={0.98} style={s.who}>
-        {o.photo ? (
-          <Face path={o.photo} name={o.pro_first_name} size={40} />
-        ) : (
-          <View style={s.disc}>
-            <Text style={s.discText}>{o.pro_first_name.charAt(0).toUpperCase()}</Text>
-          </View>
-        )}
+        <Face path={o.photo} name={o.pro_first_name} size={40} />
         <View style={{ flex: 1 }}>
           <View style={s.nameRow}>
             <Text style={s.name}>{o.pro_first_name}</Text>
@@ -203,8 +197,6 @@ const s = StyleSheet.create({
   priceRow: { flexDirection: 'row', alignItems: 'baseline', gap: 8 },
   price: { fontFamily: font.display, fontSize: 24, letterSpacing: -0.4, color: colour.ink },
   away: { fontFamily: font.display, fontSize: 20, color: colour.steel },
-  disc: { width: 40, height: 40, borderRadius: 20, backgroundColor: colour.ink, alignItems: 'center', justifyContent: 'center' },
-  discText: { fontFamily: font.display, fontSize: 16, color: colour.yellow },
   who: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 44 },
   nameRow: { flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' },
   name: { fontFamily: font.display, fontSize: 16, color: colour.ink },

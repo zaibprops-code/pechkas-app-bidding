@@ -13,6 +13,7 @@ import { YellowTop } from '../src/components/YellowTop';
 import { useAccount } from '../src/account';
 import { useLists } from '../src/lists';
 import { useNotify } from '../src/notifications';
+import { Face } from '../src/customer/Face';
 import { type Job } from '../src/customer/JobCard';
 import { SHADOW, SOFT_YELLOW, Steps, TradeTile } from '../src/customer/bits';
 import { dayText } from '../src/customer/Calendar';
@@ -238,9 +239,7 @@ export default function Jobs() {
                         sink={0.98}
                         style={[s.rate, i < toRate.length - 1 && s.rule]}
                       >
-                        <View style={s.rateAvatar}>
-                          <Text style={s.avatarText}>{j.pro?.first_name.charAt(0)}</Text>
-                        </View>
+                        <Face path={j.pro_photo} name={j.pro?.first_name ?? ''} size={40} />
                         <View style={{ flex: 1, minWidth: 0 }}>
                           <Text style={s.rateTitle}>Rate {j.pro?.first_name}</Text>
                           <Text style={s.rateSub} numberOfLines={1}>
@@ -339,14 +338,12 @@ function LiveJob({ job, trade, narrow }: { job: Job; trade: string; narrow: bool
       <View style={s.status}>
         {job.status === 'open' && !offers ? (
           <ScrewSpinner size={26} label={headline} />
-        ) : (
-          <View style={[s.avatar, job.status === 'open' && s.avatarOffers]}>
-            {job.status === 'open' ? (
-              <Text style={s.avatarCount}>{offers}</Text>
-            ) : (
-              <Text style={s.avatarText}>{name?.charAt(0) ?? '·'}</Text>
-            )}
+        ) : job.status === 'open' ? (
+          <View style={[s.avatar, s.avatarOffers]}>
+            <Text style={s.avatarCount}>{offers}</Text>
           </View>
+        ) : (
+          <Face path={job.pro_photo} name={name ?? ''} size={40} />
         )}
         <View style={{ flex: 1, gap: 1 }}>
           <Text style={s.statusTitle}>{headline}</Text>
@@ -456,7 +453,6 @@ const s = StyleSheet.create({
   status: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: 18, backgroundColor: colour.canvas },
   avatar: { width: 40, height: 40, borderRadius: 20, backgroundColor: colour.green, alignItems: 'center', justifyContent: 'center' },
   avatarOffers: { backgroundColor: colour.yellow },
-  avatarText: { fontFamily: font.display, fontSize: 18, color: colour.yellow },
   avatarCount: { fontFamily: font.display, fontSize: 18, color: colour.ink },
   statusTitle: { fontFamily: font.display, fontSize: 15.5, color: colour.ink },
   statusSub: { fontFamily: font.body, fontSize: 13, color: colour.steel },
@@ -467,7 +463,6 @@ const s = StyleSheet.create({
   sheet: { paddingHorizontal: 12, paddingVertical: 2, borderRadius: 24, backgroundColor: colour.white, boxShadow: SHADOW },
   rule: { borderBottomWidth: 1, borderBottomColor: colour.rule },
   rate: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 64, paddingVertical: 10 },
-  rateAvatar: { width: 40, height: 40, borderRadius: 20, backgroundColor: colour.green, alignItems: 'center', justifyContent: 'center' },
   rateTitle: { fontFamily: font.display, fontSize: 15, color: colour.ink },
   rateSub: { fontFamily: font.bodySemi, fontSize: 12.5, color: colour.steel, marginTop: 1 },
 
