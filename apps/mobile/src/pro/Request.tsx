@@ -121,7 +121,9 @@ function Request({ j, feed, away, firstCap, onChanged }: { j: FeedJob; feed: Fee
   const max = Math.floor((j.offered_paisa * feed.max_counter_bps) / 10000 / 100) * 100;
   // Per job: 7% for a customer he has worked for before, 10% otherwise, or his launch rate (A99).
   const bps = j.commission_bps ?? feed.commission_bps;
-  const minutesLeft = live ? Math.max(0, Math.ceil((new Date(live.expires_at).getTime() - Date.now()) / 60000)) : 0;
+  // A176: once the offer is on her screen it has about a minute, so under a minute is said in words.
+  const leftMs = live ? Math.max(0, new Date(live.expires_at).getTime() - Date.now()) : 0;
+  const leftLine = leftMs < 60000 ? w.underMinute : fill(w.minutesLeft, { n: Math.ceil(leftMs / 60000) });
   const keeps = editing
     ? technicianKeeps(price - Math.min(partsPaisa, price), bps) + Math.min(partsPaisa, price)
     : technicianKeeps((live?.price_paisa ?? price) - (live?.parts_paisa ?? 0), bps) + (live?.parts_paisa ?? 0);
@@ -232,7 +234,7 @@ function Request({ j, feed, away, firstCap, onChanged }: { j: FeedJob; feed: Fee
               <Text style={s.waiting}>
                 {held && outAt
                   ? fill(w.heldLine, { price: rupees(held.price_paisa), name: j.customer_first_name, time: outAt, late: pkClock(held.expires_at).replace(':00', '') })
-                  : `${rupees(live.price_paisa)} · ${w.waiting} · ${fill(w.minutesLeft, { n: minutesLeft })}`}
+                  : `${rupees(live.price_paisa)} · ${w.waiting} · ${leftLine}`}
               </Text>
             </View>
           ) : (

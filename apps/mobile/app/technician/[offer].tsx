@@ -10,6 +10,7 @@ import { Icon } from '../../src/components/Icon';
 import { Stars } from '../../src/components/Stars';
 import { useToast } from '../../src/components/Toast';
 import { Button, Loading, Notice, SystemBars } from '../../src/components/ui';
+import { leftText } from '../../src/customer/offertime';
 import { Face, identityWords, type IdentityLine } from '../../src/customer/Face';
 import { done } from '../../src/message';
 import { ask, supabase } from '../../src/supabase';
@@ -52,7 +53,7 @@ const monthOf = (iso: string) => {
 };
 
 export default function TechnicianProfile() {
-  const { offer, price, chosen } = useLocalSearchParams<{ offer: string; job?: string; price?: string; chosen?: string }>();
+  const { offer, price, chosen, ends, ahead } = useLocalSearchParams<{ offer: string; job?: string; price?: string; chosen?: string; ends?: string; ahead?: string }>();
   const insets = useSafeAreaInsets();
   const narrow = useWindowDimensions().width < 360;
   const toast = useToast();
@@ -61,6 +62,17 @@ export default function TechnicianProfile() {
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
   const paisa = Number(price) || 0;
+  // A176: the offer keeps counting while she reads about him. `ends` is when it runs out and
+  // `ahead` how far this phone's clock is ahead of the database's, both handed over by his card.
+  const endsAt = ends ? new Date(ends).getTime() : NaN;
+  const [clock, setClock] = useState(Date.now());
+  useEffect(() => {
+    if (!Number.isFinite(endsAt) || chosen) return;
+    const t = setInterval(() => setClock(Date.now()), 1000);
+    return () => clearInterval(t);
+  }, [endsAt, chosen]);
+  const left = Number.isFinite(endsAt) ? endsAt - (clock - (Number(ahead) || 0)) : null;
+  const ranOut = left !== null && left <= 0;
 
   useEffect(() => {
     let alive = true;
@@ -197,7 +209,19 @@ export default function TechnicianProfile() {
       {p && !chosen ? (
         <View style={[s.foot, { paddingBottom: Math.max(insets.bottom, 14) }]}>
           <Notice text={msg} />
-          <Button icon="arrowRight" label={paisa ? `Choose ${p.first_name} · ${rupees(paisa)}` : `Choose ${p.first_name}`} busy={busy} onPress={choose} />
+          {ranOut ? (
+            <Text style={s.ranOut} accessibilityRole="text">
+              This offer has run out. If {p.first_name} sends it again, it comes back on your job.
+            </Text>
+          ) : (
+            <Button
+              icon="arrowRight"
+              label={paisa ? `Choose ${p.first_name} · ${rupees(paisa)}` : `Choose ${p.first_name}`}
+              sub={left !== null ? `${leftText(left)} left on this offer` : undefined}
+              busy={busy}
+              onPress={choose}
+            />
+          )}
         </View>
       ) : null}
       <SystemBars bg={colour.white} top={false} />
@@ -231,5 +255,6 @@ const s = StyleSheet.create({
   quoteText: { fontFamily: font.bodySemi, fontSize: 15, lineHeight: 22, color: colour.ink },
   quoteMeta: { fontFamily: font.bodyMedium, fontSize: 12.5, color: colour.steel },
   quiet: { fontFamily: font.bodySemi, fontSize: 13, color: colour.steel, textAlign: 'center', marginTop: 4 },
+  ranOut: { fontFamily: font.bodySemi, fontSize: 15, lineHeight: 21, color: colour.steel, textAlign: 'center', paddingVertical: 12 },
   foot: { paddingHorizontal: 16, paddingTop: 12, backgroundColor: colour.white, borderTopLeftRadius: 24, borderTopRightRadius: 24, boxShadow: '0px -4px 16px rgba(20, 23, 26, 0.06)' },
 });

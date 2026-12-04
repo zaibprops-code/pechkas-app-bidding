@@ -32,7 +32,8 @@ const GROUPS: { title: string; keys: Record<string, string> }[] = [
   {
     title: 'Jobs and offers',
     keys: {
-      offer_minutes: 'An offer stays open for',
+      offer_minutes: 'An offer waits for the customer to look at it for',
+      offer_seconds: 'Seconds she has to choose once the offer is on her screen (15 to 600)',
       max_declines: 'Times a customer may say No thanks to the same technician on one job before it closes to him (1 closes it at the first)',
       escalate_minutes: 'A job with no offer comes to you after',
       prefer_minutes: 'A job asked for by name is his alone for',

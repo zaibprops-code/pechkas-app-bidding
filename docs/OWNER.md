@@ -7,6 +7,37 @@ running database changes, and where every account and setting lives.
 
 ## Where things stand
 
+**An offer has one minute once it is on the customer's screen (A176, 4
+December 2026).**
+
+1. **Supabase → SQL Editor**: run database file **081**
+   (`supabase/migrations/081_offer_seconds.sql`), after 080. It should say
+   **Success**. **No new build is needed.**
+2. **What you will see, as the customer.** When an offer comes onto your
+   screen, **Choose …** starts at "1:00 left" and the darker yellow crosses
+   the whole button in that minute. When it reaches the end the offer
+   slides away.
+3. **An offer still waits for you while the app is closed.** If you are
+   told by a notification and open the app five minutes later, the offer
+   is there, and its minute starts then. A job posted at night is the
+   same: its offers wait for you in the morning. (Without this, an offer
+   would be gone before you ever opened the app.)
+4. **Reading his profile does not stop the clock.** The profile's own
+   **Choose …** button shows the same time left, and says when the offer
+   has run out.
+5. **What the technician sees.** His offer says "less than a minute left"
+   once you are looking at it. When it runs out: "Your offer ran out
+   before she chose. You can send it again", and **Accept for Rs …**
+   works again.
+6. **To change the minute**: office panel, **Settings → Jobs and offers →
+   "Seconds she has to choose once the offer is on her screen"** (15 to
+   600). 60 is my choice; I could not find the figure inDrive uses
+   published anywhere. Try 30 or 20 on your two phones and keep the one
+   that feels right.
+7. The line above it, **"An offer waits for the customer to look at it
+   for"** (10 minutes, 5 to 60), is how long an offer waits for a customer
+   who has not opened the app yet.
+
 **After "No thanks" he may offer again, and the Choose button counts down
 (A175, 4 December 2026).**
 
@@ -16,8 +47,8 @@ running database changes, and where every account and setting lives.
 2. **What you will see, as the customer.** On each offer, **Choose …** now
    has the time left under the name ("9:41 left"), counting every second,
    a darker yellow growing from the right, and a soft light crossing it.
-   An offer waits 10 minutes, so the darker part grows slowly; the clock
-   is what you watch.
+   (Since file 081 the time is one minute once the offer is on your
+   screen: see above.)
 3. **What you will see, as the technician.** After the customer taps **No
    thanks**, the job stays in his list with the tag **Offer not taken**.
    Opening it says "… did not take your offer of Rs … You can send
@@ -27,8 +58,8 @@ running database changes, and where every account and setting lives.
    told he cannot offer on it again. You can change the 3 in the office
    panel: **Settings → Jobs and offers → "Times a customer may say No
    thanks to the same technician…"** (1 to 10; 1 is the old way).
-5. **How long an offer waits** is in the same list: **"An offer stays
-   open for"** (10 minutes as built, 5 to 60).
+5. **How long an offer waits** is in the same list: see the steps for
+   file 081 above.
 
 **Technicians shown by their photos (A173 and A174, 4 December 2026).**
 
@@ -4733,6 +4764,7 @@ What each number does:
 | 078 | `078_cnic_checked_by_pechkas.sql` | You check a technician's CNIC yourself, from three photos (switched off as built) |
 | 079 | `079_technician_photos.sql` | A technician is shown by his photo; nobody goes online without one |
 | 080 | `080_offer_again.sql` | After No thanks a technician may offer again (three noes close the job to him) |
+| 081 | `081_offer_seconds.sql` | An offer has 60 seconds once it is on the customer's screen; until she looks it waits as before |
 
 ## Where everything lives
 

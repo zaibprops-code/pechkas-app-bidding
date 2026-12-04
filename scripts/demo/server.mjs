@@ -71,6 +71,7 @@ async function boot() {
   status('Adding the example jobs (3 of 3)…');
   await seed();
   setInterval(runClocks, 60_000);
+  setInterval(offerAgain, 10_000);
 }
 
 // What pg_cron would run: every scheduled job, once a minute. Failures are ignored.
@@ -78,6 +79,22 @@ async function runClocks() {
   try {
     const { rows } = await asOwner(`SELECT command FROM cron.job`);
     for (const r of rows) await asOwner(r.command).catch(() => {});
+  } catch {}
+}
+
+// A176: once an offer is on her screen it has a minute, as in the app. A visitor who lets it run
+// out would be left with nothing to choose and no second phone to send it again from, so the
+// demo's example technician sends his offer to the demo's customer again a few seconds after it
+// has run out (never after No thanks: that is her answer). The help panel says so.
+async function offerAgain() {
+  try {
+    const { rows } = await asOwner(
+      `SELECT o.job_id, o.price_paisa FROM public.offers o JOIN public.jobs j ON j.id = o.job_id
+       WHERE o.pro_id = $1 AND j.customer_id = $2 AND j.status = 'open'
+         AND o.status = 'pending' AND o.expires_at <= now() - interval '5 seconds'`,
+      [ASAD, AYESHA],
+    );
+    for (const r of rows) await one(ASAD, `SELECT public.make_offer($1, $2, NULL, NULL, NULL::smallint)`, [r.job_id, r.price_paisa]);
   } catch {}
 }
 

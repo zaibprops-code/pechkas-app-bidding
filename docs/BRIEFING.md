@@ -599,7 +599,18 @@ The full wording is in `docs/DECISIONS.md`, Part 2.
   him (a setting, 1 to 10). The Choose button on an offer now counts the
   time left every second, since an offer waits 10 minutes and the growing
   darker yellow alone was too slow to see. Built (database file 080).
-  Open: whether offers should wait a shorter time.
+- **A176, an offer has one minute once it is on her screen (4 December
+  2026):** the owner wanted offers to wait a much shorter time, as
+  inDrive's do, so the Choose button visibly empties. A ride passenger is
+  always watching the screen; a repair customer often is not (a
+  notification, or a job posted at night whose offers come at 7am), so a
+  one-minute offer counted from when the technician sends it would be
+  dead before she opened the app. The rule built: until she looks, an
+  offer waits as before (10 minutes); the moment it is on her screen it
+  has 60 seconds, counted by the database's clock. An offer sent again,
+  or with a changed price, gets the minute afresh. The 60 seconds and the
+  "from when she looks" rule were Claude's choices in building it; the
+  office may set 15 to 600 seconds. Built (database file 081).
 - **A172, SMS codes are tried through Brevo, not Twilio (4 December
   2026):** Twilio costs about Rs 130 a code, and the other companies on
   Supabase's own list would not take a sign-up or cost the same. Supabase's
@@ -943,6 +954,7 @@ recorded as "not yet read by a lawyer". D1 is decided (A144, section 6).
    launch** — the welcome screen says "Verified technicians", and without
    it every technician stays on first-job limits for good — **and the
    legal pages must say Pechkas keeps the photos first.**
+2d. **One minute to choose (A176).** Run database file 081, after 080.
 2c. **Offers after No thanks (A175).** Run database file 080, after 079.
 2b. **Technicians shown by their photos (A173, A174).** Run database file
    079. Before the public, the website's privacy page and technician

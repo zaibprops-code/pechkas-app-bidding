@@ -108,25 +108,65 @@ export function useStillness() {
  */
 export const offerKey = (o: Offer) => `${o.id}:${o.created_at ?? ''}`;
 
-/** The offers on her job, and how far each technician is: `arrived` in the order they came, `offers` nearest first. */
+/**
+ * A176: has this database got offers_seen()? Until the owner has run migration 081 it has not,
+ * and the offers are read the older way, where each waits its full time.
+ */
+let noSeen = false;
+type Seen = { ok?: boolean; seconds?: number; now?: string; offers?: Offer[] };
+
+/**
+ * The offers on her job, and how far each technician is: `arrived` in the order they came,
+ * `offers` nearest first.
+ *
+ * A176: reading them here is her looking at them. offers_seen() marks every live offer she has
+ * not seen yet and gives it its short time from that moment; an offer that came while the app was
+ * closed has waited for her till now. `life` is that short time in seconds (null on an older
+ * database), and `lead` is how far this phone's clock is ahead of the database's, so the time
+ * left is counted by the database's clock.
+ */
 export function useOffers(job: Job, tick: number) {
   const [offers, setOffers] = useState<Offer[]>([]);
   const [far, setFar] = useState<Record<string, Extra>>({});
   const [ready, setReady] = useState(false);
+  const [life, setLife] = useState<number | null>(null);
+  const lead = useRef<number | null>(null);
   useEffect(() => {
     if (!job.live_offers) {
       setOffers([]);
       setReady(true);
       return;
     }
-    supabase?.rpc('job_offers', { p_job: job.id }).then(({ data }) => {
-      setOffers((data as Offer[]) ?? []);
+    let gone = false;
+    (async () => {
+      if (!supabase) return;
+      let list: Offer[] | null = null;
+      if (!noSeen) {
+        const { data, error } = await supabase.rpc('offers_seen', { p_job: job.id });
+        const r = data as Seen | null;
+        if (!error && r?.ok && Array.isArray(r.offers)) {
+          list = r.offers;
+          if (typeof r.seconds === 'number' && r.seconds > 0) setLife(r.seconds);
+          const ahead = r.now ? Date.now() - new Date(r.now).getTime() : NaN;
+          // The answer took a moment to arrive, so every reading is a little too big: keep the least.
+          if (Number.isFinite(ahead)) lead.current = lead.current === null ? ahead : Math.min(lead.current, ahead);
+        } else if (error && (error.code === 'PGRST202' || error.code === '42883')) {
+          noSeen = true;
+        }
+      }
+      if (list === null) list = ((await supabase.rpc('job_offers', { p_job: job.id })).data as Offer[]) ?? [];
+      if (gone) return;
+      setOffers(list);
       setReady(true);
-    });
+    })();
     supabase?.rpc('offer_extras', { p_job: job.id }).then(({ data, error }) => {
+      if (gone) return;
       if (error || !Array.isArray(data)) return setFar({});
       setFar(Object.fromEntries((data as Extra[]).map((x) => [x.offer_id, x])));
     });
+    return () => {
+      gone = true;
+    };
   }, [job.id, job.live_offers, tick]);
   const rank = (id: string) => far[id]?.eta_seconds ?? (far[id]?.distance_m ?? 1e9) / 10;
   const when = (o: Offer) => new Date(o.created_at ?? o.expires_at).getTime();
@@ -136,6 +176,8 @@ export function useOffers(job: Job, tick: number) {
     far,
     setOffers,
     ready,
+    life,
+    lead: lead.current,
   };
 }
 
@@ -188,14 +230,16 @@ export function WaitingView({ job, search, trade, tick, onChanged, notify, askNo
   const [clock, setClock] = useState(Date.now());
   const lead = useRef<number | null>(null);
   lead.current = leastLead(lead.current, search);
-  const now = clock - (lead.current ?? 0);
+  const { arrived, far, setOffers, ready, life, lead: offersLead } = useOffers(job, tick);
+  // Two readings of the same thing (the search's answer, the offers' answer): the smaller is nearer the truth.
+  const ahead = lead.current === null ? offersLead : offersLead === null ? lead.current : Math.min(lead.current, offersLead);
+  const now = clock - (ahead ?? 0);
   const [step, setStep] = useState(0); // 0: no raise; 1–3: +200, +500, +1,000
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
   const [cancelling, setCancelling] = useState(false);
   const [stillAsk, setStillAsk] = useState<'none' | 'shown' | 'done'>('none');
   const [nobody, setNobody] = useState<'none' | 'shown' | 'done'>('none');
-  const { arrived, far, setOffers, ready } = useOffers(job, tick);
 
   useEffect(() => {
     const t = setInterval(() => setClock(Date.now()), 1000);
@@ -489,7 +533,7 @@ export function WaitingView({ job, search, trade, tick, onChanged, notify, askNo
       {over ? (
         <>
           <View style={[StyleSheet.absoluteFill, s.dim]} pointerEvents="none" />
-          <OffersOver job={job} trade={trade} offers={liveOffers} far={far} now={now} top={insets.top + 64} end={end} onChanged={onChanged} drop={(id) => setOffers((list) => list.filter((x) => x.id !== id))} />
+          <OffersOver job={job} trade={trade} offers={liveOffers} far={far} now={now} life={life} top={insets.top + 64} end={end} onChanged={onChanged} drop={(id) => setOffers((list) => list.filter((x) => x.id !== id))} />
         </>
       ) : null}
 
@@ -545,12 +589,13 @@ export function WaitingView({ job, search, trade, tick, onChanged, notify, askNo
 }
 
 /** The offer cards over the map: each rises from below into its place; one whose time is up slides off to the left. */
-function OffersOver({ job, trade, offers, far, now, top, end, onChanged, drop }: {
+function OffersOver({ job, trade, offers, far, now, life, top, end, onChanged, drop }: {
   job: Job;
   trade: string;
   offers: Offer[];
   far: Record<string, Extra>;
   now: number;
+  life: number | null;
   top: number;
   end: number;
   onChanged: () => void;
@@ -558,7 +603,8 @@ function OffersOver({ job, trade, offers, far, now, top, end, onChanged, drop }:
 }) {
   const { busy, msg, choose, decline } = useOfferActions(job, onChanged, drop);
   const [items, setItems] = useState<{ o: Offer; leaving: boolean }[]>(() => offers.map((o) => ({ o, leaving: false })));
-  const ids = offers.map(offerKey).join(',');
+  // Its time or price can change while it is on screen (he changed it, or she has just been shown it).
+  const ids = offers.map((o) => `${offerKey(o)}:${o.expires_at}:${o.price_paisa}`).join(',');
   useEffect(() => {
     setItems((list) => {
       const next = list.map((it) => {
@@ -582,12 +628,12 @@ function OffersOver({ job, trade, offers, far, now, top, end, onChanged, drop }:
         </Text>
         <View style={s.subRow}>
           <Icon name="clock" size={14} color={colour.white} strokeWidth={2.2} />
-          <Text style={s.overSub}>Each offer waits a few minutes</Text>
+          <Text style={s.overSub}>Each offer waits a short time</Text>
         </View>
       </View>
       {items.map(({ o, leaving }) => (
         <Arrive key={offerKey(o)} leaving={leaving} onGone={() => gone(offerKey(o))}>
-          <OfferCard o={o} far={far[o.id]} trade={trade} now={now} busy={busy} onChoose={() => choose(o)} onDecline={() => decline(o)} />
+          <OfferCard o={o} far={far[o.id]} trade={trade} now={now} life={life} busy={busy} onChoose={() => choose(o)} onDecline={() => decline(o)} />
         </Arrive>
       ))}
       <Notice text={msg} inline />

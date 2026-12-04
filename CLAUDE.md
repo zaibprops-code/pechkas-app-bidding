@@ -935,14 +935,15 @@ cd apps/mobile && EXPO_OFFLINE=1 npx expo export --platform android
   rating or New, jobs, trade and years, **No thanks** / **Choose Bilal**
   side by side (no confirm step); on **Choose** a darker yellow grows from
   the right edge towards the left as the offer's time is used (`usedOf()`,
-  from `created_at` to `expires_at`), as inDrive's does. **An offer waits
-  minutes (`offer_minutes`, 10), not seconds as a ride's does, so that
-  growth alone is too slow to see** (the owner's phone, 4 December 2026: "i
-  also saw no animation in this thing"): `ChooseButton` glides the darker
-  part for the whole of the time left on the phone's own thread, counts
-  the time left under his name second by second ("9:41 left",
-  `leftText()`), and a soft light crosses the button every few seconds
-  (transform only; none with "remove animations"). **A card and its sound
+  from when the offer came onto her screen to `expires_at`), as inDrive's
+  does. `ChooseButton` glides the darker part for the whole of the time
+  left on the phone's own thread, counts the time left under his name
+  second by second ("0:42 left", `leftText()`), and a soft light crosses
+  the button every few seconds (transform only; none with "remove
+  animations"; the owner's phone, 4 December 2026: "i also saw no
+  animation in this thing", when an offer waited 10 minutes and the growth
+  alone was too slow to see). **Once an offer is on her screen it has
+  `offer_seconds` (60), A176, below.** **A card and its sound
   go by `offerKey()` (id and `created_at`), never the id alone**: an offer
   that comes again has the same id (A175, below). His name opens his profile page (`app/technician/[offer].tsx`); parts, the door photo, a checked
   first job and his note only when they apply.
@@ -1420,6 +1421,41 @@ cd apps/mobile && EXPO_OFFLINE=1 npx expo export --platform android
   back the plain `status = 'declined'` lock: an older file run by itself
   would (023, 029, 033, 048 and 014 define it that way). Tests:
   `declining.test.mjs`.
+- **An offer has a short time once it is on her screen (A176, the owner,
+  4 December 2026: "yes make it but i think its even less than 2 mintues
+  like look at the indrive timing"; migration `081_offer_seconds`).** A
+  ride passenger is always watching; a repair customer often is not (a
+  notification, a night job whose offers go live at 7am), so the short
+  time is **never counted from when he sends it**: an offer waits
+  `offer_minutes` (10) until she looks. `useOffers()` in `Waiting.tsx`,
+  the one place the waiting and choosing screens read her offers, calls
+  `offers_seen(job)`: every live offer on her own open job with
+  `offers.seen_at` empty is marked and has `offer_seconds` (60 as built,
+  Pechkas Support 15–600; the figure was Claude's choice, his to change)
+  from that moment, never more than it had; the answer carries the
+  seconds (`life`), the database's time and her offers. **Home, My jobs
+  and the older `JobCard` list must never call it**: they only count
+  offers (`offertime.test.ts` reads the files). **Every time on an offer
+  is the database's**: `lead` (how far the phone's clock is ahead, the
+  least reading kept) is taken off before anything is counted, as on the
+  search clock. `beganAt()` / `usedOf()` in `src/customer/offertime.ts`
+  are the one sum for the button (tests: `offertime.test.ts`). The
+  trigger `offers_unseen` empties `seen_at` when an offer becomes live
+  again or is given more time (he sent it again or changed its price), so
+  she gets the short time for what is new to her; `offers_seen()` only
+  ever shortens. `offer_where()` returns early when the only change is
+  her looking: nothing about him is read or asked of Google for it (a
+  later copy of that function must keep the line). The profile page is
+  handed `ends` and `ahead`, keeps counting on its own **Choose …**
+  button (`Button sub`), and says "This offer has run out" in its place.
+  His side: "less than a minute left", then `w.expired` ("…You can send
+  it again"). A database without 081 answers that the function is
+  missing (`PGRST202`), and the phone reads `job_offers()` as before for
+  the rest of that run (`noSeen`). The demo's example technician sends a
+  run-out offer to the demo's customer again by himself (`offerAgain()`
+  in `scripts/demo/server.mjs`; the help panel says so), because a
+  visitor has no second phone. A notification telling a technician his
+  offer ran out is not built. Tests: `offerseconds.test.mjs`.
 - **When nobody offers, she decides and the job closes itself** (migration
   `…_when_nobody_offers`, the owner's rule; the office is not involved).
   `nudge_no_offers()` (pg_cron, every minute) tells her once when nobody

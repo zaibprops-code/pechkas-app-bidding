@@ -106,7 +106,15 @@ export async function advance(p, stage) {
   const j = await openJobId(p);
   const A = P.ASAD, C = P.AYESHA;
   const ok = (r, w) => { if (r && r.ok === false) console.log('REFUSED', w, JSON.stringify(r)); return r; };
-  if (stage === 'chosen') { const o = await rpc(p, C, 'job_offers', { p_job: j.id }); return ok(await rpc(p, C, 'choose_offer', { p_offer: o[0].id }), stage); }
+  if (stage === 'chosen') {
+    // A176: an offer she has looked at has a minute. If the pictures took longer, he sends it again.
+    let o = await rpc(p, C, 'job_offers', { p_job: j.id });
+    if (!o?.length) {
+      ok(await rpc(p, A, 'make_offer', { p_job: j.id, p_price_paisa: 280000, p_parts_paisa: null }), 'offer again');
+      o = await rpc(p, C, 'job_offers', { p_job: j.id });
+    }
+    return ok(await rpc(p, C, 'choose_offer', { p_offer: o[0].id }), stage);
+  }
   if (stage === 'on_way') return ok(await rpc(p, A, 'tech_step', { p_job: j.id, p_from: 'chosen' }), stage);
   if (stage === 'arrived') return ok(await rpc(p, A, 'tech_step', { p_job: j.id, p_from: 'on_way', p_loc: JSON.parse(LOC()) }), stage);
   // D37: she says the man at her door is the man in the photo; only then can he start.

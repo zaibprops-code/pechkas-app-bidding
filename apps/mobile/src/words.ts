@@ -164,7 +164,8 @@ const PRO = {
   yourOffer: 'Your offer',
   waiting: 'Waiting for the customer',
   minutesLeft: '{n} min left',
-  expired: 'Your offer has expired',
+  underMinute: 'less than a minute left',
+  expired: 'Your offer ran out before she chose. You can send it again.',
   // A175: she said No thanks; while the job is still in his list he may send another.
   declinedLine: '{name} did not take your offer of {price}. You can send another.',
   declinedTag: 'Offer not taken',

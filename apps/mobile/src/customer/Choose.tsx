@@ -14,6 +14,9 @@ import { DuoIcon } from '../components/DuoIcon';
 import { Face } from './Face';
 import { CancelSheet, offerKey, useOffers, useStillness, type Extra } from './Waiting';
 import type { Job, Offer } from './JobCard';
+import { leftText, leftWords, usedOf } from './offertime';
+
+export { leftText, usedOf };
 
 /**
  * Choose a technician (A147, the owner's mock video of 29 November 2026,
@@ -67,20 +70,6 @@ export function useOfferActions(job: Job, onChanged: () => void, drop: (id: stri
   return { busy, msg, choose, decline };
 }
 
-/** How much of an offer's time is used, 0 to 1: the share of Choose that is darker. */
-export function usedOf(o: Offer & { created_at?: string }, now: number) {
-  const ends = new Date(o.expires_at).getTime();
-  const began = o.created_at ? new Date(o.created_at).getTime() : ends - 600000;
-  const total = Math.max(60000, ends - began);
-  return Math.max(0, Math.min(1, 1 - (ends - now) / total));
-}
-
-/** Minutes and seconds left, "4:07". */
-export function leftText(ms: number) {
-  const sec = Math.max(0, Math.ceil(ms / 1000));
-  return `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
-}
-
 /**
  * Choose, with the offer's time on it. The darker yellow is the time used:
  * it glides from the right edge towards the left for the whole of the time
@@ -89,22 +78,24 @@ export function leftText(ms: number) {
  * Only transform moves; with "remove animations" the light is gone and the
  * darker part is simply where it should be.
  */
-function ChooseButton({ o, now, busy, onPress }: { o: Offer; now: number; busy: string | null; onPress: () => void }) {
+function ChooseButton({ o, now, life, busy, onPress }: { o: Offer; now: number; life?: number | null; busy: string | null; onPress: () => void }) {
   const still = useStillness();
   const left = Math.max(0, new Date(o.expires_at).getTime() - now);
-  const run = useRef(new Animated.Value(usedOf(o, Date.now()))).current;
+  // `now` is the database's time (the phone's clock, corrected): the glide starts from it.
+  const at = useRef(now);
+  at.current = now;
+  const run = useRef(new Animated.Value(usedOf(o, now, life))).current;
   const light = useRef(new Animated.Value(0)).current;
   const [wide, setWide] = useState(0);
   useEffect(() => {
-    const at = Date.now();
     const ends = new Date(o.expires_at).getTime();
-    run.setValue(usedOf(o, at));
-    if (still || ends <= at) return;
-    const glide = Animated.timing(run, { toValue: 1, duration: ends - at, easing: Easing.linear, useNativeDriver: true });
+    run.setValue(usedOf(o, at.current, life));
+    if (still || ends <= at.current) return;
+    const glide = Animated.timing(run, { toValue: 1, duration: ends - at.current, easing: Easing.linear, useNativeDriver: true });
     glide.start();
     return () => glide.stop();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [o.expires_at, o.created_at, still, run]);
+  }, [o.expires_at, o.created_at, life, still, run]);
   useEffect(() => {
     if (still) return;
     const loop = Animated.loop(
@@ -122,13 +113,13 @@ function ChooseButton({ o, now, busy, onPress }: { o: Offer; now: number; busy: 
     <Press
       onPress={busy ? undefined : onPress}
       accessibilityRole="button"
-      accessibilityLabel={`Choose ${o.pro_first_name}, ${Math.ceil(left / 60000)} minutes left on this offer`}
+      accessibilityLabel={`Choose ${o.pro_first_name}, ${leftWords(left)} left on this offer`}
       accessibilityState={{ busy: mine }}
       sink={0.96}
       style={[s.btn, s.yes]}
     >
       <View style={StyleSheet.absoluteFill} pointerEvents="none" onLayout={(e) => setWide(e.nativeEvent.layout.width)}>
-        <Animated.View style={[s.yesRun, { transform: [{ scaleX: still ? usedOf(o, now) : run }] }]} />
+        <Animated.View style={[s.yesRun, { transform: [{ scaleX: still ? usedOf(o, now, life) : run }] }]} />
         {!still && wide ? <Animated.View style={[s.yesLight, { transform: [{ translateX: light.interpolate({ inputRange: [0, 1], outputRange: [-LIGHT, wide] }) }] }]} /> : null}
       </View>
       <Text style={s.yesText} numberOfLines={1}>
@@ -141,11 +132,14 @@ function ChooseButton({ o, now, busy, onPress }: { o: Offer; now: number; busy: 
 const LIGHT = 54;
 
 /** One offer: the price and minutes big, who he is, then No thanks and Choose. */
-export function OfferCard({ o, far, trade, now, busy, onChoose, onDecline }: {
+export function OfferCard({ o, far, trade, now, life, busy, onChoose, onDecline }: {
   o: Offer;
   far?: Extra;
   trade: string;
+  /** The database's time: the phone's clock, corrected. */
   now: number;
+  /** A176: the seconds an offer has once it is on her screen (null on an older database). */
+  life?: number | null;
   busy: string | null;
   onChoose: () => void;
   onDecline: () => void;
@@ -160,7 +154,7 @@ export function OfferCard({ o, far, trade, now, busy, onChoose, onDecline }: {
         <Text style={s.price}>{rupees(o.price_paisa)}</Text>
         {away ? <Text style={s.away}>{away}</Text> : null}
       </View>
-      <Press onPress={() => router.push({ pathname: '/technician/[offer]', params: { offer: o.id, price: String(o.price_paisa) } })} accessibilityRole="button" accessibilityLabel={`See ${o.pro_first_name}'s profile`} sink={0.98} style={s.who}>
+      <Press onPress={() => router.push({ pathname: '/technician/[offer]', params: { offer: o.id, price: String(o.price_paisa), ends: o.expires_at, ahead: String(Math.round(Date.now() - now)) } })} accessibilityRole="button" accessibilityLabel={`See ${o.pro_first_name}'s profile`} sink={0.98} style={s.who}>
         <Face path={o.photo} name={o.pro_first_name} size={40} />
         <View style={{ flex: 1 }}>
           <View style={s.nameRow}>
@@ -188,7 +182,7 @@ export function OfferCard({ o, far, trade, now, busy, onChoose, onDecline }: {
         <Press onPress={busy ? undefined : onDecline} accessibilityRole="button" accessibilityLabel={`No thanks to ${o.pro_first_name}`} sink={0.96} style={[s.btn, s.no]}>
           <Text style={s.noText}>No thanks</Text>
         </Press>
-        <ChooseButton o={o} now={now} busy={busy} onPress={onChoose} />
+        <ChooseButton o={o} now={now} life={life} busy={busy} onPress={onChoose} />
       </View>
     </View>
   );
@@ -197,14 +191,16 @@ export function OfferCard({ o, far, trade, now, busy, onChoose, onDecline }: {
 export function ChooseView({ job, trade, tick, onChanged }: { job: Job; trade: string; tick: number; onChanged: () => void }) {
   const insets = useSafeAreaInsets();
   const end = useScrollEnd(24);
-  const { arrived: offers, far, setOffers } = useOffers(job, tick);
+  const { arrived: offers, far, setOffers, life, lead } = useOffers(job, tick);
   const { busy, msg, choose, decline } = useOfferActions(job, onChanged, (id) => setOffers((list) => list.filter((x) => x.id !== id)));
   const [cancelling, setCancelling] = useState(false);
-  const [now, setNow] = useState(Date.now());
+  // The database's time: the phone's clock, less how far it is ahead (A176).
+  const [clock, setClock] = useState(Date.now());
   useEffect(() => {
-    const t = setInterval(() => setNow(Date.now()), 1000);
+    const t = setInterval(() => setClock(Date.now()), 1000);
     return () => clearInterval(t);
   }, []);
+  const now = clock - (lead ?? 0);
   const live = offers.filter((o) => new Date(o.expires_at).getTime() > now);
 
   return (
@@ -220,7 +216,7 @@ export function ChooseView({ job, trade, tick, onChanged }: { job: Job; trade: s
           </Text>
           <View style={s.subRow}>
             <DuoIcon name="clock" size={16} />
-            <Text style={s.sub}>Each offer waits a few minutes</Text>
+            <Text style={s.sub}>Each offer waits a short time</Text>
           </View>
         </View>
 
@@ -234,7 +230,7 @@ export function ChooseView({ job, trade, tick, onChanged }: { job: Job; trade: s
         ) : null}
 
         {live.map((o) => (
-          <OfferCard key={offerKey(o)} o={o} far={far[o.id]} trade={trade} now={now} busy={busy} onChoose={() => choose(o)} onDecline={() => decline(o)} />
+          <OfferCard key={offerKey(o)} o={o} far={far[o.id]} trade={trade} now={now} life={life} busy={busy} onChoose={() => choose(o)} onDecline={() => decline(o)} />
         ))}
         <Notice text={msg} />
       </ScrollView>

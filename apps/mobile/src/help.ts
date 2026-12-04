@@ -59,7 +59,7 @@ export const CUSTOMER_HELP: HelpTopic[] = [
     qa: [
       {
         q: 'How do offers work?',
-        a: 'Technicians who can do the job either accept your price or ask for more. Each offer says the price and how far away he is, and it lasts a limited time. Choose one with a tap; the others are told.',
+        a: 'Technicians who can do the job either accept your price or ask for more. Each offer says the price and how far away he is. An offer waits until you open your job; once it is on your screen it has a short time, counted on its button, so choose before it runs out. If it runs out, he can send it again. Choose one with a tap; the others are told.',
       },
       {
         q: 'What can I see before I choose?',
@@ -386,7 +386,7 @@ export const TECHNICIAN_HELP: HelpTopic[] = [
       },
       {
         q: 'How do I make an offer?',
-        a: 'Tap a job, then accept her price, or ask for more in steps of Rs 200, 500 or 1,000, and send. The offer lasts a limited time, and you can change it or take it back while it waits. If the customer does not take it, you are told, and you may send another offer while the job is still open.',
+        a: 'Tap a job, then accept her price, or ask for more in steps of Rs 200, 500 or 1,000, and send. You can change it or take it back while it waits. Your offer waits until the customer opens her job; once it is on her screen she has a short time to choose. If it runs out, or she does not take it, you may send another offer while the job is still open.',
       },
       {
         q: 'How do I say when I will come?',

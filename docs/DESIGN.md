@@ -356,8 +356,10 @@ home.
   See. Choosing is a page of short cards: the price and minutes big, then
   who, then No thanks / Choose side by side. Choose shows the offer's
   time: a darker yellow growing from the right, the time left counted
-  under his name, and a soft light crossing it (an offer waits minutes, so
-  the growth alone is too slow to see).
+  under his name, and a soft light crossing it. The time is the short one
+  an offer has once it is on her screen (A176), by the database's clock,
+  never the phone's; his profile page counts the same time on its own
+  Choose button.
 - **A person is a page before a choice** (A142): his name on an offer
   opens his profile page — his face and name on the yellow top, one white
   strip of three figures, ticked checks, quoted words — with the same
