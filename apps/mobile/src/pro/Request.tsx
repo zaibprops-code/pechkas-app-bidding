@@ -143,7 +143,7 @@ function Request({ j, feed, away, firstCap, onChanged }: { j: FeedJob; feed: Fee
       // tapped Accept at her price and read "must be between Rs 1,000 and Rs 2,200" for Rs 1,100: the
       // limit for first jobs was not set, and the range was never the trouble (4 December 2026).
       if (r.field === 'price' && onFirst && !firstCap) {
-        setMsg(notSetUp('Offers on first jobs', w.errFirstNotSet, 'the price limit for first jobs is not set (the Pechkas admin panel → Settings → First jobs → Highest price on a technician’s first jobs).'));
+        setMsg(notSetUp('Offering on first jobs', w.errFirstNotSet, 'the price limit for first jobs is not set (the Pechkas admin panel → Settings → First jobs → Highest price on a technician’s first jobs).'));
       } else if (r.field === 'price' && onFirst && firstCap && p - partsPaisa > firstCap) setErrors({ price: fill(w.errFirstLimit, { cap: rupees(firstCap) }) });
       else if (r.field === 'price' && (p < min || p > max)) setErrors({ price: fill(w.errPrice, { min: rupees(min), max: rupees(max) }) });
       else if (r.field === 'price') setErrors({ price: r.why || w.gone });

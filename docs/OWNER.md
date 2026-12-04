@@ -1735,7 +1735,7 @@ every new build that changes how a job works. You play three people: the
    every line (your numbers are in `docs/DECISIONS.md`, A102 and A104; the
    price limit is Rs 5,000). Until **Highest price on a technician's first
    jobs** is set, no new technician can make an offer: his phone says
-   "Offers on first jobs is not switched on yet".
+   "Offering on first jobs is not switched on yet".
 6. **A new technician's CNIC approved**, while the CNIC check is on: he
    sends his three pictures from **Verify your identity before your first
    job**, and you press **Approve** under **CNIC checks** in the panel.
