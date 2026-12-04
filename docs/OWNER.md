@@ -2953,10 +2953,13 @@ through a Pakistani SMS company instead.
 
 1. In Brevo, press **Verify now** in the bar at the top and finish it.
    Brevo sends nothing until your phone is verified.
-2. Click your account name (bottom left) → **My Plan** → **SMS & WhatsApp
-   messages**. Choose **Pakistan** and note how many credits one SMS
-   costs. Buy the smallest pack of credits. **Tell Claude the price of one
-   code**, so it is written down.
+2. Press **Usage and plan** (top right). On the **My plan** page, scroll
+   down to the card **SMS: Prepaid credits** ("Starting from 100
+   credits") and press **Buy credits**. If the next page asks for a
+   country, choose **Pakistan**. Before paying, note how many credits one
+   SMS to Pakistan costs and what the smallest pack costs. Buy the
+   smallest pack. **Tell Claude the price of one code**, so it is written
+   down.
 3. Click your account name → **SMTP & API** → **API Keys** → **Generate a
    new API key**. Name it `Pechkas codes`. Brevo shows the key **once**:
    leave it on screen for step D.
