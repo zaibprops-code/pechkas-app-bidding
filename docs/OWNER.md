@@ -1717,10 +1717,12 @@ every new build that changes how a job works. You play three people: the
 ### What you need (once)
 
 1. **Two phone numbers in Supabase**, so no SMS is needed: **Authentication
-   → Sign In / Providers → Phone → Test phone numbers and OTPs**. One line
-   each, the number without `+` or the first `0`, then `=` and a six-digit
-   code. Use one for the customer and one for the technician. They can be
-   made-up numbers, because no message is ever sent to them.
+   → Sign In / Providers → Phone → Test Phone Numbers and OTPs** (scroll
+   down; **Enable Phone provider** must be on). The number with `92` in
+   front, without `+` or the first `0`, then `=` and a six-digit code, with
+   a comma between two of them. Use one for the customer and one for the
+   technician. They can be made-up numbers, because no message is ever sent
+   to them.
 2. **The database up to date**: paste `supabase/checks/1_which_migrations_ran.sql`
    into **Supabase → SQL Editor** and press **Run**. Every line should say
    **ran on …**. Run any file that says **NOT RUN**, oldest first.
